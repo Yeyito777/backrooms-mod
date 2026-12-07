@@ -39,5 +39,10 @@ public class TenantRenderer extends MobRenderer<Tenant, TenantRenderState, Tenan
 		state.idleAnimationState.copyFrom(entity.idleAnimationState);
 		state.turnHeadAnimationState.copyFrom(entity.turnHeadAnimationState);
 		state.turnHeadLeftAnimationState.copyFrom(entity.turnHeadLeftAnimationState);
+		// The look-back turns carry their own head angles (200°, past straight back): head-look on top would undo them.
+		if (entity.turn() != 0) {
+			state.yRot = 0.0F;
+			state.xRot = 0.0F;
+		}
 	}
 }

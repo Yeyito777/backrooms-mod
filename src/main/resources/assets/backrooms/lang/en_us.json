@@ -203,5 +203,10 @@
   "subtitles.backrooms.entity.hummer.flutter": "Hummer flutters",
   "subtitles.backrooms.entity.hummer.tick": "Hummer ticks against a light",
   "subtitles.backrooms.entity.hummer.hurt": "Hummer hurts",
-  "subtitles.backrooms.entity.hummer.death": "Hummer dies"
+  "subtitles.backrooms.entity.hummer.death": "Hummer dies",
+  "subtitles.backrooms.entity.tenant.move": "Paper rustles",
+  "subtitles.backrooms.entity.tenant.windup": "Wallpaper tears",
+  "subtitles.backrooms.entity.tenant.strike": "Tenant strikes",
+  "subtitles.backrooms.entity.tenant.hurt": "Tenant hurts",
+  "subtitles.backrooms.entity.tenant.death": "Tenant dies"
 }

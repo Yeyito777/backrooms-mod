@@ -37,7 +37,8 @@ with Level 0 lighting and fog).
   animations join in these orders: lower → idle → reach → retract_grab, and idle → retract (both retracts
   end hidden, and lower starts there). `cube entity seam` checks any pair.
 - Tenant: `turn_head` looks back over its right shoulder and `turn_head_left` over its left. Code picks by
-  the side the player is on.
+  the side the player is on. In the game since Dec 7: it moves only unwatched, hops wall to wall, strikes after a
+  0.7 s wind-up, and spawns against walls out of sight (`tenant/NOTES.md`, "In the game").
 - Sop: it stays under 2.55 blocks wide at every tick facing along a corridor, and fits a 3-wide corridor at
   any facing. Its hitbox switches in code from 1.5 × 0.25 (dormant) to 1.25 × 1.1 (risen), at 0.30 s into
   `rise` and 0.50 s into `flatten`.
