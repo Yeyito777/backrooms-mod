@@ -4,6 +4,7 @@ import com.yeyito.backrooms.block.BackroomsBlocks;
 import com.yeyito.backrooms.block.level0.ChainLinkFenceBlock;
 import com.yeyito.backrooms.block.level0.CrtComputerBlock;
 import com.yeyito.backrooms.block.level0.ExitSignBlock;
+import com.yeyito.backrooms.block.level0.FridgeBlock;
 import com.yeyito.backrooms.block.level0.Level0Barriers;
 import com.yeyito.backrooms.block.level0.Level0Fixtures;
 import com.yeyito.backrooms.block.level0.Level0Storage;
@@ -12,7 +13,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
@@ -45,7 +45,9 @@ final class Level0PropStates {
 			case SAWHORSE -> facing(Level0Barriers.SAWHORSE_BARRICADE, f);
 			case WET_SIGN -> facing(Level0Barriers.WET_FLOOR_SIGN, f);
 			case FALLEN_TILE -> facing(Level0Barriers.FALLEN_CEILING_TILE, f);
-			case FRIDGE_LOWER, FRIDGE_UPPER, MINI_FRIDGE -> Blocks.AIR.defaultBlockState(); // placed once the fridge blocks land
+			case FRIDGE_LOWER, FRIDGE_UPPER -> facing(Level0Storage.OFFICE_FRIDGE, f).setValue(FridgeBlock.Office.HALF,
+					p.kind() == Level0Props.Kind.FRIDGE_LOWER ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER);
+			case MINI_FRIDGE -> facing(Level0Storage.MINI_FRIDGE, f);
 		};
 	}
 

@@ -25,6 +25,7 @@ final class Level0PropsQa {
 			Level0Props.Kind.DESK, Level0Props.Kind.CRATE, Level0Props.Kind.BOX, Level0Props.Kind.LOCKED_DOOR_LOWER,
 			Level0Props.Kind.BARRICADE, Level0Props.Kind.CHAIN_FENCE, Level0Props.Kind.EXIT_SIGN, Level0Props.Kind.SAWHORSE,
 			Level0Props.Kind.WET_SIGN, Level0Props.Kind.FALLEN_TILE, Level0Props.Kind.OUTLET, Level0Props.Kind.AIR_VENT,
+			Level0Props.Kind.FRIDGE_LOWER, Level0Props.Kind.MINI_FRIDGE,
 	};
 
 	static void run(ClientGameTestContext ctx, TestSingleplayerContext world) {
@@ -55,26 +56,36 @@ final class Level0PropsQa {
 		ctx.runOnClient(mc -> { if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
 		int[] stocked = findLooted(props, spawn, Level0Props.Kind.CRATE, Level0Loot.Table.SUPPLIES);
 		if (stocked != null) crate = stocked;
-		if (crate != null) {
-			BlockPos pos = new BlockPos(crate[0], crate[2], crate[1]);
-			int[] stand = viewpoint(props, crate);
-			if (stand != null) Level0Qa.tp(ctx, world, stand[0] + 0.5, stand[1] + 0.5, 0, 0);
-			String opened = world.getServer().computeOnServer(s -> {
-				ServerLevel level = s.getLevel(Level0.LEVEL);
-				ServerPlayer p = s.getPlayerList().getPlayers().get(0);
-				BlockEntity be = level.getBlockEntity(pos);
-				if (!(be instanceof Container c) || !(be instanceof MenuProvider m)) return "no container at the generated crate " + pos;
-				p.openMenu(m);
-				return null;
-			});
-			if (opened != null) throw new AssertionError(opened);
-			ctx.waitTicks(5);
-			Qa.shot(ctx, "props-crate-opened");
-			ctx.setScreen(() -> null);
-		}
+		if (crate != null) open(ctx, world, props, crate, "props-crate-opened");
+		int[] fridge = findLooted(props, spawn, Level0Props.Kind.FRIDGE_LOWER, Level0Loot.Table.FRIDGE);
+		if (fridge != null) open(ctx, world, props, fridge, "props-fridge-opened");
+		else missing.add("stocked fridge");
 		loot(world, props, spawn);
 		levelTab(ctx, world);
 		if (!missing.isEmpty()) System.out.println("[Level0PropsQa] not found near the spawn: " + missing);
+	}
+
+	/** Stands in front of a generated container, opens it as a player would, and shoots the open screen. */
+	private static void open(ClientGameTestContext ctx, TestSingleplayerContext world, Level0Props props, int[] at, String shot) {
+		BlockPos pos = new BlockPos(at[0], at[2], at[1]);
+		int[] stand = viewpoint(props, at);
+		if (stand != null) {
+			double dx = at[0] - stand[0], dz = at[1] - stand[1];
+			Level0Qa.tp(ctx, world, stand[0] + 0.5, stand[1] + 0.5, (float) Math.toDegrees(Math.atan2(-dx, dz)), 10);
+		}
+		String opened = world.getServer().computeOnServer(s -> {
+			ServerLevel level = s.getLevel(Level0.LEVEL);
+			ServerPlayer p = s.getPlayerList().getPlayers().get(0);
+			BlockEntity be = level.getBlockEntity(pos);
+			if (!(be instanceof Container) || !(be instanceof MenuProvider m)) return "no container at the generated " + shot + " " + pos;
+			p.openMenu(m);
+			return null;
+		});
+		if (opened != null) throw new AssertionError(opened);
+		ctx.waitTicks(5);
+		Qa.shot(ctx, shot);
+		ctx.setScreen(() -> null);
+		ctx.waitTicks(3);
 	}
 
 	private static final java.util.Set<Level0Props.Kind> CONTAINERS = java.util.EnumSet.of(Level0Props.Kind.CRATE, Level0Props.Kind.BOX,
@@ -102,7 +113,6 @@ final class Level0PropsQa {
 						Level0Loot.Table t = Level0Loot.table(props.layout(), col[y].kind(), x, y, z);
 						BlockEntity be = level.getBlockEntity(new BlockPos(x, y, z));
 						if (!(be instanceof StorageBlockEntity c)) {
-							if (col[y].kind() == Level0Props.Kind.FRIDGE_LOWER || col[y].kind() == Level0Props.Kind.MINI_FRIDGE) continue;
 							return "no container at generated " + col[y].kind() + " " + x + "," + y + "," + z;
 						}
 						c.unpackLootTable(null);
