@@ -1,0 +1,1654 @@
+{
+  "texture": "backrooms:entity/dangler/dangler",
+  "texture_size": [64, 32],
+  "hitbox": [0.75, 2.9],
+  "shadow": 0,
+  "parts": {
+    "body": {
+      "pivot": [0, -26, 1],
+      "cubes": [
+        {
+          "uv": [0, 0],
+          "from": [-6, -7, -4],
+          "size": [12, 6, 9]
+        }
+      ],
+      "children": {
+        "head": {
+          "pivot": [0, -1, -2],
+          "cubes": [
+            {
+              "uv": [8, 15],
+              "from": [-3, -2, -3],
+              "size": [6, 4, 6]
+            }
+          ]
+        }
+      }
+    },
+    "right_arm_upper": {
+      "pivot": [-5, -26, 0],
+      "rotation": [3, 0, -3],
+      "cubes": [
+        {
+          "uv": [42, 0],
+          "from": [-1, 0, -1],
+          "size": [2, 12, 2]
+        }
+      ],
+      "children": {
+        "right_arm_mid": {
+          "pivot": [0, 12, 0],
+          "rotation": [-7, 0, 5],
+          "cubes": [
+            {
+              "uv": [50, 0],
+              "from": [-1, 0, -1],
+              "size": [2, 12, 2]
+            }
+          ],
+          "children": {
+            "right_arm_lower": {
+              "pivot": [0, 12, 0],
+              "rotation": [5, 0, 2],
+              "cubes": [
+                {
+                  "uv": [0, 15],
+                  "from": [-1, 0, -1],
+                  "size": [2, 9, 2]
+                }
+              ],
+              "children": {
+                "right_hand": {
+                  "pivot": [0, 9, 0],
+                  "cubes": [
+                    {
+                      "uv": [48, 15],
+                      "from": [-2.5, 0, -0.5],
+                      "size": [5, 3, 1]
+                    }
+                  ],
+                  "children": {
+                    "right_fingers": {
+                      "pivot": [0, 3, 0],
+                      "cubes": [
+                        {
+                          "uv": [36, 15],
+                          "from": [-2.5, 0, -0.5],
+                          "size": [1, 6, 1]
+                        },
+                        {
+                          "uv": [32, 15],
+                          "from": [-0.5, 0, -0.5],
+                          "size": [1, 7, 1]
+                        },
+                        {
+                          "uv": [40, 15],
+                          "from": [1.5, 0, -0.5],
+                          "size": [1, 6, 1]
+                        }
+                      ],
+                      "rotation": [-12, 0, 0]
+                    },
+                    "right_thumb": {
+                      "pivot": [2.5, 1, 0],
+                      "rotation": [0, 0, -25],
+                      "cubes": [
+                        {
+                          "uv": [44, 15],
+                          "from": [0, 0, -0.5],
+                          "size": [1, 4, 1]
+                        }
+                      ]
+                    }
+                  },
+                  "rotation": [10, 0, 0]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "left_arm_upper": {
+      "pivot": [5, -26, 0],
+      "rotation": [3, 0, 3],
+      "cubes": [
+        {
+          "uv": [42, 0],
+          "from": [-1, 0, -1],
+          "size": [2, 12, 2],
+          "mirror": true
+        }
+      ],
+      "children": {
+        "left_arm_mid": {
+          "pivot": [0, 12, 0],
+          "rotation": [-7, 0, -5],
+          "cubes": [
+            {
+              "uv": [50, 0],
+              "from": [-1, 0, -1],
+              "size": [2, 12, 2],
+              "mirror": true
+            }
+          ],
+          "children": {
+            "left_arm_lower": {
+              "pivot": [0, 12, 0],
+              "rotation": [5, 0, -2],
+              "cubes": [
+                {
+                  "uv": [0, 15],
+                  "from": [-1, 0, -1],
+                  "size": [2, 9, 2],
+                  "mirror": true
+                }
+              ],
+              "children": {
+                "left_hand": {
+                  "pivot": [0, 9, 0],
+                  "cubes": [
+                    {
+                      "uv": [48, 15],
+                      "from": [-2.5, 0, -0.5],
+                      "size": [5, 3, 1],
+                      "mirror": true
+                    }
+                  ],
+                  "children": {
+                    "left_fingers": {
+                      "pivot": [0, 3, 0],
+                      "cubes": [
+                        {
+                          "uv": [36, 15],
+                          "from": [-2.5, 0, -0.5],
+                          "size": [1, 6, 1],
+                          "mirror": true
+                        },
+                        {
+                          "uv": [32, 15],
+                          "from": [-0.5, 0, -0.5],
+                          "size": [1, 7, 1],
+                          "mirror": true
+                        },
+                        {
+                          "uv": [40, 15],
+                          "from": [1.5, 0, -0.5],
+                          "size": [1, 6, 1],
+                          "mirror": true
+                        }
+                      ],
+                      "rotation": [-12, 0, 0]
+                    },
+                    "left_thumb": {
+                      "pivot": [-2.5, 1, 0],
+                      "rotation": [0, 0, 25],
+                      "cubes": [
+                        {
+                          "uv": [44, 15],
+                          "from": [-1, 0, -0.5],
+                          "size": [1, 4, 1],
+                          "mirror": true
+                        }
+                      ]
+                    }
+                  },
+                  "rotation": [10, 0, 0]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "animations": {
+    "idle": {
+      "length": 4,
+      "loop": true,
+      "bones": {
+        "right_arm_upper": {
+          "rotation": [
+            [
+              0,
+              [0, 0, -1.5],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [1.15, 0, -1.39],
+              "catmullrom"
+            ],
+            [
+              0.5,
+              [2.12, 0, -1.06],
+              "catmullrom"
+            ],
+            [
+              0.75,
+              [2.77, 0, -0.57],
+              "catmullrom"
+            ],
+            [
+              1,
+              [3, 0, 0],
+              "catmullrom"
+            ],
+            [
+              1.25,
+              [2.77, 0, 0.57],
+              "catmullrom"
+            ],
+            [
+              1.5,
+              [2.12, 0, 1.06],
+              "catmullrom"
+            ],
+            [
+              1.75,
+              [1.15, 0, 1.39],
+              "catmullrom"
+            ],
+            [
+              2,
+              [0, 0, 1.5],
+              "catmullrom"
+            ],
+            [
+              2.25,
+              [-1.15, 0, 1.39],
+              "catmullrom"
+            ],
+            [
+              2.5,
+              [-2.12, 0, 1.06],
+              "catmullrom"
+            ],
+            [
+              2.75,
+              [-2.77, 0, 0.57],
+              "catmullrom"
+            ],
+            [
+              3,
+              [-3, 0, 0],
+              "catmullrom"
+            ],
+            [
+              3.25,
+              [-2.77, 0, -0.57],
+              "catmullrom"
+            ],
+            [
+              3.5,
+              [-2.12, 0, -1.06],
+              "catmullrom"
+            ],
+            [
+              3.75,
+              [-1.15, 0, -1.39],
+              "catmullrom"
+            ],
+            [
+              4,
+              [-0, 0, -1.5],
+              "catmullrom"
+            ]
+          ]
+        },
+        "right_arm_mid": {
+          "rotation": [
+            [
+              0,
+              [-2.61, 0, -0.63],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [-1.93, 0, -1.08],
+              "catmullrom"
+            ],
+            [
+              0.5,
+              [-0.95, 0, -1.37],
+              "catmullrom"
+            ],
+            [
+              0.75,
+              [0.17, 0, -1.45],
+              "catmullrom"
+            ],
+            [
+              1,
+              [1.26, 0, -1.31],
+              "catmullrom"
+            ],
+            [
+              1.25,
+              [2.17, 0, -0.97],
+              "catmullrom"
+            ],
+            [
+              1.5,
+              [2.74, 0, -0.48],
+              "catmullrom"
+            ],
+            [
+              1.75,
+              [2.9, 0, 0.08],
+              "catmullrom"
+            ],
+            [
+              2,
+              [2.61, 0, 0.63],
+              "catmullrom"
+            ],
+            [
+              2.25,
+              [1.93, 0, 1.08],
+              "catmullrom"
+            ],
+            [
+              2.5,
+              [0.95, 0, 1.37],
+              "catmullrom"
+            ],
+            [
+              2.75,
+              [-0.17, 0, 1.45],
+              "catmullrom"
+            ],
+            [
+              3,
+              [-1.26, 0, 1.31],
+              "catmullrom"
+            ],
+            [
+              3.25,
+              [-2.17, 0, 0.97],
+              "catmullrom"
+            ],
+            [
+              3.5,
+              [-2.74, 0, 0.48],
+              "catmullrom"
+            ],
+            [
+              3.75,
+              [-2.9, 0, -0.08],
+              "catmullrom"
+            ],
+            [
+              4,
+              [-2.61, 0, -0.63],
+              "catmullrom"
+            ]
+          ]
+        },
+        "right_arm_lower": {
+          "rotation": [
+            [
+              0,
+              [-3.62, 0, 0.54],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [-3.76, 0, -0.19],
+              "catmullrom"
+            ],
+            [
+              0.5,
+              [-3.33, 0, -0.9],
+              "catmullrom"
+            ],
+            [
+              0.75,
+              [-2.39, 0, -1.47],
+              "catmullrom"
+            ],
+            [
+              1,
+              [-1.09, 0, -1.81],
+              "catmullrom"
+            ],
+            [
+              1.25,
+              [0.38, 0, -1.88],
+              "catmullrom"
+            ],
+            [
+              1.5,
+              [1.8, 0, -1.67],
+              "catmullrom"
+            ],
+            [
+              1.75,
+              [2.93, 0, -1.19],
+              "catmullrom"
+            ],
+            [
+              2,
+              [3.62, 0, -0.54],
+              "catmullrom"
+            ],
+            [
+              2.25,
+              [3.76, 0, 0.19],
+              "catmullrom"
+            ],
+            [
+              2.5,
+              [3.33, 0, 0.9],
+              "catmullrom"
+            ],
+            [
+              2.75,
+              [2.39, 0, 1.47],
+              "catmullrom"
+            ],
+            [
+              3,
+              [1.09, 0, 1.81],
+              "catmullrom"
+            ],
+            [
+              3.25,
+              [-0.38, 0, 1.88],
+              "catmullrom"
+            ],
+            [
+              3.5,
+              [-1.8, 0, 1.67],
+              "catmullrom"
+            ],
+            [
+              3.75,
+              [-2.93, 0, 1.19],
+              "catmullrom"
+            ],
+            [
+              4,
+              [-3.62, 0, 0.54],
+              "catmullrom"
+            ]
+          ]
+        },
+        "right_hand": {
+          "rotation": [
+            [
+              0,
+              [-1.76, 0, 1.59],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [-2.84, 0, 1.13],
+              "catmullrom"
+            ],
+            [
+              0.5,
+              [-3.49, 0, 0.5],
+              "catmullrom"
+            ],
+            [
+              0.75,
+              [-3.61, 0, -0.21],
+              "catmullrom"
+            ],
+            [
+              1,
+              [-3.18, 0, -0.88],
+              "catmullrom"
+            ],
+            [
+              1.25,
+              [-2.26, 0, -1.42],
+              "catmullrom"
+            ],
+            [
+              1.5,
+              [-1, 0, -1.75],
+              "catmullrom"
+            ],
+            [
+              1.75,
+              [0.41, 0, -1.81],
+              "catmullrom"
+            ],
+            [
+              2,
+              [1.76, 0, -1.59],
+              "catmullrom"
+            ],
+            [
+              2.25,
+              [2.84, 0, -1.13],
+              "catmullrom"
+            ],
+            [
+              2.5,
+              [3.49, 0, -0.5],
+              "catmullrom"
+            ],
+            [
+              2.75,
+              [3.61, 0, 0.21],
+              "catmullrom"
+            ],
+            [
+              3,
+              [3.18, 0, 0.88],
+              "catmullrom"
+            ],
+            [
+              3.25,
+              [2.26, 0, 1.42],
+              "catmullrom"
+            ],
+            [
+              3.5,
+              [1, 0, 1.75],
+              "catmullrom"
+            ],
+            [
+              3.75,
+              [-0.41, 0, 1.81],
+              "catmullrom"
+            ],
+            [
+              4,
+              [-1.76, 0, 1.59],
+              "catmullrom"
+            ]
+          ]
+        },
+        "right_fingers": {
+          "rotation": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              2,
+              [-8, 0, 0],
+              "catmullrom"
+            ],
+            [
+              4,
+              [0, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "left_arm_upper": {
+          "rotation": [
+            [
+              0,
+              [-2.67, 0, 0.68],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [-2.99, 0, 0.12],
+              "catmullrom"
+            ],
+            [
+              0.5,
+              [-2.85, 0, -0.46],
+              "catmullrom"
+            ],
+            [
+              0.75,
+              [-2.28, 0, -0.97],
+              "catmullrom"
+            ],
+            [
+              1,
+              [-1.36, 0, -1.34],
+              "catmullrom"
+            ],
+            [
+              1.25,
+              [-0.24, 0, -1.5],
+              "catmullrom"
+            ],
+            [
+              1.5,
+              [0.93, 0, -1.43],
+              "catmullrom"
+            ],
+            [
+              1.75,
+              [1.95, 0, -1.14],
+              "catmullrom"
+            ],
+            [
+              2,
+              [2.67, 0, -0.68],
+              "catmullrom"
+            ],
+            [
+              2.25,
+              [2.99, 0, -0.12],
+              "catmullrom"
+            ],
+            [
+              2.5,
+              [2.85, 0, 0.46],
+              "catmullrom"
+            ],
+            [
+              2.75,
+              [2.28, 0, 0.97],
+              "catmullrom"
+            ],
+            [
+              3,
+              [1.36, 0, 1.34],
+              "catmullrom"
+            ],
+            [
+              3.25,
+              [0.24, 0, 1.5],
+              "catmullrom"
+            ],
+            [
+              3.5,
+              [-0.93, 0, 1.43],
+              "catmullrom"
+            ],
+            [
+              3.75,
+              [-1.95, 0, 1.14],
+              "catmullrom"
+            ],
+            [
+              4,
+              [-2.67, 0, 0.68],
+              "catmullrom"
+            ]
+          ]
+        },
+        "left_arm_mid": {
+          "rotation": [
+            [
+              0,
+              [0.06, 0, 1.45],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [-1.05, 0, 1.35],
+              "catmullrom"
+            ],
+            [
+              0.5,
+              [-2.01, 0, 1.05],
+              "catmullrom"
+            ],
+            [
+              0.75,
+              [-2.66, 0, 0.58],
+              "catmullrom"
+            ],
+            [
+              1,
+              [-2.9, 0, 0.03],
+              "catmullrom"
+            ],
+            [
+              1.25,
+              [-2.7, 0, -0.53],
+              "catmullrom"
+            ],
+            [
+              1.5,
+              [-2.09, 0, -1],
+              "catmullrom"
+            ],
+            [
+              1.75,
+              [-1.17, 0, -1.33],
+              "catmullrom"
+            ],
+            [
+              2,
+              [-0.06, 0, -1.45],
+              "catmullrom"
+            ],
+            [
+              2.25,
+              [1.05, 0, -1.35],
+              "catmullrom"
+            ],
+            [
+              2.5,
+              [2.01, 0, -1.05],
+              "catmullrom"
+            ],
+            [
+              2.75,
+              [2.66, 0, -0.58],
+              "catmullrom"
+            ],
+            [
+              3,
+              [2.9, 0, -0.03],
+              "catmullrom"
+            ],
+            [
+              3.25,
+              [2.7, 0, 0.53],
+              "catmullrom"
+            ],
+            [
+              3.5,
+              [2.09, 0, 1],
+              "catmullrom"
+            ],
+            [
+              3.75,
+              [1.17, 0, 1.33],
+              "catmullrom"
+            ],
+            [
+              4,
+              [0.06, 0, 1.45],
+              "catmullrom"
+            ]
+          ]
+        },
+        "left_arm_lower": {
+          "rotation": [
+            [
+              0,
+              [2.61, 0, 1.37],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [1.37, 0, 1.76],
+              "catmullrom"
+            ],
+            [
+              0.5,
+              [-0.09, 0, 1.89],
+              "catmullrom"
+            ],
+            [
+              0.75,
+              [-1.53, 0, 1.73],
+              "catmullrom"
+            ],
+            [
+              1,
+              [-2.74, 0, 1.31],
+              "catmullrom"
+            ],
+            [
+              1.25,
+              [-3.53, 0, 0.68],
+              "catmullrom"
+            ],
+            [
+              1.5,
+              [-3.78, 0, -0.04],
+              "catmullrom"
+            ],
+            [
+              1.75,
+              [-3.46, 0, -0.76],
+              "catmullrom"
+            ],
+            [
+              2,
+              [-2.61, 0, -1.37],
+              "catmullrom"
+            ],
+            [
+              2.25,
+              [-1.37, 0, -1.76],
+              "catmullrom"
+            ],
+            [
+              2.5,
+              [0.09, 0, -1.89],
+              "catmullrom"
+            ],
+            [
+              2.75,
+              [1.53, 0, -1.73],
+              "catmullrom"
+            ],
+            [
+              3,
+              [2.74, 0, -1.31],
+              "catmullrom"
+            ],
+            [
+              3.25,
+              [3.53, 0, -0.68],
+              "catmullrom"
+            ],
+            [
+              3.5,
+              [3.78, 0, 0.04],
+              "catmullrom"
+            ],
+            [
+              3.75,
+              [3.46, 0, 0.76],
+              "catmullrom"
+            ],
+            [
+              4,
+              [2.61, 0, 1.37],
+              "catmullrom"
+            ]
+          ]
+        },
+        "left_hand": {
+          "rotation": [
+            [
+              0,
+              [3.63, 0, 0.06],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [3.31, 0, 0.75],
+              "catmullrom"
+            ],
+            [
+              0.5,
+              [2.48, 0, 1.33],
+              "catmullrom"
+            ],
+            [
+              0.75,
+              [1.27, 0, 1.7],
+              "catmullrom"
+            ],
+            [
+              1,
+              [-0.13, 0, 1.82],
+              "catmullrom"
+            ],
+            [
+              1.25,
+              [-1.51, 0, 1.65],
+              "catmullrom"
+            ],
+            [
+              1.5,
+              [-2.66, 0, 1.24],
+              "catmullrom"
+            ],
+            [
+              1.75,
+              [-3.4, 0, 0.64],
+              "catmullrom"
+            ],
+            [
+              2,
+              [-3.63, 0, -0.06],
+              "catmullrom"
+            ],
+            [
+              2.25,
+              [-3.31, 0, -0.75],
+              "catmullrom"
+            ],
+            [
+              2.5,
+              [-2.48, 0, -1.33],
+              "catmullrom"
+            ],
+            [
+              2.75,
+              [-1.27, 0, -1.7],
+              "catmullrom"
+            ],
+            [
+              3,
+              [0.13, 0, -1.82],
+              "catmullrom"
+            ],
+            [
+              3.25,
+              [1.51, 0, -1.65],
+              "catmullrom"
+            ],
+            [
+              3.5,
+              [2.66, 0, -1.24],
+              "catmullrom"
+            ],
+            [
+              3.75,
+              [3.4, 0, -0.64],
+              "catmullrom"
+            ],
+            [
+              4,
+              [3.63, 0, 0.06],
+              "catmullrom"
+            ]
+          ]
+        },
+        "left_fingers": {
+          "rotation": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              2,
+              [-4, 0, 0],
+              "catmullrom"
+            ],
+            [
+              4,
+              [0, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        }
+      }
+    },
+    "reach": {
+      "length": 1,
+      "loop": false,
+      "bones": {
+        "right_arm_upper": {
+          "rotation": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [10, 0, 3],
+              "catmullrom"
+            ],
+            [
+              0.5,
+              [-42, 0, -2],
+              "catmullrom"
+            ],
+            [
+              0.7,
+              [-50, 0, -5],
+              "catmullrom"
+            ],
+            [
+              1,
+              [-44, 0, -4],
+              "catmullrom"
+            ]
+          ]
+        },
+        "right_arm_mid": {
+          "rotation": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [-4, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.5,
+              [-10, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.7,
+              [-4, 0, 0],
+              "catmullrom"
+            ],
+            [
+              1,
+              [-6, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "right_arm_lower": {
+          "rotation": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [-6, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.5,
+              [6, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.7,
+              [16, 0, 0],
+              "catmullrom"
+            ],
+            [
+              1,
+              [14, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "right_hand": {
+          "rotation": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [-4, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.5,
+              [14, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.7,
+              [-4, 0, 0],
+              "catmullrom"
+            ],
+            [
+              1,
+              [-10, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "right_fingers": {
+          "rotation": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [20, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.55,
+              [24, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.75,
+              [-75, 0, 0],
+              "catmullrom"
+            ],
+            [
+              1,
+              [-95, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "right_thumb": {
+          "rotation": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [0, 0, -12],
+              "catmullrom"
+            ],
+            [
+              0.55,
+              [0, 0, -14],
+              "catmullrom"
+            ],
+            [
+              0.75,
+              [-45, 0, 0],
+              "catmullrom"
+            ],
+            [
+              1,
+              [-60, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "left_arm_upper": {
+          "rotation": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [10, 0, -3],
+              "catmullrom"
+            ],
+            [
+              0.5,
+              [-42, 0, 2],
+              "catmullrom"
+            ],
+            [
+              0.7,
+              [-50, 0, 5],
+              "catmullrom"
+            ],
+            [
+              1,
+              [-44, 0, 4],
+              "catmullrom"
+            ]
+          ]
+        },
+        "left_arm_mid": {
+          "rotation": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [-4, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.5,
+              [-10, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.7,
+              [-4, 0, 0],
+              "catmullrom"
+            ],
+            [
+              1,
+              [-6, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "left_arm_lower": {
+          "rotation": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [-6, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.5,
+              [6, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.7,
+              [16, 0, 0],
+              "catmullrom"
+            ],
+            [
+              1,
+              [14, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "left_hand": {
+          "rotation": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [-4, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.5,
+              [14, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.7,
+              [-4, 0, 0],
+              "catmullrom"
+            ],
+            [
+              1,
+              [-10, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "left_fingers": {
+          "rotation": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [20, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.55,
+              [24, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.75,
+              [-75, 0, 0],
+              "catmullrom"
+            ],
+            [
+              1,
+              [-95, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "left_thumb": {
+          "rotation": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [0, 0, 12],
+              "catmullrom"
+            ],
+            [
+              0.55,
+              [0, 0, 14],
+              "catmullrom"
+            ],
+            [
+              0.75,
+              [-45, 0, 0],
+              "catmullrom"
+            ],
+            [
+              1,
+              [-60, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "body": {
+          "position": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [0, 1, 0],
+              "catmullrom"
+            ],
+            [
+              0.5,
+              [0, -2, -1],
+              "catmullrom"
+            ],
+            [
+              1,
+              [0, -2, -1],
+              "catmullrom"
+            ]
+          ]
+        }
+      }
+    },
+    "retract": {
+      "length": 1.2,
+      "loop": false,
+      "bones": {
+        "right_arm_upper": {
+          "rotation": [
+            [
+              0,
+              [-44, 0, -4],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [6, 0, -5],
+              "catmullrom"
+            ],
+            [
+              0.6,
+              [0, 0, -6],
+              "catmullrom"
+            ],
+            [
+              1.2,
+              [0, 0, -6],
+              "catmullrom"
+            ]
+          ]
+        },
+        "right_arm_mid": {
+          "rotation": [
+            [
+              0,
+              [-6, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [6, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.6,
+              [-3, 0, 0],
+              "catmullrom"
+            ],
+            [
+              1.2,
+              [0, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "right_arm_lower": {
+          "rotation": [
+            [
+              0,
+              [14, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [-8, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.6,
+              [4, 0, 0],
+              "catmullrom"
+            ],
+            [
+              1.2,
+              [0, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "right_hand": {
+          "rotation": [
+            [
+              0,
+              [-10, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [-12, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.6,
+              [6, 0, 0],
+              "catmullrom"
+            ],
+            [
+              1.2,
+              [0, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "right_fingers": {
+          "rotation": [
+            [
+              0,
+              [-95, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.6,
+              [-80, 0, 0],
+              "catmullrom"
+            ],
+            [
+              1.2,
+              [-60, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "right_thumb": {
+          "rotation": [
+            [
+              0,
+              [-60, 0, 0],
+              "catmullrom"
+            ],
+            [
+              1.2,
+              [-40, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "left_arm_upper": {
+          "rotation": [
+            [
+              0,
+              [-44, 0, 4],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [6, 0, 5],
+              "catmullrom"
+            ],
+            [
+              0.6,
+              [0, 0, 6],
+              "catmullrom"
+            ],
+            [
+              1.2,
+              [0, 0, 6],
+              "catmullrom"
+            ]
+          ]
+        },
+        "left_arm_mid": {
+          "rotation": [
+            [
+              0,
+              [-6, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [6, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.6,
+              [-3, 0, 0],
+              "catmullrom"
+            ],
+            [
+              1.2,
+              [0, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "left_arm_lower": {
+          "rotation": [
+            [
+              0,
+              [14, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [-8, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.6,
+              [4, 0, 0],
+              "catmullrom"
+            ],
+            [
+              1.2,
+              [0, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "left_hand": {
+          "rotation": [
+            [
+              0,
+              [-10, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [-12, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.6,
+              [6, 0, 0],
+              "catmullrom"
+            ],
+            [
+              1.2,
+              [0, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "left_fingers": {
+          "rotation": [
+            [
+              0,
+              [-95, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.6,
+              [-80, 0, 0],
+              "catmullrom"
+            ],
+            [
+              1.2,
+              [-60, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "left_thumb": {
+          "rotation": [
+            [
+              0,
+              [-60, 0, 0],
+              "catmullrom"
+            ],
+            [
+              1.2,
+              [-40, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "body": {
+          "position": [
+            [
+              0,
+              [0, -2, -1],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              1.2,
+              [0, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "root": {
+          "position": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.25,
+              [0, -1, 0],
+              "catmullrom"
+            ],
+            [
+              0.5,
+              [0, 10, 0],
+              "catmullrom"
+            ],
+            [
+              0.9,
+              [0, 44, 0],
+              "catmullrom"
+            ],
+            [
+              1.2,
+              [0, 54, 0],
+              "catmullrom"
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

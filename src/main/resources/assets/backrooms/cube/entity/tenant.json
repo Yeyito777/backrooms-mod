@@ -1,0 +1,479 @@
+{
+  "texture": "backrooms:entity/tenant/tenant",
+  "glow": "backrooms:entity/tenant/tenant_eyes",
+  "texture_size": [64, 32],
+  "hitbox": [0.6, 2.75],
+  "shadow": 0.4,
+  "parts": {
+    "body": {
+      "pivot": [0, 5, 0],
+      "rotation": [9, 0, 0],
+      "cubes": [
+        {
+          "uv": [18, 0],
+          "from": [-3.5, -16, -1],
+          "size": [7, 16, 2]
+        }
+      ],
+      "children": {
+        "head": {
+          "pivot": [0, -16, 0],
+          "rotation": [-6, 0, 0],
+          "cubes": [
+            {
+              "uv": [16, 22],
+              "from": [-1, -2, -1],
+              "size": [2, 2, 2]
+            },
+            {
+              "uv": [36, 0],
+              "from": [-2.5, -9, -2.5],
+              "size": [5, 7, 4]
+            }
+          ]
+        },
+        "right_arm": {
+          "pivot": [-4.5, -15, 0],
+          "rotation": [-9, 0, 1.5],
+          "cubes": [
+            {
+              "uv": [0, 0],
+              "from": [-1, -1, -1],
+              "size": [2, 20, 2]
+            }
+          ],
+          "children": {
+            "right_finger_outer": {
+              "pivot": [-0.5, 19, -0.5],
+              "rotation": [0, 0, -9],
+              "cubes": [
+                {
+                  "uv": [54, 0],
+                  "from": [-0.5, 0, -0.5],
+                  "size": [1, 8, 1]
+                }
+              ]
+            },
+            "right_finger_inner": {
+              "pivot": [0.5, 19, -0.5],
+              "rotation": [-5, 0, 8],
+              "cubes": [
+                {
+                  "uv": [0, 22],
+                  "from": [-0.5, 0, -0.5],
+                  "size": [1, 7, 1]
+                }
+              ]
+            },
+            "right_finger_back": {
+              "pivot": [0, 19, 0.5],
+              "rotation": [14, 0, 0],
+              "cubes": [
+                {
+                  "uv": [8, 22],
+                  "from": [-0.5, 0, -0.5],
+                  "size": [1, 5, 1]
+                }
+              ]
+            }
+          }
+        },
+        "left_arm": {
+          "pivot": [4.5, -15, 0],
+          "rotation": [-9, 0, -1.5],
+          "cubes": [
+            {
+              "uv": [0, 0],
+              "from": [-1, -1, -1],
+              "size": [2, 20, 2],
+              "mirror": true
+            }
+          ],
+          "children": {
+            "left_finger_outer": {
+              "pivot": [0.5, 19, -0.5],
+              "rotation": [0, 0, 9],
+              "cubes": [
+                {
+                  "uv": [58, 0],
+                  "from": [-0.5, 0, -0.5],
+                  "size": [1, 8, 1]
+                }
+              ]
+            },
+            "left_finger_inner": {
+              "pivot": [-0.5, 19, -0.5],
+              "rotation": [-5, 0, -8],
+              "cubes": [
+                {
+                  "uv": [4, 22],
+                  "from": [-0.5, 0, -0.5],
+                  "size": [1, 7, 1]
+                }
+              ]
+            },
+            "left_finger_back": {
+              "pivot": [0, 19, 0.5],
+              "rotation": [14, 0, 0],
+              "cubes": [
+                {
+                  "uv": [12, 22],
+                  "from": [-0.5, 0, -0.5],
+                  "size": [1, 5, 1]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "right_leg": {
+      "pivot": [-2, 5, 0],
+      "cubes": [
+        {
+          "uv": [8, 0],
+          "from": [-1.5, 0, -1],
+          "size": [3, 19, 2]
+        }
+      ]
+    },
+    "left_leg": {
+      "pivot": [2, 5, 0],
+      "cubes": [
+        {
+          "uv": [8, 0],
+          "from": [-1.5, 0, -1],
+          "size": [3, 19, 2],
+          "mirror": true
+        }
+      ]
+    }
+  },
+  "animations": {
+    "idle": {
+      "length": 8,
+      "loop": true,
+      "bones": {
+        "head": {
+          "rotation": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              2,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              3.6,
+              [2, 0, 9],
+              "catmullrom"
+            ],
+            [
+              5.8,
+              [2, 0, 9],
+              "catmullrom"
+            ],
+            [
+              7.2,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              8,
+              [0, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "root": {
+          "rotation": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              2,
+              [0, 0, 0.8],
+              "catmullrom"
+            ],
+            [
+              4,
+              [0.4, 0, 0],
+              "catmullrom"
+            ],
+            [
+              6,
+              [0, 0, -0.8],
+              "catmullrom"
+            ],
+            [
+              8,
+              [0, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "right_arm": {
+          "rotation": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              2,
+              [0, 0, -0.8],
+              "catmullrom"
+            ],
+            [
+              4,
+              [-0.4, 0, 0],
+              "catmullrom"
+            ],
+            [
+              6,
+              [0, 0, 0.8],
+              "catmullrom"
+            ],
+            [
+              8,
+              [0, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "left_arm": {
+          "rotation": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              2,
+              [0, 0, -0.8],
+              "catmullrom"
+            ],
+            [
+              4,
+              [-0.4, 0, 0],
+              "catmullrom"
+            ],
+            [
+              6,
+              [0, 0, 0.8],
+              "catmullrom"
+            ],
+            [
+              8,
+              [0, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        }
+      }
+    },
+    "walk": {
+      "length": 1.6,
+      "loop": true,
+      "bones": {
+        "right_leg": {
+          "rotation": [
+            [
+              0,
+              [24, 0, 0]
+            ],
+            [
+              0.8,
+              [-24, 0, 0]
+            ],
+            [
+              1.6,
+              [24, 0, 0]
+            ]
+          ]
+        },
+        "left_leg": {
+          "rotation": [
+            [
+              0,
+              [-24, 0, 0]
+            ],
+            [
+              0.8,
+              [24, 0, 0]
+            ],
+            [
+              1.6,
+              [-24, 0, 0]
+            ]
+          ]
+        },
+        "right_arm": {
+          "rotation": [
+            [
+              0,
+              [-4, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.8,
+              [4, 0, 0],
+              "catmullrom"
+            ],
+            [
+              1.6,
+              [-4, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "left_arm": {
+          "rotation": [
+            [
+              0,
+              [4, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.8,
+              [-4, 0, 0],
+              "catmullrom"
+            ],
+            [
+              1.6,
+              [4, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "root": {
+          "position": [
+            [
+              0,
+              [0, -1.7, 0],
+              "catmullrom"
+            ],
+            [
+              0.4,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.8,
+              [0, -1.7, 0],
+              "catmullrom"
+            ],
+            [
+              1.2,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              1.6,
+              [0, -1.7, 0],
+              "catmullrom"
+            ]
+          ],
+          "rotation": [
+            [
+              0,
+              [0, 3, 0],
+              "catmullrom"
+            ],
+            [
+              0.8,
+              [0, -3, 0],
+              "catmullrom"
+            ],
+            [
+              1.6,
+              [0, 3, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "body": {
+          "rotation": [
+            [
+              0,
+              [0, -2, 0],
+              "catmullrom"
+            ],
+            [
+              0.8,
+              [0, 2, 0],
+              "catmullrom"
+            ],
+            [
+              1.6,
+              [0, -2, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "head": {
+          "rotation": [
+            [
+              0,
+              [0, -1, 0],
+              "catmullrom"
+            ],
+            [
+              0.8,
+              [0, 1, 0],
+              "catmullrom"
+            ],
+            [
+              1.6,
+              [0, -1, 0],
+              "catmullrom"
+            ]
+          ]
+        }
+      }
+    },
+    "turn_head": {
+      "length": 3,
+      "loop": false,
+      "bones": {
+        "head": {
+          "rotation": [
+            [
+              0,
+              [0, 0, 0]
+            ],
+            [
+              0.6,
+              [0, 0, 0]
+            ],
+            [
+              1,
+              [0, 70, 0]
+            ],
+            [
+              1.4,
+              [0, 78, 1]
+            ],
+            [
+              1.9,
+              [0, 160, 3]
+            ],
+            [
+              2.2,
+              [0, 170, 4]
+            ],
+            [
+              3,
+              [0, 200, 9]
+            ]
+          ]
+        }
+      }
+    }
+  }
+}
