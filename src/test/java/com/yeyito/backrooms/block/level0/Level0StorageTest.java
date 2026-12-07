@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -33,7 +34,7 @@ import org.junit.jupiter.api.Test;
  * turned by the blockstate; these tests pin the code to the same convention (cube cannot run code).
  */
 public class Level0StorageTest {
-	static Block desk, chair, cabinet;
+	static Block desk, chair, cabinet, fridge, mini;
 
 	static Block make(String name, Function<BlockBehaviour.Properties, Block> f) {
 		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("backrooms_test", name));
@@ -54,6 +55,8 @@ public class Level0StorageTest {
 		desk = make("office_desk", OfficeDeskBlock::new);
 		chair = make("office_chair", OfficeChairBlock::new);
 		cabinet = make("filing_cabinet", StorageBlock.FilingCabinet::new);
+		fridge = make("office_fridge", FridgeBlock.Office::new);
+		mini = make("mini_fridge", FridgeBlock.Mini::new);
 	}
 
 	/** A world of block states; everything else is air. */
@@ -180,5 +183,71 @@ public class Level0StorageTest {
 			assertTrue(solidAt(v, bx, 0.85, bz), "back rest, facing " + d);
 			assertFalse(solidAt(v, fx, 0.85, fz), "open in front, facing " + d);
 		}
+	}
+
+	static BlockState fridgeHalf(DoubleBlockHalf half, Direction facing, boolean open) {
+		return fridge.defaultBlockState().setValue(FridgeBlock.Office.HALF, half).setValue(FridgeBlock.FACING, facing)
+				.setValue(FridgeBlock.OPEN, open);
+	}
+
+	@Test
+	void fridgeShapesStandOnTheFloorWithTheDoorFlushToTheFront() {
+		for (Direction d : Direction.Plane.HORIZONTAL) {
+			VoxelShape lower = shape(fridgeHalf(DoubleBlockHalf.LOWER, d, false));
+			VoxelShape upper = shape(fridgeHalf(DoubleBlockHalf.UPPER, d, false));
+			double fx = 0.5 + d.getStepX() * 0.48, fz = 0.5 + d.getStepZ() * 0.48;
+			double bx = 0.5 - d.getStepX() * 0.48, bz = 0.5 - d.getStepZ() * 0.48;
+			assertTrue(solidAt(lower, fx, 0.5, fz), "door front, facing " + d);
+			assertTrue(solidAt(lower, bx, 0.5, bz), "back, facing " + d);
+			assertEquals(1.0, lower.max(Direction.Axis.Y), 1e-9);
+			// the whole fridge is 30 px tall: the upper half stops 2 px under the next block
+			assertEquals(14 / 16.0, upper.max(Direction.Axis.Y), 1e-9);
+			// 14 px wide: a pixel of air on each side across the facing
+			double sx = 0.5 + d.getClockWise().getStepX() * 0.48, sz = 0.5 + d.getClockWise().getStepZ() * 0.48;
+			assertFalse(solidAt(lower, sx, 0.5, sz), "side gap, facing " + d);
+			VoxelShape m = shape(mini.defaultBlockState().setValue(FridgeBlock.FACING, d));
+			assertEquals(13 / 16.0, m.max(Direction.Axis.Y), 1e-9);
+			assertFalse(solidAt(m, fx, 0.5, fz), "mini front gap, facing " + d);
+			assertTrue(solidAt(m, 0.5 + d.getStepX() * 0.4, 0.5, 0.5 + d.getStepZ() * 0.4), "mini door, facing " + d);
+		}
+	}
+
+	@Test
+	void fridgeUpperHalfFollowsTheLower() {
+		BlockState upper = fridgeHalf(DoubleBlockHalf.UPPER, Direction.NORTH, false);
+		BlockState lowerOpen = fridgeHalf(DoubleBlockHalf.LOWER, Direction.EAST, true);
+		BlockState s = upper.updateShape(null, null, BlockPos.ZERO, Direction.DOWN, BlockPos.ZERO.below(), lowerOpen, null);
+		assertTrue(s.getValue(FridgeBlock.OPEN));
+		assertEquals(Direction.EAST, s.getValue(FridgeBlock.FACING));
+		assertEquals(DoubleBlockHalf.UPPER, s.getValue(FridgeBlock.Office.HALF));
+		BlockState closed = s.updateShape(null, null, BlockPos.ZERO, Direction.DOWN, BlockPos.ZERO.below(),
+				lowerOpen.setValue(FridgeBlock.OPEN, false), null);
+		assertFalse(closed.getValue(FridgeBlock.OPEN));
+		// the lower one keeps its own state when the upper changes
+		BlockState lower = fridgeHalf(DoubleBlockHalf.LOWER, Direction.EAST, true);
+		assertEquals(lower, lower.updateShape(null, null, BlockPos.ZERO, Direction.UP, BlockPos.ZERO.above(),
+				fridgeHalf(DoubleBlockHalf.UPPER, Direction.EAST, false), null));
+	}
+
+	@Test
+	void fridgeHalvesGoTogether() {
+		BlockState upper = fridgeHalf(DoubleBlockHalf.UPPER, Direction.SOUTH, false);
+		BlockState lower = fridgeHalf(DoubleBlockHalf.LOWER, Direction.SOUTH, false);
+		BlockState air = Blocks.AIR.defaultBlockState();
+		assertTrue(upper.updateShape(null, null, BlockPos.ZERO, Direction.DOWN, BlockPos.ZERO.below(), air, null).isAir());
+		assertTrue(lower.updateShape(null, null, BlockPos.ZERO, Direction.UP, BlockPos.ZERO.above(), air, null).isAir());
+		// two lowers stacked are not one fridge
+		assertTrue(lower.updateShape(null, null, BlockPos.ZERO, Direction.UP, BlockPos.ZERO.above(), lower, null).isAir());
+		// a neighbour beside it changes nothing
+		assertEquals(lower, lower.updateShape(null, null, BlockPos.ZERO, Direction.EAST, BlockPos.ZERO.east(), air, null));
+		assertEquals(upper, upper.updateShape(null, null, BlockPos.ZERO, Direction.UP, BlockPos.ZERO.above(), air, null));
+	}
+
+	@Test
+	void fridgeLightIsOnInTheLowerHalfOnlyWhileOpen() {
+		assertEquals(7, FridgeBlock.Office.light(fridgeHalf(DoubleBlockHalf.LOWER, Direction.NORTH, true)));
+		assertEquals(0, FridgeBlock.Office.light(fridgeHalf(DoubleBlockHalf.LOWER, Direction.NORTH, false)));
+		assertEquals(0, FridgeBlock.Office.light(fridgeHalf(DoubleBlockHalf.UPPER, Direction.NORTH, true)));
+		assertEquals(BlockPos.ZERO, FridgeBlock.Office.lowerPos(fridgeHalf(DoubleBlockHalf.UPPER, Direction.NORTH, true), BlockPos.ZERO.above()));
 	}
 }

@@ -5,6 +5,8 @@
     "backrooms:electrical_outlet",
     "backrooms:air_vent",
     "backrooms:exit_sign",
-    "backrooms:chain_link_fence"
+    "backrooms:chain_link_fence",
+    "backrooms:office_fridge",
+    "backrooms:mini_fridge"
   ]
 }
