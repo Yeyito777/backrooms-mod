@@ -7,6 +7,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.DeathScreen;
+import net.minecraft.client.gui.screens.LevelLoadingScreen;
+import com.yeyito.backrooms.client.level.WakingScreen;
 import com.yeyito.backrooms.client.menu.BackroomsDeathScreen;
 import com.yeyito.backrooms.client.menu.BackroomsPauseScreen;
 import com.yeyito.backrooms.client.menu.BackroomsTitleScreen;
@@ -18,7 +20,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
-/** Swaps vanilla screens for the Backrooms ones: title screen, pause menu, death screen, and the survival inventory (creative keeps its own). */
+/** Swaps vanilla screens for the Backrooms ones: title screen, pause menu, death screen, level loading on a dimension change, and the survival inventory (creative keeps its own). */
 @Mixin(Gui.class)
 public abstract class GuiMixin {
 	@ModifyVariable(method = "setScreen", at = @At("HEAD"), argsOnly = true)
@@ -30,6 +32,10 @@ public abstract class GuiMixin {
 		}
 		if (screen != null && screen.getClass() == PauseScreen.class && ((PauseScreen) screen).showsPauseMenu()) {
 			return new BackroomsPauseScreen();
+		}
+		if (screen != null && screen.getClass() == LevelLoadingScreen.class && WakingScreen.consumePending()) {
+			LevelLoadingScreenAccessor loading = (LevelLoadingScreenAccessor) screen;
+			return new WakingScreen(loading.backrooms$tracker(), loading.backrooms$reason());
 		}
 		if (screen != null && screen.getClass() == DeathScreen.class) {
 			DeathScreenAccessor death = (DeathScreenAccessor) screen;

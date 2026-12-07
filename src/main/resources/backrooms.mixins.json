@@ -5,6 +5,7 @@
 	"mixins": [
 		"InventoryMenuMixin",
 		"InventoryMixin",
+		"PlayerListMixin",
 		"PlayerMixin",
 		"SlotAccessor"
 	],

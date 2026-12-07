@@ -11,7 +11,10 @@
     "GuiGraphicsExtractorMixin",
     "GuiHudMixin",
     "GuiMixin",
-    "HudMixin"
+    "HudMixin",
+    "LevelEntryMixin",
+    "LevelLoadingScreenAccessor",
+    "WakingBlurMixin"
   ],
   "injectors": {
     "defaultRequire": 1

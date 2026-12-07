@@ -27,6 +27,7 @@ public final class BackroomsQa implements FabricClientGameTest {
 			DollQa.run(ctx, world);
 			HudQa.run(ctx, world);
 			PauseQa.run(ctx);
+			LevelQa.run(ctx, world);
 			DeathQa.run(ctx, world);
 		}
 	}
