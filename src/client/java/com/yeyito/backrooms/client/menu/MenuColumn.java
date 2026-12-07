@@ -17,6 +17,8 @@ public final class MenuColumn {
 	int startAt = -1;
 	/** Typing while not editing starts this text row (a search box). */
 	@Nullable MenuItem typeTo;
+	/** Where text rows' edit boxes start, from the column's left. */
+	int fieldX = 104;
 
 	public MenuColumn add(MenuItem item) {
 		items.add(item);
@@ -26,6 +28,15 @@ public final class MenuColumn {
 	public MenuColumn width(int width) {
 		this.width = width;
 		return this;
+	}
+
+	public MenuColumn fieldX(int fieldX) {
+		this.fieldX = fieldX;
+		return this;
+	}
+
+	public int width() {
+		return width;
 	}
 
 	/** The backdrop dims while this column (or one opened from it) is showing (Options). */

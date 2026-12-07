@@ -84,6 +84,17 @@ public final class MenuItem {
 		return i;
 	}
 
+	/** A dim, unselectable line naming the rows under it (Selected / Available packs). */
+	public static MenuItem label(Component label) {
+		return new MenuItem(() -> label).enabled(false);
+	}
+
+	/** Also drills into a column (a value row naming the current choice, a search row opening its results). */
+	public MenuItem opens(Supplier<MenuColumn> child) {
+		this.child = child;
+		return this;
+	}
+
 	/** Enabled while the condition holds (checked every frame). */
 	public MenuItem enabledIf(BooleanSupplier condition) {
 		this.enabledIf = condition;

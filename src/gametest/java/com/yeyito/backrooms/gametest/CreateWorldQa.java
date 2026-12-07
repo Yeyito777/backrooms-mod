@@ -107,8 +107,8 @@ final class CreateWorldQa {
 		Qa.shot(ctx, "create-4-more");
 		click(ctx, m, 1, 0);
 		ClickQa.check(ctx.computeOnClient(mc -> mc.gui.screen() instanceof WorldCreationGameRulesScreen), "create world: More > Game Rules opens the game rules");
-		ctx.clickScreenButton("gui.cancel");
-		ctx.waitTicks(3);
+		Function<Minecraft, ColumnMenu> rules = mc -> ((com.yeyito.backrooms.client.menu.StyledMenuScreen) mc.gui.screen()).backrooms$host().menu;
+		click(ctx, rules, 0, ctx.computeOnClient(mc -> rules.apply(mc).size(0) - 1));
 		ClickQa.check(ctx.computeOnClient(mc -> mc.gui.screen() instanceof CreateWorldScreen && menu(mc).depth() == 2),
 				"create world: coming back from Game Rules keeps the More column open");
 		// Create World (clicking it in the parent column also closes More)

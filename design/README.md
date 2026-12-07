@@ -88,6 +88,17 @@ screenshots as backgrounds.
   widen for long labels; deep drill-downs slide the first columns off to the left so the deepest always fits.
   Vanilla's options screens opened from anywhere else become `OptionsHostScreen` with the same column (GuiMixin).
   Only Resource Packs opens a screen of its own (world-setup lane).
+- **Create World's sub-screens, packs and game rules (Dec 7, world-setup lane)**: the same text column over the dimmed
+  room (in a world, the pause menu's dim), the screen's title above it at the menu's spot, the hovered row's
+  description in gray along the bottom. All stay vanilla's screens restyled in place (`GameRulesScreenMixin`,
+  `ExperimentsScreenMixin`, `PackSelectionScreenMixin`, `CreateFlatWorldScreenMixin`, `PresetFlatWorldScreenMixin`,
+  `CreateBuffetWorldScreenMixin`, sharing `client/menu/MenuHost`), so applying / cancelling work as in vanilla.
+  Game Rules (Create World and in a world): Search, the categories drilling right into their rules (on/off values;
+  numbers typed in place), Done / Cancel; typing anywhere searches and the matches open as a column. Packs (resource
+  and data): Selected (top wins) then Available; clicking a pack moves it across, the hovered selected pack shows
+  up / down arrows (or Shift+Up/Down). Experiments: On/Off rows. Superflat: layers as block / height rows, a layer
+  drills to Remove Layer, then Presets (the preset code as a text row, presets applied with one click). Single Biome:
+  Biome drilling to Search and every biome.
 - **Entering a new level: L3 Waking — APPROVED (Dec 7 2026)** — `level-entry/L3-waking.mp4` + `.png` (key frames).
   You slip through (the view smears toward the floor for two frames), cut to plain black while it loads (no bar, no
   words), then your eyes open on the new level: soft lids part from the middle and the blur clears; the HUD returns

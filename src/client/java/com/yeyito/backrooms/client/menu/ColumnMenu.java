@@ -349,7 +349,7 @@ public final class ColumnMenu {
 			return;
 		}
 		EditBox box = item.field;
-		int fx = x + 104, fw = width(col) - 104;
+		int fx = x + col.fieldX, fw = width(col) - col.fieldX;
 		String text = box.getValue();
 		boolean editingThis = editing == item;
 		if (text.isEmpty() && !editingThis && item.hint != null) {
@@ -435,7 +435,9 @@ public final class ColumnMenu {
 		int c = h[0];
 		MenuItem item = stack.get(c).items.get(h[1]);
 		if (!item.enabled()) return true;
-		if (item.field != null && c == stack.size() - 1) {
+		if (item.field != null) {
+			// a text row in a parent column closes the columns right of it and takes the typing
+			while (stack.size() > c + 1) pop();
 			hover = h[1];
 			if (editing != item) UiSounds.play(UiSounds.SELECT);
 			edit(item);
@@ -584,7 +586,7 @@ public final class ColumnMenu {
 	}
 
 	/** Scrolls the deepest column so the hovered row is in view. */
-	private void reveal() {
+	public void reveal() {
 		int c = stack.size() - 1;
 		MenuColumn col = stack.get(c);
 		for (Row row : rows(c)) {
@@ -625,7 +627,7 @@ public final class ColumnMenu {
 			MenuColumn child = item.child.get();
 			picked.add(hover);
 			stack.add(child);
-			hover = child.startAt >= 0 ? child.startAt : firstEnabled(child);
+			hover = child.startAt >= 0 && child.startAt < child.items.size() ? child.startAt : firstEnabled(child);
 			reveal();
 		} else if (item.action != null) {
 			item.action.run();
@@ -671,9 +673,15 @@ public final class ColumnMenu {
 
 	/** Replaces the deepest column's items (async lists: worlds, servers) keeping the hover in range. */
 	public void refresh(MenuColumn col) {
-		if (hover >= col.items.size()) hover = firstEnabled(col);
 		int c = stack.indexOf(col);
 		if (c >= 0) col.scroll = Math.max(0, Math.min(Math.max(0, contentHeight(c) - (bottom - top(c))), col.scroll));
+		if (c == stack.size() - 1 && (hover >= col.items.size() || !col.items.get(hover).enabled())) hover = firstEnabled(col);
+	}
+
+	/** The hovered item of the deepest column, if any. */
+	public @Nullable MenuItem hovered() {
+		MenuColumn col = stack.getLast();
+		return hover >= 0 && hover < col.items.size() ? col.items.get(hover) : null;
 	}
 
 	/** Item i of the root column (to re-open a drill-down after its list changed). */
