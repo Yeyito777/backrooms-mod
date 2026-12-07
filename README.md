@@ -36,5 +36,5 @@ MIT licensed (see `LICENSE`).
 ```
 ./gradlew build      # jar in build/libs/
 ./gradlew runClient  # dev client in run/client
-scripts/qa :N        # screenshot walkthrough on a nested X display (BACKROOMS_QA=level0 for Level 0 only)
+scripts/qa :N        # screenshot walkthrough on a nested X display (BACKROOMS_QA=level0 for Level 0 only, =vitals for thirst/sanity/food)
 ```
