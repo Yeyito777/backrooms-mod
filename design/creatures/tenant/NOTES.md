@@ -32,15 +32,44 @@ paler specks, and in the dark they are two points. `paint.py` paints both textur
 | turn_head | 3.0 s | no (hold the last frame) | The body stays still. The head turns over its right shoulder in stiff steps (70°, pause, 160°, 170°) and ends at 200°: 20° past facing straight back, with a 9° roll. Head yaw is positive (to its right; checked in a render). |
 | turn_head_left | 3.0 s | no (hold the last frame) | The exact mirror of `turn_head`, over its left shoulder: same keyframes and timing, with head yaw and roll negated. Only the head moves, so there is no body counter-twist to mirror. `model.py`'s `mirror()` builds it, so the two cannot drift apart. |
 
-**In the game (for whoever implements it).** It moves only on ticks when no player is looking at it (view-cone
-plus line-of-sight test). Otherwise it freezes in place, idle at most. It walks to a wall near the player's path
-and stands flush against it, facing the wall. When the player is behind it, close and looking at it, play
-one turn once and hold the final pose until it is unseen. Pick the turn from the side the player is on relative to
-the Tenant's facing: the player on its right plays `turn_head`, on its left `turn_head_left`. For example, the
-sign of the cross product of its facing with the direction to the player, or the player's yaw offset in
-(0°, 180°) versus (-180°, 0°). It never moves while watched, and it should never
-be heard. `idle` and `walk` are wired into the exported `setupAnim`. The turns need AnimationStates.
-Exported head-look should be off while a turn plays, or the turn loses its overshoot.
+**In the game (Dec 7 2026, `entity/Tenant.java`).**
+- *Watched means frozen.* Every tick the server checks every non-spectator player within 64 blocks with the
+  Creaking's test (`isLookingAtMe`: a cone of about 66° from the crosshair, wider than the screen at fov 90, plus
+  a line of sight to its feet, middle or eyes, regardless of light). While anyone is looking it does not move,
+  turn, get pushed or take knockback. Creative players freeze it too but are never hunted.
+- *Looking back.* When a player starts watching from behind it (more than about 100° off its facing) and within 16
+  blocks, it plays `turn_head` if they are on its right and `turn_head_left` if they are on its left, and holds
+  the last frame until it is unseen. The renderer turns the head-look off while a turn plays.
+- *Unwatched.* It hunts the nearest survival player within 40 blocks. Farther than 7 blocks, it hops from wall to
+  wall: it picks a floor cell beside a wall within 8 blocks that is at least 2 blocks closer to the player,
+  preferring cells the player has no line of sight to. It walks there, steps flush (hitbox 0.02 from the
+  wallpaper), turns its face to the wall, and stands 0.4-1.3 s. Within 7 blocks it comes straight on. With no
+  one to hunt it stands flat against the nearest wall. Speed 0.34, about 5.1 blocks/s (measured in QA): faster
+  than a walk (4.3) and slower than a sprint (5.6).
+- *Strike.* When it is adjacent and unwatched it plays `windup` (paper tearing, 0.7 s), then hits with ordinary
+  mob damage: 6 on normal (4 on easy, 9 on hard), out of 20. If anyone looks at it during the wind-up, the strike
+  is cancelled. After a strike it waits 1.5 s before it can wind up again. Health 40.
+- *Fairness.* A player who checks behind them catches it frozen. A player who backs away while watching gains
+  distance for free, and a sprinting player outruns it. A player who ignores it is caught and takes 6 per
+  strike, roughly every 2 s.
+- *Sounds* (`tools/creaturesounds/tenant.py`, from scratch, leveled against vanilla as played): `move` (4 variants,
+  paper dragged along a wall over a dry wallboard creak, every 0.4-0.7 s while it walks, 2 dB over a creaking's step),
+  `windup`, `strike`, `hurt` (3 variants, crumpled paper), `death` (a long tear down the wall, a crumple, the sheet
+  settling). It is silent while still and while watched.
+- *Natural spawning* (`Level0Spawner` rule): one at a time (cap 1 within 64 blocks). Every 60 s per player there is
+  a 35% chance it tries 48 spots 14-26 blocks away. It takes the first one beside a full wall, with 3 blocks of
+  headroom and out of the player's line of sight. It stands flush there, face to the wall.
+- *Changed from the design:* "it should never be heard" became faint papery sounds while it moves unseen. That is
+  the one cue that makes you turn round, and the owner's brief asks for it. The wind-up sound was added so the
+  strike is telegraphed and fair.
+
+**QA** (`TenantQa`, BACKROOMS_QA=tenant): it doesn't move while watched for 3 s, moves once the player looks away,
+and freezes again the moment it is looked at. Closing in, it measured 5.1 blocks/s. Adjacent and unseen, it winds
+up, then strikes 14 ticks later for 6 of 20. A look during the wind-up cancels the strike. It looks back over the
+right or left shoulder by the watcher's side, holds the turn while watched and drops it once unseen. It doesn't look
+back at a watcher standing beside it along the wall, and it stays flat against the wall with no one to hunt. In an
+unlit patch (block light 0) only its eyes show. 12 of 12 natural spawns stood against a wall, face to it, 14-26
+blocks off and out of sight, and the spawn rule placed one. Screenshots: build/qa/*tenant-*.png.
 
 **cube check.** `cube check backrooms`: 468 files (4 entities), **0 errors, 0 warnings, 0 notes**, after adding
 `turn_head_left`. `entity info` gives no warnings for the Tenant.

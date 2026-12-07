@@ -268,5 +268,40 @@
       "backrooms:entity/hummer/death"
     ],
     "subtitle": "subtitles.backrooms.entity.hummer.death"
+  },
+  "entity.tenant.move": {
+    "sounds": [
+      "backrooms:entity/tenant/move1",
+      "backrooms:entity/tenant/move2",
+      "backrooms:entity/tenant/move3",
+      "backrooms:entity/tenant/move4"
+    ],
+    "subtitle": "subtitles.backrooms.entity.tenant.move"
+  },
+  "entity.tenant.windup": {
+    "sounds": [
+      "backrooms:entity/tenant/windup"
+    ],
+    "subtitle": "subtitles.backrooms.entity.tenant.windup"
+  },
+  "entity.tenant.strike": {
+    "sounds": [
+      "backrooms:entity/tenant/strike"
+    ],
+    "subtitle": "subtitles.backrooms.entity.tenant.strike"
+  },
+  "entity.tenant.hurt": {
+    "sounds": [
+      "backrooms:entity/tenant/hurt1",
+      "backrooms:entity/tenant/hurt2",
+      "backrooms:entity/tenant/hurt3"
+    ],
+    "subtitle": "subtitles.backrooms.entity.tenant.hurt"
+  },
+  "entity.tenant.death": {
+    "sounds": [
+      "backrooms:entity/tenant/death"
+    ],
+    "subtitle": "subtitles.backrooms.entity.tenant.death"
   }
 }
