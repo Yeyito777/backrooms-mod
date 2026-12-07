@@ -96,7 +96,10 @@ Open the Health tab and pick a part on the doll. A gold rim marks it. That part'
 Drag an item onto the doll or onto the card to use it. Using an item from the hotbar treats the worst part.
 Hand treatments open as a **minigame on screen**, as in Casualties: Unknown: the screen dims and a window in the
 middle shows the limb large, the tool in your hand, and one line of the game's guide under it (`2-wrap.png`).
-Pain shakes the hand; Esc or right-click stops early, keeping the progress made.
+Pain shakes the hand; Esc or right-click stops early, keeping the progress made. The limb in every minigame is
+cut from the player's own skin: that limb's front face, base layer with the outer layer (sleeve, trouser) on top,
+3 px wide for slim arms (owner Dec 7). Tools are never drawn big: the item you use is just the held stack on the
+cursor, as in any inventory screen.
 
 | Item | Does |
 |---|---|
@@ -108,7 +111,7 @@ Pain shakes the hand; Esc or right-click stops early, keeping the progress made.
 | Painkillers / Sedatives / Adrenaline | Act on the whole body and show as timed moodles. Adrenaline is a last stand: pain ignored and consciousness up, then a crash. |
 | First Aid Kit | Several uses of everything above. |
 | (no item) Set the joint | **Strike** minigame: hit the bone into its outline. Each hit hurts and has a small chance of a fracture. |
-| Any sword: Amputate | Arms and legs only, never on a prosthesis. **Saw** minigame: drag back and forth across the limb to cut through (`6-amputate.png`). The limb is lost. The nearest part bleeds heavily and loses a lot of skin and muscle. Pain spikes to agony. An infection or rot in that limb goes with it. Use it to save yourself from rot that has turned septic. |
+| Any sword: Amputate | Arms and legs only, never on a prosthesis. **Saw** minigame: with the sword held on the cursor, drag back and forth along the dashed line to cut through (`6-amputate.png`). The limb is lost. The nearest part bleeds heavily and loses a lot of skin and muscle. Pain spikes to agony. An infection or rot in that limb goes with it. Use it to save yourself from rot that has turned septic. |
 | (no item) Pull the shard | **Pull** minigame: draw it out slowly; going too fast tears skin. Tweezers (a new item) make it safe. |
 
 Healing happens on its own while you are fed, watered and rested, and faster while you sleep. Infection stops a
