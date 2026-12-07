@@ -1,4 +1,4 @@
-# Backrooms general items (40)
+# Backrooms general items (42)
 
 id | name | suggested default rarity | held preset | notes
 backrooms:almond_water | Almond Water | uncommon | generated | drink: sanity + thirst
@@ -19,6 +19,8 @@ backrooms:sedatives | Sedatives | rare | generated |
 backrooms:adrenaline | Adrenaline | rare | handheld | 
 backrooms:suture_kit | Suture Kit | uncommon | generated | 
 backrooms:first_aid_kit | First Aid Kit | rare | generated | 
+backrooms:tweezers | Tweezers | common | generated | health: pull a shard safely
+backrooms:blood_bag | Blood Bag | rare | generated | health: +0.375 L blood, injected
 backrooms:flashlight | Flashlight | uncommon | generated | tag backrooms:gear/light
 backrooms:battery | Battery | common | generated | 
 backrooms:glowstick | Glowstick | common | generated | 
@@ -43,6 +45,6 @@ backrooms:note | Note | common | generated | readable note
 backrooms:backpack | Backpack | uncommon | generated | tag backrooms:gear/backpack
 
 Sprites: `src/main/resources/assets/backrooms/{items,models/item,textures/item}/`, names in `lang/en_us.json`.
-`items.png`: all 40 at GUI 3x, vanilla items in the bottom row. `src/batch-*/` are the scripts that painted them
+`items.png`: all 40 at GUI 3x, vanilla items in the bottom row. `src/batch-*/` are the scripts (batch-E: tweezers, blood bag, painted straight into the mod) that painted them
 (made with cube in staging folders under ~/Workspace/research/backrooms-items; paths in them point there).
 Not registered in Java yet; the rarity column is the suggested default backrooms:rarity.

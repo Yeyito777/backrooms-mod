@@ -18,7 +18,7 @@ final class ItemsQa {
 			for (int i = 9; i < 36; i++) inv.setItem(i, ItemStack.EMPTY);
 			for (int i = 0; i < 27; i++) inv.setItem(9 + i, new ItemStack(BackroomsItems.ALL.get(i)));
 			for (int i = 27; i < 39; i++) inv.setItem(PlayerStorage.EXTRA_START + i - 27, new ItemStack(BackroomsItems.ALL.get(i)));
-			inv.setItem(3, new ItemStack(BackroomsItems.ALL.get(39)));
+			for (int i = 39; i < BackroomsItems.ALL.size(); i++) inv.setItem(3 + i - 39, new ItemStack(BackroomsItems.ALL.get(i)));
 			inv.setItem(PlayerStorage.LIGHT, ItemStack.EMPTY);
 			inv.setItem(PlayerStorage.BACKPACK, ItemStack.EMPTY);
 		});
@@ -53,7 +53,7 @@ final class ItemsQa {
 		Qa.shot(ctx, "items-2-geared");
 		ctx.setScreen(() -> null);
 
-		// the mod's own creative tab lists all 40 items
+		// the mod's own creative tab lists every general item
 		world.getServer().runCommand("gamemode creative @a");
 		ctx.waitTicks(5);
 		ctx.runOnClient(mc -> {

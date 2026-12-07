@@ -33,6 +33,10 @@ public final class BackroomsQa implements FabricClientGameTest {
 				ClickQa.finish();
 				return;
 			}
+			if ("items".equals(System.getenv("BACKROOMS_QA"))) {
+				ItemsQa.run(ctx, world);
+				return;
+			}
 			if ("moodles".equals(System.getenv("BACKROOMS_QA"))) {
 				MoodleQa.run(ctx, world);
 				return;

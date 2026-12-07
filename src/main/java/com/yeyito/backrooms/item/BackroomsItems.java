@@ -38,6 +38,8 @@ public final class BackroomsItems {
 	public static final Item SEDATIVES = item("sedatives", LootRarity.RARE, 16);
 	public static final Item ADRENALINE = item("adrenaline", LootRarity.RARE, 16);
 	public static final Item SUTURE_KIT = item("suture_kit", LootRarity.UNCOMMON, 1);
+	public static final Item TWEEZERS = item("tweezers", LootRarity.COMMON, 1);
+	public static final Item BLOOD_BAG = item("blood_bag", LootRarity.RARE, 4);
 	public static final Item FIRST_AID_KIT = item("first_aid_kit", LootRarity.RARE, 1);
 	public static final Item FLASHLIGHT = item("flashlight", LootRarity.UNCOMMON, 1);
 	public static final Item BATTERY = item("battery", LootRarity.COMMON, 64);

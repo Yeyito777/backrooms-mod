@@ -96,11 +96,15 @@ screenshots as backgrounds.
   `backrooms:<id>` (amplifier = level, no behaviour yet); vanilla effects fold into the matching moodle (poison ->
   Infected, slowness -> Tired, blindness -> In the Dark ...) or show as a generic one with vanilla's icon; hunger,
   thirst, sanity, wet, cold and darkness are read off the player. Textures from `python3 tools/effects.py export`.
+- **Health system (Casualties: Unknown style) — APPROVED (Dec 7 2026)** — `health/HEALTH.md` + `health/*.png`. Six body
+  parts (the MC model) with skin / muscle / bone and injuries shown as big icons on the doll; organs inside the head
+  and torso cards; hearts show blood above the lethal 2.5 L (0.25 L per heart). Picking a part on the doll fills the
+  Health tab's free space with its card (injury tiles, Skin/Muscle, your medical items to drag on). Hand treatments
+  (wrap, stitch, set a joint, pull a shard, amputate with a sword) open as a minigame window in the middle of the
+  dimmed screen, like Casualties: Unknown. New items: Tweezers, Blood Bag.
 
 ## Open
-- Health system (Casualties: Unknown style), PROPOSED Dec 7 2026: `health/HEALTH.md` (body parts, hearts = blood,
-  damage routing, treatments, minigames) with `health/icons.png` and the Health tab limb-card mockups `health/1-5`.
-- Inventory tab free space when no container/workbench is open; Health tab free space.
+- Inventory tab free space when no container/workbench is open.
 - Level and Codex tab details (owner has ideas).
 - HUD in low light.
 - Toasts (Codex unlocks); readable notes; what Spectate looks like.
