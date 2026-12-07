@@ -38,6 +38,18 @@ final class Qa {
 		}
 	}
 
+	/** Moves the cursor onto the centre of menu slot index. */
+	static void hoverMenuSlot(ClientGameTestContext ctx, int index) {
+		double[] pos = ctx.computeOnClient(mc -> {
+			AbstractContainerScreen<?> s = (AbstractContainerScreen<?>) mc.gui.screen();
+			Slot slot = s.getMenu().slots.get(index);
+			double scale = mc.getWindow().getGuiScale();
+			return new double[] {(field(s, "leftPos") + slot.x + 8) * scale, (field(s, "topPos") + slot.y + 8) * scale};
+		});
+		ctx.getInput().setCursorPos(pos[0], pos[1]);
+		ctx.waitTicks(2);
+	}
+
 	/** Moves the cursor onto the centre of the container slot holding inventory index invIndex. */
 	static void hoverInventorySlot(ClientGameTestContext ctx, int invIndex) {
 		double[] pos = ctx.computeOnClient(mc -> {

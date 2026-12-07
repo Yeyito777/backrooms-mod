@@ -16,13 +16,21 @@ import com.yeyito.backrooms.client.menu.CalibrationScreen;
 import com.yeyito.backrooms.client.BackroomsConfig;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.ContainerScreen;
+import net.minecraft.client.gui.screens.inventory.DispenserScreen;
+import net.minecraft.client.gui.screens.inventory.HopperScreen;
+import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
-/** Swaps vanilla screens for the Backrooms ones: title screen, pause menu, death screen, level loading on a dimension change, and the survival inventory (creative keeps its own). */
+/** Swaps vanilla screens for the Backrooms ones: title screen, pause menu, death screen, level loading on a dimension change, storage containers, and the survival inventory (creative keeps its own). */
 @Mixin(Gui.class)
 public abstract class GuiMixin {
+	/** Storage screens whose menus StorageLayout lays out (Containers K1). */
+	private static final java.util.Set<Class<?>> STORAGE = java.util.Set.of(ContainerScreen.class, ShulkerBoxScreen.class, DispenserScreen.class, HopperScreen.class);
+
 	@ModifyVariable(method = "setScreen", at = @At("HEAD"), argsOnly = true)
 	private Screen backrooms$paperDoll(Screen screen) {
 		Minecraft mc = Minecraft.getInstance();
@@ -40,6 +48,9 @@ public abstract class GuiMixin {
 		if (screen != null && screen.getClass() == DeathScreen.class) {
 			DeathScreenAccessor death = (DeathScreenAccessor) screen;
 			return new BackroomsDeathScreen(death.backrooms$cause(), death.backrooms$player());
+		}
+		if (screen instanceof AbstractContainerScreen<?> storage && STORAGE.contains(screen.getClass()) && mc.player != null) {
+			return new PaperDollScreen(storage.getMenu(), mc.player, storage.getTitle());
 		}
 		if (screen != null && screen.getClass() == InventoryScreen.class && mc.player != null && !mc.player.hasInfiniteMaterials()) {
 			return new PaperDollScreen(mc.player);

@@ -3,11 +3,16 @@
 	"package": "com.yeyito.backrooms.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"AbstractContainerMenuInvoker",
 		"InventoryMenuMixin",
 		"InventoryMixin",
 		"PlayerListMixin",
 		"PlayerMixin",
-		"SlotAccessor"
+		"SlotAccessor",
+		"StorageMenusMixin$Chest",
+		"StorageMenusMixin$Dispenser",
+		"StorageMenusMixin$Hopper",
+		"StorageMenusMixin$Shulker"
 	],
 	"injectors": {
 		"defaultRequire": 1

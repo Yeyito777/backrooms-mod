@@ -17,7 +17,8 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import com.yeyito.backrooms.inventory.StorageLayout;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -26,9 +27,10 @@ import static com.yeyito.backrooms.inventory.DollLayout.*;
 
 /**
  * The player's inventory: the doll standing in the world with its gear around it, and one dark panel with four
- * tabs (Inventory, Health, Level, Codex). Design: design/inventory/paper-doll/.
+ * tabs (Inventory, Health, Level, Codex). Design: design/inventory/paper-doll/. Storage containers open on the same
+ * screen with their grid in the Inventory tab's free space (design/containers/K1-free-space.png), no name shown.
  */
-public class PaperDollScreen extends AbstractContainerScreen<InventoryMenu> {
+public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMenu> {
 	public enum Tab {
 		INVENTORY(Items.BUNDLE), HEALTH(Items.CLOCK), LEVEL(Items.COMPASS), CODEX(Items.WRITTEN_BOOK);
 		final ItemStack icon;
@@ -47,9 +49,17 @@ public class PaperDollScreen extends AbstractContainerScreen<InventoryMenu> {
 	private boolean rescaled;
 	private float xMouse, yMouse;
 
+	private final boolean container;
+
 	public PaperDollScreen(Player player) {
-		super(player.inventoryMenu, player.getInventory(), Component.translatable("container.inventory"), W, H);
+		this(player.inventoryMenu, player, Component.translatable("container.inventory"));
+	}
+
+	/** A storage menu already laid out by StorageLayout. */
+	public PaperDollScreen(AbstractContainerMenu menu, Player player, Component title) {
+		super(menu, player.getInventory(), title, W, H);
 		this.player = player;
+		this.container = menu != player.inventoryMenu;
 	}
 
 	public Tab tab() {
@@ -142,7 +152,9 @@ public class PaperDollScreen extends AbstractContainerScreen<InventoryMenu> {
 			if (s.x > HIDDEN && (tab == Tab.INVENTORY || !isGridSlot(s))) Draw.slot(g, p, s.x, s.y);
 		}
 		switch (tab) {
-			case INVENTORY -> {}
+			case INVENTORY -> {
+				if (container) Draw.divider(g, p, INNER_X + 10, INNER_X + INNER_W - 10, StorageLayout.DIVIDER_Y);
+			}
 			case HEALTH -> DollTabs.health(g, font, p, player);
 			case LEVEL -> DollTabs.level(g, font, p, LevelInfo.current());
 			case CODEX -> DollTabs.codex(g, font, p, codexCategory);
@@ -205,8 +217,9 @@ public class PaperDollScreen extends AbstractContainerScreen<InventoryMenu> {
 		g.fill(tx + 1, PANEL_Y, tx + TAB_W - 1, PANEL_Y + 3, p.panelBg() | 0xFF000000);
 	}
 
+	/** Slots in the panel (the Inventory tab's grids); armor and gear around the doll show on every tab. */
 	private static boolean isGridSlot(Slot s) {
-		return s.y >= GRID_Y - 1;
+		return s.x >= PANEL_X;
 	}
 
 	@Override
@@ -222,7 +235,7 @@ public class PaperDollScreen extends AbstractContainerScreen<InventoryMenu> {
 
 	@Override
 	protected boolean isHovering(int left, int top, int w, int h, double xm, double ym) {
-		if (tab != Tab.INVENTORY && top >= GRID_Y - 1 && w == 16) return false;
+		if (tab != Tab.INVENTORY && left >= PANEL_X && w == 16) return false;
 		return super.isHovering(left, top, w, h, xm, ym);
 	}
 
