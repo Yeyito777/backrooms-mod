@@ -100,5 +100,16 @@ def orb():
     d = os.path.join(SPR, 'doll'); os.makedirs(d, exist_ok=True)
     im.save(os.path.join(d, 'orb.png'))
 
+def dark():
+    """Low-light darkness around the doll (pdoll.py dim_world): the world sits at 0.42 x light, where light is one
+    soft overhead source above the head. Covers +-2 radii (90 x 165 GUI px); outside it the alpha is constant."""
+    w, h = 64, 128; im = Image.new('RGBA', (w, h))
+    for y in range(h):
+        for x in range(w):
+            u = ((x + 0.5) / w * 2 - 1) * 2; v = ((y + 0.5) / h * 2 - 1) * 2
+            light = 0.05 + 0.70 * math.exp(-(u * u + v * v) * 1.7)
+            im.putpixel((x, y), (0, 0, 0, round(255 * (1 - 0.42 * light))))
+    im.save(os.path.join(ROOT, 'doll_dark.png'))
+
 if __name__ == '__main__':
-    icons(); glow(); orb(); print('ok')
+    icons(); glow(); orb(); dark(); print('ok')

@@ -10,6 +10,9 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -57,12 +60,31 @@ public class PaperDollScreen extends AbstractContainerScreen<InventoryMenu> {
 		this.tab = tab;
 	}
 
+	/** Low light where the player stands: enter at raw brightness 5 or less, leave at 8 or more. */
+	private boolean lowLight;
+
 	DollPalette palette() {
-		return DollPalette.REGULAR;
+		return lowLight ? DollPalette.LOW : DollPalette.REGULAR;
+	}
+
+	public boolean lowLight() {
+		return lowLight;
+	}
+
+	private void updateLight() {
+		int light = player.level().getMaxLocalRawBrightness(BlockPos.containing(player.getEyePosition()));
+		if (lowLight ? light >= 8 : light <= 5) lowLight = !lowLight;
+	}
+
+	@Override
+	protected void containerTick() {
+		super.containerTick();
+		updateLight();
 	}
 
 	@Override
 	protected void init() {
+		updateLight();
 		fitScale();
 		super.init();
 	}
@@ -101,12 +123,19 @@ public class PaperDollScreen extends AbstractContainerScreen<InventoryMenu> {
 	@Override
 	public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
 		extractBlurredBackground(g);
-		g.fill(0, 0, width, height, 0x94000000);
 		DollPalette p = palette();
+		if (lowLight) {
+			// Title-screen darkness: the doll and the world sit in black under one soft overhead light.
+			Draw.glow(g, leftPos + DOLL_X - 80, topPos + DOLL_FEET - 24, 160, 48, 0x1AFFF0C8);
+			doll(g);
+			g.nextStratum();
+			darkness(g);
+		} else {
+			g.fill(0, 0, width, height, 0x94000000);
+			Draw.glow(g, leftPos + DOLL_X - 110, topPos + DOLL_FEET - 236, 220, 290, 0x3CFFECAA);
+		}
 		g.pose().pushMatrix();
 		g.pose().translate(leftPos, topPos);
-		// warm light on the doll and its shadow on the floor
-		Draw.glow(g, DOLL_X - 110, DOLL_FEET - 236, 220, 290, 0x3CFFECAA);
 		Draw.glow(g, DOLL_X - 58, DOLL_FEET - 11, 116, 22, 0xC0000000);
 		tabs(g, p);
 		for (Slot s : menu.slots) {
@@ -119,7 +148,20 @@ public class PaperDollScreen extends AbstractContainerScreen<InventoryMenu> {
 			case CODEX -> DollTabs.codex(g, font, p, codexCategory);
 		}
 		g.pose().popMatrix();
-		doll(g);
+		if (!lowLight) doll(g);
+	}
+
+	private static final Identifier DARK = Identifier.fromNamespaceAndPath("backrooms", "textures/gui/doll_dark.png");
+
+	/** design/tools/pdoll.py dim_world as an overlay: textured around the light, flat black (alpha 250) elsewhere. */
+	private void darkness(GuiGraphicsExtractor g) {
+		int x0 = leftPos + DOLL_X - 180, y0 = topPos + DOLL_FEET - 175 - 330, x1 = x0 + 360, y1 = y0 + 660;
+		int outside = 0xFA000000;
+		g.fill(0, 0, width, Math.max(0, y0), outside);
+		g.fill(0, y1, width, height, outside);
+		g.fill(0, y0, x0, y1, outside);
+		g.fill(x1, y0, width, y1, outside);
+		g.blit(RenderPipelines.GUI_TEXTURED, DARK, x0, y0, 0, 0, 360, 660, 64, 128, 64, 128, 0xFFFFFFFF);
 	}
 
 	/**

@@ -39,6 +39,21 @@ final class DollQa {
 		}
 		ctx.setScreen(() -> null);
 
+		// Low light: at midnight outdoors the doll switches to the dark palette.
+		world.getServer().runCommand("time set midnight");
+		ctx.waitTicks(5);
+		ctx.setScreen(() -> new PaperDollScreen(Qa.mc().player));
+		ctx.waitTicks(3);
+		if (!ctx.computeOnClient(mc -> ((PaperDollScreen) mc.gui.screen()).lowLight())) throw new AssertionError("midnight did not read as low light");
+		Qa.hoverInventorySlot(ctx, PlayerStorage.gridSlot(1, 6));
+		Qa.shot(ctx, "doll-low-1-inventory");
+		ctx.getInput().setCursorPos(1500, 1000);
+		ctx.runOnClient(mc -> ((PaperDollScreen) mc.gui.screen()).setTab(PaperDollScreen.Tab.HEALTH));
+		Qa.shot(ctx, "doll-low-2-health");
+		ctx.setScreen(() -> null);
+		world.getServer().runCommand("time set noon");
+		ctx.waitTicks(5);
+
 		// GUI scale 4 on 1080p is 480 x 270, smaller than the layout: the screen steps down to 3 while open.
 		ctx.runOnClient(mc -> {
 			mc.options.guiScale().set(4);
