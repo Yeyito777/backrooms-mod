@@ -78,6 +78,7 @@ final class LoadingQa {
 		ctx.waitFor(mc -> title(mc).depth() == 2 && title(mc).size(1) > 2, 200);
 		record(ctx);
 		clickItem(ctx, LoadingQa::title, 1, 0);
+		clickItem(ctx, LoadingQa::title, 2, 0); // the world's column: Play
 		ctx.waitFor(mc -> mc.gui.screen() instanceof WakingScreen, 600);
 		Qa.shot(ctx, "load-1-waking-black");
 		ctx.waitFor(mc -> mc.gui.screen() instanceof WakingScreen w && w.openStartMs() >= 0, 600);
@@ -116,6 +117,7 @@ final class LoadingQa {
 		});
 		record(ctx);
 		clickItem(ctx, LoadingQa::title, 1, silent);
+		clickItem(ctx, LoadingQa::title, 2, 0); // the server's column: Join
 		ctx.waitFor(mc -> mc.gui.screen() instanceof ConnectScreen, 100);
 		Qa.shot(ctx, "load-3-connect-quiet");
 		ctx.waitTicks(40);
@@ -135,6 +137,7 @@ final class LoadingQa {
 			return -1;
 		});
 		clickItem(ctx, LoadingQa::title, 1, refused);
+		clickItem(ctx, LoadingQa::title, 2, 0); // the server's column: Join
 		ctx.waitFor(mc -> mc.gui.screen() instanceof BackroomsDisconnectedScreen, 400);
 		ctx.getInput().setCursorPos(1800, 900);
 		Qa.shot(ctx, "load-5-connect-failed");

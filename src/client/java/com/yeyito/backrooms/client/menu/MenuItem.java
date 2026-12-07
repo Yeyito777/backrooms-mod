@@ -30,6 +30,12 @@ public final class MenuItem {
 	@Nullable Component hint;
 	/** Key bind rows: the bound key on the right; clicking listens for the next key or mouse button. */
 	net.minecraft.client.@Nullable KeyMapping key;
+	/** Text rows: runs when typing stops (Enter, Escape, clicking away, closing the column). */
+	@Nullable Runnable onCommit;
+	/** Text rows: runs after onCommit when typing was ended with Enter. */
+	@Nullable Runnable onEnter;
+	/** Runs instead of the click's usual action on a double-click (a world's Play, a server's Join). */
+	@Nullable Runnable onDoubleClick;
 	int gapBefore;
 	boolean enabled = true;
 	BooleanSupplier enabledIf = () -> true;
@@ -48,6 +54,12 @@ public final class MenuItem {
 	public static MenuItem action(Supplier<Component> label, Runnable action) {
 		MenuItem i = new MenuItem(label);
 		i.action = action;
+		return i;
+	}
+
+	public static MenuItem drill(Supplier<Component> label, Supplier<MenuColumn> child) {
+		MenuItem i = new MenuItem(label);
+		i.child = child;
 		return i;
 	}
 
@@ -103,6 +115,21 @@ public final class MenuItem {
 
 	boolean enabled() {
 		return enabled && enabledIf.getAsBoolean();
+	}
+
+	public MenuItem onCommit(Runnable onCommit) {
+		this.onCommit = onCommit;
+		return this;
+	}
+
+	public MenuItem onEnter(Runnable onEnter) {
+		this.onEnter = onEnter;
+		return this;
+	}
+
+	public MenuItem onDoubleClick(Runnable onDoubleClick) {
+		this.onDoubleClick = onDoubleClick;
+		return this;
 	}
 
 	public MenuItem sub(Supplier<String> sub) {

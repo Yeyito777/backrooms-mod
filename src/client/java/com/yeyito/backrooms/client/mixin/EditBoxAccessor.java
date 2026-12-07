@@ -9,4 +9,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface EditBoxAccessor {
 	@Accessor("highlightPos")
 	int backrooms$highlightPos();
+
+	@Accessor("hint")
+	net.minecraft.network.chat.@org.jspecify.annotations.Nullable Component backrooms$hint();
 }

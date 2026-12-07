@@ -40,6 +40,7 @@ public final class ColumnMenu {
 	private double mouseX, mouseY;
 	/** Space kept above a tall column. */
 	private static final int TOP = 22;
+	private @Nullable MenuItem lastClicked;
 
 	public ColumnMenu(MenuColumn root) {
 		stack.add(root);
@@ -352,8 +353,9 @@ public final class ColumnMenu {
 		int fx = x + col.fieldX, fw = width(col) - col.fieldX;
 		String text = box.getValue();
 		boolean editingThis = editing == item;
-		if (text.isEmpty() && !editingThis && item.hint != null) {
-			g.text(font, font.plainSubstrByWidth(item.hint.getString(), fw), fx, y, f(FOOT), true);
+		net.minecraft.network.chat.Component hint = item.hint != null ? item.hint : ((com.yeyito.backrooms.client.mixin.EditBoxAccessor) box).backrooms$hint();
+		if (text.isEmpty() && !editingThis && hint != null) {
+			g.text(font, font.plainSubstrByWidth(hint.getString(), fw), fx, y, f(FOOT), true);
 		} else {
 			int cursor = Math.min(box.getCursorPosition(), text.length());
 			// keep the caret in view: drop characters from the left while the text before it is too wide
@@ -434,7 +436,18 @@ public final class ColumnMenu {
 		}
 		int c = h[0];
 		MenuItem item = stack.get(c).items.get(h[1]);
+		// vanilla calls any two clicks within 250 ms a double-click; only the same row twice counts here
+		boolean again = doubleClick && item == lastClicked;
+		lastClicked = item;
 		if (!item.enabled()) return true;
+		if (again && item.onDoubleClick != null) {
+			stopEditing();
+			while (stack.size() > c + 1) pop();
+			hover = h[1];
+			UiSounds.play(UiSounds.SELECT);
+			item.onDoubleClick.run();
+			return true;
+		}
 		if (item.field != null) {
 			// a text row in a parent column closes the columns right of it and takes the typing
 			while (stack.size() > c + 1) pop();
@@ -518,7 +531,9 @@ public final class ColumnMenu {
 		MenuColumn col = stack.getLast();
 		if (editing != null) {
 			if (event.isEscape() || event.isConfirmation()) {
+				MenuItem was = editing;
 				stopEditing();
+				if (event.isConfirmation() && was.onEnter != null) was.onEnter.run();
 				return true;
 			}
 			if (!event.isUp() && !event.isDown()) {
@@ -612,8 +627,11 @@ public final class ColumnMenu {
 	}
 
 	public void stopEditing() {
-		if (editing != null) editing.field.setFocused(false);
+		MenuItem was = editing;
+		if (was == null) return;
+		was.field.setFocused(false);
 		editing = null;
+		if (was.onCommit != null) was.onCommit.run();
 	}
 
 	public boolean isEditing() {
@@ -629,6 +647,7 @@ public final class ColumnMenu {
 			stack.add(child);
 			hover = child.startAt >= 0 && child.startAt < child.items.size() ? child.startAt : firstEnabled(child);
 			reveal();
+			if (child.editOnOpen != null) edit(child.editOnOpen);
 		} else if (item.action != null) {
 			item.action.run();
 		}
@@ -676,6 +695,9 @@ public final class ColumnMenu {
 		int c = stack.indexOf(col);
 		if (c >= 0) col.scroll = Math.max(0, Math.min(Math.max(0, contentHeight(c) - (bottom - top(c))), col.scroll));
 		if (c == stack.size() - 1 && (hover >= col.items.size() || !col.items.get(hover).enabled())) hover = firstEnabled(col);
+		for (int k = 0; k < stack.size() - 1; k++) {
+			if (stack.get(k) == col && picked.get(k) >= col.items.size()) picked.set(k, Math.max(0, col.items.size() - 1));
+		}
 	}
 
 	/** The hovered item of the deepest column, if any. */

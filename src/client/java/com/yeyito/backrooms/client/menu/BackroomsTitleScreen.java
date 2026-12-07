@@ -10,10 +10,10 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.CreditsAndAttributionScreen;
-import net.minecraft.client.gui.screens.DirectJoinServerScreen;
-import net.minecraft.client.gui.screens.ManageServerScreen;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ServerData;
@@ -22,6 +22,7 @@ import net.minecraft.client.multiplayer.ServerStatusPinger;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.network.EventLoopGroupHolder;
@@ -60,6 +61,8 @@ public class BackroomsTitleScreen extends TitleScreen {
 	private final MenuColumn worlds = new MenuColumn().width(110);
 	private final MenuColumn servers = new MenuColumn().width(140);
 	private ServerList serverList;
+	/** Root item to drill into when first shown (vanilla's world list / server list was asked for). */
+	private int openAt = -1;
 
 	public BackroomsTitleScreen() {
 		super(false);
@@ -74,6 +77,13 @@ public class BackroomsTitleScreen extends TitleScreen {
 		menu.back();
 	}
 
+	/** The title screen with Singleplayer (0) or Multiplayer (1) already open, in place of vanilla's lists. */
+	public static BackroomsTitleScreen openAt(int rootItem) {
+		BackroomsTitleScreen s = new BackroomsTitleScreen();
+		s.openAt = rootItem;
+		return s;
+	}
+
 	public ColumnMenu menu() {
 		return menu;
 	}
@@ -81,6 +91,10 @@ public class BackroomsTitleScreen extends TitleScreen {
 	@Override
 	protected void init() {
 		menu.layout(Math.round(width * 40 / 640f), Math.round(height * 150 / 360f), height - 22);
+		if (openAt >= 0) {
+			menu.activate(menu.rootItem(openAt));
+			openAt = -1;
+		}
 	}
 
 	@Override
@@ -105,24 +119,27 @@ public class BackroomsTitleScreen extends TitleScreen {
 	// ---------- singleplayer ----------
 	private MenuColumn worldsColumn() {
 		fillWorlds(List.of());
+		loadWorlds();
+		return worlds;
+	}
+
+	private void loadWorlds() {
 		try {
 			LevelStorageSource.LevelCandidates candidates = minecraft.getLevelSource().findLevelCandidates();
 			minecraft.getLevelSource().loadLevelSummaries(candidates)
 					.thenAcceptAsync(this::fillWorlds, minecraft)
 					.exceptionally(t -> null);
 		} catch (Exception e) {
-			// no saves folder yet: just New World / Back
+			fillWorlds(List.of()); // no saves folder yet: just New World / Back
 		}
-		return worlds;
 	}
 
 	private void fillWorlds(List<LevelSummary> levels) {
 		worlds.items.clear();
 		for (LevelSummary s : levels) {
-			worlds.add(MenuItem.action(Component.literal(s.getLevelName()),
-							() -> minecraft.createWorldOpenFlows().openWorld(s.getLevelId(), () -> minecraft.gui.setScreen(this)))
-					.sub(() -> lastPlayed(s.getLastPlayed()))
-					.enabled(!s.isDisabled()));
+			worlds.add(MenuItem.drill(Component.literal(s.getLevelName()), () -> WorldColumns.world(this, menu, s, this::loadWorlds))
+					.onDoubleClick(() -> WorldColumns.play(minecraft, this, s))
+					.sub(() -> lastPlayed(s.getLastPlayed())));
 		}
 		worlds.add(MenuItem.action(Component.translatable("menu.backrooms.new_world"),
 				() -> CreateWorldScreen.openFresh(minecraft, () -> minecraft.gui.setScreen(this))).gap(levels.isEmpty() ? 0 : 10));
@@ -146,18 +163,139 @@ public class BackroomsTitleScreen extends TitleScreen {
 	private MenuColumn serversColumn() {
 		serverList = new ServerList(minecraft);
 		serverList.load();
+		fillServers();
+		return servers;
+	}
+
+	/** Rebuilds the servers column from serverList (after an add, edit or remove). */
+	private void fillServers() {
 		servers.items.clear();
 		for (int i = 0; i < serverList.size(); i++) {
 			ServerData d = serverList.get(i);
 			ping(d);
-			servers.add(MenuItem.action(Component.literal(d.name), () -> join(d))
+			servers.add(MenuItem.drill(() -> Component.literal(d.name), () -> serverColumn(d))
+					.onDoubleClick(() -> join(d))
 					.sub(() -> motd(d))
 					.right((g, font, x, y, hov) -> serverStatus(g, font, d, x, y, hov)));
 		}
-		servers.add(MenuItem.action(Component.translatable("menu.backrooms.add_server"), this::addServer).gap(serverList.size() == 0 ? 0 : 10));
-		servers.add(MenuItem.action(Component.translatable("menu.backrooms.direct_connect"), this::directConnect));
+		servers.add(MenuItem.drill(Component.translatable("menu.backrooms.add_server"), this::addServerColumn).gap(serverList.size() == 0 ? 0 : 10));
+		servers.add(MenuItem.drill(Component.translatable("menu.backrooms.direct_connect"), this::directConnectColumn));
 		servers.add(MenuItem.action(Component.translatable("gui.back"), this::back));
-		return servers;
+		menu.refresh(servers);
+	}
+
+	private EditBox nameBox(String value) {
+		EditBox box = new EditBox(font, 200, 12, Component.translatable("manageServer.enterName"));
+		box.setValue(value);
+		box.setHint(Component.translatable("selectServer.defaultName"));
+		return box;
+	}
+
+	private EditBox addressBox(String value) {
+		EditBox box = new EditBox(font, 200, 12, Component.translatable("manageServer.enterIp"));
+		box.setMaxLength(128);
+		box.setValue(value);
+		return box;
+	}
+
+	private static MenuItem packsRow(ServerData d, Runnable changed) {
+		return MenuItem.value(WorldColumns.t("menu.backrooms.resource_packs", "Resource Packs"), () -> d.getResourcePackStatus().getName().getString(), () -> {
+			ServerData.ServerPackStatus[] all = ServerData.ServerPackStatus.values();
+			d.setResourcePackStatus(all[(d.getResourcePackStatus().ordinal() + 1) % all.length]);
+			changed.run();
+		});
+	}
+
+	/** A saved server: Join, its name and address as text rows, resource packs, Remove with a confirm column. */
+	private MenuColumn serverColumn(ServerData d) {
+		EditBox name = nameBox(d.name), address = addressBox(d.ip);
+		MenuItem nameItem = MenuItem.field(WorldColumns.t("menu.backrooms.name", "Name"), name, null).onCommit(() -> {
+			String n = name.getValue().trim();
+			d.name = n.isEmpty() ? I18n.get("selectServer.defaultName") : n;
+			name.setValue(d.name);
+			serverList.save();
+		});
+		MenuItem addressItem = MenuItem.field(WorldColumns.t("menu.backrooms.address", "Address"), address, null).onCommit(() -> {
+			String ip = address.getValue().trim();
+			if (!ServerAddress.isValidAddress(ip)) {
+				address.setValue(d.ip);
+				return;
+			}
+			if (ip.equals(d.ip)) return;
+			d.ip = ip;
+			d.setState(ServerData.State.INITIAL);
+			ping(d);
+			serverList.save();
+		});
+		return new MenuColumn().width(210)
+				.add(MenuItem.action(WorldColumns.t("menu.backrooms.join", "Join"), () -> join(d)))
+				.add(nameItem)
+				.add(addressItem)
+				.add(packsRow(d, serverList::save))
+				.add(MenuItem.drill(WorldColumns.t("menu.backrooms.remove", "Remove"), () -> new MenuColumn().width(90)
+						.add(MenuItem.action(WorldColumns.t("menu.backrooms.remove", "Remove"), () -> {
+							serverList.remove(d);
+							serverList.save();
+							menu.back();
+							menu.back();
+							fillServers();
+						}))
+						.add(MenuItem.action(CommonComponents.GUI_CANCEL, this::back))).gap(7))
+				.add(MenuItem.action(Component.translatable("gui.back"), this::back));
+	}
+
+	/** Add Server as text rows: name, address, resource packs, then Add Server (once the address is valid). */
+	private MenuColumn addServerColumn() {
+		ServerData d = new ServerData(I18n.get("selectServer.defaultName"), "", ServerData.Type.OTHER);
+		EditBox name = nameBox(d.name), address = addressBox("");
+		Runnable add = () -> {
+			if (!ServerAddress.isValidAddress(address.getValue().trim())) return;
+			String n = name.getValue().trim();
+			d.name = n.isEmpty() ? I18n.get("selectServer.defaultName") : n;
+			d.ip = address.getValue().trim();
+			ServerData hidden = serverList.unhide(d.ip);
+			if (hidden != null) hidden.copyNameIconFrom(d);
+			else serverList.add(d, false);
+			serverList.save();
+			menu.back();
+			fillServers();
+			for (int i = 0; i < serverList.size(); i++) {
+				if (serverList.get(i).ip.equals(d.ip)) menu.currentItem(i);
+			}
+		};
+		MenuItem addressItem = MenuItem.field(WorldColumns.t("menu.backrooms.address", "Address"), address, null).onEnter(add);
+		MenuItem nameItem = MenuItem.field(WorldColumns.t("menu.backrooms.name", "Name"), name, null).onEnter(() -> menu.edit(addressItem));
+		return new MenuColumn().width(210).editOnOpen(nameItem)
+				.add(nameItem)
+				.add(addressItem)
+				.add(packsRow(d, () -> {}))
+				.add(MenuItem.action(Component.translatable("menu.backrooms.add_server"), add).enabledIf(() -> ServerAddress.isValidAddress(address.getValue().trim())).gap(7))
+				.add(MenuItem.action(CommonComponents.GUI_CANCEL, this::back));
+	}
+
+	/** Direct Connect: the address (last one used) being typed into, then Join. */
+	private MenuColumn directConnectColumn() {
+		EditBox address = addressBox(minecraft.options.lastMpIp);
+		Runnable connect = () -> {
+			String ip = address.getValue().trim();
+			if (!ServerAddress.isValidAddress(ip)) return;
+			minecraft.options.lastMpIp = ip;
+			minecraft.options.save();
+			ServerData known = serverList.get(ip);
+			if (known != null) {
+				join(known);
+				return;
+			}
+			ServerData d = new ServerData(I18n.get("selectServer.defaultName"), ip, ServerData.Type.OTHER);
+			serverList.add(d, true);
+			serverList.save();
+			join(d);
+		};
+		MenuItem addressItem = MenuItem.field(WorldColumns.t("menu.backrooms.address", "Address"), address, null).onEnter(connect);
+		return new MenuColumn().width(210).editOnOpen(addressItem)
+				.add(addressItem)
+				.add(MenuItem.action(WorldColumns.t("menu.backrooms.join", "Join"), connect).enabledIf(() -> ServerAddress.isValidAddress(address.getValue().trim())).gap(7))
+				.add(MenuItem.action(Component.translatable("gui.back"), this::back));
 	}
 
 	private void ping(ServerData d) {
@@ -197,40 +335,8 @@ public class BackroomsTitleScreen extends TitleScreen {
 	}
 
 	private void join(ServerData d) {
+		menu.stopEditing();
 		ConnectScreen.startConnecting(this, minecraft, ServerAddress.parseString(d.ip), d, false, null);
-	}
-
-	private void addServer() {
-		ServerData editing = new ServerData(I18n.get("selectServer.defaultName"), "", ServerData.Type.OTHER);
-		minecraft.gui.setScreen(new ManageServerScreen(this, Component.translatable("manageServer.add.title"), ok -> {
-			if (ok) {
-				ServerData hidden = serverList.unhide(editing.ip);
-				if (hidden != null) hidden.copyNameIconFrom(editing);
-				else serverList.add(editing, false);
-				serverList.save();
-				menu.back();
-				menu.activate(menu.rootItem(1));
-			}
-			minecraft.gui.setScreen(this);
-		}, editing));
-	}
-
-	private void directConnect() {
-		ServerData editing = new ServerData("", "", ServerData.Type.OTHER);
-		minecraft.gui.setScreen(new DirectJoinServerScreen(this, ok -> {
-			if (!ok) {
-				minecraft.gui.setScreen(this);
-				return;
-			}
-			ServerData known = serverList.get(editing.ip);
-			if (known == null) {
-				serverList.add(editing, true);
-				serverList.save();
-				join(editing);
-			} else {
-				join(known);
-			}
-		}, editing));
 	}
 
 	// ---------- drawing ----------

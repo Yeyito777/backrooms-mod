@@ -13,7 +13,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.CreditsAndAttributionScreen;
-import net.minecraft.client.gui.screens.ManageServerScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -168,7 +167,7 @@ final class ClickQa {
 			int add = on(ctx, m, x -> x.size(1)) - 3;
 			check(label(ctx, m, 1, add).equals(key("menu.backrooms.add_server")), "title: servers column ends Add Server / Direct Connect / Back");
 			click(ctx, item(ctx, m, 1, add));
-			check(ctx.computeOnClient(mc -> mc.gui.screen() instanceof ManageServerScreen), "title: clicking Add Server opens the add-server screen");
+			check(on(ctx, m, ColumnMenu::depth) == 3 && on(ctx, m, ColumnMenu::isEditing), "title: clicking Add Server opens its text rows");
 
 			ctx.setScreen(BackroomsTitleScreen::new);
 			ctx.waitTicks(3);

@@ -19,6 +19,10 @@ public final class BackroomsQa implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
+		if ("worlds".equals(System.getenv("BACKROOMS_QA"))) {
+			WorldsServersQa.quick(ctx);
+			return;
+		}
 		Qa.mockupWindow(ctx);
 		if ("options".equals(System.getenv("BACKROOMS_QA"))) {
 			OptionsQa.title(ctx);
@@ -99,12 +103,14 @@ public final class BackroomsQa implements FabricClientGameTest {
 			SoundsQa.world(ctx, world);
 			DialogsQa.world(ctx, world);
 			WorldSetupQa.inWorld(ctx, world);
+			WorldsServersQa.lan(ctx, world);
 			LevelQa.run(ctx, world);
 			DeathQa.run(ctx, world);
 		}
 		LoadingQa.run(ctx, save);
 		CreateWorldQa.run(ctx);
 		WorldSetupQa.run(ctx);
+		WorldsServersQa.title(ctx);
 		ClickQa.finish();
 	}
 

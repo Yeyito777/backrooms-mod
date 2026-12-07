@@ -68,6 +68,12 @@ public class BackroomsPauseScreen extends PauseScreen {
 		float t = Math.min(1, (Util.getMillis() - openedAt) / (float) FADE_MS);
 		float target = menu.dimsBackground() ? 0.12f : 0.22f;
 		level += (target - level) * 0.25f;
+		dim(g, width, height, t, level);
+		minecraft.gui.hud.extractDeferredSubtitles();
+	}
+
+	/** The overlay: the game darkened to this light level (faded in by t), a bit more behind the list. Also World Options. */
+	public static void dim(GuiGraphicsExtractor g, int width, int height, float t, float level) {
 		g.fill(0, 0, width, height, alpha(t * (1 - level)));
 		// a bit darker behind the list: up to 60% more at the left edge, gone by 45% of the width
 		int span = Math.round(width * 0.45f);
@@ -75,7 +81,6 @@ public class BackroomsPauseScreen extends PauseScreen {
 			float left = 1 - x / (float) span;
 			g.fill(x, 0, Math.min(span, x + 2), height, alpha(t * 0.6f * left));
 		}
-		minecraft.gui.hud.extractDeferredSubtitles();
 	}
 
 	private static int alpha(float a) {

@@ -19,6 +19,7 @@ public final class MenuColumn {
 	@Nullable MenuItem typeTo;
 	/** Where text rows' edit boxes start, from the column's left. */
 	int fieldX = 104;
+	@Nullable MenuItem editOnOpen;
 
 	public MenuColumn add(MenuItem item) {
 		items.add(item);
@@ -62,6 +63,12 @@ public final class MenuColumn {
 
 	public MenuColumn typeTo(MenuItem field) {
 		this.typeTo = field;
+		return this;
+	}
+
+	/** Starts typing into this text row as soon as the column opens (Add Server's name, Direct Connect's address). */
+	public MenuColumn editOnOpen(MenuItem item) {
+		this.editOnOpen = item;
 		return this;
 	}
 

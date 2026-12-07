@@ -99,6 +99,19 @@ screenshots as backgrounds.
   up / down arrows (or Shift+Up/Down). Experiments: On/Off rows. Superflat: layers as block / height rows, a layer
   drills to Remove Layer, then Presets (the preset code as a text row, presets applied with one click). Single Biome:
   Biome drilling to Search and every biome.
+- **Worlds, servers, LAN, credits (Dec 7, UI finish)**: no vanilla list or edit screen is left. Picking a world in
+  Singleplayer drills to its column: Play, Name (a text row; Enter or clicking away renames), Back Up, Open Folder,
+  Optimize (drills to Back Up and Optimize / Optimize Only / Erase Cached Data / Cancel; the progress is the
+  disconnect screen's layout: heading, stage, a thin line with the percentage, Cancel), Re-Create (the restyled
+  Create World), then Delete, which asks in a two-item column (Delete Forever / Cancel). Double-clicking a world plays
+  it. Servers work the same way: Join, Name, Address, Resource Packs, Remove (confirm column); Add Server and Direct
+  Connect are text-row columns typed into at once (Enter moves Name -> Address -> add/connect). Vanilla's world and
+  server lists, when the game asks for them (leaving a server, Back to Server List), open the title screen at
+  Singleplayer / Multiplayer. When the deepest column would run off the right edge (GUI scale 4), the leftmost
+  columns slide off instead. Open to LAN (vanilla's World Options) is the pause overlay with every setting as a text
+  row read off vanilla's widgets (General / Multiplayer split by a gap, then Apply Changes / Cancel). Credits is the
+  title list over the dimmed room (Credits / Attribution / Licenses / Back); the credits roll is plain black with no
+  logo, vignette or ==== rules, in the menu's colours.
 - **Entering a new level: L3 Waking — APPROVED (Dec 7 2026)** — `level-entry/L3-waking.mp4` + `.png` (key frames).
   You slip through (the view smears toward the floor for two frames), cut to plain black while it loads (no bar, no
   words), then your eyes open on the new level: soft lids part from the middle and the blur clears; the HUD returns

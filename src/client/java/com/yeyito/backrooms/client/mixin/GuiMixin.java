@@ -40,6 +40,16 @@ public abstract class GuiMixin {
 		if ((screen == null && mc.level == null) || (screen != null && screen.getClass() == TitleScreen.class)) {
 			return new BackroomsTitleScreen();
 		}
+		// vanilla's world list, server list and Credits and Attribution (after leaving a server, Back to Server List, quick play)
+		if (screen != null && screen.getClass() == net.minecraft.client.gui.screens.worldselection.SelectWorldScreen.class) {
+			return BackroomsTitleScreen.openAt(0);
+		}
+		if (screen != null && screen.getClass() == net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen.class) {
+			return BackroomsTitleScreen.openAt(1);
+		}
+		if (screen != null && screen.getClass() == net.minecraft.client.gui.screens.CreditsAndAttributionScreen.class) {
+			return new com.yeyito.backrooms.client.menu.BackroomsCreditsScreen(((CreditsAndAttributionScreenAccessor) screen).backrooms$lastScreen());
+		}
 		if (screen != null && screen.getClass() == PauseScreen.class && ((PauseScreen) screen).showsPauseMenu()) {
 			return new BackroomsPauseScreen();
 		}

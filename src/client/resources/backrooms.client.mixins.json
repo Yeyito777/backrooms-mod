@@ -16,6 +16,7 @@
     "CreateFlatWorldScreenMixin",
     "CreateWorldScreenMixin",
     "CreativeModeInventoryScreenMixin",
+    "CreditsAndAttributionScreenAccessor",
     "DeathScreenAccessor",
     "DialogScreenMixin",
     "DisconnectedScreenAccessor",
@@ -36,6 +37,7 @@
     "LevelLoadingScreenAccessor",
     "MinecraftMusicMixin",
     "MoodleHudMixin",
+    "OptimizeWorldScreenMixin",
     "RecipeToastEntryAccessor",
     "ToastStyleMixin$Advancement",
     "ToastStyleMixin$Recipe",
@@ -72,7 +74,9 @@
     "SocialInteractionsScreenMixin",
     "SocialPlayerEntryMixin",
     "FriendsOverlayScreenMixin",
-    "ReportReasonScreenMixin"
+    "ReportReasonScreenMixin",
+    "WinScreenMixin",
+    "WorldOptionsScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

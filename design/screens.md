@@ -18,10 +18,10 @@ Every `Screen` subclass in the 26.3 client sources, how a player reaches it, and
 | InventoryScreen, ContainerScreen, ShulkerBoxScreen, DispenserScreen, HopperScreen, CraftingScreen | E, opening storage, workbench | done: PaperDollScreen |
 | CreativeModeInventoryScreen | E in creative | done: CreativeModeInventoryScreenMixin |
 | ChatScreen, InBedChatScreen | T, /, sleeping | 1 overlays |
-| SelectWorldScreen, EditWorldScreen, OptimizeWorldScreen | Singleplayer list, Edit | 2 worlds-servers |
-| JoinMultiplayerScreen, ManageServerScreen, DirectJoinServerScreen | Multiplayer list, Add / Edit / Direct Connect | 2 worlds-servers |
-| WorldOptionsScreen | pause > Open to LAN | 2 worlds-servers |
-| CreditsAndAttributionScreen, WinScreen | title > Credits; End poem after the dragon | 2 worlds-servers |
+| SelectWorldScreen, EditWorldScreen, OptimizeWorldScreen | Singleplayer list, Edit | 2 worlds-servers: title screen opens at Singleplayer (GuiMixin); a world's column (WorldColumns) replaces Edit; OptimizeWorldScreenMixin |
+| JoinMultiplayerScreen, ManageServerScreen, DirectJoinServerScreen | Multiplayer list, Add / Edit / Direct Connect | 2 worlds-servers: title screen opens at Multiplayer (GuiMixin); server / Add Server / Direct Connect columns in BackroomsTitleScreen (the vanilla screens are never opened) |
+| WorldOptionsScreen | pause > Open to LAN | 2 worlds-servers: WorldOptionsScreenMixin |
+| CreditsAndAttributionScreen, WinScreen | title > Credits; End poem after the dragon | 2 worlds-servers: BackroomsCreditsScreen (GuiMixin); WinScreenMixin |
 | ConfirmScreen, AlertScreen, ConfirmLinkScreen, PrivacyConfirmLinkScreen | delete/quit confirms, errors, links everywhere | 3 dialogs |
 | BackupConfirmScreen | opening a world from an older version / Edit > Backup | 3 dialogs |
 | RecoverWorldDataScreen, DatapackLoadFailureScreen, FileFixerProgressScreen, FileFixerAbortedScreen | opening a broken / old world | 3 dialogs |
