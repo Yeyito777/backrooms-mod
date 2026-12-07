@@ -28,12 +28,18 @@ public final class BackroomsQa implements FabricClientGameTest {
 			world.getConnection().waitForChunksRender();
 			Level0Qa.run(ctx, world);
 			if ("level0".equals(System.getenv("BACKROOMS_QA"))) return;
+			if ("creative".equals(System.getenv("BACKROOMS_QA"))) {
+				CreativeQa.run(ctx, world);
+				ClickQa.finish();
+				return;
+			}
 			rarity(ctx, world);
 			DollQa.run(ctx, world);
 			HudQa.run(ctx, world);
 			PauseQa.run(ctx);
 			ContainerQa.run(ctx, world);
 			ItemsQa.run(ctx, world);
+			CreativeQa.run(ctx, world);
 			CraftingQa.run(ctx, world);
 			ClickQa.world(ctx, world);
 			LevelQa.run(ctx, world);

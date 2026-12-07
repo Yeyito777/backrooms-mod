@@ -10,6 +10,7 @@
     "DeathScreenAccessor",
     "DisconnectedScreenAccessor",
     "ExperienceBarMixin",
+    "FabricCreativePageButtonMixin",
     "GuiGraphicsExtractorMixin",
     "GuiHudMixin",
     "GuiMixin",
