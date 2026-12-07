@@ -119,12 +119,13 @@ public final class WorkbenchPanel {
 			return out;
 		}
 		List<Recipe> general = new ArrayList<>(), here = new ArrayList<>();
+		int level = level();
 		for (Recipe r : all) {
 			if (r.mod && r.level < 0) general.add(r);
-			else if (r.mod && r.level == level()) here.add(r);
+			else if (r.mod && level >= 0 && r.level == level) here.add(r);
 		}
 		y = section(out, y, Component.translatable("menu.backrooms.workbench.general").getString(), general);
-		section(out, y, Component.translatable("menu.backrooms.workbench.level", level()).getString(), here);
+		section(out, y, Component.translatable("menu.backrooms.workbench.level", level).getString(), here);
 		return out;
 	}
 

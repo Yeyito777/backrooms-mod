@@ -219,7 +219,7 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 				if (station != null) station.draw(g, font, p, mouseX - leftPos, mouseY - topPos, a);
 			}
 			case HEALTH -> DollTabs.health(g, font, p, player);
-			case LEVEL -> DollTabs.level(g, font, p, LevelInfo.current());
+			case LEVEL -> DollTabs.level(g, font, p, player, LevelInfo.current());
 			case CODEX -> DollTabs.codex(g, font, p, codexCategory);
 		}
 		g.pose().popMatrix();
