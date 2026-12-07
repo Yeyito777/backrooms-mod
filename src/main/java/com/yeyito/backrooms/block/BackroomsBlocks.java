@@ -39,7 +39,7 @@ public final class BackroomsBlocks {
 	public static final Block WET_CARPET = register("wet_carpet", Block::new, shell(MapColor.TERRACOTTA_BROWN, SoundType.WET_SPONGE));
 	public static final Block CEILING_TILE = register("ceiling_tile", Block::new, shell(MapColor.SAND, SoundType.WOOD));
 	public static final Block FLUORESCENT_LIGHT = register("fluorescent_light", FluorescentLightBlock::new,
-			shell(MapColor.SNOW, SoundType.GLASS).lightLevel(state -> 15).noOcclusion());
+			shell(MapColor.SNOW, SoundType.GLASS).lightLevel(FluorescentLightBlock::light).noOcclusion());
 
 	public static final CreativeModeTab TAB = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB,
 			Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "level_0"),

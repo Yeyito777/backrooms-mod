@@ -3,9 +3,11 @@ package com.yeyito.backrooms.block.level0;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
@@ -26,6 +28,8 @@ import org.jspecify.annotations.Nullable;
  * smaller louvered register.
  */
 public class AirVentBlock extends DirectionalBlock {
+	/** Chance per client animate tick (a block within 16 gets one about every two seconds): a breath every couple of minutes. */
+	private static final int DRAFT_ODDS = 70;
 	private static final Map<Direction, VoxelShape> SHAPES = Shapes.rotateAll(Block.box(2, 4, 15, 14, 12, 16));
 	private static final VoxelShape CEILING = Block.box(0, 15, 0, 16, 16, 16);
 
@@ -68,6 +72,13 @@ public class AirVentBlock extends DirectionalBlock {
 		return directionToNeighbour == state.getValue(FACING).getOpposite() && !state.canSurvive(level, pos)
 				? Blocks.AIR.defaultBlockState()
 				: super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
+	}
+
+	@Override
+	public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+		if (random.nextInt(DRAFT_ODDS) == 0) {
+			level.playLocalSound(pos, Level0Fixtures.VENT_DRAFT, SoundSource.AMBIENT, 1.0F, 0.85F + random.nextFloat() * 0.3F, false);
+		}
 	}
 
 	@Override
