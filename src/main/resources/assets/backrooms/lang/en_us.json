@@ -255,5 +255,11 @@
   "subtitles.backrooms.entity.sop.step": "Sop patters",
   "subtitles.backrooms.entity.sop.bite": "Sop bites",
   "subtitles.backrooms.entity.sop.hurt": "Sop hurts",
-  "subtitles.backrooms.entity.sop.death": "Sop dies"
+  "subtitles.backrooms.entity.sop.death": "Sop dies",
+  "subtitles.backrooms.entity.dangler.creak": "Ceiling creaks",
+  "subtitles.backrooms.entity.dangler.reach": "Dangler reaches",
+  "subtitles.backrooms.entity.dangler.grab": "Dangler grabs",
+  "subtitles.backrooms.entity.dangler.retract": "Dangler retracts",
+  "subtitles.backrooms.entity.dangler.hurt": "Dangler hurts",
+  "subtitles.backrooms.entity.dangler.death": "Dangler dies"
 }

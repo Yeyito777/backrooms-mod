@@ -30,5 +30,7 @@ public class DanglerRenderer extends MobRenderer<Dangler, DanglerRenderState, Da
 		state.retractGrabAnimationState.copyFrom(entity.retractGrabAnimationState);
 		state.retractAnimationState.copyFrom(entity.retractAnimationState);
 		state.lowerAnimationState.copyFrom(entity.lowerAnimationState);
+		// It dies hauling itself up into the ceiling (the retract plays), not keeling over on its side.
+		state.deathTime = 0.0F;
 	}
 }

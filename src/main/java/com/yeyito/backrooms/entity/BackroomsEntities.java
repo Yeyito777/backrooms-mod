@@ -25,7 +25,7 @@ public final class BackroomsEntities {
 	public static final EntityType<Sop> SOP = register("sop",
 			EntityType.Builder.of(Sop::new, MobCategory.MONSTER).sized(1.5F, 0.25F).eyeHeight(0.15F).clientTrackingRange(8).notInPeaceful());
 	public static final EntityType<Dangler> DANGLER = register("dangler",
-			EntityType.Builder.of(Dangler::new, MobCategory.MONSTER).sized(0.75F, 2.9F).eyeHeight(2.45F).clientTrackingRange(8).notInPeaceful());
+			EntityType.Builder.of(Dangler::new, MobCategory.MONSTER).sized(0.75F, 3.9F).eyeHeight(2.45F).clientTrackingRange(8).notInPeaceful());
 	public static final EntityType<Hummer> HUMMER = register("hummer",
 			EntityType.Builder.of(Hummer::new, MobCategory.AMBIENT).sized(0.5F, 0.3125F).eyeHeight(0.15F).clientTrackingRange(6));
 

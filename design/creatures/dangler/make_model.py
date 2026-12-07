@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Dangler model + animations -> JSON on stdout (pipe into `cube entity set backrooms:dangler`).
 
-Model space: pixels, y down, ground y 24, ceiling (tile line) y -24, front -z, +x = its left.
-Everything hangs from a body tucked in the 10 px recess of
-backrooms:block/broken_ceiling_tile_missing (y -24..-34).
+Model space: pixels, y down, ground y 24, ceiling (tile line) y -40 (Level 0 rooms are 4 blocks tall), front -z,
++x = its left. Everything hangs from a body tucked in the 10 px recess of
+backrooms:block/broken_ceiling_tile_missing (y -40..-50).
 """
 import json
 import math
@@ -11,8 +11,10 @@ import sys
 
 TEX = 'backrooms:entity/dangler/dangler'
 
-# arm chain lengths (px): upper, mid, lower, palm, fingers -> -26 .. 16 (half a block above the carpet)
-UP, MID, LOW, PALM, FING = 12, 12, 9, 3, 6
+# arm chain lengths (px): upper, mid, lower, palm, fingers -> -42 .. 17 (half a block above the carpet)
+UP, MID, LOW, PALM, FING = 18, 18, 13, 3, 6
+# shoulders and body, 2 px above the tile line
+TOP = -42
 SHOULDER_X = 5
 
 
@@ -44,17 +46,17 @@ def arm(side):
              'children': {f'{n}_hand': hand}}
     mid = {'pivot': [0, UP, 0], 'rotation': [-7, 0, inner * 5], 'cubes': [c([-1, 0, -1], [2, MID, 2])],
            'children': {f'{n}_arm_lower': lower}}
-    upper = {'pivot': [side * SHOULDER_X, -26, 0], 'rotation': [3, 0, inner * -3], 'cubes': [c([-1, 0, -1], [2, UP, 2])],
+    upper = {'pivot': [side * SHOULDER_X, TOP, 0], 'rotation': [3, 0, inner * -3], 'cubes': [c([-1, 0, -1], [2, UP, 2])],
              'children': {f'{n}_arm_mid': mid}}
     return n, upper
 
 
 def parts():
-    body = {'pivot': [0, -26, 1], 'cubes': [
-        {'uv': [0, 0], 'from': [-6, -7, -4], 'size': [12, 6, 9]},      # hunched back, abs y -33..-27
+    body = {'pivot': [0, TOP, 1], 'cubes': [
+        {'uv': [0, 0], 'from': [-6, -7, -4], 'size': [12, 6, 9]},      # hunched back, abs y -49..-43
     ], 'children': {
         'head': {'pivot': [0, -1, -2], 'cubes': [
-            {'uv': [0, 0], 'from': [-3, -2, -3], 'size': [6, 4, 6]},  # face points down, abs y -28..-24.5
+            {'uv': [0, 0], 'from': [-3, -2, -3], 'size': [6, 4, 6]},  # face points down, abs y -44..-40.5
         ]},
     }}
     # no root part: a bone named root in an animation moves the whole model (retract uses it)
@@ -108,8 +110,8 @@ def idle():
 
 
 # reach end pose (also retract_grab's start): the arms angled ~45 deg toward the player, forearms hooking back
-# down so the hands close at chest height about 1.5 blocks out, fingers curled shut
-REACH_END = {'arm_upper': [-44, 0, 4], 'arm_mid': [-6, 0, 0], 'arm_lower': [14, 0, 0], 'hand': [-10, 0, 0],
+# down so the hands close at about chest height 2 blocks out, fingers curled shut
+REACH_END = {'arm_upper': [-38, 0, 4], 'arm_mid': [-4, 0, 0], 'arm_lower': [22, 0, 0], 'hand': [-10, 0, 0],
              'fingers': [-95, 0, 0], 'thumb': [-60, 0, 0]}
 
 
@@ -130,11 +132,11 @@ def reach():
         e = {n: inward(v, side) for n, v in REACH_END.items()}
         i = lambda v: inward(v, side)
         bones[f'{side}_arm_upper'] = {'rotation': k(
-            (0, [0, 0, 0]), (0.25, i([10, 0, -3])), (0.5, i([-42, 0, 2])), (0.7, i([-50, 0, 5])), (1.0, e['arm_upper']))}
+            (0, [0, 0, 0]), (0.25, i([10, 0, -3])), (0.5, i([-36, 0, 2])), (0.7, i([-44, 0, 5])), (1.0, e['arm_upper']))}
         bones[f'{side}_arm_mid'] = {'rotation': k(
             (0, [0, 0, 0]), (0.25, [-4, 0, 0]), (0.5, [-10, 0, 0]), (0.7, [-4, 0, 0]), (1.0, e['arm_mid']))}
         bones[f'{side}_arm_lower'] = {'rotation': k(
-            (0, [0, 0, 0]), (0.25, [-6, 0, 0]), (0.5, [6, 0, 0]), (0.7, [16, 0, 0]), (1.0, e['arm_lower']))}
+            (0, [0, 0, 0]), (0.25, [-6, 0, 0]), (0.5, [8, 0, 0]), (0.7, [24, 0, 0]), (1.0, e['arm_lower']))}
         bones[f'{side}_hand'] = {'rotation': k(
             (0, [0, 0, 0]), (0.25, [-4, 0, 0]), (0.5, [14, 0, 0]), (0.7, [-4, 0, 0]), (1.0, e['hand']))}
         bones[f'{side}_fingers'] = {'rotation': k(
@@ -146,10 +148,10 @@ def reach():
     return {'length': L, 'loop': False, 'bones': bones}
 
 
-# hidden pose: where both retracts end and lower starts. The model is lifted 54 px, behind the plenum.
+# hidden pose: where both retracts end and lower starts. The model is lifted 70 px, behind the plenum.
 HIDDEN = {'arm_upper': [0, 0, 6], 'arm_mid': [0, 0, 0], 'arm_lower': [0, 0, 0], 'hand': [0, 0, 0],
           'fingers': [-60, 0, 0], 'thumb': [-40, 0, 0]}
-HIDDEN_ROOT = [0, 54, 0]
+HIDDEN_ROOT = [0, 70, 0]
 
 
 def retract_grab():
@@ -172,8 +174,8 @@ def retract_grab():
         bones[f'{side}_fingers'] = {'rotation': k((0, e['fingers']), (0.6, [-80, 0, 0]), (1.2, h['fingers']))}
         bones[f'{side}_thumb'] = {'rotation': k((0, e['thumb']), (1.2, h['thumb']))}
     bones['body'] = {'position': k((0, [0, -2, -1]), (0.25, [0, 0, 0]), (1.2, [0, 0, 0]))}
-    # the whole thing is hauled up through the hole, behind the plenum (y -34 and above)
-    bones['root'] = {'position': k((0, [0, 0, 0]), (0.25, [0, -1, 0]), (0.5, [0, 10, 0]), (0.9, [0, 44, 0]),
+    # the whole thing is hauled up through the hole, behind the plenum (y -50 and above)
+    bones['root'] = {'position': k((0, [0, 0, 0]), (0.25, [0, -1, 0]), (0.5, [0, 13, 0]), (0.9, [0, 58, 0]),
                                    (1.2, HIDDEN_ROOT))}
     return {'length': L, 'loop': False, 'bones': bones}
 
@@ -194,7 +196,7 @@ def retract():
         bones[f'{side}_fingers'] = {'rotation': k((0, z), (0.2, [-35, 0, 0]), (1.2, h['fingers']))}
         bones[f'{side}_thumb'] = {'rotation': k((0, z), (0.2, [-20, 0, 0]), (1.2, h['thumb']))}
     bones['body'] = {'position': k((0, [0, 0, 0]), (0.2, [0, 1, 0]), (0.5, [0, 0, 0]), (1.2, [0, 0, 0]))}
-    bones['root'] = {'position': k((0, [0, 0, 0]), (0.2, [0, -1, 0]), (0.5, [0, 10, 0]), (0.9, [0, 44, 0]),
+    bones['root'] = {'position': k((0, [0, 0, 0]), (0.2, [0, -1, 0]), (0.5, [0, 13, 0]), (0.9, [0, 58, 0]),
                                    (1.2, HIDDEN_ROOT))}
     return {'length': L, 'loop': False, 'bones': bones}
 
@@ -217,8 +219,8 @@ def lower():
                                                   (1.5, z))}
         bones[f'{side}_thumb'] = {'rotation': k((0, h['thumb']), (0.6, h['thumb']), (1.2, [-5, 0, 0]), (1.5, z))}
     bones['body'] = {'position': k((0, [0, 0, 0]), (1.5, [0, 0, 0]))}
-    # eases down: hidden until ~0.4 s (root above ~36 px), a slight sag past the rest at 1.25 s, then rest
-    bones['root'] = {'position': k((0, HIDDEN_ROOT), (0.35, [0, 46, 0]), (0.9, [0, 10, 0]), (1.25, [0, -1, 0]),
+    # eases down: hidden until ~0.4 s (root above ~57 px), a slight sag past the rest at 1.25 s, then rest
+    bones['root'] = {'position': k((0, HIDDEN_ROOT), (0.35, [0, 60, 0]), (0.9, [0, 13, 0]), (1.25, [0, -1, 0]),
                                    (1.5, [0, 0, 0]))}
     return {'length': L, 'loop': False, 'bones': bones}
 
@@ -227,7 +229,7 @@ def main():
     d = {
         'texture': TEX,
         'texture_size': [64, 32],
-        'hitbox': [0.75, 2.9],
+        'hitbox': [0.75, 3.9],
         'shadow': 0.0,
         'parts': parts(),
         'animations': {'idle': idle(), 'reach': reach(), 'retract_grab': retract_grab(), 'retract': retract(),

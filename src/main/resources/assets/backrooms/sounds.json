@@ -338,5 +338,47 @@
       "backrooms:entity/sop/death"
     ],
     "subtitle": "subtitles.backrooms.entity.sop.death"
+  },
+  "entity.dangler.creak": {
+    "sounds": [
+      "backrooms:entity/dangler/creak1",
+      "backrooms:entity/dangler/creak2",
+      "backrooms:entity/dangler/creak3"
+    ],
+    "subtitle": "subtitles.backrooms.entity.dangler.creak"
+  },
+  "entity.dangler.reach": {
+    "sounds": [
+      "backrooms:entity/dangler/reach1",
+      "backrooms:entity/dangler/reach2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.dangler.reach"
+  },
+  "entity.dangler.grab": {
+    "sounds": [
+      "backrooms:entity/dangler/grab1",
+      "backrooms:entity/dangler/grab2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.dangler.grab"
+  },
+  "entity.dangler.retract": {
+    "sounds": [
+      "backrooms:entity/dangler/retract1",
+      "backrooms:entity/dangler/retract2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.dangler.retract"
+  },
+  "entity.dangler.hurt": {
+    "sounds": [
+      "backrooms:entity/dangler/hurt1",
+      "backrooms:entity/dangler/hurt2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.dangler.hurt"
+  },
+  "entity.dangler.death": {
+    "sounds": [
+      "backrooms:entity/dangler/death1"
+    ],
+    "subtitle": "subtitles.backrooms.entity.dangler.death"
   }
 }

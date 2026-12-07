@@ -28,7 +28,7 @@ with Level 0 lighting and fog).
 | --- | --- | --- |
 | Tenant | 2.7 tall, thin; wallpaper skin; two faint glow-layer eyes | idle, walk, turn_head |
 | Sop | dormant: a 1.5-block carpet slab; risen: about 1 tall, 2.6 across the feet | dormant, rise, crawl, flatten |
-| Dangler | two pale arms hanging nearly to the floor through a missing ceiling tile (hitbox 0.75 × 2.9) | idle, reach, retract |
+| Dangler | two pale arms hanging nearly to the floor through a missing ceiling tile (hitbox 0.75 × 3.9, for the 4-block rooms) | idle, reach, retract |
 | Hummer | a moth just under a block across that rests on and circles the fluorescent fixtures (in the game: see its NOTES.md) | rest, hover, fly |
 
 ## For the implementation
@@ -36,6 +36,8 @@ with Level 0 lighting and fog).
 - Dangler: it spawns under `backrooms:missing_ceiling_tile`, which always shows the missing-tile recess. The
   animations join in these orders: lower → idle → reach → retract_grab, and idle → retract (both retracts
   end hidden, and lower starts there). `cube entity seam` checks any pair.
+  In the game (Dangler.java): world generation leaves rare missing tiles in dim spots and a Level0Spawner rule
+  hangs one, hidden, under a hole; behaviour, sounds and QA in dangler/NOTES.md.
 - Tenant: `turn_head` looks back over its right shoulder and `turn_head_left` over its left. Code picks by
   the side the player is on. In the game since Dec 7: it moves only unwatched, hops wall to wall, strikes after a
   0.7 s wind-up, and spawns against walls out of sight (`tenant/NOTES.md`, "In the game").

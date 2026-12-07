@@ -5,6 +5,7 @@ Writes src/main/resources/assets/backrooms/textures/entity/dangler/dangler.png.
 Skin: one pale grey-cream ramp (a little cooler than the ceiling tiles, so the arms separate from them);
 body: a near-black brown ramp a step lighter than the plenum, so it reads as a shape in the hole.
 """
+import json
 import os
 import subprocess
 from collections import defaultdict
@@ -13,6 +14,7 @@ import numpy as np
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+MODEL = os.path.normpath(os.path.join(HERE, '../../../src/main/resources/assets/backrooms/cube/entity/dangler.json'))
 OUT = os.path.normpath(os.path.join(HERE, '../../../src/main/resources/assets/backrooms/textures/entity/dangler/dangler.png'))
 
 
@@ -44,7 +46,9 @@ def faces():
 
 
 def main():
-    img = np.zeros((32, 64, 4), np.uint8)
+    # the texture size uvpack chose (64x64 since the arms grew for 4-block rooms)
+    tw, th = json.load(open(MODEL))['texture_size']
+    img = np.zeros((th, tw, 4), np.uint8)
     F = faces()
 
     def rect(r, col):

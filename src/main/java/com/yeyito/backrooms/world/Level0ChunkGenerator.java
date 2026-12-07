@@ -120,6 +120,7 @@ public final class Level0ChunkGenerator extends ChunkGenerator {
 		}
 		column[Level0Layout.CEILING_Y] = l.ceiling(x, z) == Level0Layout.Ceiling.LIGHT
 				? BackroomsBlocks.FLUORESCENT_LIGHT.defaultBlockState().setValue(FluorescentLightBlock.AXIS, Direction.Axis.X)
+				: props.missingTile(x, z) ? Level0Barriers.MISSING_CEILING_TILE.defaultBlockState()
 				: props.brokenTile(x, z) ? Level0Barriers.BROKEN_CEILING_TILE.defaultBlockState()
 				: BackroomsBlocks.CEILING_TILE.defaultBlockState();
 		return column;

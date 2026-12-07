@@ -7,19 +7,20 @@ into the hole there is a dark, hunched shape and a pale face with no mouth looki
 ## Files
 
 - Model + animations: `src/main/resources/assets/backrooms/cube/entity/dangler.json`
-- Texture: `src/main/resources/assets/backrooms/textures/entity/dangler/dangler.png` (64x32, no glow layer)
+- Texture: `src/main/resources/assets/backrooms/textures/entity/dangler/dangler.png` (64x64 since the arms grew, no glow layer)
 - Scripts in this folder: `build.sh` (does `make_model.py | entity set`, `uvpack`, `paint.py`; always rebuild with
   it), `stage.sh OUT` (stage views), `anim.sh OUT` (tick sheets + gifs), `check_seams.py` (checks that every
   allowed sequence below meets without a jump). `uv-map.png` is the texture layout.
 
 ## Size
 
-- Arms hang from the tile line (model y -24, 3 blocks up) to y 16, half a block above the carpet. The body sits
-  in the 10 px recess of the missing tile (y -24..-34), so the model is 3.56 blocks tall overall. The top 0.56
-  blocks are inside the ceiling block. In the room it takes 3 blocks.
-- At rest it is 1.07 x 0.62 blocks. Hitbox `[0.75, 2.9]`; it stays under the ceiling so it never collides with it.
+- Level 0 rooms became 4 blocks tall (ceiling at y 5) after the first design round, so the model was moved up and
+  the arms lengthened by a block (Dec 7). Arms hang from the tile line (model y -40, 4 blocks up) to y 17, half a
+  block above the carpet. The body sits in the 10 px recess of the missing tile (y -40..-50), so the model is 4.56
+  blocks tall overall. The top 0.56 blocks are inside the ceiling block. In the room it takes 4 blocks.
+- At rest it is 1.07 x 0.62 blocks. Hitbox `[0.75, 3.9]`; it stays under the ceiling so it never collides with it.
   Shadow 0, because a blob shadow under hanging arms gives the trap away.
-- **Eye height must stay below the ceiling** (default 0.85 x 2.9 = 2.47 is fine). The game lights the whole model
+- **Eye height must stay below the ceiling** (BackroomsEntities sets 2.45, well under the ceiling at 4). The game lights the whole model
   by the light at its eyes, and an eye inside the ceiling block would render the arms black.
 
 ## Parts
@@ -28,7 +29,7 @@ into the hole there is a dark, hunched shape and a pale face with no mouth looki
 | --- | --- | --- |
 | `body` | 12x6x9 | Hunched back in the recess, near-black, one step lighter than the plenum. Pivot (0, -26, 1). |
 | `head` (child of body) | 6x4x6 | The face is on its underside: tall black sockets and no mouth. |
-| `right/left_arm_upper`, `_arm_mid`, `_arm_lower` | 2x12x2, 2x12x2, 2x9x2 | Shoulders at x ±5, y -26. The rest pose is a slack hang (a few degrees of bend at each joint). |
+| `right/left_arm_upper`, `_arm_mid`, `_arm_lower` | 2x18x2, 2x18x2, 2x13x2 | Shoulders at x ±5, y -42. The rest pose is a slack hang (a few degrees of bend at each joint). |
 | `_hand` | 5x3x1 palm | Palm faces the front (-z); the wrist is bent back 10°. |
 | `_fingers` | three 1x6 / 1x7 / 1x6 | Pivot at the knuckles, spread with 1 px gaps, dark tips. |
 | `_thumb` | 1x4x1 | Splayed 25° toward the middle. |
@@ -40,15 +41,15 @@ against them.
 ## Animations
 
 All of them meet on two shared poses. The **rest hang** is every animated channel at 0, the slack hang of the
-model's rest rotations. **Hidden** is the model lifted 54 px (behind the plenum, nothing visible) with the arms
+model's rest rotations. **Hidden** is the model lifted 70 px (behind the plenum, nothing visible) with the arms
 leaning in and the fingers half curled.
 
 | Name | Length | Loop | Starts on | Ends on | What |
 | --- | --- | --- | --- | --- | --- |
 | `idle` | 4.0 s | yes | rest hang | rest hang | A slow pendulum sway. The upper arm swings 3° and each lower segment swings further and later (lag 0.35 / 0.7 / 1.0 s), so the hands trail. The left arm runs 1.3 s behind the right, and the fingers flex a little. Each channel is offset so that t 0 and 4 are exactly the rest hang; mid-cycle a channel is at most 8° from it. |
-| `reach` | 1.0 s | no, holds its last pose | rest hang | reach end | Pulls back (0.25 s), then lurches toward the player with the upper arms at about -45° and the forearms hooking down. The fingers splay, then curl shut from 0.55 to 1.0 s, and the body drops 2 px toward the tile line. The claws close at chest height about 1.5 blocks in front of the hole. |
-| `retract_grab` | 1.2 s | no, holds | reach end | hidden | After a grab: the arms snap back to vertical and lean inward so both hands fit through the middle of the hole. The `root` bone then hauls the whole model up 54 px, and from 0.8 s nothing shows. |
-| `retract` | 1.2 s | no, holds | rest hang | hidden | Startled, with no grab: the fingers curl, the arms lean in, and the same 54 px haul takes it out of view by 0.8 s. |
+| `reach` | 1.0 s | no, holds its last pose | rest hang | reach end | Pulls back (0.25 s), then lurches toward the player with the upper arms at about -38° and the forearms hooking down. The fingers splay, then curl shut from 0.55 to 1.0 s, and the body drops 2 px toward the tile line. The claws close at shoulder height about 2 blocks in front of the hole. |
+| `retract_grab` | 1.2 s | no, holds | reach end | hidden | After a grab: the arms snap back to vertical and lean inward so both hands fit through the middle of the hole. The `root` bone then hauls the whole model up 70 px, and from 0.8 s nothing shows. |
+| `retract` | 1.2 s | no, holds | rest hang | hidden | Startled, with no grab: the fingers curl, the arms lean in, and the same 70 px haul takes it out of view by 0.8 s. |
 | `lower` | 1.5 s | no, holds | hidden | rest hang | Slow and quiet. It stays hidden until about 0.5 s, then the arms come straight down through the middle of the hole with the fingers still curled. The fingers uncurl, the arms sag 1 px past the rest hang, and they settle on it at 1.5 s. |
 
 **Allowed sequences** (each one checked by `check_seams.py`, max jump 0.00°):
@@ -60,19 +61,43 @@ leaning in and the fingers half curled.
 
 `reach` is only ever followed by `retract_grab`, and only `lower` starts from hidden.
 
-**For the implementer:** the export applies `idle` unconditionally in setupAnim (`idleAnimation.apply(ageInTicks)`).
-Change that to run `idle` only while no other state is running; otherwise its sway is added on top of the others.
+**Implementation:** the export applies each animation only while its AnimationState runs, and Dangler.java runs one
+at a time, so idle's sway is never added on top of another.
 `idle` is the only one that can be cut part way. Starting `reach` or `retract` mid-cycle jumps by up to 8°,
 which hardly shows at that size; restarting idle's clock when it begins keeps `lower` → `idle` seamless.
 
-## Behaviour (for whoever implements it)
+## Behaviour (in the game: entity/Dangler.java)
 
-It never walks: no gravity and no pathing. It spawns under a `backrooms:missing_ceiling_tile` (see below) and
-starts with `lower` (or straight in `idle` if it spawns out of sight). It plays `idle` until a player comes
-within about 1.5 blocks horizontally of the hole or walks under it. It then plays `reach`, hits (or grabs and
-holds) the player around 0.75 s in, and plays `retract_grab`. If it is hurt or startled before a grab, it plays
-`retract`. While hidden it is inactive (invisible, no hitbox). After a cooldown it plays `lower`, best while no
-player is looking at the hole, or it despawns.
+It never walks: no gravity, no pushing, no pathing; it is pinned to the spot under its hole and turns only to reach.
+The server runs one phase at a time and syncs it; the client starts that phase's animation and stops the rest, so
+only the allowed sequences above ever play.
+
+- `lower` (1.5 s), then `idle` until a survival player on the floor below comes within 1.5 blocks of the hole
+  horizontally (plus half the player's width), in plain view of it. If one is there as `lower` ends, it goes
+  straight into `reach`.
+- `reach` starts at once, mid-sway (the up to 8° jump NOTES measured; waiting for the end of the 4 s sway would let
+  anyone walk through). It turns to the player, pulls back for 0.25 s and keeps turning after them until 0.55 s;
+  at 0.75 s (tick 15, when the claws close) it hits the nearest player within 2.5 blocks: ordinary mob damage (7 on
+  normal, 10.5 on hard) aimed with `Damage.aimed` at an arm or the head as a BLUNT wound: about 40 muscle off the
+  part, sometimes a dislocated or broken arm, a concussion on the head; never fatal from full health. Someone who backs off or sprints past is
+  missed. Then always `retract_grab`, then hidden.
+- Hurt while in `idle` or `lower`: `retract`. Stared at (a player within 5 blocks looking right into the hole, at
+  least 20° up) for 2.5 s: `retract` at the end of a sway, or at once after 6 s.
+- Hidden: invisible, not pickable, no projectile hits, no damage. After a 20-40 s cooldown it lowers again, but
+  only while no player has the hole within 60° of where they look with nothing in between.
+- It dies hauling itself up (it plays `retract`; the renderer skips the death tilt).
+- Sounds (tools/creaturesounds/dangler.py, from scratch): a faint, rare creak of the grid and tiles while idling;
+  a dry rush with the reach; a slap and cloth on the hit; a scrape up into the ceiling on either retract; a nasal
+  hiss for hurt; a falling hiss and the body slumping over the tiles for death. Reach, retract and the creak play
+  from the hole.
+
+**Holes and spawning.** World generation leaves the rare tile out (Level0Props.missingTile): only in dim spots, a
+patch where the lights are out or under a dead light (no light within 2 blocks), over a room's open interior with
+no wall or doorway next to it and nothing standing below. About 6 per 100x100 blocks. Danglers come from a
+Level0Spawner rule, not from chunk generation: every 10 s per player, with fewer than 2 within 64 blocks, it puts
+one, hidden, under a generated hole 10-40 blocks away that has none. A rule respects difficulty and the spawn
+gamerules like the other creatures, refills a hole whose Dangler died or despawned, and since a new one starts
+hidden it only ever appears by lowering out of the ceiling while nobody watches. Most holes are empty at any time.
 
 **Ceiling block:** the Dangler spawns under `backrooms:missing_ceiling_tile`. That block always uses
 `backrooms:block/broken_ceiling_tile_missing`, unlike the random `broken_ceiling_tile`, which also has solid
@@ -98,6 +123,10 @@ warnings for `dangler.json`.
   from the front at 3.5 blocks; the others from a three-quarter side view.
 
 ## Check log
+
+(Entries 1-10 are from the 3-block-room design; the stage and anim renders and stage.sh / anim.sh still show
+that room. The game QA shots in build/qa are the current look.)
+
 
 1. **Sheet + first stage pass:** the arms were dead straight, like pipes, and a light band at each joint read as
    pipe fittings. Seen from below, the face (eyes plus a mouth line) looked like a friendly villager. Fix: a

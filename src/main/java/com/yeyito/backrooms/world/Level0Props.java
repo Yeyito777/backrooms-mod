@@ -11,7 +11,8 @@ package com.yeyito.backrooms.world;
  *     barricades, a break-room corner (fridge and a counter).</li>
  * <li>Doorways: boarded up, a locked door (1-wide doorways), or an exit sign hanging in them.</li>
  * <li>Walls and ceiling: outlets at skirting height, air vents, wet floor signs at the edge of soaked carpet, broken
- *     ceiling tiles with the pieces on the floor, peeling wallpaper (bunched where the decay field is high).</li>
+ *     ceiling tiles with the pieces on the floor, peeling wallpaper (bunched where the decay field is high), and the
+ *     rare missing tile in a dim spot (the Dangler's hole).</li>
  * </ul>
  */
 public final class Level0Props {
@@ -99,6 +100,25 @@ public final class Level0Props {
 		if (l.ceiling(x, z) != Level0Layout.Ceiling.TILE) return false;
 		double p = l.dark(x, z) ? 1.0 / 12 : l.decay(x, z) > 0.7 ? 1.0 / 20 : 1.0 / 150;
 		return l.roll(7, x, z) < p;
+	}
+
+	/**
+	 * A ceiling tile gone entirely, open to the dark plenum: where a Dangler lies. Rare, and only in dim places (a
+	 * patch where the lights are out, or under a dead light), over a room's open interior with nothing standing below
+	 * and no wall next to it, so long arms can hang through it.
+	 */
+	public boolean missingTile(int x, int z) {
+		double r = l.roll(14, x, z);
+		if (r >= 1.0 / 40 || l.ceiling(x, z) != Level0Layout.Ceiling.TILE) return false;
+		if (r >= (l.dark(x, z) ? 1.0 / 150 : unlit(x, z) ? 1.0 / 40 : 0) || l.room(x, z) == null || brokenTile(x, z)) return false;
+		for (int ox = -1; ox <= 1; ox++) for (int oz = -1; oz <= 1; oz++) if (l.wall(x + ox, z + oz) || l.doorway(x + ox, z + oz) != null) return false;
+		return clear(x, z);
+	}
+
+	/** No light in the ceiling within 2 blocks: in lit parts that only happens under a dead light. */
+	private boolean unlit(int x, int z) {
+		for (int ox = -2; ox <= 2; ox++) for (int oz = -2; oz <= 2; oz++) if (l.ceiling(x + ox, z + oz) == Level0Layout.Ceiling.LIGHT) return false;
+		return true;
 	}
 
 	// ---- doorways ----
