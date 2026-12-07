@@ -151,6 +151,7 @@ final class HealthQa {
 		body(world, b -> {
 			for (Part t : b.parts) t.acute = 0;
 			b.painkillers = 6000;
+			b.sedatives = 6000;   // the earlier hits are random; keep pain under the hand limit whatever they did
 		});
 		ctx.waitTicks(12);
 		start(ctx, BodyPart.LEFT_LEG, ItemStack.EMPTY, Treatment.SET);
