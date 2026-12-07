@@ -20,11 +20,15 @@ public final class Level0Fixtures {
 	public static final SoundEvent LOCKED_DOOR_RATTLE = Registry.register(BuiltInRegistries.SOUND_EVENT, RATTLE_ID,
 			SoundEvent.createVariableRangeEvent(RATTLE_ID));
 
+	/** An outlet arcing (ElectricalOutletBlock). */
+	public static final SoundEvent OUTLET_ZAP = sound("block.electrical_outlet.zap");
+	/** Air breathing through a vent grille (AirVentBlock). */
+	public static final SoundEvent VENT_DRAFT = sound("block.air_vent.draft");
+
 	public static final Block CRT_COMPUTER = BackroomsBlocks.register("crt_computer", CrtComputerBlock::new,
 			BlockBehaviour.Properties.of().mapColor(MapColor.SAND).sound(SoundType.METAL).strength(1.5F).noOcclusion()
 					.lightLevel(state -> state.getValue(CrtComputerBlock.LIT) ? CrtComputerBlock.SCREEN_LIGHT : 0));
-	public static final Block ELECTRICAL_OUTLET = BackroomsBlocks.register("electrical_outlet",
-			p -> new WallFixtureBlock(Block.box(5, 5, 15, 11, 13, 16), p),
+	public static final Block ELECTRICAL_OUTLET = BackroomsBlocks.register("electrical_outlet", ElectricalOutletBlock::new,
 			BlockBehaviour.Properties.of().mapColor(MapColor.SAND).sound(SoundType.STONE).strength(0.5F).noCollision().noOcclusion()
 					.pushReaction(PushReaction.POPPED));
 	public static final Block AIR_VENT = BackroomsBlocks.register("air_vent", AirVentBlock::new,
@@ -37,6 +41,11 @@ public final class Level0Fixtures {
 			BlockBehaviour.Properties.of().mapColor(MapColor.SAND).instrument(NoteBlockInstrument.BASS).strength(3.0F).noOcclusion().ignitedByLava().pushReaction(PushReaction.POPPED));
 
 	private Level0Fixtures() {}
+
+	private static SoundEvent sound(String name) {
+		Identifier id = Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, name);
+		return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
+	}
 
 	public static void init() {}
 }

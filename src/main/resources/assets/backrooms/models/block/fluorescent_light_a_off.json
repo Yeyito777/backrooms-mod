@@ -1,0 +1,11 @@
+{
+  "parent": "backrooms:block/fluorescent_light_off",
+  "textures": {
+    "housing": "backrooms:block/fluorescent_housing",
+    "reflector": "backrooms:block/fluorescent_reflector",
+    "socket": "backrooms:block/fluorescent_socket",
+    "tube": "backrooms:block/fluorescent_tube_a_off",
+    "lens": "backrooms:block/fluorescent_lens_a_off",
+    "particle": "backrooms:block/fluorescent_housing"
+  }
+}

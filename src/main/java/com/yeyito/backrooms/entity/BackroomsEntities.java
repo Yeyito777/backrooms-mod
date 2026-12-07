@@ -15,7 +15,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
 
 /**
- * The Level 0 creatures (designs: design/creatures/). Each hides in one feature of the level: the Tenant in the
+ * The Level 0 creatures (designs: design/creatures/) and the office chair's seat. Each hides in one feature of the level: the Tenant in the
  * wallpaper, the Sop in the soaked carpet, the Dangler above the drop ceiling, the Hummer at the lights. Natural
  * spawning is {@link Level0Spawner}; models, textures and animations come from assets/backrooms/cube/entity/.
  */
@@ -28,6 +28,13 @@ public final class BackroomsEntities {
 			EntityType.Builder.of(Dangler::new, MobCategory.MONSTER).sized(0.75F, 2.9F).eyeHeight(2.45F).clientTrackingRange(8).notInPeaceful());
 	public static final EntityType<Hummer> HUMMER = register("hummer",
 			EntityType.Builder.of(Hummer::new, MobCategory.AMBIENT).sized(0.5F, 0.3125F).eyeHeight(0.15F).clientTrackingRange(6));
+
+	private static final ResourceKey<EntityType<?>> SEAT_KEY = ResourceKey.create(Registries.ENTITY_TYPE,
+			Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "seat"));
+	/** What a player sits on in an office chair; no size, no model. */
+	public static final EntityType<SeatEntity> SEAT = Registry.register(BuiltInRegistries.ENTITY_TYPE, SEAT_KEY,
+			EntityType.Builder.<SeatEntity>of(SeatEntity::new, MobCategory.MISC).sized(0.0F, 0.0F).noSummon().noLootTable()
+					.clientTrackingRange(10).updateInterval(20).build(SEAT_KEY));
 
 	public static final Item TENANT_SPAWN_EGG = egg("tenant", TENANT);
 	public static final Item SOP_SPAWN_EGG = egg("sop", SOP);

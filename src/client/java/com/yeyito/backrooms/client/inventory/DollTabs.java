@@ -84,31 +84,28 @@ final class DollTabs {
 	}
 
 	// ---------- Level ----------
-	static void level(GuiGraphicsExtractor g, Font f, DollPalette p, LevelInfo info) {
+	static void level(GuiGraphicsExtractor g, Font f, DollPalette p, Player player, LevelInfo info) {
 		int ix = INNER_X, iw = INNER_W, iy = INNER_Y;
-		int w = big(g, f, "LEVEL " + info.number(), ix, iy - 1, p.gold());
-		text(g, f, info.name(), ix + w + 10, iy + 7, p.tan());
-		int mx = ix, my = iy + 26, mw = iw, mh = 160;
-		g.fill(mx, my, mx + mw, my + mh, 0xFF030303);
-		ring(g, mx - 1, my - 1, mw + 2, mh + 2, p.edge());
-		// player arrow at the centre of the map, north tick top right
-		int ax = mx + mw / 2, ay = my + mh / 2;
-		String[] arrow = {"..o..", ".ooo.", "ooooo", "oo.oo"};
-		for (int j = 0; j < arrow.length; j++)
-			for (int i = 0; i < 5; i++)
-				if (arrow[j].charAt(i) == 'o') g.fill(ax - 2 + i, ay - 2 + j, ax - 1 + i, ay - 1 + j, 0xFFFFFFFF);
-		ctext(g, f, "N", mx + mw - 7, my + 3, p.gold());
-		int y = iy + 196;
-		if (info.exits().isEmpty()) {
-			g.fill(ix, y + 2, ix + 4, y + 6, p.tanDark());
-			text(g, f, "? ? ?", ix + 8, y, p.tanDark());
+		if (info.isLevel()) {
+			int w = big(g, f, "LEVEL " + info.number(), ix, iy - 1, p.gold());
+			text(g, f, info.name(), ix + w + 10, iy + 7, p.tan());
+		} else {
+			big(g, f, info.name().toUpperCase(java.util.Locale.ROOT), ix, iy - 1, p.gold());
 		}
+		int mx = ix, my = iy + 26, mw = LevelMapView.W, mh = LevelMapView.H;
+		LevelMapView.draw(g, p, player, mx, my, info.exits());
+		ring(g, mx - 1, my - 1, mw + 2, mh + 2, p.edge());
+		ctext(g, f, "N", mx + mw - 7, my + 3, p.gold());
+		// Exits found or heard of, then the ones still unknown.
+		int y = iy + 196;
 		for (LevelInfo.Exit e : info.exits()) {
 			g.fill(ix, y + 2, ix + 4, y + 6, e.color());
 			text(g, f, e.name(), ix + 8, y, p.value());
 			if (!e.status().isEmpty()) rtext(g, f, e.status(), ix + iw, y, e.color());
 			y += 11;
 		}
+		g.fill(ix, y + 2, ix + 4, y + 6, p.tanDark());
+		text(g, f, "? ? ?", ix + 8, y, p.tanDark());
 	}
 
 	// ---------- Codex ----------

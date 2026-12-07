@@ -26,6 +26,12 @@ A Fabric mod for Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, 
   `tools/level0loot/gen.py` and unpack on first open. The Level 0 QA prints a loot census around the spawn.
   Top-down map of a seed without the game: `javac -d /tmp/l0 src/main/java/com/yeyito/backrooms/world/Level0Layout.java
   tools/level0map/Level0Map.java && java -cp /tmp/l0 Level0Map SEED RADIUS SCALE out.png`.
+  Fixtures: office chairs seat you (an invisible `backrooms:seat` entity, sneak to stand); fluorescent lights flicker
+  now and then (random tick starts a 1-in-80 flicker, 1-in-14 where the decay field is high or a dark patch is near;
+  the sequence runs on scheduled ticks and sometimes stays dark 1-4 s); outlets spark and vents breathe on rare client
+  animate ticks. The crowbar is a tool for `backrooms:mineable/crowbar` (barricades, crates) and a weak weapon; the box
+  cutter the same for `backrooms:mineable/box_cutter` (cardboard). Fixture sounds: `tools/fixturesounds/gen.py`.
+  `BACKROOMS_QA=fixtures` sits, flickers and pries.
 
 Design images and videos are stored with Git LFS (`git lfs install` before cloning).
 
