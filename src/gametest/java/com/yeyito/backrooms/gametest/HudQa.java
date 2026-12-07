@@ -29,6 +29,7 @@ final class HudQa {
 			inv.setItem(8, new ItemStack(Items.PAPER, 9));
 			inv.setSelectedSlot(0);
 			p.setHealth(15);
+			com.yeyito.backrooms.health.Health.body(p).blood = 2.5f + 2.5f * 15 / 20f;   // hearts mirror blood
 			p.getFoodData().setFoodLevel(12);
 			Vitals.setSanity(p, 0.62f);
 			Vitals.setThirst(p, 9);

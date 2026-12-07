@@ -2,6 +2,10 @@ package com.yeyito.backrooms.client.moodle;
 
 import com.yeyito.backrooms.effect.BackroomsEffects.MoodleEffect;
 import com.yeyito.backrooms.effect.Moodle;
+import com.yeyito.backrooms.health.Body;
+import com.yeyito.backrooms.health.BodyPart;
+import com.yeyito.backrooms.health.Health;
+import com.yeyito.backrooms.health.Part;
 import com.yeyito.backrooms.player.Vitals;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -132,5 +136,48 @@ public final class Moodles {
 
 		int light = p.level().getMaxLocalRawBrightness(BlockPos.containing(p.getEyePosition()));
 		if (light <= 5) put(kinds, Moodle.DARK, light <= 1 ? 2 : light <= 3 ? 1 : 0, -1);
+		health(p, kinds);
+	}
+
+	/** The health system's states (design/health/HEALTH.md "Moodles this system drives"). */
+	private static void health(Player p, Map<Moodle, Shown> kinds) {
+		Body b = p.getAttached(Health.BODY);
+		if (b == null || !Health.active(p)) return;
+		int bleed = b.bleedStage();
+		if (bleed > 0) put(kinds, Moodle.BLEEDING, bleed - 1, -1);
+		int broken = 0, splinted = 0, dislocated = 0;
+		float infection = 0, tourniquet = -1;
+		boolean rot = false, overdue = false;
+		for (Part t : b.parts) {
+			if (t.bone == Part.BROKEN) {
+				broken++;
+				if (t.splint) splinted++;
+			}
+			if (t.bone == Part.DISLOCATED) dislocated++;
+			if (t.revealedInfection() && !t.lost()) infection = Math.max(infection, t.infection);
+			rot |= t.rotting() && !t.lost();
+			if (t.tourniquet > 0) {
+				float left = Math.max(0, 1 - t.tourniquet / (float) Health.TOURNIQUET_SAFE);
+				tourniquet = tourniquet < 0 ? left : Math.min(tourniquet, left);
+				overdue |= t.tourniquetOverdue();
+			}
+		}
+		if (broken > 0) put(kinds, Moodle.FRACTURE, broken >= 2 ? 3 : splinted == broken ? 1 : 2, -1);
+		if (dislocated > 0) put(kinds, Moodle.DISLOCATED, dislocated >= 2 ? 2 : 1, -1);
+		float pain = b.pain();
+		if (pain >= 8) put(kinds, Moodle.PAIN, pain < 25 ? 0 : pain < 50 ? 1 : pain < 75 ? 2 : 3, -1);
+		if (rot || b.sepsis > 40) put(kinds, Moodle.INFECTED, 3, -1);
+		else if (infection > 0) put(kinds, Moodle.INFECTED, infection < 50 ? 1 : 2, -1);
+		int concussion = b.part(BodyPart.HEAD).concussion;
+		if (concussion > 0) {
+			put(kinds, Moodle.CONCUSSED, concussion > 2400 ? 2 : 1, -1);
+			put(kinds, Moodle.NAUSEOUS, concussion > 2400 ? 1 : 0, -1);
+		}
+		float c = Math.min(b.conscious, 0.3f + b.volume());
+		if (c < 0.9f) put(kinds, Moodle.FAINT, c < 0.3f ? 3 : c < 0.5f ? 2 : c < 0.75f ? 1 : 0, -1);
+		if (tourniquet >= 0) put(kinds, Moodle.TOURNIQUET, overdue ? 3 : tourniquet < 0.33f ? 2 : 1, overdue ? 0 : tourniquet);
+		if (b.adrenaline > 0) put(kinds, Moodle.ADRENALINE, 1, b.adrenaline / 1800f);
+		if (b.sedatives > 0) put(kinds, Moodle.CALM, 1, b.sedatives / 4800f);
+		else if (b.painkillers > 0) put(kinds, Moodle.CALM, 0, b.painkillers / 6000f);
 	}
 }

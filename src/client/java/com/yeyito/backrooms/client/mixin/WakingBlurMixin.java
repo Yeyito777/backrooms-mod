@@ -17,7 +17,7 @@ public abstract class WakingBlurMixin {
 
 	@Inject(method = "extractOptions", at = @At("TAIL"))
 	private void backrooms$wakingBlur(CallbackInfo ci) {
-		int r = WakingScreen.blurRadius();
+		int r = Math.max(WakingScreen.blurRadius(), com.yeyito.backrooms.client.hud.HealthFx.blurRadius());
 		if (r > 0) gameRenderState.optionsRenderState.menuBackgroundBlurriness = r;
 	}
 }

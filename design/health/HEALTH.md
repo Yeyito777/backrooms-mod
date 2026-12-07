@@ -145,3 +145,23 @@ enum plus a pictogram in `design/tools/effects.py` ICONS/NAMES, then
 A lost arm cannot hold anything (its hand slot is blocked); a lost leg means crawling with one leg lost, unless a
 prosthesis is fitted later (peg leg, like Casualties: Unknown's: an open item for later levels). The doll and the
 player model show a stump (the `Lost` icon on the doll).
+
+## In the game (Dec 7 2026)
+Code: `src/main/java/.../health/` (Body, Part, BodyPart, Health = per-tick simulation, Damage = where hits land,
+Treatment = the C2S `treat` payload and what each item does, HandRules, MedicalItem); mixins PlayerHealthMixin
+(armour per part, hits become wounds, crawl / passed-out pose, landing pain) and HealthRegenMixin (no food regen;
+other healing adds blood). Client: `HealthCard` (the card, doll picking, injury icons on the doll), `Minigame` (the
+five hand treatments), `hud/HealthFx` (low blood, red edge, lids, pain sway), `render/HealthLayer` +
+AvatarHealthMixin (treatments and blood on the player model, lost limbs hidden), moodle sources in `Moodles.health`.
+QA: `BACKROOMS_QA=health scripts/qa` walks real damage, the card, every minigame, the view and a death.
+
+Numbers worth knowing (tune in Health / Damage / Treatment):
+- One heart = 0.25 L; regen 0.1 L/min fed and watered (x3 asleep or passed out); a hit loses 0.04-0.075 L per
+  health point at once plus a bleed of ~0.005-0.014 L/min per point that clots on its own unless large.
+- Clotting: a bleed under 0.05 L/min stops in minutes, under 0.15 slowly, more barely closes without a dressing.
+- Fed: a dislocation heals in 6 min, a fracture in 20 (splint x3, dressing x1.3, asleep x4; unfed x0.25); infection shows at 25, rots at 100,
+  rot drives sepsis (death at 100); a tourniquet is safe for 9 min.
+- Setting a joint: 5% fracture chance per hit; pulling or setting by hand refused above 75 pain.
+- Death causes: bled out, heart, breath, head, sepsis, froze, starved, burned (`data/backrooms/damage_type`).
+- Hand rules: a broken (unsplinted) or lost arm's hand can't use or attack; using a dislocated arm hurts.
+- Pass-through: /kill, the void, and the mod's own death types skip the body and act as in vanilla.

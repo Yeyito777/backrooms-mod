@@ -31,17 +31,17 @@ public final class BackroomsItems {
 	public static final Item ENERGY_DRINK = item("energy_drink", LootRarity.UNCOMMON, 16);
 	public static final Item MOTH_JELLY = item("moth_jelly", LootRarity.RARE, 16);
 	public static final Item THERMOS = item("thermos", LootRarity.UNCOMMON, 1, Provisions.ThermosItem::new);
-	public static final Item BANDAGE = item("bandage", LootRarity.COMMON, 16);
-	public static final Item SPLINT = item("splint", LootRarity.COMMON, 16);
-	public static final Item TOURNIQUET = item("tourniquet", LootRarity.UNCOMMON, 16);
-	public static final Item ANTISEPTIC = item("antiseptic", LootRarity.UNCOMMON, 16);
-	public static final Item PAINKILLERS = item("painkillers", LootRarity.UNCOMMON, 16);
-	public static final Item SEDATIVES = item("sedatives", LootRarity.RARE, 16);
-	public static final Item ADRENALINE = item("adrenaline", LootRarity.RARE, 16);
-	public static final Item SUTURE_KIT = item("suture_kit", LootRarity.UNCOMMON, 1);
-	public static final Item TWEEZERS = item("tweezers", LootRarity.COMMON, 1);
-	public static final Item BLOOD_BAG = item("blood_bag", LootRarity.RARE, 4);
-	public static final Item FIRST_AID_KIT = item("first_aid_kit", LootRarity.RARE, 1);
+	public static final Item BANDAGE = medical("bandage", LootRarity.COMMON, 16, 0);
+	public static final Item SPLINT = medical("splint", LootRarity.COMMON, 16, 0);
+	public static final Item TOURNIQUET = medical("tourniquet", LootRarity.UNCOMMON, 16, 0);
+	public static final Item ANTISEPTIC = medical("antiseptic", LootRarity.UNCOMMON, 16, 0);
+	public static final Item PAINKILLERS = medical("painkillers", LootRarity.UNCOMMON, 16, 0);
+	public static final Item SEDATIVES = medical("sedatives", LootRarity.RARE, 16, 0);
+	public static final Item ADRENALINE = medical("adrenaline", LootRarity.RARE, 16, 0);
+	public static final Item SUTURE_KIT = medical("suture_kit", LootRarity.UNCOMMON, 1, 8);
+	public static final Item TWEEZERS = medical("tweezers", LootRarity.COMMON, 1, 48);
+	public static final Item BLOOD_BAG = medical("blood_bag", LootRarity.RARE, 4, 0);
+	public static final Item FIRST_AID_KIT = medical("first_aid_kit", LootRarity.RARE, 1, 5);
 	public static final Item FLASHLIGHT = item("flashlight", LootRarity.UNCOMMON, 1);
 	public static final Item BATTERY = item("battery", LootRarity.COMMON, 64);
 	public static final Item GLOWSTICK = item("glowstick", LootRarity.COMMON, 16);
@@ -83,6 +83,16 @@ public final class BackroomsItems {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, id));
 		Item item = Registry.register(BuiltInRegistries.ITEM, key,
 				factory.apply(new Item.Properties().setId(key).stacksTo(stack).component(BackroomsComponents.RARITY, rarity)));
+		ALL.add(item);
+		return item;
+	}
+
+	/** Medical items (health system): {@code uses} > 0 makes a single item with that many uses. */
+	private static Item medical(String id, LootRarity rarity, int stack, int uses) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, id));
+		Item.Properties props = new Item.Properties().setId(key).component(BackroomsComponents.RARITY, rarity);
+		props = uses > 0 ? props.durability(uses) : props.stacksTo(stack);
+		Item item = Registry.register(BuiltInRegistries.ITEM, key, new com.yeyito.backrooms.health.MedicalItem(props));
 		ALL.add(item);
 		return item;
 	}

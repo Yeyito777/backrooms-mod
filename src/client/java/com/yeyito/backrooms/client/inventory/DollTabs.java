@@ -18,7 +18,7 @@ final class DollTabs {
 	private DollTabs() {}
 
 	// ---------- Health ----------
-	static void health(GuiGraphicsExtractor g, Font f, DollPalette p, Player player) {
+	static void health(GuiGraphicsExtractor g, Font f, DollPalette p, Player player, int mx, int my) {
 		Vitals v = Vitals.of(player);
 		int ix = INNER_X, iw = INNER_W, oy = INNER_Y + 24;
 		orb(g, ix + 24, oy, 21, v.bloodLitres() / Vitals.BLOOD_MAX, 0xFFC81E1E);
@@ -57,6 +57,7 @@ final class DollTabs {
 			rtext(g, f, (String) bars[j][2], x + hw, yy, p.value());
 			bar(g, p, x, yy + 10, hw, (Float) bars[j][1], (Integer) bars[j][3], 3);
 		}
+		HealthCard.draw(g, f, p, player, mx, my);
 	}
 
 	/** Liquid orb: drawn column by column with a slow surface wave, then the glass sprite on top. */

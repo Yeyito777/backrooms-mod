@@ -21,6 +21,7 @@ final class MoodleQa {
 		server.runOnServer(s -> {
 			ServerPlayer p = s.getPlayerList().getPlayers().get(0);
 			p.setHealth(11);
+			com.yeyito.backrooms.health.Health.body(p).blood = 2.5f + 2.5f * 11 / 20f;   // hearts mirror blood
 			p.getFoodData().setFoodLevel(12);   // peckish: low importance, inventory only
 			Vitals.setSanity(p, 0.45f);         // paranoid
 			Vitals.setThirst(p, 9);             // thirsty

@@ -47,6 +47,9 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 	private boolean rescaled;
 	private float xMouse, yMouse;
 
+	/** A hand treatment open over the screen (Health tab), or null. */
+	private @org.jspecify.annotations.Nullable Minigame game;
+
 	private final boolean container;
 	private final @org.jspecify.annotations.Nullable WorkbenchPanel bench;
 	/** Workstation controls (furnace, anvil, villager ...) in the Inventory tab's free space; null for other screens. */
@@ -95,6 +98,33 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 	/** The workbench panel when this screen is a crafting table, else null. */
 	public @org.jspecify.annotations.Nullable WorkbenchPanel bench() {
 		return bench;
+	}
+
+	/** A medical item used from the hand: the Health tab opens on the worst part it helps, and the treatment starts. */
+	public static void openHealth(Player player, ItemStack stack) {
+		PaperDollScreen s = new PaperDollScreen(player);
+		net.minecraft.client.Minecraft.getInstance().gui.setScreen(s);
+		s.setTab(Tab.HEALTH);
+		HealthCard.useFromHand(s, player, stack);
+	}
+
+	/** Tests: show this part's card and use this stack (empty = by hand, with the given action) on it. */
+	public void treat(com.yeyito.backrooms.health.BodyPart part, ItemStack stack, int action) {
+		HealthCard.selected = part;
+		HealthCard.start(this, player, part, stack, action);
+	}
+
+	public static void selectPart(com.yeyito.backrooms.health.@org.jspecify.annotations.Nullable BodyPart part) {
+		HealthCard.selected = part;
+	}
+
+	/** Opens a treatment minigame over the screen. */
+	void startMinigame(Minigame m) {
+		game = m;
+	}
+
+	public @org.jspecify.annotations.Nullable Minigame minigame() {
+		return game;
 	}
 
 	public Tab tab() {
@@ -187,6 +217,11 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 		super.extractRenderState(g, mouseX, mouseY, a);
 		if (station != null && tab == Tab.INVENTORY) station.tooltips(g, font, mouseX - leftPos, mouseY - topPos, mouseX, mouseY);
 		com.yeyito.backrooms.client.moodle.MoodleRender.inventory(g, mouseX, mouseY);
+		if (game != null) {
+			g.nextStratum();
+			game.draw(g, font, palette(), width, height, mouseX, mouseY);
+			if (game.done) game = null;
+		}
 		xMouse = mouseX;
 		yMouse = mouseY;
 	}
@@ -201,6 +236,7 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 			doll(g);
 			g.nextStratum();
 			darkness(g);
+			if (tab == Tab.HEALTH) healthDoll(g, mouseX, mouseY);
 		} else {
 			g.fill(0, 0, width, height, 0x94000000);
 			Draw.glow(g, leftPos + DOLL_X - 110, topPos + DOLL_FEET - 236, 220, 290, 0x3CFFECAA);
@@ -218,13 +254,24 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 				if (bench != null) bench.draw(g, font, p, mouseX - leftPos, mouseY - topPos);
 				if (station != null) station.draw(g, font, p, mouseX - leftPos, mouseY - topPos, a);
 			}
-			case HEALTH -> DollTabs.health(g, font, p, player);
+			case HEALTH -> DollTabs.health(g, font, p, player, mouseX - leftPos, mouseY - topPos);
 			case LEVEL -> DollTabs.level(g, font, p, LevelInfo.current());
 			case CODEX -> DollTabs.codex(g, font, p, codexCategory);
 		}
 		g.pose().popMatrix();
 		if (station != null && tab == Tab.INVENTORY) station.drawAbsolute(g, leftPos, topPos, mouseX, mouseY, a);
-		if (!lowLight) doll(g);
+		if (!lowLight) {
+			doll(g);
+			if (tab == Tab.HEALTH) healthDoll(g, mouseX, mouseY);
+		}
+	}
+
+	private void healthDoll(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+		g.nextStratum();
+		g.pose().pushMatrix();
+		g.pose().translate(leftPos, topPos);
+		HealthCard.drawDoll(g, palette(), player, mouseX - leftPos, mouseY - topPos);
+		g.pose().popMatrix();
 	}
 
 	private static final Identifier DARK = Identifier.fromNamespaceAndPath("backrooms", "textures/gui/doll_dark.png");
@@ -258,6 +305,14 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 			living.bodyRot = 180 - 20;
 			living.yRot = Math.max(-30, Math.min(30, headYaw + 20)) - 20;
 			living.xRot = Math.max(-20, Math.min(25, headPitch));
+			living.pose = net.minecraft.world.entity.Pose.STANDING;   // the doll stands even while you crawl
+			var standing = player.getDimensions(net.minecraft.world.entity.Pose.STANDING);
+			living.boundingBoxWidth = standing.width();
+			living.boundingBoxHeight = standing.height();
+			if (living instanceof net.minecraft.client.renderer.entity.state.HumanoidRenderState h) {
+				h.isVisuallySwimming = false;
+				h.swimAmount = 0;
+			}
 			living.boundingBoxWidth /= living.scale;
 			living.boundingBoxHeight /= living.scale;
 			living.scale = 1;
@@ -306,6 +361,11 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		double mx = event.x() - leftPos, my = event.y() - topPos;
+		if (game != null) {
+			game.mouseClicked(event.x(), event.y(), event.button());
+			return true;
+		}
+		if (tab == Tab.HEALTH && HealthCard.click(this, player, mx, my, event.button(), menu.getCarried())) return true;
 		if (bench != null && tab == Tab.INVENTORY && bench.mouseClicked(mx, my, event.button())) return true;
 		if (station != null && tab == Tab.INVENTORY && station.mouseClicked(mx, my, event.button())) return true;
 		if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && menu.getCarried().isEmpty()) {
@@ -337,6 +397,10 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 
 	@Override
 	public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+		if (game != null) {
+			if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE || minecraft.options.keyInventory.matches(event)) game.stop();
+			return true;
+		}
 		if (bench != null && tab == Tab.INVENTORY && bench.keyPressed(event)) return true;
 		if (station != null && tab == Tab.INVENTORY && station.keyPressed(event)) return true;
 		return super.keyPressed(event);
@@ -358,12 +422,20 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 
 	@Override
 	public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+		if (game != null) {
+			game.mouseDragged(event.x(), event.y());
+			return true;
+		}
 		if (station != null && tab == Tab.INVENTORY && station.mouseDragged(event.x() - leftPos, event.y() - topPos)) return true;
 		return super.mouseDragged(event, dx, dy);
 	}
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent event) {
+		if (game != null) {
+			game.mouseReleased();
+			return true;
+		}
 		if (station != null) station.mouseReleased();
 		return super.mouseReleased(event);
 	}

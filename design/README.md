@@ -154,7 +154,8 @@ screenshots as backgrounds.
   and torso cards; hearts show blood above the lethal 2.5 L (0.25 L per heart). Picking a part on the doll fills the
   Health tab's free space with its card (injury tiles, Skin/Muscle, your medical items to drag on). Hand treatments
   (wrap, stitch, set a joint, pull a shard, amputate with a sword) open as a minigame window in the middle of the
-  dimmed screen, like Casualties: Unknown. New items: Tweezers, Blood Bag.
+  dimmed screen, like Casualties: Unknown. New items: Tweezers, Blood Bag. **In the game since Dec 7** (see "In the
+  game" in HEALTH.md); QA: BACKROOMS_QA=health.
 
 - **UI sounds (Dec 7 2026, lane "sounds")**: the menus and panels make quiet office sounds instead of vanilla's click,
   made from scratch by `tools/uisounds/gen.py` (python + numpy, ffmpeg libvorbis; `check DIR` writes a waveform /
@@ -209,6 +210,8 @@ screenshots as backgrounds.
 `python3 tools/designs.py [A-E]` (rarity sheets), `python3 tools/invdesigns.py [1-4]` (first-round inventory layouts),
 `python3 tools/pdoll.py [regular|low] [inventory|health|level|codex]` (chosen paper-doll tabs),
 `python3 tools/titles.py [a..g]` (title screen concepts; default renders round 2),
+`python3 tools/health.py` / `tools/health_icons.py` (health screens and icons; `health_icons.py export RES JAVA` writes the
+game's sprites and `HealthSprites.java`), `python3 tools/health_model.py` (treatment overlays for the player model),
 `python3 tools/menus.py` (main menu + sub-screens in the chosen style), `python3 tools/hud.py` (HUD; B is the chosen one), `python3 tools/pause.py [alts]` (pause menu), `python3 tools/death.py [alts]` (death screen), `python3 tools/level.py` (level entry; L3 chosen), `python3 tools/containers.py` (containers; K1 chosen), `python3 tools/crafting.py [alts]` (crafting; C1 v2 chosen), `python3 tools/effects.py` (moodles; E1 chosen).
 `tools/assets.py` extracts vanilla assets from the Loom cache into ~/.cache/backrooms-design on first run;
 `tools/player.py` is a small software renderer for the player model (any skin, yaw/pitch).
