@@ -21,6 +21,7 @@ public final class BackroomsQa implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext ctx) {
 		Qa.mockupWindow(ctx);
 		TitleQa.run(ctx);
+		ClickQa.title(ctx);
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			world.getConnection().waitForChunksRender();
 			Level0Qa.run(ctx, world);
@@ -32,9 +33,11 @@ public final class BackroomsQa implements FabricClientGameTest {
 			ContainerQa.run(ctx, world);
 			ItemsQa.run(ctx, world);
 			CraftingQa.run(ctx, world);
+			ClickQa.world(ctx, world);
 			LevelQa.run(ctx, world);
 			DeathQa.run(ctx, world);
 		}
+		ClickQa.finish();
 	}
 
 	private void rarity(ClientGameTestContext ctx, TestSingleplayerContext world) {

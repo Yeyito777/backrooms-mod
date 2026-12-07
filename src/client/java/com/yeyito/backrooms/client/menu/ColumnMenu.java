@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.gui.Font;
@@ -60,14 +61,14 @@ public final class ColumnMenu {
 
 	private List<Row> rows(int c) {
 		MenuColumn col = stack.get(c);
-		boolean active = c == stack.size() - 1;
 		List<Row> out = new ArrayList<>();
 		int y = y0 - col.scroll;
 		for (int i = 0; i < col.items.size(); i++) {
 			MenuItem item = col.items.get(i);
 			y += item.gapBefore;
-			int h = ROW;
-			if (active && i == hover && item.sub != null && !item.sub.get().isEmpty()) h += SUB;
+			// Rows with a sub-line keep its space even when it isn't shown, so hovering never moves the rows below
+			// out from under the cursor (a click aimed at Add Server used to land on Direct Connect).
+			int h = item.sub != null ? ROW + SUB : ROW;
 			out.add(new Row(i, y, h));
 			y += h;
 		}
@@ -76,8 +77,8 @@ public final class ColumnMenu {
 
 	private int contentHeight(int c) {
 		MenuColumn col = stack.get(c);
-		int h = SUB;
-		for (MenuItem item : col.items) h += item.gapBefore + ROW;
+		int h = 0;
+		for (MenuItem item : col.items) h += item.gapBefore + (item.sub != null ? ROW + SUB : ROW);
 		return h;
 	}
 
@@ -192,7 +193,7 @@ public final class ColumnMenu {
 	}
 
 	public boolean mouseClicked(Font font, MouseButtonEvent event, boolean doubleClick) {
-		if (event.button() != 0) return false;
+		if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
 		int[] h = hit(font, event.x(), event.y());
 		if (h == null) return false;
 		int c = h[0];
@@ -312,6 +313,36 @@ public final class ColumnMenu {
 	public MenuItem currentItem(int i) {
 		hover = i;
 		return stack.getLast().items.get(i);
+	}
+
+	/** Tests: the hit box of item i in column c, {x, y, w, h} in GUI pixels. */
+	public int[] itemBox(Font font, int c, int i) {
+		MenuColumn col = stack.get(c);
+		for (Row row : rows(c)) {
+			if (row.index == i) return new int[]{x0 + columnX(c) - 2, row.y - 2, rowWidth(font, col, col.items.get(i)) + 2, row.h};
+		}
+		throw new IndexOutOfBoundsException("no item " + i + " in column " + c);
+	}
+
+	/** Tests: where an option row's slider track runs, {x0, x1, y} in GUI pixels. */
+	public int[] sliderTrack(int c, int i) {
+		MenuColumn col = stack.get(c);
+		int x = x0 + columnX(c);
+		for (Row row : rows(c)) if (row.index == i) return new int[]{x + 96, x + col.width - 54, row.y + 4};
+		throw new IndexOutOfBoundsException("no item " + i + " in column " + c);
+	}
+
+	/** Tests: the hovered item of the deepest column, and an item's label. */
+	public int hover() {
+		return hover;
+	}
+
+	public int size(int c) {
+		return stack.get(c).items.size();
+	}
+
+	public String label(int c, int i) {
+		return stack.get(c).items.get(i).label.get().getString();
 	}
 
 	public boolean isShowing(MenuColumn col) {

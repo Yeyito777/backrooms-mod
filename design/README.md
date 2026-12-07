@@ -32,6 +32,8 @@ screenshots as backgrounds.
   splash, no tagline. Main menu is a text list; Singleplayer / Multiplayer / Options drill down to the right as text
   columns (parent column dims, picked item stays lit, hovered item gets the dash); room dimmed behind Options.
   Rule behind it: one idea and one moving thing per screen, mostly black.
+  Worlds and servers keep their sub-line's space even when not hovered (Dec 7, mouse fix): expanding only the
+  hovered row moved the rows below it out from under the cursor. The sub-line text still shows on hover only.
   Backdrop (owner Dec 7: replaced the smooth-shaded room, no deep vignette, not so dim): a Level 0 maze chunk in the
   cube-made blocks (`research/agent-3`), rendered by cube with in-game block light; menu corner on the left a bit
   darker, a light falloff at the left edge only. `tools/gen_title_room.py` rebuilds it.

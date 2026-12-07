@@ -1,7 +1,6 @@
 package com.yeyito.backrooms.gametest;
 
 import com.yeyito.backrooms.client.menu.BackroomsDeathScreen;
-import com.yeyito.backrooms.client.menu.ColumnMenu;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.world.level.GameType;
@@ -23,10 +22,7 @@ final class DeathQa {
 			ctx.waitTicks(1);
 			ctx.takeScreenshot("death-" + frame);
 		}
-		ctx.runOnClient(mc -> {
-			ColumnMenu m = ((BackroomsDeathScreen) mc.gui.screen()).menu();
-			m.activate(m.rootItem(0));
-		});
+		ClickQa.spectate(ctx, mc -> ((BackroomsDeathScreen) mc.gui.screen()).menu());
 		ctx.waitFor(mc -> mc.gui.screen() == null && mc.player != null && mc.player.isAlive(), 100);
 		ctx.waitTicks(10);
 		GameType mode = ctx.computeOnClient(mc -> mc.gameMode.getPlayerMode());

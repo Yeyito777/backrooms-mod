@@ -1,5 +1,6 @@
 package com.yeyito.backrooms.client.inventory;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.yeyito.backrooms.Backrooms;
 import com.yeyito.backrooms.crafting.WorkbenchRecipes;
 import java.util.ArrayList;
@@ -233,7 +234,7 @@ public final class WorkbenchPanel {
 		boolean inSearch = mx >= LX && mx < LX + LW && my >= LY && my < LY + 12;
 		if (inSearch) {
 			focused = true;
-			if (button == 1) setQuery("");
+			if (button == InputConstants.MOUSE_BUTTON_RIGHT) setQuery("");
 			return true;
 		}
 		focused = false;
@@ -244,7 +245,7 @@ public final class WorkbenchPanel {
 			}
 			return true;
 		}
-		if (hovered != null && button == 0) {
+		if (hovered != null && button == InputConstants.MOUSE_BUTTON_LEFT) {
 			pinned = pinned == hovered ? null : hovered;
 			click();
 			return true;
@@ -286,6 +287,29 @@ public final class WorkbenchPanel {
 
 	public void focus() {
 		focused = true;
+	}
+
+	/** Tests: centres of the search bar and the Craft button, panel-relative GUI pixels; focus and the pinned recipe. */
+	public int[] searchCenter() {
+		return new int[]{LX + LW / 2, LY + 6};
+	}
+
+	public int[] craftCenter() {
+		return new int[]{CRAFT_X + CRAFT_W / 2, CRAFT_Y + CRAFT_H / 2};
+	}
+
+	/** Tests: centre of a recipe's row in the list, panel-relative GUI pixels. */
+	public int[] recipeCenter(String name) {
+		for (Row row : rows()) if (row.recipe != null && row.recipe.name.equals(name)) return new int[]{LX + LW / 2, row.y + 4};
+		throw new IllegalArgumentException("no listed recipe " + name);
+	}
+
+	public boolean focused() {
+		return focused;
+	}
+
+	public @Nullable String pinned() {
+		return pinned == null ? null : pinned.name;
 	}
 
 	/** QA: keep the recipe with this name in the grid. */

@@ -77,6 +77,26 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 		this.tab = tab;
 	}
 
+	/** Tests: the centre of a tab, in screen GUI pixels. */
+	public int[] tabCenter(Tab t) {
+		return new int[]{leftPos + TAB_X + t.ordinal() * TAB_STEP + TAB_W / 2, topPos + TAB_Y + TAB_H / 2};
+	}
+
+	/** Tests: the Codex category shown, and the centre of category i's label in screen GUI pixels. */
+	public int codexCategory() {
+		return codexCategory;
+	}
+
+	public int[] codexCategoryCenter(int i) {
+		int[] b = DollTabs.codexCategoryBox(font, i, codexCategory);
+		return new int[]{leftPos + (b[0] + b[2]) / 2, topPos + (b[1] + b[3]) / 2};
+	}
+
+	/** Tests: a point in the panel relative to the screen (the workbench reports panel-relative points). */
+	public int[] toScreen(int[] p) {
+		return new int[]{leftPos + p[0], topPos + p[1]};
+	}
+
 	/** Low light where the player stands: enter at raw brightness 5 or less, leave at 8 or more. */
 	private boolean lowLight;
 
@@ -251,7 +271,7 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		double mx = event.x() - leftPos, my = event.y() - topPos;
 		if (bench != null && tab == Tab.INVENTORY && bench.mouseClicked(mx, my, event.button())) return true;
-		if (event.button() == 0 && menu.getCarried().isEmpty()) {
+		if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && menu.getCarried().isEmpty()) {
 			for (Tab t : Tab.values()) {
 				int tx = TAB_X + t.ordinal() * TAB_STEP;
 				if (mx >= tx && mx < tx + TAB_W && my >= TAB_Y && my < TAB_Y + TAB_H) {
