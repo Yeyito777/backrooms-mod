@@ -205,8 +205,7 @@ def desk_body_elements(left, right):
         E.append(small_pull(2, 11, 1))
         E.append(small_pull(2, 6, 1))
         # pencil drawer under the top, over the knee hole
-        E.append(el((6, 12, 1), (14 if not left else 16, 14, 13), {
-            'north': ('ped', [6, 2, 14, 4] if not left else [6, 2, 14, 4]), 'down': 'steel', 'east': 'steel'}))
+        E.append(el((6, 12, 1), (14, 14, 13), {'north': ('ped', [6, 2, 14, 4]), 'down': 'steel', 'east': 'steel'}))
         E.append(small_pull(9, 12, 1))
         E.append(el((0, 14, 0), (0, 16, 16), {'west': ('edge', [0, 0, 16, 2])}))
     return E

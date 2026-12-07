@@ -85,6 +85,19 @@ def streaks(t, rng, region, base, keys, n, length=(2, 4), vertical=False):
                 t.set(px, py, k)
 
 
+def mottle(t, rng, region, base, keys, n):
+    """Break a flat colour the vanilla way: n small clumps (1-3 px: dots, pairs, short Ls) of keys over base pixels."""
+    x0, y0, x1, y1 = region
+    shapes = [((0, 0),), ((0, 0), (1, 0)), ((0, 0), (0, 1)), ((0, 0), (1, 0), (0, 1)), ((0, 0), (1, 0), (1, 1)), ((0, 0), (1, 0), (2, 0))]
+    for _ in range(n):
+        k = rng.choice(keys)
+        x, y = rng.randint(x0, x1), rng.randint(y0, y1)
+        for dx, dy in rng.choice(shapes):
+            px, py = x + dx, y + dy
+            if x0 <= px <= x1 and y0 <= py <= y1 and t.get(px, py) == base:
+                t.set(px, py, k)
+
+
 # ---------------------------------------------------------------- wooden crate (pine boards, plywood-light)
 CRATE = {
     'n': '#5b4326',  # nail heads, deepest gaps
@@ -203,11 +216,11 @@ def crate_top_knot(seed=6):
 # ---------------------------------------------------------------- cardboard box (kraft board, tan packing tape)
 BOX = {
     'x': '#4b3219',  # hand-hole depth
-    'e': '#7a5730',  # seam, fold shadow
-    'd': '#96703f',  # crushed edge, damp
-    'm': '#aa8049',  # flute line
-    'b': '#b98d54',  # board
-    'l': '#c49a60',  # light board
+    'e': '#7a5228',  # seam, fold shadow
+    'd': '#9a6c38',  # crushed edge, damp
+    'm': '#b07c42',  # crease, dark clump
+    'b': '#bd894c',  # board
+    'l': '#c69355',  # light clump
     't': '#d9b877',  # tape
     'u': '#e4c78a',  # tape light
     'v': '#efd8a2',  # tape gloss
@@ -217,25 +230,19 @@ BOX = {
 
 
 def box_board(seed, w0=1, w1=14):
-    """Plain kraft side: board with faint broken flute lines and a few light clumps."""
+    """Plain kraft board: smooth, so only low-contrast clumps (a narrow ramp, like sandstone); creases along the
+    top and bottom folds and darker, crushed vertical corners."""
     rng = random.Random(seed)
     t = Tex(BOX, 'b')
-    for x in range(w0 + 1, w1, 3):
-        y = 0
-        while y < 16:
-            L = rng.randint(2, 5)
-            if rng.random() < 0.45:
-                for i in range(L):
-                    if y + i < 16:
-                        t.set(x, y + i, 'm')
-            y += L + rng.randint(1, 4)
-    streaks(t, rng, (w0, 0, w1, 15), 'b', ['l'], 5, (1, 3))
-    # crushed vertical edges: the used region is cols 1..14
+    mottle(t, rng, (0, 0, 15, 15), 'b', ['l', 'l', 'm'], 70)
+    for x in range(16):
+        if rng.random() < 0.6:
+            t.set(x, 0, 'm')
+        if rng.random() < 0.6:
+            t.set(x, 15, 'm')
     for y in range(16):
-        if rng.random() < 0.5:
-            t.set(w0, y, 'd')
-        if rng.random() < 0.5:
-            t.set(w1, y, 'd')
+        t.set(w0, y, 'm' if rng.random() < 0.6 else 'd')
+        t.set(w1, y, 'm' if rng.random() < 0.6 else 'd')
     return t
 
 
@@ -266,10 +273,9 @@ def box_side_taped(seed=12):
     """The face the seam tape laps onto: a tab down from the top edge and up from the bottom edge."""
     t = box_board(seed)
     tape_band_v(t, 6, 9, 0, 3)
-    t.set(6, 3, 'b')
-    t.set(9, 3, 'b')
+    t.set(8, 4, 't')            # the cut end is a little ragged
     tape_band_v(t, 6, 9, 13, 15)
-    t.set(6, 13, 'b')
+    t.set(7, 12, 't')
     return t
 
 
@@ -360,6 +366,8 @@ STEEL = {
     'd': '#6e6a5d',  # dark edge
     's': '#8b8676',  # shadow
     'p': '#a29d8b',  # paint
+    'A': '#9b9684',  # paint clump dark
+    'C': '#a8a391',  # paint clump light
     'b': '#aea997',  # paint light
     'l': '#bdb8a5',  # bevel
     'c': '#6f7275',  # chrome dark
@@ -402,6 +410,7 @@ def cab_front(seed=31, labels=(1, 1, 1, 1), scuff=False):
         # the pull itself is a 3D element; leave its shadow on the face
         t.hline(6, 9, y0 + 2, 'd')
     t.hline(1, 14, 15, 'd')             # kick shadow at the floor
+    mottle(t, rng, (2, 0, 13, 15), 'p', ['C', 'A'], 24)
     if scuff:
         for (x, y) in ((3, 14), (4, 14), (11, 10), (3, 6)):
             t.set(x, y, 'r')
@@ -419,6 +428,7 @@ def cab_side(seed=32, scuff=False):
     t.hline(3, 13, 13, 'b')
     t.vline(13, 3, 13, 'b')
     streaks(t, rng, (3, 3, 12, 12), 'p', ['b'], 4, (2, 3))
+    mottle(t, rng, (0, 0, 15, 15), 'p', ['C', 'C', 'A'], 55)
     if scuff:
         t.set(4, 12, 'r')
         t.set(5, 12, 'r')
@@ -434,6 +444,7 @@ def cab_top(seed=33):
     t.vline(0, 0, 15, 'b')
     t.vline(15, 0, 15, 's')
     streaks(t, rng, (2, 2, 13, 13), 'p', ['b', 's'], 5, (2, 3))
+    mottle(t, rng, (1, 1, 14, 14), 'p', ['C', 'C', 'A'], 60)
     return t
 
 
@@ -501,6 +512,7 @@ def desk_top(seed=41, ring=False, worn=False):
             x = rng.randint(0, 15)
             for i in range(rng.randint(2, 5)):
                 t.set((x + i) % 16, y, 'j')
+    mottle(t, rng, (0, 1, 15, 14), 'w', ['j', 'c'], 34)
     for _ in range(3):
         x, y = rng.randint(0, 15), rng.randint(2, 13)
         t.set(x, y, 'q')
@@ -521,7 +533,9 @@ def desk_top(seed=41, ring=False, worn=False):
 
 def desk_edge():
     """The top's 2 px thick edge: black vinyl T-mould, a 1 px light line."""
+    rng = random.Random(46)
     t = Tex(DESK, 'e')
+    mottle(t, rng, (0, 0, 15, 15), 'e', ['f'], 60)
     t.hline(0, 15, 0, 'f')
     return t
 
@@ -549,6 +563,7 @@ def desk_pedestal_front(seed=42):
     t.rect(6, 2, 13, 3, 'p')
     t.hline(6, 13, 2, 'b')
     t.hline(6, 13, 3, 's')
+    mottle(t, random.Random(seed), (0, 0, 15, 15), 'p', ['C', 'A'], 50)
     return t
 
 
@@ -556,8 +571,9 @@ def desk_steel(seed=43):
     """Plain painted steel for end panels, modesty panel, pedestal sides."""
     rng = random.Random(seed)
     t = Tex(DESK, 'p')
-    streaks(t, rng, (0, 0, 15, 15), 'p', ['b'], 6, (2, 4), vertical=True)
-    streaks(t, rng, (0, 0, 15, 15), 'p', ['s'], 3, (1, 2), vertical=True)
+    streaks(t, rng, (0, 0, 15, 15), 'p', ['C'], 6, (2, 4), vertical=True)
+    streaks(t, rng, (0, 0, 15, 15), 'p', ['A'], 3, (1, 2), vertical=True)
+    mottle(t, rng, (0, 0, 15, 15), 'p', ['C', 'C', 'A'], 60)
     t.hline(0, 15, 15, 'd')
     return t
 
@@ -571,9 +587,9 @@ CHAIR = {
     'm': '#a4a7ab',  # chrome
     'h': '#cfd2d5',  # chrome light
     'F': '#2d3340',  # fabric seam
-    'D': '#384050',  # fabric dark
+    'D': '#3b4354',  # fabric dark
     'B': '#424b5d',  # fabric
-    'L': '#4d576b',  # fabric light
+    'L': '#4a5367',  # fabric light
     'y': '#c9b27a',  # foam
     'Y': '#b39c66',  # foam shadow
 }
@@ -589,6 +605,7 @@ def fabric(seed, torn=False):
                 t.set(x, y, 'L')
                 t.set(x + 1, y, 'L')
     streaks(t, rng, (0, 0, 15, 15), 'B', ['D'], 7, (1, 2))
+    mottle(t, rng, (0, 0, 15, 15), 'B', ['D', 'L'], 45)
     if torn:
         t.draw(6, 5, [
             '.FF..',
@@ -613,13 +630,16 @@ def chair_plastic(seed=53):
     t = Tex(CHAIR, 'n')
     streaks(t, rng, (0, 0, 15, 15), 'n', ['i'], 6, (2, 4))
     streaks(t, rng, (0, 0, 15, 15), 'n', ['k'], 4, (1, 3))
+    mottle(t, rng, (0, 0, 15, 15), 'n', ['i', 'k'], 60)
     return t
 
 
 def chair_chrome():
+    rng = random.Random(54)
     t = Tex(CHAIR, 'm')
     for x in range(16):
-        t.vline(x, 0, 15, ['h', 'm', 'm', 'c'][x % 4])
+        t.vline(x, 0, 15, ['h', 'm', 'c', 'm'][x % 4])
+    mottle(t, rng, (0, 0, 15, 15), 'm', ['h', 'c'], 25)
     return t
 
 

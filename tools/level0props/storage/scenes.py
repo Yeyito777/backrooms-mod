@@ -96,30 +96,29 @@ def do_room():
 
 
 def do_lineup():
+    """Daylight: each prop beside vanilla blocks of its material (barrel/planks, composter, iron block, lectern,
+    crafting table), plus small stacks and a desk run behind."""
     L = ['scene clear', 'light on', 'light sky 15']
-    L.append('scene fill -8 0 -4 8 0 4 block grass_block')
-    row = [('barrel', 'facing=up'), (B + 'wooden_crate', ''), ('oak_planks', ''), (B + 'cardboard_box', ''),
-           ('composter', ''), (B + 'filing_cabinet', 'facing=south,open=false'), ('iron_block', ''),
-           (B + 'filing_cabinet', 'facing=south,open=true'), ('lectern', 'facing=south'),
-           (B + 'office_desk', 'facing=south,left=false,right=false'), ('crafting_table', ''),
-           (B + 'office_chair', 'facing=south'), ('smithing_table', '')]
-    x = -6
-    for name, props in row:
-        nm = name if ':' in name else 'minecraft:' + name
-        L.append(f'scene add {x} 1 0 block {nm} {props}'.rstrip())
-        x += 1
-    # stacks
-    for (x, y) in ((-6, 2), (-5, 2), (-5, 3)):
-        L.append(add(x, y, -2, 'wooden_crate'))
-    L += [add(-6, 1, -2, 'wooden_crate'), add(-5, 1, -2, 'wooden_crate'), add(-4, 1, -2, 'wooden_crate'),
-          add(-3, 1, -2, 'cardboard_box'), add(-2, 1, -2, 'cardboard_box'), add(-3, 2, -2, 'cardboard_box')]
-    L += desk_run(0, 2, -2, 'south')
-    L += [add(3, 1, -2, 'filing_cabinet', 'facing=south,open=false'), add(4, 1, -2, 'filing_cabinet', 'facing=south,open=false')]
+    L.append('scene fill -8 0 -5 8 0 4 block minecraft:grass_block')
+    row = [('minecraft:barrel', 'facing=up'), (B + 'wooden_crate', ''), ('minecraft:oak_planks', ''), (B + 'cardboard_box', ''),
+           ('minecraft:composter', ''), (B + 'filing_cabinet', 'facing=south,open=false'), ('minecraft:iron_block', ''),
+           (B + 'filing_cabinet', 'facing=south,open=true'), ('minecraft:lectern', 'facing=south'),
+           (B + 'office_desk', 'facing=south,left=false,right=false'), (B + 'office_chair', 'facing=south'),
+           ('minecraft:crafting_table', '')]
+    for i, (name, props) in enumerate(row):
+        L.append(f'scene add {i - 6} 1 0 block {name} {props}'.rstrip())
+    for (x, y) in ((-6, 1), (-5, 1), (-4, 1), (-6, 2), (-5, 2), (-6, 3)):
+        L.append(add(x, y, -3, 'wooden_crate'))
+    L += [add(-3, 1, -3, 'cardboard_box'), add(-2, 1, -3, 'cardboard_box'), add(-3, 2, -3, 'cardboard_box')]
+    L += desk_run(0, 2, -3, 'south')
+    L += [add(1, 1, -2, 'office_chair', 'facing=north'), add(3, 1, -3, 'filing_cabinet', 'facing=south,open=false'),
+          add(4, 1, -3, 'filing_cabinet', 'facing=south,open=false'), add(5, 1, -3, 'minecraft:bookshelf')]
+    L[-1] = 'scene add 5 1 -3 block minecraft:bookshelf'
     batch(L)
     render_views('lineup', {
-        'front': ((0, 2.1, 6), (0, 1, 0)),
-        'left': ((-3, 2.1, 5), (-4, 1, -1)),
-        'right': ((4, 2.1, 5), (3, 1, -1)),
+        'left': ((-3.5, 2.1, 3.6), (-3.5, 1, -1)),
+        'right': ((2.5, 2.1, 3.6), (2.5, 1, -1)),
+        'wide': ((-0.5, 2.6, 6.5), (-0.5, 1, -1)),
     })
 
 
