@@ -20,6 +20,7 @@ public final class BackroomsQa implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
 		Qa.mockupWindow(ctx);
+		TitleQa.run(ctx);
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			world.getConnection().waitForChunksRender();
 			rarity(ctx, world);

@@ -1,0 +1,321 @@
+package com.yeyito.backrooms.client.menu;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.OptionInstance;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractSliderButton;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.sounds.SoundEvents;
+import org.jspecify.annotations.Nullable;
+
+import static com.yeyito.backrooms.client.menu.MenuStyle.*;
+
+/**
+ * The title screen's text menu: columns that drill down to the right. The deepest column is active (hovered item
+ * lit with a dash); parent columns dim with the picked item kept lit. Option rows draw as label, slider and value,
+ * and hand their input to a hidden vanilla widget so every option behaves exactly as in vanilla.
+ */
+public final class ColumnMenu {
+	private final Minecraft mc = Minecraft.getInstance();
+	private final List<MenuColumn> stack = new ArrayList<>();
+	private final List<Integer> picked = new ArrayList<>();
+	private final Map<MenuItem, AbstractWidget> widgets = new HashMap<>();
+	private int hover;
+	private int x0, y0, bottom;
+	private @Nullable AbstractWidget dragging;
+
+	public ColumnMenu(MenuColumn root) {
+		stack.add(root);
+		hover = firstEnabled(root);
+	}
+
+	public void layout(int x0, int y0, int bottom) {
+		this.x0 = x0;
+		this.y0 = y0;
+		this.bottom = bottom;
+	}
+
+	public static int columnX(int c) {
+		return c == 0 ? 0 : c == 1 ? 96 : 196 + (c - 2) * 100;
+	}
+
+	public boolean dimsBackground() {
+		for (MenuColumn c : stack) if (c.dimsBackground) return true;
+		return false;
+	}
+
+	public int depth() {
+		return stack.size();
+	}
+
+	private record Row(int index, int y, int h) {}
+
+	private List<Row> rows(int c) {
+		MenuColumn col = stack.get(c);
+		boolean active = c == stack.size() - 1;
+		List<Row> out = new ArrayList<>();
+		int y = y0 - col.scroll;
+		for (int i = 0; i < col.items.size(); i++) {
+			MenuItem item = col.items.get(i);
+			y += item.gapBefore;
+			int h = ROW;
+			if (active && i == hover && item.sub != null && !item.sub.get().isEmpty()) h += SUB;
+			out.add(new Row(i, y, h));
+			y += h;
+		}
+		return out;
+	}
+
+	private int contentHeight(int c) {
+		MenuColumn col = stack.get(c);
+		int h = SUB;
+		for (MenuItem item : col.items) h += item.gapBefore + ROW;
+		return h;
+	}
+
+	private int rowWidth(Font font, MenuColumn col, MenuItem item) {
+		return item.option != null ? col.width : Math.max(col.width, font.width(item.label.get()) + 12);
+	}
+
+	// ---------- drawing ----------
+	public void extract(GuiGraphicsExtractor g, Font font) {
+		for (int c = 0; c < stack.size(); c++) {
+			MenuColumn col = stack.get(c);
+			boolean active = c == stack.size() - 1;
+			int x = x0 + columnX(c);
+			g.enableScissor(x - 12, y0 - 4, x + Math.max(col.width, 200) + 40, bottom);
+			for (Row row : rows(c)) {
+				MenuItem item = col.items.get(row.index);
+				boolean hov = active ? row.index == hover : row.index == picked.get(c);
+				if (item.option != null) {
+					option(g, font, item, col, x, row.y, active && hov);
+					continue;
+				}
+				int xx = x, color;
+				if (active) {
+					color = !item.enabled ? DIM : hov ? LIT : GRAY;
+					if (hov && item.enabled) {
+						g.fill(x, row.y + 3, x + 4, row.y + 5, LIT);
+						xx += 8;
+					}
+				} else {
+					color = hov ? MID : DIM;
+				}
+				g.text(font, item.label.get(), xx, row.y, color, true);
+				if (active && item.right != null) item.right.draw(g, font, x, row.y, hov);
+				if (active && hov && item.sub != null) {
+					String sub = item.sub.get();
+					if (!sub.isEmpty()) g.text(font, sub, xx, row.y + ROW - 3, FOOT, true);
+				}
+			}
+			g.disableScissor();
+		}
+	}
+
+	private void option(GuiGraphicsExtractor g, Font font, MenuItem item, MenuColumn col, int x, int y, boolean hov) {
+		AbstractWidget w = widget(item);
+		int xx = x;
+		if (hov) {
+			g.fill(x, y + 3, x + 4, y + 5, LIT);
+			xx += 8;
+		}
+		g.text(font, item.option.toString(), xx, y, hov ? LIT : GRAY, true);
+		String value = valueText(item.option, w);
+		if (w instanceof AbstractSliderButton) {
+			int a0 = x + 96, a1 = x + col.width - 54;
+			int kx = a0 + (int) ((a1 - a0) * sliderValue(item.option));
+			g.fill(a0, y + 4, a1, y + 5, DIM);
+			g.fill(a0, y + 4, kx, y + 5, GRAY);
+			g.fill(kx - 1, y + 2, kx + 2, y + 7, LIT);
+			w.setX(a0 - 4);
+			w.setWidth(a1 - a0 + 8);
+		} else {
+			w.setX(x);
+			w.setWidth(col.width);
+		}
+		w.setY(y - 2);
+		w.setHeight(12);
+		g.text(font, value, x + col.width - font.width(value), y, GRAY, true);
+	}
+
+	private AbstractWidget widget(MenuItem item) {
+		return widgets.computeIfAbsent(item, i -> i.option.createButton(mc.options, 0, 0, 100));
+	}
+
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	private static double sliderValue(OptionInstance<?> option) {
+		if (option.values() instanceof OptionInstance.SliderableValueSet s) {
+			return Math.max(0, Math.min(1, s.toSliderValue(((OptionInstance) option).get())));
+		}
+		return 0;
+	}
+
+	private static String valueText(OptionInstance<?> option, AbstractWidget w) {
+		String msg = w.getMessage().getString(), caption = option.toString();
+		if (msg.startsWith(caption)) msg = msg.substring(caption.length());
+		return msg.replaceFirst("^[\\s:]+", "");
+	}
+
+	// ---------- input ----------
+	private @Nullable int[] hit(Font font, double mx, double my) {
+		for (int c = stack.size() - 1; c >= 0; c--) {
+			MenuColumn col = stack.get(c);
+			int x = x0 + columnX(c);
+			if (my < y0 - 4 || my >= bottom) continue;
+			for (Row row : rows(c)) {
+				MenuItem item = col.items.get(row.index);
+				if (mx >= x - 2 && mx < x + rowWidth(font, col, item) && my >= row.y - 2 && my < row.y + row.h - 2) return new int[]{c, row.index};
+			}
+		}
+		return null;
+	}
+
+	public void mouseMoved(Font font, double mx, double my) {
+		int[] h = hit(font, mx, my);
+		if (h != null && h[0] == stack.size() - 1 && stack.get(h[0]).items.get(h[1]).enabled) hover = h[1];
+	}
+
+	public boolean mouseClicked(Font font, MouseButtonEvent event, boolean doubleClick) {
+		if (event.button() != 0) return false;
+		int[] h = hit(font, event.x(), event.y());
+		if (h == null) return false;
+		int c = h[0];
+		MenuItem item = stack.get(c).items.get(h[1]);
+		if (!item.enabled) return true;
+		if (c < stack.size() - 1) {
+			while (stack.size() > c + 1) pop();
+			hover = h[1];
+			if (item.child != null) click();
+			activate(item);
+			return true;
+		}
+		hover = h[1];
+		if (item.option != null) {
+			AbstractWidget w = widget(item);
+			if (w.isMouseOver(event.x(), event.y()) && w.mouseClicked(event, doubleClick)) dragging = w;
+			return true;
+		}
+		click();
+		activate(item);
+		return true;
+	}
+
+	public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+		return dragging != null && dragging.mouseDragged(event, dx, dy);
+	}
+
+	public boolean mouseReleased(MouseButtonEvent event) {
+		if (dragging == null) return false;
+		AbstractWidget w = dragging;
+		dragging = null;
+		return w.mouseReleased(event);
+	}
+
+	public boolean mouseScrolled(Font font, double mx, double my, double dy) {
+		for (int c = stack.size() - 1; c >= 0; c--) {
+			int x = x0 + columnX(c);
+			MenuColumn col = stack.get(c);
+			if (mx >= x - 2 && mx < x + Math.max(col.width, 120)) {
+				int max = Math.max(0, contentHeight(c) - (bottom - y0));
+				col.scroll = Math.max(0, Math.min(max, col.scroll - (int) Math.round(dy * ROW)));
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public boolean keyPressed(KeyEvent event) {
+		MenuColumn col = stack.getLast();
+		if (event.isUp() || event.isDown()) {
+			int n = col.items.size(), step = event.isUp() ? -1 : 1, i = hover;
+			for (int k = 0; k < n; k++) {
+				i = Math.floorMod(i + step, n);
+				if (col.items.get(i).enabled) break;
+			}
+			hover = i;
+			return true;
+		}
+		if (hover >= 0 && hover < col.items.size()) {
+			MenuItem item = col.items.get(hover);
+			if (item.option != null && (event.isLeft() || event.isRight() || event.isConfirmation())) {
+				return widget(item).keyPressed(event);
+			}
+			if (event.isConfirmation() || (event.isRight() && item.child != null)) {
+				click();
+				activate(item);
+				return true;
+			}
+		}
+		if (event.isLeft() || event.isEscape()) return back();
+		return false;
+	}
+
+	// ---------- navigation ----------
+	public void activate(MenuItem item) {
+		if (!item.enabled) return;
+		if (item.child != null) {
+			MenuColumn child = item.child.get();
+			picked.add(hover);
+			stack.add(child);
+			hover = firstEnabled(child);
+		} else if (item.action != null) {
+			item.action.run();
+		}
+	}
+
+	/** Closes the deepest column; false at the root. */
+	public boolean back() {
+		if (stack.size() <= 1) return false;
+		pop();
+		return true;
+	}
+
+	public void closeAll() {
+		while (stack.size() > 1) pop();
+	}
+
+	private void pop() {
+		MenuColumn col = stack.removeLast();
+		for (MenuItem item : col.items) widgets.remove(item);
+		if (col.onClose != null) col.onClose.run();
+		hover = picked.removeLast();
+	}
+
+	/** Replaces the deepest column's items (async lists: worlds, servers) keeping the hover in range. */
+	public void refresh(MenuColumn col) {
+		if (hover >= col.items.size()) hover = firstEnabled(col);
+	}
+
+	/** Item i of the root column (to re-open a drill-down after its list changed). */
+	public MenuItem rootItem(int i) {
+		hover = i;
+		return stack.getFirst().items.get(i);
+	}
+
+	/** Item i of the deepest column, hovered. */
+	public MenuItem currentItem(int i) {
+		hover = i;
+		return stack.getLast().items.get(i);
+	}
+
+	public boolean isShowing(MenuColumn col) {
+		return stack.contains(col);
+	}
+
+	private static int firstEnabled(MenuColumn col) {
+		for (int i = 0; i < col.items.size(); i++) if (col.items.get(i).enabled) return i;
+		return 0;
+	}
+
+	private void click() {
+		mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+	}
+}

@@ -1,2 +1,16 @@
 {
+  "options.backrooms.more": "More...",
+  "menu.backrooms.new_world": "New World",
+  "menu.backrooms.add_server": "Add Server",
+  "menu.backrooms.direct_connect": "Direct Connect",
+  "menu.backrooms.video": "Video",
+  "menu.backrooms.sound": "Sound",
+  "menu.backrooms.controls": "Controls",
+  "menu.backrooms.language": "Language",
+  "menu.backrooms.chat": "Chat",
+  "menu.backrooms.skin": "Skin",
+  "menu.backrooms.resource_packs": "Resource Packs",
+  "menu.backrooms.accessibility": "Accessibility",
+  "menu.backrooms.options": "Options",
+  "menu.backrooms.quit": "Quit"
 }
