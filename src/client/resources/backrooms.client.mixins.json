@@ -2,7 +2,10 @@
   "required": true,
   "package": "com.yeyito.backrooms.client.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": [],
+  "client": [
+    "AbstractContainerScreenMixin",
+    "GuiGraphicsExtractorMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

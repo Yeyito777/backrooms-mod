@@ -4,7 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 DISP="${1:-$(dwm start backrooms-qa | tail -1)}"
-rm -rf build/qa && mkdir -p build/qa
-DISPLAY="$DISP" nice -n 5 ./gradlew runClientGameTest --console=plain -q 2>&1 | grep -vE "deprecat|warning-mode|docs.gradle|Problems report" || true
+rm -rf build/qa && mkdir -p build/qa build
+DISPLAY="$DISP" nice -n 5 ./gradlew runClientGameTest --console=plain -q > build/qa-log.txt 2>&1 || echo "QA run FAILED (see build/qa-log.txt)"
+grep -E "Exception|ERROR|FAILED|failed" build/qa-log.txt | grep -vE "narrator|flite|libflite|Realms|Anisotropic|Native library|^\s+at " | cut -c1-240 | head -20 || true
 find build/run/clientGameTest run -path '*screenshots*' -name '*.png' -newer build.gradle 2>/dev/null -exec cp {} build/qa/ \; || true
 ls build/qa

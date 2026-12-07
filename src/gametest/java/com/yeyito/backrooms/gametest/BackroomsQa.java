@@ -3,15 +3,41 @@ package com.yeyito.backrooms.gametest;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 
-/** Screenshot walkthrough of every Backrooms UI. Run with ./gradlew runClientGameTest. */
+/** Screenshot walkthrough of every Backrooms UI. Run with scripts/qa; screenshots land in build/qa/. */
 public final class BackroomsQa implements FabricClientGameTest {
+	// The design's example items, one per tier (design/rarity/rarity-A-loot-tint.png).
+	static final String[] LADDER = {
+			"paper[item_name=\"Wallpaper Scrap\",lore=[{text:\"Damp. Smells like old carpet.\",color:\"gray\",italic:false}]] 23",
+			"potion[custom_name={text:\"Almond Water\",italic:false},potion_contents={custom_color:15127452},tooltip_display={hidden_components:[\"potion_contents\"]},lore=[{text:\"Restores 4 Sanity\",color:\"gray\",italic:false}],backrooms:rarity=\"uncommon\"]",
+			"trial_key[item_name=\"Level 1 Keycard\",lore=[{text:\"Opens: Maintenance doors\",color:\"gray\",italic:false}],backrooms:rarity=\"rare\"]",
+			"compass[item_name=\"Noclip Compass\",lore=[{text:\"Points toward the nearest\",color:\"gray\",italic:false},{text:\"weak spot in reality\",color:\"gray\",italic:false}],backrooms:rarity=\"epic\"]",
+			"clock[item_name=\"Stopped Clock\",lore=[{text:\"It is always 3:33 here.\",color:\"gray\",italic:false}],backrooms:rarity=\"legendary\"]",
+			"ominous_trial_key[item_name=\"Key to the Exit\",lore=[{text:\"It fits a door you\",color:\"gray\",italic:false},{text:\"have not found yet.\",color:\"gray\",italic:false}],backrooms:rarity=\"mythical\"]",
+	};
+
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
-		ctx.takeScreenshot("00-title");
+		Qa.mockupWindow(ctx);
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			world.getConnection().waitForChunksRender();
-			ctx.takeScreenshot("01-world");
+			rarity(ctx, world);
 		}
+	}
+
+	private void rarity(ClientGameTestContext ctx, TestSingleplayerContext world) {
+		for (String give : LADDER) world.getServer().runCommand("give @p " + give);
+		world.getServer().runCommand("give @p stick 8");
+		world.getServer().runCommand("give @p bread 14");
+		ctx.waitTicks(5);
+		ctx.setScreen(() -> new InventoryScreen(Qa.mc().player));
+		ctx.waitTicks(3);
+		String[] tiers = {"common", "uncommon", "rare", "epic", "legendary", "mythical"};
+		for (int i = 0; i < tiers.length; i++) {
+			Qa.hoverInventorySlot(ctx, i);
+			Qa.shot(ctx, "rarity-" + i + "-" + tiers[i]);
+		}
+		ctx.setScreen(() -> null);
 	}
 }
