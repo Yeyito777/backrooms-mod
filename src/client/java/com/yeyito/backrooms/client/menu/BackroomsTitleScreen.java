@@ -311,4 +311,9 @@ public class BackroomsTitleScreen extends TitleScreen {
 	public boolean keyPressed(KeyEvent event) {
 		return menu.keyPressed(event);
 	}
+
+	@Override
+	public boolean charTyped(net.minecraft.client.input.CharacterEvent event) {
+		return menu.charTyped(event) || super.charTyped(event);
+	}
 }

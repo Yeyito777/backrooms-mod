@@ -35,6 +35,11 @@ public final class ColumnMenu {
 	private int x0, y0, bottom;
 	private @Nullable AbstractWidget dragging;
 	private @Nullable MenuItem editing;
+	/** A key bind row waiting for its new key or mouse button. */
+	private @Nullable MenuItem listening;
+	private double mouseX, mouseY;
+	/** Space kept above a tall column. */
+	private static final int TOP = 22;
 
 	public ColumnMenu(MenuColumn root) {
 		stack.add(root);
@@ -57,9 +62,12 @@ public final class ColumnMenu {
 		int x = columnX(c - 1) + step(c) - step(c - 1);
 		MenuColumn prev = stack.get(c - 1);
 		for (MenuItem item : prev.items) {
-			if (item.value != null || item.field != null) return Math.max(x, columnX(c - 1) + prev.width + 16);
+			if (item.value != null || item.field != null || item.option != null || item.key != null) return Math.max(x, columnX(c - 1) + width(prev) + 16);
 		}
-		return x;
+		// a narrow column with long labels (Quality & Performance) pushes the next one past them
+		int widest = 0;
+		for (MenuItem item : prev.items) widest = Math.max(widest, mc.font.width(item.label.get()) + 8);
+		return Math.max(x, columnX(c - 1) + widest + 16);
 	}
 
 	public boolean dimsBackground() {
@@ -71,12 +79,39 @@ public final class ColumnMenu {
 		return stack.size();
 	}
 
+	/**
+	 * How far the columns slide left so the deepest one fits on screen (deep option drill-downs); columns left of the
+	 * menu's edge then hide. Slides by whole columns, so the first visible one sits where the root column does.
+	 */
+	private int shift() {
+		int last = stack.size() - 1;
+		int end = columnX(last) + width(stack.get(last)), room = mc.getWindow().getGuiScaledWidth() - 12 - x0;
+		for (int c = 0; c < last; c++) if (end - columnX(c) <= room) return columnX(c);
+		return columnX(last);
+	}
+
+	private boolean shown(int c) {
+		return columnX(c) >= shift();
+	}
+
+	/** Screen x of column c. */
+	private int colX(int c) {
+		return x0 + columnX(c) - shift();
+	}
+
+	/** A column's top: the menu's line, or higher for a tall column that would not fit below it. */
+	private int top(int c) {
+		MenuColumn col = stack.get(c);
+		if (!col.tall) return y0;
+		return Math.min(y0, Math.max(TOP, bottom - contentHeight(c)));
+	}
+
 	private record Row(int index, int y, int h) {}
 
 	private List<Row> rows(int c) {
 		MenuColumn col = stack.get(c);
 		List<Row> out = new ArrayList<>();
-		int y = y0 - col.scroll;
+		int y = top(c) - col.scroll;
 		for (int i = 0; i < col.items.size(); i++) {
 			MenuItem item = col.items.get(i);
 			y += item.gapBefore;
@@ -89,6 +124,11 @@ public final class ColumnMenu {
 		return out;
 	}
 
+	/** Rows half cut by a scrolled column's top or bottom are not drawn (nor hit). */
+	private boolean inView(int c, Row row) {
+		return row.y >= top(c) - 3 && row.y + 10 <= bottom;
+	}
+
 	private int contentHeight(int c) {
 		MenuColumn col = stack.get(c);
 		int h = 0;
@@ -97,10 +137,44 @@ public final class ColumnMenu {
 	}
 
 	private int rowWidth(Font font, MenuColumn col, MenuItem item) {
-		return item.option != null || item.value != null || item.field != null ? col.width : Math.max(col.width, font.width(item.label.get()) + 12);
+		return item.option != null || item.value != null || item.field != null || item.key != null ? width(col) : Math.max(col.width, font.width(item.label.get()) + 12);
 	}
 
 	// ---------- drawing ----------
+	/** Where an option column's sliders start: past its longest label (and the hover dash). */
+	private final Map<MenuColumn, Integer> labelEnds = new HashMap<>();
+
+	private int labelEnd(MenuColumn col) {
+		Integer cached = labelEnds.get(col);
+		if (cached != null) return cached;
+		int end = measureLabelEnd(col);
+		labelEnds.put(col, end);
+		return end;
+	}
+
+	private int measureLabelEnd(MenuColumn col) {
+		int widest = 0;
+		for (MenuItem item : col.items) if (item.option != null) widest = Math.max(widest, mc.font.width(optionLabel(item.option, widget(item))));
+		return Math.max(96, widest + 16);
+	}
+
+	private final Map<MenuColumn, Integer> valueAreas = new HashMap<>();
+
+	/** Room kept right of an option column's sliders for the values: the widest current one. */
+	private int valueArea(MenuColumn col) {
+		return valueAreas.computeIfAbsent(col, k -> {
+			int widest = 0;
+			for (MenuItem item : k.items) if (item.option != null) widest = Math.max(widest, mc.font.width(valueText(item.option, widget(item))));
+			return Math.max(54, widest + 8);
+		});
+	}
+
+	/** A column's width: option columns grow so a long label still leaves a usable slider. */
+	private int width(MenuColumn col) {
+		for (MenuItem item : col.items) if (item.option != null) return Math.max(col.width, labelEnd(col) + 64 + valueArea(col));
+		return col.width;
+	}
+
 	/** Whole-menu opacity, for screens that fade the list in. */
 	public float alpha = 1f;
 
@@ -110,12 +184,22 @@ public final class ColumnMenu {
 	}
 
 	public void extract(GuiGraphicsExtractor g, Font font) {
+		valueAreas.clear();
+		labelEnds.clear(); // labels follow the language and the chat delay's value; measured once a frame
 		for (int c = 0; c < stack.size(); c++) {
+			// lists that change under the menu (a search filter) keep their scroll and hover in range
+			MenuColumn sc = stack.get(c);
+			sc.scroll = Math.max(0, Math.min(sc.scroll, contentHeight(c) - (bottom - top(c))));
+		}
+		if (hover >= stack.getLast().items.size()) hover = firstEnabled(stack.getLast());
+		for (int c = 0; c < stack.size(); c++) {
+			if (!shown(c)) continue;
 			MenuColumn col = stack.get(c);
 			boolean active = c == stack.size() - 1;
-			int x = x0 + columnX(c);
-			g.enableScissor(x - 12, y0 - 4, x + Math.max(col.width, 200) + 40, bottom);
+			int x = colX(c);
+			g.enableScissor(x - 12, top(c) - 4, x + Math.max(width(col), 200) + 40, bottom);
 			for (Row row : rows(c)) {
+				if (!inView(c, row)) continue;
 				MenuItem item = col.items.get(row.index);
 				boolean hov = active ? row.index == hover : row.index == picked.get(c);
 				if (item.option != null) {
@@ -124,6 +208,10 @@ public final class ColumnMenu {
 				}
 				if (item.value != null || item.field != null) {
 					valueRow(g, font, item, col, x, row.y, active, hov);
+					continue;
+				}
+				if (item.key != null) {
+					bindRow(g, font, item, col, x, row.y, active, hov);
 					continue;
 				}
 				int xx = x, color;
@@ -149,16 +237,22 @@ public final class ColumnMenu {
 
 	private void option(GuiGraphicsExtractor g, Font font, MenuItem item, MenuColumn col, int x, int y, boolean hov) {
 		AbstractWidget w = widget(item);
+		boolean on = item.enabled();
+		w.active = on;
+		hov &= on;
 		int xx = x;
 		if (hov) {
 			g.fill(x, y + 3, x + 4, y + 5, f(LIT));
 			xx += 8;
 		}
-		g.text(font, item.option.toString(), xx, y, f(hov ? LIT : GRAY), true);
+		int cw = width(col);
+		g.text(font, optionLabel(item.option, w), xx, y, f(!on ? DIM : hov ? LIT : GRAY), true);
 		String value = valueText(item.option, w);
-		if (w instanceof AbstractSliderButton) {
-			int a0 = x + 96, a1 = x + col.width - 54;
-			int kx = a0 + (int) ((a1 - a0) * sliderValue(item.option));
+		if (w instanceof AbstractSliderButton slider) {
+			int a0 = x + labelEnd(col), a1 = x + cw - valueArea(col);
+			// the widget's own value: sliders that apply late (render distance) move before the option changes
+			double v = Math.max(0, Math.min(1, ((com.yeyito.backrooms.client.mixin.AbstractSliderButtonAccessor) slider).backrooms$value()));
+			int kx = a0 + (int) ((a1 - a0) * v);
 			g.fill(a0, y + 4, a1, y + 5, f(DIM));
 			g.fill(a0, y + 4, kx, y + 5, f(GRAY));
 			g.fill(kx - 1, y + 2, kx + 2, y + 7, f(LIT));
@@ -166,11 +260,72 @@ public final class ColumnMenu {
 			w.setWidth(a1 - a0 + 8);
 		} else {
 			w.setX(x);
-			w.setWidth(col.width);
+			w.setWidth(cw);
 		}
 		w.setY(y - 2);
 		w.setHeight(12);
-		g.text(font, value, x + col.width - font.width(value), y, f(GRAY), true);
+		g.text(font, value, x + cw - font.width(value), y, f(on ? GRAY : DIM), true);
+	}
+
+	/** Key bind row: name on the left, the bound key on the right (amber when it clashes), Reset after a changed one. */
+	private void bindRow(GuiGraphicsExtractor g, Font font, MenuItem item, MenuColumn col, int x, int y, boolean active, boolean hov) {
+		int xx = x, color;
+		if (active) {
+			color = hov ? LIT : GRAY;
+			if (hov) {
+				g.fill(x, y + 3, x + 4, y + 5, f(LIT));
+				xx += 8;
+			}
+		} else {
+			color = hov ? MID : DIM;
+		}
+		net.minecraft.client.KeyMapping key = item.key;
+		int resetW = font.width(RESET);
+		int keyRight = x + col.width - resetW - 10;
+		g.text(font, font.plainSubstrByWidth(item.label.get().getString(), keyRight - xx - 64), xx, y, f(color), true);
+		String k = key.getTranslatedKeyMessage().getString();
+		int kc = !active ? DIM : clashes(key) ? CLASH : GRAY;
+		if (listening == item) {
+			k = "> " + k + " <";
+			kc = LIT;
+		}
+		g.text(font, k, keyRight - font.width(k), y, f(kc), true);
+		if (active && !key.isDefault()) {
+			boolean over = overReset(font, col, x, y, mouseX, mouseY);
+			g.text(font, RESET, x + col.width - resetW, y, f(over ? LIT : FOOT), true);
+		}
+	}
+
+	private static final String RESET = net.minecraft.network.chat.Component.translatable("controls.reset").getString();
+	private static final int CLASH = 0xFFD8A040;
+
+	private static boolean overReset(Font font, MenuColumn col, int x, int y, double mx, double my) {
+		int w = font.width(net.minecraft.network.chat.Component.translatable("controls.reset"));
+		return mx >= x + col.width - w - 3 && mx < x + col.width + 3 && my >= y - 2 && my < y + ROW - 2;
+	}
+
+	/** Same rule as vanilla's key binds list: bound to the same key as another, and one of them changed. */
+	public static boolean clashes(net.minecraft.client.KeyMapping key) {
+		if (key.isUnbound()) return false;
+		for (net.minecraft.client.KeyMapping other : Minecraft.getInstance().options.keyMappings) {
+			if (other != key && key.same(other) && (!other.isDefault() || !key.isDefault())) return true;
+		}
+		return false;
+	}
+
+	private void bind(com.mojang.blaze3d.platform.InputConstants.Key k) {
+		MenuItem item = listening;
+		listening = null;
+		if (item == null) return;
+		item.key.setKey(k);
+		net.minecraft.client.KeyMapping.resetMapping();
+		mc.options.save();
+		UiSounds.play(UiSounds.TOGGLE);
+	}
+
+	/** Tests: the key bind row waiting for a key, if any. */
+	public boolean isListening() {
+		return listening != null;
 	}
 
 	/** label on the left; a value on the right, or an edit box's text from x + 96 with a caret while editing. */
@@ -190,11 +345,11 @@ public final class ColumnMenu {
 		int valueColor = !active || !on ? DIM : GRAY;
 		if (item.value != null) {
 			String v = item.value.get();
-			g.text(font, v, x + col.width - font.width(v), y, f(valueColor), true);
+			g.text(font, v, x + width(col) - font.width(v), y, f(valueColor), true);
 			return;
 		}
 		EditBox box = item.field;
-		int fx = x + 104, fw = col.width - 104;
+		int fx = x + 104, fw = width(col) - 104;
 		String text = box.getValue();
 		boolean editingThis = editing == item;
 		if (text.isEmpty() && !editingThis && item.hint != null) {
@@ -219,34 +374,36 @@ public final class ColumnMenu {
 				g.fill(cx, y - 1, cx + 1, y + 9, f(LIT));
 			}
 		}
-		g.fill(fx, y + 10, x + col.width, y + 11, f(editingThis ? GRAY : DIM));
+		g.fill(fx, y + 10, x + width(col), y + 11, f(editingThis ? GRAY : DIM));
 	}
 
 	private AbstractWidget widget(MenuItem item) {
 		return widgets.computeIfAbsent(item, i -> i.option.createButton(mc.options, 0, 0, 100));
 	}
 
-	@SuppressWarnings({"unchecked", "rawtypes"})
-	private static double sliderValue(OptionInstance<?> option) {
-		if (option.values() instanceof OptionInstance.SliderableValueSet s) {
-			return Math.max(0, Math.min(1, s.toSliderValue(((OptionInstance) option).get())));
-		}
-		return 0;
-	}
-
 	private static String valueText(OptionInstance<?> option, AbstractWidget w) {
 		String msg = w.getMessage().getString(), caption = option.toString();
 		if (msg.startsWith(caption)) msg = msg.substring(caption.length());
+		else if (msg.contains(": ")) msg = msg.substring(msg.indexOf(": ") + 2);
 		return msg.replaceFirst("^[\\s:]+", "");
+	}
+
+	/** The option's caption; vanilla's chat delay has an untranslated one and puts its name in the message instead. */
+	private static String optionLabel(OptionInstance<?> option, AbstractWidget w) {
+		String msg = w.getMessage().getString(), caption = option.toString();
+		if (!msg.startsWith(caption) && msg.contains(": ")) return msg.substring(0, msg.indexOf(": "));
+		return caption;
 	}
 
 	// ---------- input ----------
 	private @Nullable int[] hit(Font font, double mx, double my) {
 		for (int c = stack.size() - 1; c >= 0; c--) {
+			if (!shown(c)) continue;
 			MenuColumn col = stack.get(c);
-			int x = x0 + columnX(c);
-			if (my < y0 - 4 || my >= bottom) continue;
+			int x = colX(c);
+			if (my < top(c) - 4 || my >= bottom) continue;
 			for (Row row : rows(c)) {
+				if (!inView(c, row)) continue;
 				MenuItem item = col.items.get(row.index);
 				if (mx >= x - 2 && mx < x + rowWidth(font, col, item) && my >= row.y - 2 && my < row.y + row.h - 2) return new int[]{c, row.index};
 			}
@@ -255,6 +412,8 @@ public final class ColumnMenu {
 	}
 
 	public void mouseMoved(Font font, double mx, double my) {
+		mouseX = mx;
+		mouseY = my;
 		int[] h = hit(font, mx, my);
 		if (h != null && h[0] == stack.size() - 1 && stack.get(h[0]).items.get(h[1]).enabled() && hover != h[1]) {
 			hover = h[1];
@@ -263,6 +422,10 @@ public final class ColumnMenu {
 	}
 
 	public boolean mouseClicked(Font font, MouseButtonEvent event, boolean doubleClick) {
+		if (listening != null) {
+			bind(InputConstants.Type.MOUSE.getOrCreate(event.button()));
+			return true;
+		}
 		if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
 		int[] h = hit(font, event.x(), event.y());
 		if (h == null) {
@@ -287,6 +450,17 @@ public final class ColumnMenu {
 			return true;
 		}
 		hover = h[1];
+		if (item.key != null) {
+			if (!item.key.isDefault() && overReset(font, stack.get(c), colX(c), rowY(c, h[1]), event.x(), event.y())) {
+				item.key.setKey(item.key.getDefaultKey());
+				net.minecraft.client.KeyMapping.resetMapping();
+				mc.options.save();
+			} else {
+				listening = item;
+			}
+			UiSounds.play(UiSounds.SELECT);
+			return true;
+		}
 		if (item.option != null) {
 			AbstractWidget w = widget(item);
 			if (w.isMouseOver(event.x(), event.y()) && w.mouseClicked(event, doubleClick)) dragging = w;
@@ -304,15 +478,28 @@ public final class ColumnMenu {
 		if (dragging == null) return false;
 		AbstractWidget w = dragging;
 		dragging = null;
-		return w.mouseReleased(event);
+		boolean r = w.mouseReleased(event);
+		applySlider(w);
+		return r;
+	}
+
+	/** Sliders that apply late (render distance waits for the drag to end) apply now. */
+	private static void applySlider(AbstractWidget w) {
+		if (w instanceof OptionInstance.OptionInstanceSliderButton<?> s) s.applyUnsavedValue();
+	}
+
+	private int rowY(int c, int i) {
+		for (Row row : rows(c)) if (row.index == i) return row.y;
+		return 0;
 	}
 
 	public boolean mouseScrolled(Font font, double mx, double my, double dy) {
 		for (int c = stack.size() - 1; c >= 0; c--) {
-			int x = x0 + columnX(c);
+			if (!shown(c)) continue;
+			int x = colX(c);
 			MenuColumn col = stack.get(c);
-			if (mx >= x - 2 && mx < x + Math.max(col.width, 120)) {
-				int max = Math.max(0, contentHeight(c) - (bottom - y0));
+			if (mx >= x - 2 && mx < x + Math.max(width(col), 120)) {
+				int max = Math.max(0, contentHeight(c) - (bottom - top(c)));
 				col.scroll = Math.max(0, Math.min(max, col.scroll - (int) Math.round(dy * ROW)));
 				return true;
 			}
@@ -321,6 +508,11 @@ public final class ColumnMenu {
 	}
 
 	public boolean keyPressed(KeyEvent event) {
+		if (listening != null) {
+			// Escape clears the bind, like vanilla's list
+			bind(event.isEscape() ? InputConstants.UNKNOWN : InputConstants.getKey(event));
+			return true;
+		}
 		MenuColumn col = stack.getLast();
 		if (editing != null) {
 			if (event.isEscape() || event.isConfirmation()) {
@@ -348,12 +540,29 @@ public final class ColumnMenu {
 			}
 			if (hover != i) UiSounds.play(UiSounds.HOVER);
 			hover = i;
+			reveal();
 			return true;
 		}
 		if (hover >= 0 && hover < col.items.size()) {
 			MenuItem item = col.items.get(hover);
 			if (item.option != null && (event.isLeft() || event.isRight() || event.isConfirmation())) {
-				return widget(item).keyPressed(event);
+				AbstractWidget w = widget(item);
+				boolean r = w.keyPressed(event);
+				applySlider(w);
+				return r;
+			}
+			if (item.key != null) {
+				if (event.isConfirmation()) {
+					listening = item;
+					UiSounds.play(UiSounds.SELECT);
+					return true;
+				}
+				if (event.key() == InputConstants.KEY_BACKSPACE || event.key() == InputConstants.KEY_DELETE) {
+					item.key.setKey(item.key.getDefaultKey());
+					net.minecraft.client.KeyMapping.resetMapping();
+					mc.options.save();
+					return true;
+				}
 			}
 			if (event.isConfirmation() || (event.isRight() && item.child != null)) {
 				press(item);
@@ -365,11 +574,26 @@ public final class ColumnMenu {
 	}
 
 	public boolean charTyped(CharacterEvent event) {
+		MenuColumn col = stack.getLast();
+		if (editing == null && listening == null && col.typeTo != null && col.typeTo.field != null) edit(col.typeTo);
 		if (editing == null) return false;
 		String before = editing.field.getValue();
 		boolean used = editing.field.charTyped(event);
 		if (!editing.field.getValue().equals(before)) UiSounds.play(UiSounds.TYPE);
 		return used;
+	}
+
+	/** Scrolls the deepest column so the hovered row is in view. */
+	private void reveal() {
+		int c = stack.size() - 1;
+		MenuColumn col = stack.get(c);
+		for (Row row : rows(c)) {
+			if (row.index != hover) continue;
+			int t = top(c);
+			if (row.y < t) col.scroll -= t - row.y;
+			else if (row.y + row.h > bottom) col.scroll += row.y + row.h - bottom;
+			col.scroll = Math.max(0, Math.min(Math.max(0, contentHeight(c) - (bottom - t)), col.scroll));
+		}
 	}
 
 	/** Starts typing into a text row (and puts the caret at its end). */
@@ -401,7 +625,8 @@ public final class ColumnMenu {
 			MenuColumn child = item.child.get();
 			picked.add(hover);
 			stack.add(child);
-			hover = firstEnabled(child);
+			hover = child.startAt >= 0 ? child.startAt : firstEnabled(child);
+			reveal();
 		} else if (item.action != null) {
 			item.action.run();
 		}
@@ -420,10 +645,26 @@ public final class ColumnMenu {
 		while (stack.size() > 1) pop();
 	}
 
+	/** Closing the screen: every column closes, the root's onClose runs and its late sliders apply. */
+	public void finish() {
+		closeAll();
+		stopEditing();
+		listening = null;
+		for (MenuItem item : stack.getFirst().items) {
+			AbstractWidget w = widgets.get(item);
+			if (w != null) applySlider(w);
+		}
+		if (stack.getFirst().onClose != null) stack.getFirst().onClose.run();
+	}
+
 	private void pop() {
 		MenuColumn col = stack.removeLast();
 		if (editing != null && col.items.contains(editing)) stopEditing();
-		for (MenuItem item : col.items) widgets.remove(item);
+		if (listening != null && col.items.contains(listening)) listening = null;
+		for (MenuItem item : col.items) {
+			AbstractWidget w = widgets.remove(item);
+			if (w != null) applySlider(w);
+		}
 		if (col.onClose != null) col.onClose.run();
 		hover = picked.removeLast();
 	}
@@ -431,6 +672,8 @@ public final class ColumnMenu {
 	/** Replaces the deepest column's items (async lists: worlds, servers) keeping the hover in range. */
 	public void refresh(MenuColumn col) {
 		if (hover >= col.items.size()) hover = firstEnabled(col);
+		int c = stack.indexOf(col);
+		if (c >= 0) col.scroll = Math.max(0, Math.min(Math.max(0, contentHeight(c) - (bottom - top(c))), col.scroll));
 	}
 
 	/** Item i of the root column (to re-open a drill-down after its list changed). */
@@ -442,6 +685,7 @@ public final class ColumnMenu {
 	/** Item i of the deepest column, hovered. */
 	public MenuItem currentItem(int i) {
 		hover = i;
+		reveal();
 		return stack.getLast().items.get(i);
 	}
 
@@ -449,7 +693,7 @@ public final class ColumnMenu {
 	public int[] itemBox(Font font, int c, int i) {
 		MenuColumn col = stack.get(c);
 		for (Row row : rows(c)) {
-			if (row.index == i) return new int[]{x0 + columnX(c) - 2, row.y - 2, rowWidth(font, col, col.items.get(i)) + 2, row.h};
+			if (row.index == i) return new int[]{colX(c) - 2, row.y - 2, rowWidth(font, col, col.items.get(i)) + 2, row.h};
 		}
 		throw new IndexOutOfBoundsException("no item " + i + " in column " + c);
 	}
@@ -457,8 +701,8 @@ public final class ColumnMenu {
 	/** Tests: where an option row's slider track runs, {x0, x1, y} in GUI pixels. */
 	public int[] sliderTrack(int c, int i) {
 		MenuColumn col = stack.get(c);
-		int x = x0 + columnX(c);
-		for (Row row : rows(c)) if (row.index == i) return new int[]{x + 96, x + col.width - 54, row.y + 4};
+		int x = colX(c);
+		for (Row row : rows(c)) if (row.index == i) return new int[]{x + labelEnd(col), x + width(col) - valueArea(col), row.y + 4};
 		throw new IndexOutOfBoundsException("no item " + i + " in column " + c);
 	}
 
@@ -473,6 +717,16 @@ public final class ColumnMenu {
 
 	public String label(int c, int i) {
 		return stack.get(c).items.get(i).label.get().getString();
+	}
+
+	/** Tests: whether column c is on screen (deep drill-downs slide the first ones off to the left). */
+	public boolean shownColumn(int c) {
+		return shown(c);
+	}
+
+	/** Tests: the top line of column c and its bottom bound (rows outside are scrolled away). */
+	public int[] columnSpan(int c) {
+		return new int[]{top(c), bottom};
 	}
 
 	public boolean isShowing(MenuColumn col) {

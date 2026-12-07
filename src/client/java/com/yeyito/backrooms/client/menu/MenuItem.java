@@ -28,6 +28,8 @@ public final class MenuItem {
 	/** Text rows: an edit box drawn as plain text with a caret; hint shows while it is empty. */
 	@Nullable EditBox field;
 	@Nullable Component hint;
+	/** Key bind rows: the bound key on the right; clicking listens for the next key or mouse button. */
+	net.minecraft.client.@Nullable KeyMapping key;
 	int gapBefore;
 	boolean enabled = true;
 	BooleanSupplier enabledIf = () -> true;
@@ -72,6 +74,13 @@ public final class MenuItem {
 		MenuItem i = new MenuItem(() -> label);
 		i.field = box;
 		i.hint = hint;
+		return i;
+	}
+
+	public static MenuItem bind(net.minecraft.client.KeyMapping key) {
+		Component name = Component.translatable(key.getName());
+		MenuItem i = new MenuItem(() -> name);
+		i.key = key;
 		return i;
 	}
 

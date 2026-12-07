@@ -77,6 +77,17 @@ screenshots as backgrounds.
   Screens with a control we can't show as text (sliders, multi-line boxes in server dialogs) keep vanilla's look.
   F3+F4 game mode switcher: the four mode slots on the inventory's dark panel with the hotbar's gold selection, name
   above, no "F4 Next" hint. Which lane styles every vanilla screen: `screens.md`.
+- **Options sub-screens (Dec 7, owner: "fully finish")**: every options screen is a text column in the Options
+  drill-down (title screen, pause menu): Video and Sound keep their approved columns, their More... drills to Display /
+  Quality & Performance / Preferences and to device, subtitles and music; Controls (toggles, Mouse, Key Binds), Key
+  Binds as category columns of name / key rows (click or Enter, then press a key or mouse button; Escape unbinds,
+  clashing keys amber, Reset at the row's end once changed, Backspace resets, Reset All Keys), Language (the list, the
+  current one marked, typing filters it, picking applies at once; Font drills right), Chat, Skin, Accessibility,
+  Online, and the F3 + F6 debug options (profiles, categories of Off / In Overlay / Always rows). Long columns rise
+  above the menu line to use the screen, then scroll (wheel, or the keyboard keeps the row in view); option columns
+  widen for long labels; deep drill-downs slide the first columns off to the left so the deepest always fits.
+  Vanilla's options screens opened from anywhere else become `OptionsHostScreen` with the same column (GuiMixin).
+  Only Resource Packs opens a screen of its own (world-setup lane).
 - **Entering a new level: L3 Waking — APPROVED (Dec 7 2026)** — `level-entry/L3-waking.mp4` + `.png` (key frames).
   You slip through (the view smears toward the floor for two frames), cut to plain black while it loads (no bar, no
   words), then your eyes open on the new level: soft lids part from the middle and the blur clears; the HUD returns

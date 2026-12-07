@@ -11,6 +11,12 @@ public final class MenuColumn {
 	boolean dimsBackground;
 	@Nullable Runnable onClose;
 	int scroll;
+	/** Long columns (options lists) rise above the menu's top line to use the screen's height before they scroll. */
+	boolean tall;
+	/** Item hovered when the column opens (-1: the first enabled one). */
+	int startAt = -1;
+	/** Typing while not editing starts this text row (a search box). */
+	@Nullable MenuItem typeTo;
 
 	public MenuColumn add(MenuItem item) {
 		items.add(item);
@@ -30,6 +36,21 @@ public final class MenuColumn {
 
 	public MenuColumn onClose(Runnable onClose) {
 		this.onClose = onClose;
+		return this;
+	}
+
+	public MenuColumn tall() {
+		this.tall = true;
+		return this;
+	}
+
+	public MenuColumn startAt(int i) {
+		this.startAt = i;
+		return this;
+	}
+
+	public MenuColumn typeTo(MenuItem field) {
+		this.typeTo = field;
 		return this;
 	}
 

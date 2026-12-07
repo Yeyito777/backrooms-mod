@@ -43,6 +43,8 @@ public abstract class GuiMixin {
 		if (screen != null && screen.getClass() == PauseScreen.class && ((PauseScreen) screen).showsPauseMenu()) {
 			return new BackroomsPauseScreen();
 		}
+		Screen options = com.yeyito.backrooms.client.menu.OptionsScreens.replace(screen);
+		if (options != null) return options;
 		if (screen != null && (screen.getClass() == GenericMessageScreen.class || screen.getClass() == ProgressScreen.class)) {
 			return new BlackScreen(screen.getTitle());
 		}

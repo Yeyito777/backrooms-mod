@@ -55,7 +55,7 @@ public class BackroomsPauseScreen extends PauseScreen {
 
 	@Override
 	protected void init() {
-		menu.layout(Math.round(width * 40 / 640f), Math.round(height * 150 / 360f), height - 22);
+		menu.layout(Math.round(width * 40 / 640f), Math.round(height * 150 / 360f), height - 48); // long option lists stop above the hotbar and hearts
 	}
 
 	@Override
@@ -115,5 +115,10 @@ public class BackroomsPauseScreen extends PauseScreen {
 	@Override
 	public boolean keyPressed(KeyEvent event) {
 		return menu.keyPressed(event) || super.keyPressed(event);
+	}
+
+	@Override
+	public boolean charTyped(net.minecraft.client.input.CharacterEvent event) {
+		return menu.charTyped(event) || super.charTyped(event);
 	}
 }
