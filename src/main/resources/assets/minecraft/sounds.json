@@ -1,0 +1,10 @@
+{
+  "ui.button.click": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "backrooms:ui/select"
+      }
+    ]
+  }
+}

@@ -97,6 +97,18 @@ screenshots as backgrounds.
   Infected, slowness -> Tired, blindness -> In the Dark ...) or show as a generic one with vanilla's icon; hunger,
   thirst, sanity, wet, cold and darkness are read off the player. Textures from `python3 tools/effects.py export`.
 
+- **UI sounds (Dec 7 2026, lane "sounds")**: the menus and panels make quiet office sounds instead of vanilla's click,
+  made from scratch by `tools/uisounds/gen.py` (python + numpy, ffmpeg libvorbis; `check DIR` writes a waveform /
+  spectrogram sheet and prints levels next to vanilla's click). Hover = a faint fingernail tick on a switch plate;
+  action = a small plastic push switch; drill-down = a sheet of paper slid forward; Back (and closing columns) = the
+  sheet drawn back and set down; value rows that cycle = a rocker light switch; typing = keyboard keys (3 keys, pitch
+  variants); inventory tabs = a page turned; picking a stack up / setting it down in any container = a rustle / a
+  soft thud on cloth. All play like vanilla's click (UI category, volume 0.25), 3 to 18 dB under it; vanilla's
+  `ui.button.click` is replaced with the push switch, so leftover vanilla widgets match. No subtitles on UI sounds.
+  Menus (no world loaded) have no vanilla menu music; instead the title room's fluorescent tubes hum (Ambient
+  category, a 24 s loop with a distant ballast buzz and air in the vents, a little under vanilla's menu music), dip
+  when the room's light cuts out, and fade out into the black of loading. In-game (pause menu) keeps the world's sound.
+
 ## Open
 - Health system (Casualties: Unknown style), PROPOSED Dec 7 2026: `health/HEALTH.md` (body parts, hearts = blood,
   damage routing, treatments, minigames) with `health/icons.png` and the Health tab limb-card mockups `health/1-5`.

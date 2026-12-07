@@ -16,8 +16,7 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.util.Util;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.sounds.SoundEvents;
+import com.yeyito.backrooms.client.sound.UiSounds;
 import org.jspecify.annotations.Nullable;
 
 import static com.yeyito.backrooms.client.menu.MenuStyle.*;
@@ -257,7 +256,10 @@ public final class ColumnMenu {
 
 	public void mouseMoved(Font font, double mx, double my) {
 		int[] h = hit(font, mx, my);
-		if (h != null && h[0] == stack.size() - 1 && stack.get(h[0]).items.get(h[1]).enabled()) hover = h[1];
+		if (h != null && h[0] == stack.size() - 1 && stack.get(h[0]).items.get(h[1]).enabled() && hover != h[1]) {
+			hover = h[1];
+			UiSounds.hover();
+		}
 	}
 
 	public boolean mouseClicked(Font font, MouseButtonEvent event, boolean doubleClick) {
@@ -272,6 +274,7 @@ public final class ColumnMenu {
 		if (!item.enabled()) return true;
 		if (item.field != null && c == stack.size() - 1) {
 			hover = h[1];
+			if (editing != item) UiSounds.play(UiSounds.SELECT);
 			edit(item);
 			return true;
 		}
@@ -279,8 +282,8 @@ public final class ColumnMenu {
 		if (c < stack.size() - 1) {
 			while (stack.size() > c + 1) pop();
 			hover = h[1];
-			if (item.child != null) click();
-			activate(item);
+			if (item.child != null || item.action != null) press(item);
+			else UiSounds.play(UiSounds.BACK); // the columns right of it closed
 			return true;
 		}
 		hover = h[1];
@@ -289,8 +292,7 @@ public final class ColumnMenu {
 			if (w.isMouseOver(event.x(), event.y()) && w.mouseClicked(event, doubleClick)) dragging = w;
 			return true;
 		}
-		click();
-		activate(item);
+		press(item);
 		return true;
 	}
 
@@ -326,12 +328,15 @@ public final class ColumnMenu {
 				return true;
 			}
 			if (!event.isUp() && !event.isDown()) {
+				String before = editing.field.getValue();
 				editing.field.keyPressed(event);
+				if (!editing.field.getValue().equals(before)) UiSounds.play(UiSounds.TYPE);
 				return true; // typing must not move the menu
 			}
 			stopEditing();
 		}
 		if (hover >= 0 && hover < col.items.size() && col.items.get(hover).field != null && event.isConfirmation()) {
+			UiSounds.play(UiSounds.SELECT);
 			edit(col.items.get(hover));
 			return true;
 		}
@@ -341,6 +346,7 @@ public final class ColumnMenu {
 				i = Math.floorMod(i + step, n);
 				if (col.items.get(i).enabled()) break;
 			}
+			if (hover != i) UiSounds.play(UiSounds.HOVER);
 			hover = i;
 			return true;
 		}
@@ -350,8 +356,7 @@ public final class ColumnMenu {
 				return widget(item).keyPressed(event);
 			}
 			if (event.isConfirmation() || (event.isRight() && item.child != null)) {
-				click();
-				activate(item);
+				press(item);
 				return true;
 			}
 		}
@@ -360,7 +365,11 @@ public final class ColumnMenu {
 	}
 
 	public boolean charTyped(CharacterEvent event) {
-		return editing != null && editing.field.charTyped(event);
+		if (editing == null) return false;
+		String before = editing.field.getValue();
+		boolean used = editing.field.charTyped(event);
+		if (!editing.field.getValue().equals(before)) UiSounds.play(UiSounds.TYPE);
+		return used;
 	}
 
 	/** Starts typing into a text row (and puts the caret at its end). */
@@ -402,6 +411,8 @@ public final class ColumnMenu {
 	public boolean back() {
 		if (stack.size() <= 1) return false;
 		pop();
+		if (inAction) backedInAction = true;
+		else UiSounds.play(UiSounds.BACK);
 		return true;
 	}
 
@@ -473,7 +484,23 @@ public final class ColumnMenu {
 		return 0;
 	}
 
-	private void click() {
-		mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+	private boolean inAction, backedInAction;
+
+	/** Activates an item with its sound: paper sliding out for a drill-down, a rocker switch for a value row that
+	 * cycles, the paper drawn back for an action that closes a column (Back), else the plastic switch. */
+	private void press(MenuItem item) {
+		if (item.child != null || item.action == null) {
+			UiSounds.play(item.child != null ? UiSounds.DRILL : UiSounds.SELECT);
+			activate(item);
+			return;
+		}
+		inAction = true;
+		backedInAction = false;
+		try {
+			activate(item);
+		} finally {
+			inAction = false;
+		}
+		UiSounds.play(backedInAction ? UiSounds.BACK : item.value != null ? UiSounds.TOGGLE : UiSounds.SELECT);
 	}
 }
