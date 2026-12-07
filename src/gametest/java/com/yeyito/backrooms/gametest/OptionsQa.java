@@ -499,6 +499,17 @@ final class OptionsQa {
 					"pause: Escape while a bind waits unbinds it instead of closing the menu");
 			key(ctx, InputConstants.KEY_BACKSPACE);
 			check(ctx.computeOnClient(mc -> jump(mc).isDefault()), "pause: Backspace resets Jump");
+			// the friends key is a global hotkey: while a bind waits it must reach the menu (bind Jump), not open friends
+			key(ctx, InputConstants.KEY_RETURN);
+			check(ctx.computeOnClient(mc -> mc.gui.screen().isInputCaptured()), "pause: a waiting bind captures input");
+			String friends = ctx.computeOnClient(mc -> mc.options.keyFriends.saveString());
+			net.minecraft.client.KeyMapping friendsKey = ctx.computeOnClient(mc -> mc.options.keyFriends);
+			ctx.getInput().pressKey(friendsKey);
+			ctx.waitTicks(2);
+			check(ctx.computeOnClient(mc -> mc.gui.screen() instanceof BackroomsPauseScreen && jump(mc).saveString().equals(friends)),
+					"pause: the friends key binds Jump while a bind waits");
+			key(ctx, InputConstants.KEY_BACKSPACE);
+			check(ctx.computeOnClient(mc -> jump(mc).isDefault() && !mc.gui.screen().isInputCaptured()), "pause: reset again; nothing captures input");
 			shot(ctx, "24-pause-binds");
 			ctx.setScreen(() -> null);
 			ctx.waitTicks(2);

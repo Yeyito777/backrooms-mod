@@ -122,6 +122,12 @@ public class BackroomsPauseScreen extends PauseScreen {
 		return menu.keyPressed(event) || super.keyPressed(event);
 	}
 
+	// while typing or binding a key, the friends key (O) must reach the menu instead of opening the friends list
+	@Override
+	public boolean isInputCaptured() {
+		return menu.capturesInput() || super.isInputCaptured();
+	}
+
 	@Override
 	public boolean charTyped(net.minecraft.client.input.CharacterEvent event) {
 		return menu.charTyped(event) || super.charTyped(event);

@@ -56,7 +56,7 @@ final class WorldColumns {
 			rename(mc, id, wanted);
 			reload.run();
 		});
-		return new MenuColumn().width(210)
+		return new MenuColumn().width(210).fieldX(64)
 				.add(MenuItem.action(t("menu.backrooms.play", "Play"), () -> play(mc, parent, s)).enabled(s.primaryActionActive()))
 				.add(nameItem)
 				.add(MenuItem.action(t("menu.backrooms.back_up", "Back Up"), () -> backUp(mc, parent, id)).enabled(s.canEdit()).gap(7))

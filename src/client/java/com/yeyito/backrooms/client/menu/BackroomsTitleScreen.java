@@ -227,7 +227,7 @@ public class BackroomsTitleScreen extends TitleScreen {
 			ping(d);
 			serverList.save();
 		});
-		return new MenuColumn().width(210)
+		return new MenuColumn().width(210).fieldX(64)
 				.add(MenuItem.action(WorldColumns.t("menu.backrooms.join", "Join"), () -> join(d)))
 				.add(nameItem)
 				.add(addressItem)
@@ -265,7 +265,7 @@ public class BackroomsTitleScreen extends TitleScreen {
 		};
 		MenuItem addressItem = MenuItem.field(WorldColumns.t("menu.backrooms.address", "Address"), address, null).onEnter(add);
 		MenuItem nameItem = MenuItem.field(WorldColumns.t("menu.backrooms.name", "Name"), name, null).onEnter(() -> menu.edit(addressItem));
-		return new MenuColumn().width(210).editOnOpen(nameItem)
+		return new MenuColumn().width(210).fieldX(64).editOnOpen(nameItem)
 				.add(nameItem)
 				.add(addressItem)
 				.add(packsRow(d, () -> {}))
@@ -292,7 +292,7 @@ public class BackroomsTitleScreen extends TitleScreen {
 			join(d);
 		};
 		MenuItem addressItem = MenuItem.field(WorldColumns.t("menu.backrooms.address", "Address"), address, null).onEnter(connect);
-		return new MenuColumn().width(210).editOnOpen(addressItem)
+		return new MenuColumn().width(210).fieldX(64).editOnOpen(addressItem)
 				.add(addressItem)
 				.add(MenuItem.action(WorldColumns.t("menu.backrooms.join", "Join"), connect).enabledIf(() -> ServerAddress.isValidAddress(address.getValue().trim())).gap(7))
 				.add(MenuItem.action(Component.translatable("gui.back"), this::back));
@@ -415,7 +415,19 @@ public class BackroomsTitleScreen extends TitleScreen {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		return menu.keyPressed(event);
+		if (menu.keyPressed(event)) return true;
+		// the friends list key, as over vanilla's title screen (Minecraft only allows it there and on the pause menu)
+		if (!menu.capturesInput() && minecraft.options.keyFriends.matches(event) && !minecraft.isDemo() && !minecraft.isOfflineDeveloperMode()) {
+			net.minecraft.client.gui.screens.options.OnlineOptionsScreen.confirmFriendsListEnabled(minecraft,
+					() -> minecraft.gui.setScreen(new net.minecraft.client.gui.screens.friends.FriendsOverlayScreen(this)), this);
+			return true;
+		}
+		return false;
+	}
+
+	@Override
+	public boolean isInputCaptured() {
+		return menu.capturesInput() || super.isInputCaptured();
 	}
 
 	@Override

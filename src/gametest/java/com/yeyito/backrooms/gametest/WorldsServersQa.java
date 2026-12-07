@@ -178,6 +178,8 @@ final class WorldsServersQa {
 	}
 
 	private static void openTitle(ClientGameTestContext ctx) {
+		// a resource reload left by the previous step (packs) ignores clicks until it is done
+		ctx.waitFor(mc -> mc.gui.overlay() == null, 1200);
 		ctx.setScreen(BackroomsTitleScreen::new);
 		ctx.waitTicks(3);
 	}

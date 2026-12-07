@@ -638,6 +638,11 @@ public final class ColumnMenu {
 		return editing != null;
 	}
 
+	/** Keys go to the menu (a text row, a key bind waiting, or a column whose typing searches), not to global hotkeys. */
+	public boolean capturesInput() {
+		return editing != null || listening != null || stack.get(stack.size() - 1).typeTo != null;
+	}
+
 	// ---------- navigation ----------
 	public void activate(MenuItem item) {
 		if (!item.enabled()) return;
