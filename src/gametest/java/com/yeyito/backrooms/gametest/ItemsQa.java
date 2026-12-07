@@ -52,5 +52,30 @@ final class ItemsQa {
 		if (gear != null) throw new AssertionError("flashlight/backpack did not go into the gear slots: " + gear);
 		Qa.shot(ctx, "items-2-geared");
 		ctx.setScreen(() -> null);
+
+		// the mod's own creative tab lists all 40 items
+		world.getServer().runCommand("gamemode creative @a");
+		ctx.waitTicks(5);
+		ctx.runOnClient(mc -> {
+			try {
+				java.lang.reflect.Field f = net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen.class.getDeclaredField("selectedTab");
+				f.setAccessible(true);
+				f.set(null, BackroomsItems.TAB);
+			} catch (ReflectiveOperationException e) {
+				throw new RuntimeException(e);
+			}
+		});
+		ctx.setScreen(() -> new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(Qa.mc().player,
+				Qa.mc().player.connection.enabledFeatures(), false));
+		ctx.waitTicks(5);
+		int shown = ctx.computeOnClient(mc -> {
+			var screen = (net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen) mc.gui.screen();
+			return (int) screen.getMenu().items.stream().filter(st -> !st.isEmpty()).count();
+		});
+		if (shown != BackroomsItems.ALL.size()) throw new AssertionError("Backrooms creative tab shows " + shown + " items");
+		Qa.shot(ctx, "items-3-creative-tab");
+		ctx.setScreen(() -> null);
+		world.getServer().runCommand("gamemode survival @a");
+		ctx.waitTicks(5);
 	}
 }
