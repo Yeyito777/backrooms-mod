@@ -1,0 +1,78 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "backrooms:block/electrical_outlet",
+    "p": "backrooms:block/electrical_outlet"
+  },
+  "elements": [
+    {
+      "from": [
+        5.5,
+        4,
+        15
+      ],
+      "to": [
+        10.5,
+        13,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#p",
+          "uv": [
+            0,
+            0,
+            5,
+            9
+          ]
+        },
+        "up": {
+          "texture": "#p",
+          "uv": [
+            8,
+            0,
+            13,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#p",
+          "uv": [
+            8,
+            1,
+            13,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#p",
+          "uv": [
+            14,
+            0,
+            15,
+            9
+          ]
+        },
+        "east": {
+          "texture": "#p",
+          "uv": [
+            14,
+            0,
+            15,
+            9
+          ]
+        },
+        "south": {
+          "texture": "#p",
+          "uv": [
+            0,
+            0,
+            5,
+            9
+          ],
+          "cullface": "south"
+        }
+      }
+    }
+  ]
+}

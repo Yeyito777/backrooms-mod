@@ -72,5 +72,11 @@
   "block.backrooms.wet_carpet": "Soaked Carpet",
   "block.backrooms.ceiling_tile": "Ceiling Tile",
   "block.backrooms.fluorescent_light": "Fluorescent Light",
-  "block.backrooms.bed.no_sleep": "You can't sleep here"
+  "block.backrooms.bed.no_sleep": "You can't sleep here",
+  "block.backrooms.crt_computer": "Computer",
+  "block.backrooms.electrical_outlet": "Electrical Outlet",
+  "block.backrooms.air_vent": "Air Vent",
+  "block.backrooms.exit_sign": "Exit Sign",
+  "block.backrooms.locked_door": "Locked Door",
+  "subtitles.backrooms.block.locked_door.rattle": "Door handle rattles"
 }

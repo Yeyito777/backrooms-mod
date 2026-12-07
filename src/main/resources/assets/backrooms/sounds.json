@@ -7,5 +7,12 @@
         "stream": true
       }
     ]
+  },
+  "block.locked_door.rattle": {
+    "sounds": [
+      "minecraft:block/chest/close_locked",
+      "minecraft:block/chest/open_locked"
+    ],
+    "subtitle": "subtitles.backrooms.block.locked_door.rattle"
   }
 }
