@@ -45,6 +45,26 @@ side view (`anim-rest-*`, `stage-rest.png`). Any yaw works.
 - Start each one's `rest` at a random offset so the twitches don't sync. Turn off the shadow while it rests: cube
   draws the shadow at the feet, but in the game it would fall on the floor 2.7 blocks below.
 
+## In the game (Dec 7 2026)
+`entity/Hummer.java`, sounds from `tools/creaturesounds/hummer.py`, QA in `HummerQa` (`BACKROOMS_QA=hummer`).
+- Each one keeps a home light: a `fluorescent_light` that gives light. It circles it with `fly` (radius 0.8-1.5,
+  feet 0.4-0.85 under the ceiling, a slow bob and a moth's jitter), now and then hovers right under the tube
+  (`hover`) and taps its back on it (the tick sound), and now and then lands on a ceiling tile beside the light and
+  rests flat (`rest`, back on the tile) for 15-45 s. Flight is Bat-like steering, with no gravity, but leashed to
+  the light: it never wanders more than 2.5 blocks across from it.
+- A player within 3 blocks of a resting or hovering one (2.25 for a circling one) or a hit startles it: it flutters
+  about 5 blocks away from the player, then settles at a lit light with room, away from that player (its own light
+  if the player has gone). 2 health: a punch startles it, a second hit or any weapon kills it. Never attacks.
+- **Changed from the design above:** when its light goes out or is removed it does not land in the dark; it leaves
+  for the nearest lit light with room (owner's brief: it never sits in the dark). With no lit light within 16 blocks
+  it wanders under the ceiling until it finds one.
+- At most 3 live at one light. Natural spawning (Level0Spawner): every 4 s per player, a group of 1-3 at a lit
+  light with none there yet, 12-34 blocks from the player; at most 6 within 64 blocks. They despawn when no player
+  is within 64 blocks.
+- Sounds (levels set against the Level 0 hum, A-weighted, from 3 blocks): `flutter` (3 takes, about 14 dB under the
+  hum, every 1.5-3.5 s while flying), `tick` (3 takes), `hurt` (2), `death`.
+- No shadow while resting (it would fall on the floor).
+
 ## Check
 `cube check backrooms`: 412 files, **0 errors**, 3 warnings. All 3 warnings are in `fluorescent_light.json`, which
 isn't mine: its `"shade"` keys are ignored in 26.x. That is probably why the fixtures look dull in the stage

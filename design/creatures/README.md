@@ -29,7 +29,7 @@ with Level 0 lighting and fog).
 | Tenant | 2.7 tall, thin; wallpaper skin; two faint glow-layer eyes | idle, walk, turn_head |
 | Sop | dormant: a 1.5-block carpet slab; risen: about 1 tall, 2.6 across the feet | dormant, rise, crawl, flatten |
 | Dangler | two pale arms hanging nearly to the floor through a missing ceiling tile (hitbox 0.75 × 2.9) | idle, reach, retract |
-| Hummer | a moth just under a block across that rests on and circles the fluorescent fixtures | rest, hover, fly |
+| Hummer | a moth just under a block across that rests on and circles the fluorescent fixtures (in the game: see its NOTES.md) | rest, hover, fly |
 
 ## For the implementation
 

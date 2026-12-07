@@ -199,5 +199,9 @@
   "moodle.backrooms.warm.0": "Warm",
   "moodle.backrooms.warm.1": "Cozy",
   "moodle.backrooms.warm.line": "The cold is somewhere else for now.",
-  "subtitles.backrooms.ambient.menu.hum": "Fluorescent lights hum"
+  "subtitles.backrooms.ambient.menu.hum": "Fluorescent lights hum",
+  "subtitles.backrooms.entity.hummer.flutter": "Hummer flutters",
+  "subtitles.backrooms.entity.hummer.tick": "Hummer ticks against a light",
+  "subtitles.backrooms.entity.hummer.hurt": "Hummer hurts",
+  "subtitles.backrooms.entity.hummer.death": "Hummer dies"
 }

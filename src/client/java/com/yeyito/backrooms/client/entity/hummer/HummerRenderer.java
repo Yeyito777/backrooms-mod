@@ -17,6 +17,12 @@ public class HummerRenderer extends MobRenderer<Hummer, HummerRenderState, Humme
 		return HummerModel.TEXTURE;
 	}
 
+	/** No shadow while it rests on the ceiling: it would fall on the floor three blocks below. */
+	@Override
+	protected float getShadowRadius(HummerRenderState state) {
+		return state.restAnimationState.isStarted() ? 0.0F : super.getShadowRadius(state);
+	}
+
 	@Override
 	public HummerRenderState createRenderState() {
 		return new HummerRenderState();
