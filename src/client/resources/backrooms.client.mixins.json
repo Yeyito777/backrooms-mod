@@ -4,7 +4,10 @@
   "compatibilityLevel": "JAVA_25",
   "client": [
     "AbstractContainerScreenMixin",
-    "GuiGraphicsExtractorMixin"
+    "CreativeModeInventoryScreenMixin",
+    "GuiGraphicsExtractorMixin",
+    "GuiHudMixin",
+    "GuiMixin"
   ],
   "injectors": {
     "defaultRequire": 1

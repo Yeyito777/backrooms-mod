@@ -23,6 +23,7 @@ public final class BackroomsQa implements FabricClientGameTest {
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			world.getConnection().waitForChunksRender();
 			rarity(ctx, world);
+			DollQa.run(ctx, world);
 		}
 	}
 

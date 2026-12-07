@@ -1,0 +1,232 @@
+package com.yeyito.backrooms.client.inventory;
+
+import com.mojang.blaze3d.platform.Window;
+import com.yeyito.backrooms.inventory.PlayerStorage;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+import static com.yeyito.backrooms.inventory.DollLayout.*;
+
+/**
+ * The player's inventory: the doll standing in the world with its gear around it, and one dark panel with four
+ * tabs (Inventory, Health, Level, Codex). Design: design/inventory/paper-doll/.
+ */
+public class PaperDollScreen extends AbstractContainerScreen<InventoryMenu> {
+	public enum Tab {
+		INVENTORY(Items.BUNDLE), HEALTH(Items.CLOCK), LEVEL(Items.COMPASS), CODEX(Items.WRITTEN_BOOK);
+		final ItemStack icon;
+
+		Tab(net.minecraft.world.item.Item icon) {
+			this.icon = new ItemStack(icon);
+		}
+	}
+
+	/** Smallest GUI size the layout fits in; larger GUI scales are stepped down while the screen is open. */
+	private static final int MIN_W = W + 8, MIN_H = H + 8;
+
+	private final Player player;
+	private Tab tab = Tab.INVENTORY;
+	private int codexCategory = 0;
+	private boolean rescaled;
+	private float xMouse, yMouse;
+
+	public PaperDollScreen(Player player) {
+		super(player.inventoryMenu, player.getInventory(), Component.translatable("container.inventory"), W, H);
+		this.player = player;
+	}
+
+	public Tab tab() {
+		return tab;
+	}
+
+	public void setTab(Tab tab) {
+		this.tab = tab;
+	}
+
+	DollPalette palette() {
+		return DollPalette.REGULAR;
+	}
+
+	@Override
+	protected void init() {
+		fitScale();
+		super.init();
+	}
+
+	private void fitScale() {
+		Window win = minecraft.getWindow();
+		if (width >= MIN_W && height >= MIN_H) return;
+		int s = win.getGuiScale();
+		while (s > 1) {
+			s--;
+			win.setGuiScale(s);
+			if (win.getGuiScaledWidth() >= MIN_W && win.getGuiScaledHeight() >= MIN_H) break;
+		}
+		width = win.getGuiScaledWidth();
+		height = win.getGuiScaledHeight();
+		rescaled = true;
+	}
+
+	@Override
+	public void removed() {
+		super.removed();
+		if (rescaled) {
+			Window win = minecraft.getWindow();
+			win.setGuiScale(win.calculateScale(minecraft.options.guiScale().get(), minecraft.isEnforceUnicode()));
+			rescaled = false;
+		}
+	}
+
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+		super.extractRenderState(g, mouseX, mouseY, a);
+		xMouse = mouseX;
+		yMouse = mouseY;
+	}
+
+	@Override
+	public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+		extractBlurredBackground(g);
+		g.fill(0, 0, width, height, 0x94000000);
+		DollPalette p = palette();
+		g.pose().pushMatrix();
+		g.pose().translate(leftPos, topPos);
+		// warm light on the doll and its shadow on the floor
+		Draw.glow(g, DOLL_X - 110, DOLL_FEET - 236, 220, 290, 0x3CFFECAA);
+		Draw.glow(g, DOLL_X - 58, DOLL_FEET - 11, 116, 22, 0xC0000000);
+		tabs(g, p);
+		for (Slot s : menu.slots) {
+			if (s.x > HIDDEN && (tab == Tab.INVENTORY || !isGridSlot(s))) Draw.slot(g, p, s.x, s.y);
+		}
+		switch (tab) {
+			case INVENTORY -> {}
+			case HEALTH -> DollTabs.health(g, font, p, player);
+			case LEVEL -> DollTabs.level(g, font, p, LevelInfo.current());
+			case CODEX -> DollTabs.codex(g, font, p, codexCategory);
+		}
+		g.pose().popMatrix();
+		doll(g);
+	}
+
+	/**
+	 * The player standing in the world, turned a little toward the panel (mockup yaw -0.35, pitch 0.12). Unlike
+	 * vanilla's doll it doesn't swing to face the cursor; only the head follows it, gently.
+	 */
+	private void doll(GuiGraphicsExtractor g) {
+		int cx = leftPos + DOLL_X, y1 = topPos + DOLL_FEET + 12, y0 = y1 - 200;
+		float headYaw = (float) Math.toDegrees(Math.atan((xMouse - cx) / 160f)) * 0.5f;
+		float headPitch = (float) Math.toDegrees(Math.atan((yMouse - (topPos + DOLL_FEET - DOLL_H + 20)) / 160f)) * 0.4f;
+		Quaternionf camera = new Quaternionf().rotateX((float) Math.toRadians(7));
+		Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI).mul(camera);
+		EntityRenderer<? super Player, ?> renderer = minecraft.getEntityRenderDispatcher().getRenderer(player);
+		EntityRenderState state = renderer.createRenderState(player, 1.0f);
+		state.shadowPieces.clear();
+		state.outlineColor = 0;
+		if (state instanceof LivingEntityRenderState living) {
+			living.bodyRot = 180 - 20;
+			living.yRot = Math.max(-30, Math.min(30, headYaw + 20)) - 20;
+			living.xRot = Math.max(-20, Math.min(25, headPitch));
+			living.boundingBoxWidth /= living.scale;
+			living.boundingBoxHeight /= living.scale;
+			living.scale = 1;
+		}
+		Vector3f translation = new Vector3f(0, state.boundingBoxHeight / 2 + 0.0625f, 0);
+		g.entity(state, DOLL_H / 1.8f, translation, rotation, camera, cx - 60, y0, cx + 60, y1);
+	}
+
+	private void tabs(GuiGraphicsExtractor g, DollPalette p) {
+		Tab[] all = Tab.values();
+		for (int i = 0; i < all.length; i++) {
+			int tx = TAB_X + i * TAB_STEP;
+			boolean sel = all[i] == tab;
+			g.fill(tx, TAB_Y, tx + TAB_W, PANEL_Y + (sel ? 2 : 0), sel ? Draw.alpha(p.panelBg(), 250) : p.tabBg());
+			Draw.ring(g, tx, TAB_Y, TAB_W, TAB_H + (sel ? 2 : 0), sel ? p.goldDark() : p.edge());
+			g.item(all[i].icon, tx + 5, TAB_Y + 4);
+			if (!sel) g.fill(tx + 5, TAB_Y + 4, tx + 21, TAB_Y + 20, Draw.alpha(p.tabBg(), 135));
+		}
+		Draw.frame(g, p, PANEL_X, PANEL_Y, PANEL_W, PANEL_H, p.panelBg());
+		int tx = TAB_X + tab.ordinal() * TAB_STEP;
+		g.fill(tx + 1, PANEL_Y, tx + TAB_W - 1, PANEL_Y + 3, p.panelBg() | 0xFF000000);
+	}
+
+	private static boolean isGridSlot(Slot s) {
+		return s.y >= GRID_Y - 1;
+	}
+
+	@Override
+	protected void extractLabels(GuiGraphicsExtractor g, int xm, int ym) {
+	}
+
+	@Override
+	protected void extractSlots(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+		for (Slot slot : menu.slots) {
+			if (slot.isActive() && slot.x > HIDDEN && (tab == Tab.INVENTORY || !isGridSlot(slot))) extractSlot(g, slot, mouseX, mouseY);
+		}
+	}
+
+	@Override
+	protected boolean isHovering(int left, int top, int w, int h, double xm, double ym) {
+		if (tab != Tab.INVENTORY && top >= GRID_Y - 1 && w == 16) return false;
+		return super.isHovering(left, top, w, h, xm, ym);
+	}
+
+	@Override
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		double mx = event.x() - leftPos, my = event.y() - topPos;
+		if (event.button() == 0 && menu.getCarried().isEmpty()) {
+			for (Tab t : Tab.values()) {
+				int tx = TAB_X + t.ordinal() * TAB_STEP;
+				if (mx >= tx && mx < tx + TAB_W && my >= TAB_Y && my < TAB_Y + TAB_H) {
+					if (t != tab) {
+						tab = t;
+						click();
+					}
+					return true;
+				}
+			}
+			if (tab == Tab.CODEX) {
+				for (int i = 0; i < DollTabs.CODEX_CATEGORIES.length; i++) {
+					int[] b = DollTabs.codexCategoryBox(font, i, codexCategory);
+					if (mx >= b[0] && mx < b[2] && my >= b[1] && my < b[3]) {
+						if (i != codexCategory) {
+							codexCategory = i;
+							click();
+						}
+						return true;
+					}
+				}
+			}
+		}
+		return super.mouseClicked(event, doubleClick);
+	}
+
+	private void click() {
+		minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+	}
+
+	@Override
+	protected boolean hasClickedOutside(double mx, double my, int xo, int yo) {
+		// Clicking on empty panel space must not drop the carried stack; only clicks outside doll + panel do.
+		boolean inPanel = mx >= xo + PANEL_X && mx < xo + PANEL_X + PANEL_W && my >= yo + TAB_Y && my < yo + PANEL_Y + PANEL_H;
+		boolean inDoll = mx >= xo && mx < xo + PANEL_X && my >= yo && my < yo + H;
+		return !inPanel && !inDoll;
+	}
+
+	public static boolean isExtraGridSlot(Slot s) {
+		return s.index >= PlayerStorage.MENU_EXTRA_START && s.index < PlayerStorage.MENU_GEAR_START;
+	}
+}
