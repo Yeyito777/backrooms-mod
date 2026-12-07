@@ -1,0 +1,82 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "backrooms:block/wooden_crate",
+        "weight": 6
+      },
+      {
+        "model": "backrooms:block/wooden_crate",
+        "weight": 6,
+        "y": 90
+      },
+      {
+        "model": "backrooms:block/wooden_crate",
+        "weight": 6,
+        "y": 180
+      },
+      {
+        "model": "backrooms:block/wooden_crate",
+        "weight": 6,
+        "y": 270
+      },
+      {
+        "model": "backrooms:block/wooden_crate_braced",
+        "weight": 3
+      },
+      {
+        "model": "backrooms:block/wooden_crate_braced",
+        "weight": 3,
+        "y": 90
+      },
+      {
+        "model": "backrooms:block/wooden_crate_braced",
+        "weight": 3,
+        "y": 180
+      },
+      {
+        "model": "backrooms:block/wooden_crate_braced",
+        "weight": 3,
+        "y": 270
+      },
+      {
+        "model": "backrooms:block/wooden_crate_stencil",
+        "weight": 2
+      },
+      {
+        "model": "backrooms:block/wooden_crate_stencil",
+        "weight": 2,
+        "y": 90
+      },
+      {
+        "model": "backrooms:block/wooden_crate_stencil",
+        "weight": 2,
+        "y": 180
+      },
+      {
+        "model": "backrooms:block/wooden_crate_stencil",
+        "weight": 2,
+        "y": 270
+      },
+      {
+        "model": "backrooms:block/wooden_crate_patched",
+        "weight": 2
+      },
+      {
+        "model": "backrooms:block/wooden_crate_patched",
+        "weight": 2,
+        "y": 90
+      },
+      {
+        "model": "backrooms:block/wooden_crate_patched",
+        "weight": 2,
+        "y": 180
+      },
+      {
+        "model": "backrooms:block/wooden_crate_patched",
+        "weight": 2,
+        "y": 270
+      }
+    ]
+  }
+}

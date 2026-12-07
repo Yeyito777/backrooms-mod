@@ -1,0 +1,53 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "backrooms:block/office_desk_top",
+    "edge": "backrooms:block/office_desk_edge",
+    "steel": "backrooms:block/office_desk_steel",
+    "ped": "backrooms:block/office_desk_pedestal",
+    "parts": "backrooms:block/filing_cabinet_parts"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        4,
+        13
+      ],
+      "to": [
+        16,
+        14,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            2,
+            16,
+            12
+          ],
+          "texture": "#steel"
+        },
+        "south": {
+          "uv": [
+            0,
+            2,
+            16,
+            12
+          ],
+          "texture": "#steel"
+        },
+        "down": {
+          "uv": [
+            0,
+            2,
+            16,
+            3
+          ],
+          "texture": "#steel"
+        }
+      }
+    }
+  ]
+}

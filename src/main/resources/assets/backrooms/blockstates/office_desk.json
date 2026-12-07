@@ -1,0 +1,261 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": [
+        {
+          "model": "backrooms:block/office_desk_top",
+          "weight": 6
+        },
+        {
+          "model": "backrooms:block/office_desk_top_ring",
+          "weight": 1
+        },
+        {
+          "model": "backrooms:block/office_desk_top_worn",
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "false"
+      },
+      "apply": {
+        "model": "backrooms:block/office_desk_body"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "false"
+      },
+      "apply": {
+        "model": "backrooms:block/office_desk_body_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/office_desk_body_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/office_desk_body_middle"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": [
+        {
+          "model": "backrooms:block/office_desk_top",
+          "weight": 6,
+          "y": 90
+        },
+        {
+          "model": "backrooms:block/office_desk_top_ring",
+          "weight": 1,
+          "y": 90
+        },
+        {
+          "model": "backrooms:block/office_desk_top_worn",
+          "weight": 2,
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "false"
+      },
+      "apply": {
+        "model": "backrooms:block/office_desk_body",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "false"
+      },
+      "apply": {
+        "model": "backrooms:block/office_desk_body_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/office_desk_body_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/office_desk_body_middle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": [
+        {
+          "model": "backrooms:block/office_desk_top",
+          "weight": 6,
+          "y": 180
+        },
+        {
+          "model": "backrooms:block/office_desk_top_ring",
+          "weight": 1,
+          "y": 180
+        },
+        {
+          "model": "backrooms:block/office_desk_top_worn",
+          "weight": 2,
+          "y": 180
+        }
+      ]
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "false"
+      },
+      "apply": {
+        "model": "backrooms:block/office_desk_body",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "false"
+      },
+      "apply": {
+        "model": "backrooms:block/office_desk_body_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/office_desk_body_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/office_desk_body_middle",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": [
+        {
+          "model": "backrooms:block/office_desk_top",
+          "weight": 6,
+          "y": 270
+        },
+        {
+          "model": "backrooms:block/office_desk_top_ring",
+          "weight": 1,
+          "y": 270
+        },
+        {
+          "model": "backrooms:block/office_desk_top_worn",
+          "weight": 2,
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "false"
+      },
+      "apply": {
+        "model": "backrooms:block/office_desk_body",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "false"
+      },
+      "apply": {
+        "model": "backrooms:block/office_desk_body_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/office_desk_body_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/office_desk_body_middle",
+        "y": 270
+      }
+    }
+  ]
+}

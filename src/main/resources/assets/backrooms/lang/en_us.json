@@ -72,5 +72,10 @@
   "block.backrooms.wet_carpet": "Soaked Carpet",
   "block.backrooms.ceiling_tile": "Ceiling Tile",
   "block.backrooms.fluorescent_light": "Fluorescent Light",
-  "block.backrooms.bed.no_sleep": "You can't sleep here"
+  "block.backrooms.bed.no_sleep": "You can't sleep here",
+  "block.backrooms.wooden_crate": "Wooden Crate",
+  "block.backrooms.cardboard_box": "Cardboard Box",
+  "block.backrooms.filing_cabinet": "Filing Cabinet",
+  "block.backrooms.office_desk": "Office Desk",
+  "block.backrooms.office_chair": "Office Chair"
 }

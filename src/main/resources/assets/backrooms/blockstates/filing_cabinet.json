@@ -1,0 +1,96 @@
+{
+  "variants": {
+    "facing=north,open=false": [
+      {
+        "model": "backrooms:block/filing_cabinet",
+        "weight": 3
+      },
+      {
+        "model": "backrooms:block/filing_cabinet_worn",
+        "weight": 1
+      }
+    ],
+    "facing=north,open=true": [
+      {
+        "model": "backrooms:block/filing_cabinet_open",
+        "weight": 3
+      },
+      {
+        "model": "backrooms:block/filing_cabinet_open_worn",
+        "weight": 1
+      }
+    ],
+    "facing=east,open=false": [
+      {
+        "model": "backrooms:block/filing_cabinet",
+        "weight": 3,
+        "y": 90
+      },
+      {
+        "model": "backrooms:block/filing_cabinet_worn",
+        "weight": 1,
+        "y": 90
+      }
+    ],
+    "facing=east,open=true": [
+      {
+        "model": "backrooms:block/filing_cabinet_open",
+        "weight": 3,
+        "y": 90
+      },
+      {
+        "model": "backrooms:block/filing_cabinet_open_worn",
+        "weight": 1,
+        "y": 90
+      }
+    ],
+    "facing=south,open=false": [
+      {
+        "model": "backrooms:block/filing_cabinet",
+        "weight": 3,
+        "y": 180
+      },
+      {
+        "model": "backrooms:block/filing_cabinet_worn",
+        "weight": 1,
+        "y": 180
+      }
+    ],
+    "facing=south,open=true": [
+      {
+        "model": "backrooms:block/filing_cabinet_open",
+        "weight": 3,
+        "y": 180
+      },
+      {
+        "model": "backrooms:block/filing_cabinet_open_worn",
+        "weight": 1,
+        "y": 180
+      }
+    ],
+    "facing=west,open=false": [
+      {
+        "model": "backrooms:block/filing_cabinet",
+        "weight": 3,
+        "y": 270
+      },
+      {
+        "model": "backrooms:block/filing_cabinet_worn",
+        "weight": 1,
+        "y": 270
+      }
+    ],
+    "facing=west,open=true": [
+      {
+        "model": "backrooms:block/filing_cabinet_open",
+        "weight": 3,
+        "y": 270
+      },
+      {
+        "model": "backrooms:block/filing_cabinet_open_worn",
+        "weight": 1,
+        "y": 270
+      }
+    ]
+  }
+}

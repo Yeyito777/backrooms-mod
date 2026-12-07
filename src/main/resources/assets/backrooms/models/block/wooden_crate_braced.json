@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "backrooms:block/wooden_crate_side",
+    "north": "backrooms:block/wooden_crate_side_brace",
+    "east": "backrooms:block/wooden_crate_side",
+    "south": "backrooms:block/wooden_crate_side_brace",
+    "west": "backrooms:block/wooden_crate_side",
+    "up": "backrooms:block/wooden_crate_top",
+    "down": "backrooms:block/wooden_crate_top"
+  }
+}
