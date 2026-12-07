@@ -1,4 +1,12 @@
 {
+  "entity.backrooms.tenant": "Tenant",
+  "item.backrooms.tenant_spawn_egg": "Tenant Spawn Egg",
+  "entity.backrooms.sop": "Sop",
+  "item.backrooms.sop_spawn_egg": "Sop Spawn Egg",
+  "entity.backrooms.dangler": "Dangler",
+  "item.backrooms.dangler_spawn_egg": "Dangler Spawn Egg",
+  "entity.backrooms.hummer": "Hummer",
+  "item.backrooms.hummer_spawn_egg": "Hummer Spawn Egg",
   "options.backrooms.more": "More...",
   "menu.backrooms.new_world": "New World",
   "menu.backrooms.add_server": "Add Server",
@@ -199,5 +207,9 @@
   "subtitles.backrooms.block.air_vent.draft": "Air vent blows",
   "subtitles.backrooms.item.crowbar.pry": "Wood splinters",
   "subtitles.backrooms.item.box_cutter.slice": "Cardboard slices",
-  "entity.backrooms.seat": "Seat"
+  "entity.backrooms.seat": "Seat",
+  "subtitles.backrooms.entity.hummer.flutter": "Hummer flutters",
+  "subtitles.backrooms.entity.hummer.tick": "Hummer ticks against a light",
+  "subtitles.backrooms.entity.hummer.hurt": "Hummer hurts",
+  "subtitles.backrooms.entity.hummer.death": "Hummer dies"
 }

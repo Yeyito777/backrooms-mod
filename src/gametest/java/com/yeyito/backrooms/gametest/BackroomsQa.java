@@ -70,6 +70,11 @@ public final class BackroomsQa implements FabricClientGameTest {
 				FixturesQa.run(ctx, world);
 				return;
 			}
+			if (CreaturesQa.quickMode(System.getenv("BACKROOMS_QA"))) {
+				CreaturesQa.run(ctx, world);
+				ClickQa.finish();
+				return;
+			}
 			Level0Qa.run(ctx, world);
 			if ("level0".equals(System.getenv("BACKROOMS_QA"))) return;
 			if ("world-setup".equals(System.getenv("BACKROOMS_QA"))) {
@@ -129,6 +134,7 @@ public final class BackroomsQa implements FabricClientGameTest {
 			WorldSetupQa.inWorld(ctx, world);
 			WorldsServersQa.lan(ctx, world);
 			LevelQa.run(ctx, world);
+			CreaturesQa.run(ctx, world);
 			DeathQa.run(ctx, world);
 		}
 		LoadingQa.run(ctx, save);

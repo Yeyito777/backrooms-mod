@@ -1,6 +1,9 @@
 package com.yeyito.backrooms.entity;
 
 import com.yeyito.backrooms.Backrooms;
+import com.yeyito.backrooms.block.BackroomsBlocks;
+import java.util.function.Function;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -8,9 +11,24 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.SpawnEggItem;
 
-/** The mod's entities that are not creatures. */
+/**
+ * The Level 0 creatures (designs: design/creatures/) and the office chair's seat. Each hides in one feature of the level: the Tenant in the
+ * wallpaper, the Sop in the soaked carpet, the Dangler above the drop ceiling, the Hummer at the lights. Natural
+ * spawning is {@link Level0Spawner}; models, textures and animations come from assets/backrooms/cube/entity/.
+ */
 public final class BackroomsEntities {
+	public static final EntityType<Tenant> TENANT = register("tenant",
+			EntityType.Builder.of(Tenant::new, MobCategory.MONSTER).sized(0.6F, 2.75F).eyeHeight(2.45F).clientTrackingRange(10).notInPeaceful());
+	public static final EntityType<Sop> SOP = register("sop",
+			EntityType.Builder.of(Sop::new, MobCategory.MONSTER).sized(1.5F, 0.25F).eyeHeight(0.15F).clientTrackingRange(8).notInPeaceful());
+	public static final EntityType<Dangler> DANGLER = register("dangler",
+			EntityType.Builder.of(Dangler::new, MobCategory.MONSTER).sized(0.75F, 2.9F).eyeHeight(2.45F).clientTrackingRange(8).notInPeaceful());
+	public static final EntityType<Hummer> HUMMER = register("hummer",
+			EntityType.Builder.of(Hummer::new, MobCategory.AMBIENT).sized(0.5F, 0.3125F).eyeHeight(0.15F).clientTrackingRange(6));
+
 	private static final ResourceKey<EntityType<?>> SEAT_KEY = ResourceKey.create(Registries.ENTITY_TYPE,
 			Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "seat"));
 	/** What a player sits on in an office chair; no size, no model. */
@@ -18,7 +36,32 @@ public final class BackroomsEntities {
 			EntityType.Builder.<SeatEntity>of(SeatEntity::new, MobCategory.MISC).sized(0.0F, 0.0F).noSummon().noLootTable()
 					.clientTrackingRange(10).updateInterval(20).build(SEAT_KEY));
 
+	public static final Item TENANT_SPAWN_EGG = egg("tenant", TENANT);
+	public static final Item SOP_SPAWN_EGG = egg("sop", SOP);
+	public static final Item DANGLER_SPAWN_EGG = egg("dangler", DANGLER);
+	public static final Item HUMMER_SPAWN_EGG = egg("hummer", HUMMER);
+
 	private BackroomsEntities() {}
 
-	public static void init() {}
+	private static <T extends net.minecraft.world.entity.Entity> EntityType<T> register(String name, EntityType.Builder<T> builder) {
+		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, name));
+		return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, builder.build(key));
+	}
+
+	/** A spawn egg, listed in the Level 0 tab after the blocks. */
+	private static Item egg(String name, EntityType<?> type) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, name + "_spawn_egg"));
+		Function<Item.Properties, Item> factory = SpawnEggItem::new;
+		Item item = Registry.register(BuiltInRegistries.ITEM, key, factory.apply(new Item.Properties().setId(key).spawnEgg(type)));
+		BackroomsBlocks.ITEMS.add(item);
+		return item;
+	}
+
+	public static void init() {
+		FabricDefaultAttributeRegistry.register(TENANT, Tenant.createAttributes());
+		FabricDefaultAttributeRegistry.register(SOP, Sop.createAttributes());
+		FabricDefaultAttributeRegistry.register(DANGLER, Dangler.createAttributes());
+		FabricDefaultAttributeRegistry.register(HUMMER, Hummer.createAttributes());
+		Level0Spawner.init();
+	}
 }

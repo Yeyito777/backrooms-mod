@@ -10,6 +10,7 @@ public final class BackroomsClient implements ClientModInitializer {
 		com.yeyito.backrooms.client.level.ExploredMap.init();
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.yeyito.backrooms.entity.BackroomsEntities.SEAT,
 				net.minecraft.client.renderer.entity.NoopRenderer::new);
+		com.yeyito.backrooms.client.entity.BackroomsEntityRenderers.init();
 		com.yeyito.backrooms.client.inventory.WorkbenchPanel.registerReceiver();
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			com.yeyito.backrooms.client.sound.MenuAmbience.tick(mc);

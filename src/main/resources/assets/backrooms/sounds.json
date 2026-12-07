@@ -239,5 +239,34 @@
       }
     ],
     "subtitle": "subtitles.backrooms.item.box_cutter.slice"
+  },
+  "entity.hummer.flutter": {
+    "sounds": [
+      "backrooms:entity/hummer/flutter1",
+      "backrooms:entity/hummer/flutter2",
+      "backrooms:entity/hummer/flutter3"
+    ],
+    "subtitle": "subtitles.backrooms.entity.hummer.flutter"
+  },
+  "entity.hummer.tick": {
+    "sounds": [
+      "backrooms:entity/hummer/tick1",
+      "backrooms:entity/hummer/tick2",
+      "backrooms:entity/hummer/tick3"
+    ],
+    "subtitle": "subtitles.backrooms.entity.hummer.tick"
+  },
+  "entity.hummer.hurt": {
+    "sounds": [
+      "backrooms:entity/hummer/hurt1",
+      "backrooms:entity/hummer/hurt2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.hummer.hurt"
+  },
+  "entity.hummer.death": {
+    "sounds": [
+      "backrooms:entity/hummer/death"
+    ],
+    "subtitle": "subtitles.backrooms.entity.hummer.death"
   }
 }
