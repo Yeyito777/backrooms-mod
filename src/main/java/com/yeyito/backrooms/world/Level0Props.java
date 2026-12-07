@@ -140,7 +140,7 @@ public final class Level0Props {
 		if (locked(door, r)) {
 			out[1] = new Prop(Kind.LOCKED_DOOR_LOWER, through, r * 37 % 1);
 			out[2] = new Prop(Kind.LOCKED_DOOR_UPPER, through, r * 37 % 1);
-			out[TOP] = new Prop(Kind.LINTEL, through, 0);
+			for (int y = 3; y <= TOP; y++) out[y] = new Prop(Kind.LINTEL, through, 0); // wall above the door
 		} else if (r < 0.11) {
 			for (int y = 1; y <= TOP; y++) {
 				double v = l.roll(22 + y, x, z);

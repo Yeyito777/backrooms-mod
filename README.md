@@ -13,8 +13,8 @@ A Fabric mod for Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, 
 - **Level 0 ("The Lobby")** — dimension `backrooms:level_0`, where every new world starts (the world spawn is put
   there instead of the overworld; worlds created before this keep their old spawn). Generated column by column from
   the seed by `world/Level0Layout` (irregular wall lattice, doorways, pillared halls, wet carpet, dark patches with
-  the lights out) and `world/Level0ChunkGenerator`; floor at y=0, 3 blocks of room, drop ceiling with fluorescent
-  lights at y=4. Its blocks (design/research/agent-4's round-3 set) can't be broken in survival. Ambient loop: a
+  the lights out) and `world/Level0ChunkGenerator`; floor at y=0, 4 blocks of room, drop ceiling with fluorescent
+  lights at y=5. Its blocks (design/research/agent-4's round-3 set) can't be broken in survival. Ambient loop: a
   synthesized fluorescent hum (`tools/level0hum/hum.py`).
   Props (world/Level0Props, rare by design; blocks in block/level0, made with cube, scripts in tools/level0props/):
   office corners (filing cabinet, desk, CRT computer, chair, sometimes a mini fridge), break-room corners (office
