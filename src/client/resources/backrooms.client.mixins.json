@@ -4,7 +4,9 @@
   "compatibilityLevel": "JAVA_25",
   "client": [
     "AbstractContainerScreenMixin",
+    "CameraMixin",
     "CreativeModeInventoryScreenMixin",
+    "DeathScreenAccessor",
     "ExperienceBarMixin",
     "GuiGraphicsExtractorMixin",
     "GuiHudMixin",

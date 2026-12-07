@@ -86,6 +86,14 @@ public final class ColumnMenu {
 	}
 
 	// ---------- drawing ----------
+	/** Whole-menu opacity, for screens that fade the list in. */
+	public float alpha = 1f;
+
+	private int f(int color) {
+		if (alpha >= 1f) return color;
+		return Math.round((color >>> 24) * Math.max(0f, alpha)) << 24 | color & 0xFFFFFF;
+	}
+
 	public void extract(GuiGraphicsExtractor g, Font font) {
 		for (int c = 0; c < stack.size(); c++) {
 			MenuColumn col = stack.get(c);
@@ -103,17 +111,17 @@ public final class ColumnMenu {
 				if (active) {
 					color = !item.enabled ? DIM : hov ? LIT : GRAY;
 					if (hov && item.enabled) {
-						g.fill(x, row.y + 3, x + 4, row.y + 5, LIT);
+						g.fill(x, row.y + 3, x + 4, row.y + 5, f(LIT));
 						xx += 8;
 					}
 				} else {
 					color = hov ? MID : DIM;
 				}
-				g.text(font, item.label.get(), xx, row.y, color, true);
+				g.text(font, item.label.get(), xx, row.y, f(color), true);
 				if (active && item.right != null) item.right.draw(g, font, x, row.y, hov);
 				if (active && hov && item.sub != null) {
 					String sub = item.sub.get();
-					if (!sub.isEmpty()) g.text(font, sub, xx, row.y + ROW - 3, FOOT, true);
+					if (!sub.isEmpty()) g.text(font, sub, xx, row.y + ROW - 3, f(FOOT), true);
 				}
 			}
 			g.disableScissor();
@@ -124,17 +132,17 @@ public final class ColumnMenu {
 		AbstractWidget w = widget(item);
 		int xx = x;
 		if (hov) {
-			g.fill(x, y + 3, x + 4, y + 5, LIT);
+			g.fill(x, y + 3, x + 4, y + 5, f(LIT));
 			xx += 8;
 		}
-		g.text(font, item.option.toString(), xx, y, hov ? LIT : GRAY, true);
+		g.text(font, item.option.toString(), xx, y, f(hov ? LIT : GRAY), true);
 		String value = valueText(item.option, w);
 		if (w instanceof AbstractSliderButton) {
 			int a0 = x + 96, a1 = x + col.width - 54;
 			int kx = a0 + (int) ((a1 - a0) * sliderValue(item.option));
-			g.fill(a0, y + 4, a1, y + 5, DIM);
-			g.fill(a0, y + 4, kx, y + 5, GRAY);
-			g.fill(kx - 1, y + 2, kx + 2, y + 7, LIT);
+			g.fill(a0, y + 4, a1, y + 5, f(DIM));
+			g.fill(a0, y + 4, kx, y + 5, f(GRAY));
+			g.fill(kx - 1, y + 2, kx + 2, y + 7, f(LIT));
 			w.setX(a0 - 4);
 			w.setWidth(a1 - a0 + 8);
 		} else {
@@ -143,7 +151,7 @@ public final class ColumnMenu {
 		}
 		w.setY(y - 2);
 		w.setHeight(12);
-		g.text(font, value, x + col.width - font.width(value), y, GRAY, true);
+		g.text(font, value, x + col.width - font.width(value), y, f(GRAY), true);
 	}
 
 	private AbstractWidget widget(MenuItem item) {

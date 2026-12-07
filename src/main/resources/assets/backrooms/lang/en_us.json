@@ -17,5 +17,8 @@
   "menu.backrooms.calibration.message": "Adjust until the icon is barely visible",
   "menu.backrooms.continue": "Continue",
   "menu.backrooms.save_and_quit": "Save and Quit",
-  "menu.backrooms.open_to_lan": "Open to LAN"
+  "menu.backrooms.open_to_lan": "Open to LAN",
+  "menu.backrooms.spectate": "Spectate",
+  "menu.backrooms.you_died": "You died.",
+  "death.attack.backrooms.bleed": "%1$s bled out"
 }
