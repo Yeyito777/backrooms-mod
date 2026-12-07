@@ -113,8 +113,6 @@ public class CalibrationScreen extends Screen {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-		String msg = Component.translatable("menu.backrooms.calibration.message").getString();
-		g.text(font, msg, width / 2 - font.width(msg) / 2, gy(214), GRAY, true);
 		int x = notchX0(), y = gy(234);
 		for (int k = 0; k < NOTCHES; k++) {
 			if (k == notch) g.fill(x, y, x + 5, y + 9, LIT);

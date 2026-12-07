@@ -32,8 +32,11 @@ screenshots as backgrounds.
   splash, no tagline. Main menu is a text list; Singleplayer / Multiplayer / Options drill down to the right as text
   columns (parent column dims, picked item stays lit, hovered item gets the dash); room dimmed behind Options.
   Rule behind it: one idea and one moving thing per screen, mostly black.
+  Backdrop (owner Dec 7: replaced the smooth-shaded room, no deep vignette, not so dim): a Level 0 maze chunk in the
+  cube-made blocks (`research/agent-3`), rendered by cube with in-game block light; menu corner on the left a bit
+  darker, a light falloff at the left edge only. `tools/gen_title_room.py` rebuilds it.
   - Screen 0, first launch only (APPROVED Dec 7 2026): brightness calibration (Lethal Company style) — `titlescreen/menus/brightness/`.
-    Black screen, one faint abstract pixel icon, "Adjust until the icon is barely visible", a notched 14-step slider
+    Black screen, one faint abstract pixel icon, a notched 14-step slider (owner Dec 7: no message line)
     (grid of blocks, current step tall and lit), Continue. Icon: **pixelated Burning Ship fractal** (Dec 7; replaced the eye) —
     the fractal fills the whole screen (214 x 120 cells of 3 GUI px, no frame edge), ship about 1.6x the first
     version, hull resting on the message line. Escape-time bands are tied to notches: notches 1-2 show nothing,
