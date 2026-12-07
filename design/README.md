@@ -146,6 +146,17 @@ screenshots as backgrounds.
   dark-gold ring, the picked one gold. Titles / subtitle / action bar stay vanilla (white pixel font reads fine).
   Sprites: `tools/gen_overlay_sprites.py` (overrides vanilla's tooltip/toast/boss_bar sprites); text colours and chat
   in `client/overlay/OverlayStyle` + `mixin/ToastStyleMixin`, `mixin/ChatStyleMixin`.
+- **Text screens (Dec 7 2026, UI finish lane "text-screens")**: no new style, the two approved ones.
+  Signs / hanging signs: the sign over the dimmed world, heading in the menu gray, Done as a text item; clicking a
+  line of the sign puts the caret there. Books (reading, lectern, book and quill, signing): an aged paper page
+  (`tools/gen_paper.py`) instead of the open book, ink page arrows, the wheel turns pages, buttons as text items.
+  Advancements (L): the panel style, the tree on a dark grid, tabs as icon boxes on the panel's edge, frames as dark
+  slots (gold ring once obtained; goals with cut corners, challenges with studs), dark hover cards, no heading.
+  Statistics, social interactions, the friends overlay, the report screens and the operator block editors (command,
+  structure, jigsaw, test blocks) keep vanilla's layout under **WidgetSkin** (`client/menu/WidgetSkin`): buttons as
+  title-style text items, fields as text over an underline, thin checkboxes / sliders / scrollbars, text tabs, no
+  dirt separators, the dim backdrop (deeper for full-screen menus) or the title room. Social and friends sit in the
+  dark panel. WidgetSkin is opt-in by exact screen class (`WidgetSkin.register(SomeScreen.class)`).
 
 ## Open
 - Inventory tab free space when no container/workbench is open.

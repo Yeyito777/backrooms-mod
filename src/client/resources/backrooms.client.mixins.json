@@ -60,7 +60,8 @@
     "StatsSlotsMixin",
     "SocialInteractionsScreenMixin",
     "SocialPlayerEntryMixin",
-    "FriendsOverlayScreenMixin"
+    "FriendsOverlayScreenMixin",
+    "ReportReasonScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

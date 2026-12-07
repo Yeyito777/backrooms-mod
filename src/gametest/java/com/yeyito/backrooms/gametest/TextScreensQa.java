@@ -68,6 +68,7 @@ final class TextScreensQa {
 		section("command block", () -> commandBlock(ctx, world));
 		section("structure block", () -> structureBlock(ctx, world));
 		section("jigsaw", () -> jigsaw(ctx, world));
+		section("test blocks", () -> testBlocks(ctx, world));
 		ctx.setScreen(() -> null);
 		world.getServer().runCommand("gamemode survival @a");
 		ctx.waitTicks(5);
@@ -535,6 +536,27 @@ final class TextScreensQa {
 		Qa.shot(ctx, "text-3-jigsaw");
 		click(ctx, w -> w instanceof Button b && b.getMessage().getString().equals(CommonComponents.GUI_CANCEL.getString()));
 		ClickQa.check(ctx.computeOnClient(mc -> mc.gui.screen() == null), "text: Cancel closes the jigsaw screen");
+	}
+
+	private static void testBlocks(ClientGameTestContext ctx, TestSingleplayerContext world) {
+		BlockPos pos = place(ctx, world, Blocks.TEST_BLOCK, 2);
+		ctx.runOnClient(mc -> mc.player.openTestBlock((net.minecraft.world.level.block.entity.TestBlockEntity) mc.level.getBlockEntity(pos)));
+		ctx.waitFor(mc -> mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.TestBlockEditScreen, 100);
+		ctx.waitTicks(3);
+		moveTo(ctx, new int[]{4, 4});
+		Qa.shot(ctx, "text-4-test-block");
+		click(ctx, w -> w instanceof Button b && b.getMessage().getString().equals(CommonComponents.GUI_CANCEL.getString()));
+		ClickQa.check(ctx.computeOnClient(mc -> mc.gui.screen() == null), "text: Cancel closes the test block screen");
+		BlockPos pos2 = place(ctx, world, Blocks.TEST_INSTANCE_BLOCK, 2);
+		ctx.runOnClient(mc -> mc.player.openTestInstanceBlock((net.minecraft.world.level.block.entity.TestInstanceBlockEntity) mc.level.getBlockEntity(pos2)));
+		ctx.waitFor(mc -> mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.TestInstanceBlockEditScreen, 100);
+		ctx.waitTicks(3);
+		moveTo(ctx, new int[]{4, 4});
+		Qa.shot(ctx, "text-5-test-instance");
+		guiScale4(ctx, "text-5-test-instance-gui4");
+		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		ctx.waitTicks(3);
+		ClickQa.check(ctx.computeOnClient(mc -> mc.gui.screen() == null), "text: Escape closes the test instance screen");
 	}
 
 	// ---------- input ----------
