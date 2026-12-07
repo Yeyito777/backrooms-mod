@@ -37,11 +37,7 @@ public final class StorageLayout {
 		List<Slot> container = new ArrayList<>();
 		TreeSet<Integer> columns = new TreeSet<>();
 		for (Slot s : menu.slots) {
-			if (s.container == inv) {
-				int k = s.getContainerSlot();
-				if (k < 9) place(s, HOTBAR_X + k * 18, HOTBAR_Y);
-				else place(s, GRID_X + (k - 9) % 9 * 18, GRID_Y + (k - 9) / 9 * 18);
-			} else {
+			if (s.container != inv) {
 				container.add(s);
 				columns.add(s.x);
 			}
@@ -49,7 +45,28 @@ public final class StorageLayout {
 		int cols = Math.max(1, Math.min(COLUMNS, columns.size())), rows = (container.size() + cols - 1) / cols;
 		int x0 = GRID_X + (COLUMNS - cols) * 9, y0 = CONTAINER_BOTTOM - rows * 18;
 		for (int i = 0; i < container.size(); i++) place(container.get(i), x0 + i % cols * 18, y0 + i / cols * 18);
+		player(menu, inv);
+	}
 
+	/** Free-space band of the Inventory tab above the divider, and the workbench's grid in it (design/tools/crafting.py). */
+	public static final int FREE_TOP = INNER_Y, FREE_BOTTOM = GRID_Y - 8;
+	public static final int BENCH_X = INNER_X + INNER_W - 80, BENCH_Y = FREE_TOP + (FREE_BOTTOM - FREE_TOP - 76) / 2;
+
+	/** Crafting C1 v2: the 3x3 grid on the right of the free space; the result slot is never shown (Craft button). */
+	public static void applyWorkbench(AbstractContainerMenu menu, Inventory inv) {
+		place(menu.slots.get(0), HIDDEN, HIDDEN);
+		for (int i = 0; i < 9; i++) place(menu.slots.get(1 + i), BENCH_X + i % 3 * 18, BENCH_Y + i / 3 * 18);
+		player(menu, inv);
+	}
+
+	/** Your grid and hotbar where the paper doll has them, then the appended extra columns, armor, offhand and gear. */
+	private static void player(AbstractContainerMenu menu, Inventory inv) {
+		for (Slot s : menu.slots) {
+			if (s.container != inv) continue;
+			int k = s.getContainerSlot();
+			if (k < 9) place(s, HOTBAR_X + k * 18, HOTBAR_Y);
+			else place(s, GRID_X + (k - 9) % 9 * 18, GRID_Y + (k - 9) / 9 * 18);
+		}
 		AbstractContainerMenuInvoker add = (AbstractContainerMenuInvoker) menu;
 		for (int row = 0; row < ROWS; row++) {
 			for (int c = 0; c < 4; c++) add.backrooms$addSlot(new Slot(inv, EXTRA_START + row * 4 + c, GRID_X + (9 + c) * 18, GRID_Y + row * 18));

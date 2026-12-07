@@ -18,6 +18,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
+import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.client.gui.screens.inventory.DispenserScreen;
 import net.minecraft.client.gui.screens.inventory.HopperScreen;
 import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
@@ -28,8 +29,8 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 /** Swaps vanilla screens for the Backrooms ones: title screen, pause menu, death screen, level loading on a dimension change, storage containers, and the survival inventory (creative keeps its own). */
 @Mixin(Gui.class)
 public abstract class GuiMixin {
-	/** Storage screens whose menus StorageLayout lays out (Containers K1). */
-	private static final java.util.Set<Class<?>> STORAGE = java.util.Set.of(ContainerScreen.class, ShulkerBoxScreen.class, DispenserScreen.class, HopperScreen.class);
+	/** Storage screens and the workbench, whose menus StorageLayout lays out (Containers K1, Crafting C1 v2). */
+	private static final java.util.Set<Class<?>> STORAGE = java.util.Set.of(ContainerScreen.class, ShulkerBoxScreen.class, DispenserScreen.class, HopperScreen.class, CraftingScreen.class);
 
 	@ModifyVariable(method = "setScreen", at = @At("HEAD"), argsOnly = true)
 	private Screen backrooms$paperDoll(Screen screen) {

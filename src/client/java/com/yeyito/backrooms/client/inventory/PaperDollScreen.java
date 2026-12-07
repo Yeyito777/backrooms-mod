@@ -50,6 +50,7 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 	private float xMouse, yMouse;
 
 	private final boolean container;
+	private final @org.jspecify.annotations.Nullable WorkbenchPanel bench;
 
 	public PaperDollScreen(Player player) {
 		this(player.inventoryMenu, player, Component.translatable("container.inventory"));
@@ -60,6 +61,12 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 		super(menu, player.getInventory(), title, W, H);
 		this.player = player;
 		this.container = menu != player.inventoryMenu;
+		this.bench = menu instanceof net.minecraft.world.inventory.CraftingMenu ? new WorkbenchPanel(menu) : null;
+	}
+
+	/** The workbench panel when this screen is a crafting table, else null. */
+	public @org.jspecify.annotations.Nullable WorkbenchPanel bench() {
+		return bench;
 	}
 
 	public Tab tab() {
@@ -154,6 +161,7 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 		switch (tab) {
 			case INVENTORY -> {
 				if (container) Draw.divider(g, p, INNER_X + 10, INNER_X + INNER_W - 10, StorageLayout.DIVIDER_Y);
+				if (bench != null) bench.draw(g, font, p, mouseX - leftPos, mouseY - topPos);
 			}
 			case HEALTH -> DollTabs.health(g, font, p, player);
 			case LEVEL -> DollTabs.level(g, font, p, LevelInfo.current());
@@ -242,6 +250,7 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		double mx = event.x() - leftPos, my = event.y() - topPos;
+		if (bench != null && tab == Tab.INVENTORY && bench.mouseClicked(mx, my, event.button())) return true;
 		if (event.button() == 0 && menu.getCarried().isEmpty()) {
 			for (Tab t : Tab.values()) {
 				int tx = TAB_X + t.ordinal() * TAB_STEP;
@@ -267,6 +276,24 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 			}
 		}
 		return super.mouseClicked(event, doubleClick);
+	}
+
+	@Override
+	public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+		if (bench != null && tab == Tab.INVENTORY && bench.keyPressed(event)) return true;
+		return super.keyPressed(event);
+	}
+
+	@Override
+	public boolean charTyped(net.minecraft.client.input.CharacterEvent event) {
+		if (bench != null && tab == Tab.INVENTORY && bench.charTyped(event)) return true;
+		return super.charTyped(event);
+	}
+
+	@Override
+	public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+		if (bench != null && tab == Tab.INVENTORY && bench.mouseScrolled(x - leftPos, y - topPos, scrollY)) return true;
+		return super.mouseScrolled(x, y, scrollX, scrollY);
 	}
 
 	private void click() {

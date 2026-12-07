@@ -61,5 +61,9 @@
   "item.backrooms.scrap_metal": "Scrap Metal",
   "item.backrooms.note": "Note",
   "item.backrooms.backpack": "Backpack",
-  "itemGroup.backrooms.items": "Backrooms"
+  "itemGroup.backrooms.items": "Backrooms",
+  "menu.backrooms.workbench.search": "Search",
+  "menu.backrooms.workbench.general": "General",
+  "menu.backrooms.workbench.level": "Level %s",
+  "menu.backrooms.workbench.craft": "Craft"
 }
