@@ -32,6 +32,14 @@ are drawn on top of those files' pixels so they tile into the shell).
    z-fighting; side uv clamped inside the sheet (check warning).
 8. Sheets with unused areas (sawhorse, fallen) were flagged off-style for their black fill: filled with the sheet's
    own colours.
+9. Peeling wallpaper rework (owner: the dog-ears read as red-and-white stickers / candy flags). Now vertical strips
+   let go at the top edge and hang curled (dull manila back of the paper, lit on top, shaded under, one shadow row),
+   plus a seam lifting as a long ragged lens with its curled edge. Crimson darker and greyer, its own 4 px stripe.
+   Caught on the way: a seam sliver + tiny strip read as a stick figure / cross; a 5x6 strip read as a hanging bat
+   with a bright motif dot as its eye (motif replaced by stripes, strips made longer than wide); 1 px per-row edge
+   jitter read as zigzag (edges now hold a few rows, then jog); a second random shadow row under the roll read as
+   teeth. Strips start at the block's top edge, so they belong in the top wall row under the ceiling (or under
+   another peeling block). Renders: renders/peeling_wallpaper_room.png, renders/peeling_wallpaper_textures.png.
 
 Final: `cube check backrooms` 0 errors, 3 warnings (all pre-existing fluorescent_light "shade"); `cube lint project`
 0/662 faces off 16 px/block, 0/83 textures off-style. Remaining "check" flags are deliberate: chain_link_mesh (a
