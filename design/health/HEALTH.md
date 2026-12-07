@@ -125,6 +125,11 @@ To add, in the same style:
 - **Faint** (low pressure, low consciousness)
 - **Tourniquet**: a timed moodle whose ring drains
 
+Hooking in (moodles are live on main, d89f1cd): apply the mob effect `backrooms:<id>` (amplifier = level) via
+`BackroomsEffects.of(Moodle)`, or add a derived source in client `Moodles.derived()`. New kinds go in the `Moodle`
+enum plus a pictogram in `design/tools/effects.py` ICONS/NAMES, then
+`python3 design/tools/effects.py export src/main/resources/assets/backrooms/textures` and the lang keys.
+
 ## Open
 - Six parts or more? Splitting hands and feet off the arms and legs would make frostbite and stepping on glass more
   precise, but needs more targets on the doll.
