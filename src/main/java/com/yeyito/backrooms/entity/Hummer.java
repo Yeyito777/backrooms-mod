@@ -30,11 +30,13 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ambient.AmbientCreature;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -88,6 +90,9 @@ public class Hummer extends AmbientCreature {
 	private @Nullable Vec3 seekHeading;
 	private int bumpTicks;
 	private int restFor;
+	/** Ticks off its light's reach without getting nearer (a wall in the way): after 3 s it gives the light up. */
+	private int strayTicks;
+	private double strayBest = Double.MAX_VALUE;
 	private int flutterIn = 20;
 
 	public Hummer(EntityType<? extends Hummer> type, Level level) {
@@ -243,6 +248,8 @@ public class Hummer extends AmbientCreature {
 	private void setTask(Task next) {
 		task = next;
 		taskTicks = 0;
+		strayTicks = 0;
+		strayBest = Double.MAX_VALUE;
 		entityData.set(DATA_MODE, next == Task.REST ? REST : next == Task.HOVER ? HOVER : FLY);
 		if (next == Task.REST) restFor = 300 + random.nextInt(600);
 		if (next == Task.ORBIT) {
@@ -326,7 +333,21 @@ public class Hummer extends AmbientCreature {
 		steer(target, 0.09, 0.12);
 		if (horizontalCollision) orbitDir = -orbitDir;
 		// leash: if it drifted off, head straight back
-		if (Math.hypot(getX() - cx, getZ() - cz) > LIGHT_REACH) steer(new Vec3(cx, target.y, cz), 0.12, 0.3);
+		double off = Math.hypot(getX() - cx, getZ() - cz);
+		if (off > LIGHT_REACH) {
+			steer(new Vec3(cx, target.y, cz), 0.12, 0.3);
+			if (off < strayBest - 0.3) {
+				strayBest = off;
+				strayTicks = 0;
+			} else if (++strayTicks > 60) {
+				home = null;
+				setTask(Task.SEEK);
+				return;
+			}
+		} else {
+			strayTicks = 0;
+			strayBest = Double.MAX_VALUE;
+		}
 		if (taskTicks > 120 && random.nextInt(160) == 0) setTask(Task.HOVER);
 		else if (taskTicks > 200 && random.nextInt(260) == 0) beginLanding();
 	}
@@ -431,7 +452,7 @@ public class Hummer extends AmbientCreature {
 		BlockPos best = null;
 		double bestScore = Double.MAX_VALUE;
 		for (BlockPos light : lightsNear(level, blockPosition(), SEARCH)) {
-			if (residents(level, light, this) >= PER_LIGHT) continue;
+			if (residents(level, light, this) >= PER_LIGHT || !inSight(level, light)) continue;
 			Vec3 c = Vec3.atBottomCenterOf(light);
 			double score = c.distanceTo(position()) + random.nextDouble() * 3;
 			if (avoid != null) {
@@ -444,6 +465,13 @@ public class Hummer extends AmbientCreature {
 			}
 		}
 		return best;
+	}
+
+	/** Whether it can fly straight to under {@code light}: it steers, it doesn't find paths round walls. */
+	private boolean inSight(ServerLevel level, BlockPos light) {
+		Vec3 to = new Vec3(light.getX() + 0.5, light.getY() - 0.6, light.getZ() + 0.5);
+		Vec3 from = position().add(0, getBbHeight() * 0.5, 0);
+		return level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS;
 	}
 
 	/** Bat-like steering toward {@code target}: speed eases off near it, with a moth's flutter on top. */
@@ -502,8 +530,8 @@ public class Hummer extends AmbientCreature {
 	}
 
 	/**
-	 * Natural spawning: a small group (1-3, never over {@link #PER_LIGHT} at one light) at a lit light 12-32 blocks
-	 * from the player, so they appear out at the edge of sight; at most {@link #CAP} within the spawner's radius.
+	 * Natural spawning: a small group (1-3, never over {@link #PER_LIGHT} at one light) at a lit light 12-34 blocks
+	 * across from the player, so they appear out at the edge of sight; at most {@link #CAP} within the spawner's radius.
 	 */
 	public static final int CAP = 6;
 
@@ -531,7 +559,8 @@ public class Hummer extends AmbientCreature {
 				BlockPos around = BlockPos.containing(player.getX() + Math.cos(a) * d, player.getY() + 2, player.getZ() + Math.sin(a) * d);
 				List<BlockPos> lights = lightsNear(level, around, 6);
 				lights.removeIf(l -> {
-					double dist = Math.sqrt(l.distToCenterSqr(player.position()));
+					// across the floor, not 3D: the light is 3.5 above the feet, and 12 in 3D is only ~11.5 across
+					double dist = Math.hypot(l.getX() + 0.5 - player.getX(), l.getZ() + 0.5 - player.getZ());
 					return dist < 12 || dist > 34 || residents(level, l, null) > 0;
 				});
 				if (lights.isEmpty()) return false;

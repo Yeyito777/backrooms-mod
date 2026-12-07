@@ -75,32 +75,38 @@ final class HummerQa {
 
 	/** With spawning on, hummers turn up at lit lights around the player: a few, in small groups, out of sight range. */
 	private static void naturalSpawning(ClientGameTestContext ctx, TestSingleplayerContext world, int[] spawn) {
+		// creative while spawning is on: the other creatures' rules run too, and a hit or a grab must not move the player
+		world.getServer().runCommand("gamemode creative @p");
 		world.getServer().runCommand("gamerule spawn_mobs true");
 		boolean any = waitFor(ctx, 1400, () -> hummers(world).size() >= 3);
 		world.getServer().runCommand("gamerule spawn_mobs false");
 		String report = world.getServer().computeOnServer(s -> {
 			ServerLevel lvl = s.getLevel(Level0.LEVEL);
-			Vec3 player = s.getPlayerList().getPlayers().get(0).position();
+			Vec3 player = new Vec3(spawn[0] + 0.5, Level0Layout.FLOOR_Y + 1, spawn[1] + 0.5);
+			double moved = flat(s.getPlayerList().getPlayers().get(0).position(), new BlockPos(spawn[0], 0, spawn[1]));
 			List<Hummer> hs = lvl.getEntities(BackroomsEntities.HUMMER, new AABB(BlockPos.containing(player)).inflate(80), e -> true);
 			Map<BlockPos, Integer> per = new HashMap<>();
 			int bad = 0, near = 0;
+			double nearest = 99;
 			for (Hummer h : hs) {
 				BlockPos home = h.home();
 				if (home == null || !Hummer.isLit(lvl, home) || flat(h.position(), home) > Hummer.LIGHT_REACH + 0.5 || h.getY() < home.getY() - 1.6) bad++;
 				else per.merge(home, 1, Integer::sum);
 				if (home != null && flat(player, home) < 12) near++;
+				if (home != null) nearest = Math.min(nearest, flat(player, home));
 			}
 			int maxPer = per.values().stream().mapToInt(i -> i).max().orElse(0);
-			return hs.size() + " " + bad + " " + maxPer + " " + per.size() + " " + near;
+			return hs.size() + " " + bad + " " + maxPer + " " + per.size() + " " + near + " " + String.format("%.2f", nearest) + " " + String.format("%.2f", moved);
 		});
 		String[] r = report.split(" ");
 		int count = Integer.parseInt(r[0]), bad = Integer.parseInt(r[1]), maxPer = Integer.parseInt(r[2]), groups = Integer.parseInt(r[3]), near = Integer.parseInt(r[4]);
-		System.out.println("[hummer-qa] natural spawning: " + count + " hummers at " + groups + " lights, at most " + maxPer + " per light");
+		System.out.println("[hummer-qa] natural spawning: " + count + " hummers at " + groups + " lights, at most " + maxPer + " per light, nearest light "
+				+ r[5] + " blocks across (player moved " + r[6] + ")");
 		ClickQa.check(count > 0, "hummer: natural spawning puts hummers in Level 0 (" + count + ")");
 		ClickQa.check(count > 0 && bad == 0, "hummer: every natural hummer is at a lit light, near the ceiling (" + bad + " not)");
 		ClickQa.check(count <= Hummer.CAP, "hummer: at most " + Hummer.CAP + " near a player (" + count + ")");
 		ClickQa.check(maxPer <= Hummer.PER_LIGHT, "hummer: at most " + Hummer.PER_LIGHT + " at one light (" + maxPer + ")");
-		ClickQa.check(near == 0, "hummer: natural spawns are 12+ blocks from the player (" + near + " nearer)");
+		ClickQa.check(near == 0, "hummer: natural spawns are 12+ blocks across from the player (" + near + " nearer, nearest " + r[5] + ")");
 		// despawn when far: the player (as a spectator, so no walls hurt) goes 72 blocks off; the natural ones leave
 		world.getServer().runCommand("gamemode spectator @p");
 		Level0Qa.tp(ctx, world, spawn[0] + 72.5, spawn[1] + 0.5, 0, 0);
@@ -212,6 +218,16 @@ final class HummerQa {
 				if (flat(player, h.home()) < Hummer.STARTLE_STILL + 1.5 || flat(h.position(), h.home()) > Hummer.LIGHT_REACH) return false;
 			}
 			return true;
+		}));
+		if (!settled) System.out.println("[hummer-qa] not resettled: " + world.getServer().computeOnServer(s -> {
+			StringBuilder b = new StringBuilder();
+			for (UUID id : ids) {
+				Hummer h = get(s, id);
+				b.append(h == null ? "gone; " : String.format("home %s lit %b, %.2f across from it, %.2f from the player, mode %d, at %.1f %.1f %.1f; ",
+						h.home(), h.home() != null && Hummer.isLit(s.getLevel(Level0.LEVEL), h.home()), h.home() == null ? -1 : flat(h.position(), h.home()),
+						h.home() == null ? -1 : flat(player, h.home()), h.mode(), h.getX(), h.getY(), h.getZ()));
+			}
+			return b.toString();
 		}));
 		ClickQa.check(settled, "hummer: they resettle at lit lights away from the player");
 		// the player leaves; later one may come back to the first light (not required): note it
