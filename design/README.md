@@ -77,7 +77,7 @@ screenshots as backgrounds.
 - Inventory tab free space when no container/workbench is open; Health tab free space.
 - Level and Codex tab details (owner has ideas).
 - HUD in low light; status effect icons (injuries, bleeding).
-- Mod item art (mockups use vanilla stand-ins); toasts (Codex unlocks); readable notes; what Spectate looks like.
+- Toasts (Codex unlocks); readable notes; what Spectate looks like.
 
 ## Tools
 `python3 tools/designs.py [A-E]` (rarity sheets), `python3 tools/invdesigns.py [1-4]` (first-round inventory layouts),

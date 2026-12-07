@@ -1,0 +1,84 @@
+package com.yeyito.backrooms.item;
+
+import com.yeyito.backrooms.Backrooms;
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * The mod's general items (design/items/ITEMS.md, sprites in assets/backrooms/items). Each carries its default
+ * backrooms:rarity. Plain items for now: drinking, healing and lights come with the systems that use them.
+ */
+public final class BackroomsItems {
+	public static final List<Item> ALL = new ArrayList<>();
+
+	public static final Item ALMOND_WATER = item("almond_water", LootRarity.UNCOMMON, 16);
+	public static final Item BOTTLED_WATER = item("bottled_water", LootRarity.COMMON, 16);
+	public static final Item DIRTY_WATER = item("dirty_water", LootRarity.COMMON, 16);
+	public static final Item EMPTY_BOTTLE = item("empty_bottle", LootRarity.COMMON, 16);
+	public static final Item CANNED_FOOD = item("canned_food", LootRarity.COMMON, 16);
+	public static final Item ENERGY_BAR = item("energy_bar", LootRarity.COMMON, 16);
+	public static final Item ENERGY_DRINK = item("energy_drink", LootRarity.UNCOMMON, 16);
+	public static final Item MOTH_JELLY = item("moth_jelly", LootRarity.RARE, 16);
+	public static final Item THERMOS = item("thermos", LootRarity.UNCOMMON, 1);
+	public static final Item BANDAGE = item("bandage", LootRarity.COMMON, 16);
+	public static final Item SPLINT = item("splint", LootRarity.COMMON, 16);
+	public static final Item TOURNIQUET = item("tourniquet", LootRarity.UNCOMMON, 16);
+	public static final Item ANTISEPTIC = item("antiseptic", LootRarity.UNCOMMON, 16);
+	public static final Item PAINKILLERS = item("painkillers", LootRarity.UNCOMMON, 16);
+	public static final Item SEDATIVES = item("sedatives", LootRarity.RARE, 16);
+	public static final Item ADRENALINE = item("adrenaline", LootRarity.RARE, 16);
+	public static final Item SUTURE_KIT = item("suture_kit", LootRarity.UNCOMMON, 1);
+	public static final Item FIRST_AID_KIT = item("first_aid_kit", LootRarity.RARE, 1);
+	public static final Item FLASHLIGHT = item("flashlight", LootRarity.UNCOMMON, 1);
+	public static final Item BATTERY = item("battery", LootRarity.COMMON, 64);
+	public static final Item GLOWSTICK = item("glowstick", LootRarity.COMMON, 16);
+	public static final Item LIGHTER = item("lighter", LootRarity.COMMON, 1);
+	public static final Item FLUORESCENT_TUBE = item("fluorescent_tube", LootRarity.COMMON, 16);
+	public static final Item FUSE = item("fuse", LootRarity.COMMON, 64);
+	public static final Item WALKIE_TALKIE = item("walkie_talkie", LootRarity.RARE, 1);
+	public static final Item KEYCARD = item("keycard", LootRarity.RARE, 1);
+	public static final Item NOCLIP_COMPASS = item("noclip_compass", LootRarity.EPIC, 1);
+	public static final Item STOPPED_CLOCK = item("stopped_clock", LootRarity.LEGENDARY, 1);
+	public static final Item EXIT_KEY = item("exit_key", LootRarity.MYTHICAL, 1);
+	public static final Item CROWBAR = item("crowbar", LootRarity.UNCOMMON, 1);
+	public static final Item BOX_CUTTER = item("box_cutter", LootRarity.COMMON, 1);
+	public static final Item DUCT_TAPE = item("duct_tape", LootRarity.COMMON, 64);
+	public static final Item ROPE = item("rope", LootRarity.COMMON, 64);
+	public static final Item VALVE_KEY = item("valve_key", LootRarity.UNCOMMON, 1);
+	public static final Item PIPE_PATCH = item("pipe_patch", LootRarity.COMMON, 64);
+	public static final Item CLOTH_SCRAP = item("cloth_scrap", LootRarity.COMMON, 64);
+	public static final Item WALLPAPER_SCRAP = item("wallpaper_scrap", LootRarity.COMMON, 64);
+	public static final Item SCRAP_METAL = item("scrap_metal", LootRarity.COMMON, 64);
+	public static final Item NOTE = item("note", LootRarity.COMMON, 1);
+	public static final Item BACKPACK = item("backpack", LootRarity.UNCOMMON, 1);
+
+	public static final CreativeModeTab TAB = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB,
+			Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "items"),
+			FabricCreativeModeTab.builder()
+					.title(Component.translatable("itemGroup.backrooms.items"))
+					.icon(() -> new ItemStack(ALMOND_WATER))
+					.displayItems((params, out) -> ALL.forEach(out::accept))
+					.build());
+
+	private BackroomsItems() {}
+
+	private static Item item(String id, LootRarity rarity, int stack) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, id));
+		Item item = Registry.register(BuiltInRegistries.ITEM, key,
+				new Item(new Item.Properties().setId(key).stacksTo(stack).component(BackroomsComponents.RARITY, rarity)));
+		ALL.add(item);
+		return item;
+	}
+
+	public static void init() {}
+}

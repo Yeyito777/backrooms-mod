@@ -60,5 +60,6 @@
   "item.backrooms.wallpaper_scrap": "Wallpaper Scrap",
   "item.backrooms.scrap_metal": "Scrap Metal",
   "item.backrooms.note": "Note",
-  "item.backrooms.backpack": "Backpack"
+  "item.backrooms.backpack": "Backpack",
+  "itemGroup.backrooms.items": "Backrooms"
 }

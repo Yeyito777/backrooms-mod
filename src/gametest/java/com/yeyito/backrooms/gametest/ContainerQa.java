@@ -84,7 +84,8 @@ final class ContainerQa {
 			var inv = server.getPlayerList().getPlayers().get(0).getInventory();
 			for (int i = 9; i < 36; i++) if (inv.getItem(i).is(Items.COBBLESTONE)) inv.setItem(i, ItemStack.EMPTY);
 		});
-		ctx.setScreen(() -> null);
+		ctx.runOnClient(mc -> mc.player.closeContainer());
+		ctx.waitTicks(2);
 	}
 
 	private static int count(net.minecraft.world.entity.player.Inventory inv, net.minecraft.world.item.Item item) {
