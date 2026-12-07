@@ -28,8 +28,14 @@ public final class Level0 {
 
 	/** Where a new world's players wake up: an open, lit spot near the origin. */
 	public static LevelData.RespawnData spawn(long seed) {
-		int[] xz = new Level0Layout(seed).findSpawn();
+		int[] xz = spawnColumn(seed);
 		return LevelData.RespawnData.of(LEVEL, new BlockPos(xz[0], Level0Layout.FLOOR_Y + 1, xz[1]), 0.0F, 0.0F);
+	}
+
+	/** The spawn column {x, z}: open, lit, well connected, and with no props around it. */
+	public static int[] spawnColumn(long seed) {
+		Level0Props props = new Level0Props(new Level0Layout(seed));
+		return props.layout().findSpawn(props::clear);
 	}
 
 	public static void init() {

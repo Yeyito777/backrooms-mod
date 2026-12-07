@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.yeyito.backrooms.block.BackroomsBlocks;
 import com.yeyito.backrooms.block.FluorescentLightBlock;
+import com.yeyito.backrooms.block.level0.Level0Barriers;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -27,7 +28,7 @@ import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import org.jspecify.annotations.Nullable;
 
-/** Generates Level 0 from {@link Level0Layout}: carpet, wallpapered walls and a drop ceiling with fluorescent lights. */
+/** Generates Level 0 from {@link Level0Layout} and {@link Level0Props}: carpet, wallpapered walls, a drop ceiling with fluorescent lights, and the odd prop. */
 public final class Level0ChunkGenerator extends ChunkGenerator {
 	public static final MapCodec<Level0ChunkGenerator> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 			Biome.CODEC.fieldOf("biome").forGetter(g -> g.biome)).apply(i, i.stable(Level0ChunkGenerator::new)));
@@ -35,17 +36,17 @@ public final class Level0ChunkGenerator extends ChunkGenerator {
 	private static final int HEIGHT = 16;
 
 	private final Holder<Biome> biome;
-	private volatile @Nullable Level0Layout layout;
+	private volatile @Nullable Level0Props props;
 
 	public Level0ChunkGenerator(Holder<Biome> biome) {
 		super(new FixedBiomeSource(biome));
 		this.biome = biome;
 	}
 
-	private Level0Layout layout(RandomState randomState) {
-		Level0Layout l = layout;
-		if (l == null || l.seed() != randomState.seed()) layout = l = new Level0Layout(randomState.seed());
-		return l;
+	private Level0Props props(RandomState randomState) {
+		Level0Props p = props;
+		if (p == null || p.layout().seed() != randomState.seed()) props = p = new Level0Props(new Level0Layout(randomState.seed()));
+		return p;
 	}
 
 	@Override
@@ -57,7 +58,7 @@ public final class Level0ChunkGenerator extends ChunkGenerator {
 	public CompletableFuture<ChunkAccess> buildTerrain(ChunkAccess chunk, Blender blender, RandomState randomState,
 			StructureManager structureManager, BiomeManager biomeManager, @Nullable WorldGenRegion carverBiomeRegion,
 			Set<Holder<Biome>> possibleBiomes) {
-		Level0Layout l = layout(randomState);
+		Level0Props l = props(randomState);
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		Heightmap oceanFloor = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG);
 		Heightmap worldSurface = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG);
@@ -78,7 +79,8 @@ public final class Level0ChunkGenerator extends ChunkGenerator {
 	}
 
 	/** Block states for y = 0 .. CEILING_Y at one column. */
-	private static BlockState[] column(Level0Layout l, int x, int z) {
+	private static BlockState[] column(Level0Props props, int x, int z) {
+		Level0Layout l = props.layout();
 		BlockState[] column = new BlockState[Level0Layout.CEILING_Y + 1];
 		column[Level0Layout.FLOOR_Y] = switch (l.floor(x, z)) {
 			case SOAKED -> BackroomsBlocks.WET_CARPET.defaultBlockState();
@@ -86,13 +88,19 @@ public final class Level0ChunkGenerator extends ChunkGenerator {
 			case CARPET -> BackroomsBlocks.MOIST_CARPET.defaultBlockState();
 		};
 		boolean wall = l.wall(x, z);
+		Level0Props.Prop[] here = wall ? null : props.column(x, z);
 		for (int y = Level0Layout.FLOOR_Y + 1; y < Level0Layout.CEILING_Y; y++) {
-			column[y] = !wall ? Blocks.AIR.defaultBlockState()
-					: y == Level0Layout.FLOOR_Y + 1 ? BackroomsBlocks.WALLPAPER_BASEBOARD.defaultBlockState()
-					: BackroomsBlocks.WALLPAPER.defaultBlockState();
+			if (wall) {
+				column[y] = y == Level0Layout.FLOOR_Y + 1 ? BackroomsBlocks.WALLPAPER_BASEBOARD.defaultBlockState()
+						: props.peeling(x, z, y) ? Level0Barriers.PEELING_WALLPAPER.defaultBlockState()
+						: BackroomsBlocks.WALLPAPER.defaultBlockState();
+			} else {
+				column[y] = here[y] == null ? Blocks.AIR.defaultBlockState() : Level0PropStates.state(props, here[y], x, y, z);
+			}
 		}
 		column[Level0Layout.CEILING_Y] = l.ceiling(x, z) == Level0Layout.Ceiling.LIGHT
 				? BackroomsBlocks.FLUORESCENT_LIGHT.defaultBlockState().setValue(FluorescentLightBlock.AXIS, Direction.Axis.X)
+				: props.brokenTile(x, z) ? Level0Barriers.BROKEN_CEILING_TILE.defaultBlockState()
 				: BackroomsBlocks.CEILING_TILE.defaultBlockState();
 		return column;
 	}
@@ -110,7 +118,7 @@ public final class Level0ChunkGenerator extends ChunkGenerator {
 	@Override
 	public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor heightAccessor, RandomState randomState) {
 		BlockState[] states = new BlockState[HEIGHT];
-		BlockState[] column = column(layout(randomState), x, z);
+		BlockState[] column = column(props(randomState), x, z);
 		for (int y = 0; y < HEIGHT; y++) states[y] = y < column.length ? column[y] : Blocks.AIR.defaultBlockState();
 		return new NoiseColumn(0, states);
 	}

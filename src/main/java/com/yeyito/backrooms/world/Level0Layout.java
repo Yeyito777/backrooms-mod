@@ -75,13 +75,57 @@ public final class Level0Layout {
 		return noise(40, x, z, 36) > 0.8;
 	}
 
+	/** The room whose interior holds (x, z): {xStart, xLength, zStart, zLength} (walls on the lattice lines at the starts and ends), or null on a lattice line. */
+	public int[] room(int x, int z) {
+		Span xs = span(0, x), zs = span(1, z);
+		if (x == xs.start || z == zs.start) return null;
+		return new int[] {xs.start, xs.length, zs.start, zs.length};
+	}
+
+	/**
+	 * The doorway through (x, z): {orient, first, width} where orient 0 means the wall runs along z (the doorway is
+	 * crossed along x), first is the doorway's lowest coordinate along the wall and width its size; null if (x, z) is
+	 * not inside a doorway cut into a wall segment with wall on both sides.
+	 */
+	public int[] doorway(int x, int z) {
+		Span xs = span(0, x), zs = span(1, z);
+		int lx = x - xs.start, lz = z - zs.start;
+		if ((lx == 0) == (lz == 0)) return null;
+		int orient = lx == 0 ? 0 : 1;
+		Span along = orient == 0 ? zs : xs;
+		int line = orient == 0 ? x : z;
+		Segment seg = segment(orient, line, along);
+		if (seg.kind != DOOR) return null;
+		int pos = orient == 0 ? lz : lx;
+		if (pos < seg.a || pos > seg.b) return null;
+		int first = along.start + seg.a, last = along.start + seg.b;
+		boolean closedLow = orient == 0 ? wall(x, first - 1) : wall(first - 1, z);
+		boolean closedHigh = orient == 0 ? wall(x, last + 1) : wall(last + 1, z);
+		return closedLow && closedHigh ? new int[] {orient, first, seg.b - seg.a + 1} : null;
+	}
+
+	/** Slow field for wall decay: peeling wallpaper and broken ceiling tiles bunch up where it is high. */
+	public double decay(int x, int z) {
+		return noise(60, x, z, 44);
+	}
+
+	/** A per-position random number in [0, 1) for decoration rolls, independent per salt. */
+	public double roll(int salt, int x, int z) {
+		return unit(hash(1000 + salt, x, z));
+	}
+
 	// ---- spawn ----
 
 	/** An open, lit spot near the origin with plenty of maze reachable from it: {x, z}. */
 	public int[] findSpawn() {
+		return findSpawn((x, z) -> true);
+	}
+
+	/** Like {@link #findSpawn()}, also requiring {@code clear} on the spot and its 8 neighbours. */
+	public int[] findSpawn(java.util.function.BiPredicate<Integer, Integer> clear) {
 		int x = 0, z = 0, dx = 0, dz = -1;
 		for (int i = 0; i < 129 * 129; i++) {
-			if (goodSpawn(x, z)) return new int[] {x, z};
+			if (goodSpawn(x, z) && clearAround(clear, x, z)) return new int[] {x, z};
 			if (x == z || (x < 0 && x == -z) || (x > 0 && x == 1 - z)) {
 				int t = dx;
 				dx = -dz;
@@ -91,6 +135,11 @@ public final class Level0Layout {
 			z += dz;
 		}
 		return new int[] {0, 0};
+	}
+
+	private static boolean clearAround(java.util.function.BiPredicate<Integer, Integer> clear, int x, int z) {
+		for (int ox = -1; ox <= 1; ox++) for (int oz = -1; oz <= 1; oz++) if (!clear.test(x + ox, z + oz)) return false;
+		return true;
 	}
 
 	private boolean goodSpawn(int x, int z) {

@@ -16,6 +16,11 @@ A Fabric mod for Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, 
   the lights out) and `world/Level0ChunkGenerator`; floor at y=0, 3 blocks of room, drop ceiling with fluorescent
   lights at y=4. Its blocks (design/research/agent-4's round-3 set) can't be broken in survival. Ambient loop: a
   synthesized fluorescent hum (`tools/level0hum/hum.py`).
+  Props (world/Level0Props, rare by design; blocks in block/level0, made with cube, scripts in tools/level0props/):
+  office corners (filing cabinet, desk, CRT computer, chair), crate piles, cardboard boxes, chain-link fences across
+  rooms, sawhorses; doorways boarded up, with locked doors (exit sign over most) or a hanging exit sign; outlets, air
+  vents, wet floor signs by soaked carpet, broken ceiling tiles with the pieces below, peeling wallpaper with crimson
+  under it (bunched where a decay field is high). Containers generate empty.
   Top-down map of a seed without the game: `javac -d /tmp/l0 src/main/java/com/yeyito/backrooms/world/Level0Layout.java
   tools/level0map/Level0Map.java && java -cp /tmp/l0 Level0Map SEED RADIUS SCALE out.png`.
 

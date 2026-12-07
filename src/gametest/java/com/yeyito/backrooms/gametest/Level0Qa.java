@@ -23,7 +23,7 @@ final class Level0Qa {
 
 		long seed = world.getServer().computeOnServer(s -> s.overworld().getSeed());
 		Level0Layout layout = new Level0Layout(seed);
-		int[] spawn = layout.findSpawn();
+		int[] spawn = Level0.spawnColumn(seed);
 		ctx.runOnClient(mc -> { if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
 		int[][] dirs = {{0, 1}, {-1, 0}, {0, -1}, {1, 0}};
 		for (int i = 0; i < 4; i++) {
@@ -49,15 +49,16 @@ final class Level0Qa {
 			tp(ctx, world, wet[0] + 0.5, wet[1] - 2.5, 0, 35);
 			Qa.shot(ctx, "level0-4-wet");
 		}
-		tp(ctx, world, spawn[0] + 0.5, spawn[1] + 0.5, 0, 0);
 		ctx.runOnClient(mc -> { if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
+		Level0PropsQa.run(ctx, world);
+		tp(ctx, world, spawn[0] + 0.5, spawn[1] + 0.5, 0, 0);
 	}
 
 	/** Stands the player deep inside a patch where the lights are out (low light), or back at the spawn. */
 	static void toDark(ClientGameTestContext ctx, TestSingleplayerContext world, boolean dark) {
 		long seed = world.getServer().computeOnServer(s -> s.overworld().getSeed());
 		Level0Layout l = new Level0Layout(seed);
-		int[] spawn = l.findSpawn();
+		int[] spawn = Level0.spawnColumn(seed);
 		int[] spot = !dark ? spawn : find(l, spawn, (x, z) -> {
 			if (l.wall(x, z)) return false;
 			for (int ox = -10; ox <= 10; ox += 2) for (int oz = -10; oz <= 10; oz += 2) if (!l.dark(x + ox, z + oz)) return false;
@@ -86,7 +87,7 @@ final class Level0Qa {
 		return null;
 	}
 
-	private static void tp(ClientGameTestContext ctx, TestSingleplayerContext world, double x, double z, float yaw, float pitch) {
+	static void tp(ClientGameTestContext ctx, TestSingleplayerContext world, double x, double z, float yaw, float pitch) {
 		world.getServer().runCommand("execute in backrooms:level_0 run tp @p " + x + " " + (Level0Layout.FLOOR_Y + 1) + " " + z + " " + yaw + " " + pitch);
 		ctx.waitTicks(10);
 		world.getConnection().waitForChunksRender();

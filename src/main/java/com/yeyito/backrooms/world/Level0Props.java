@@ -1,0 +1,253 @@
+package com.yeyito.backrooms.world;
+
+/**
+ * What stands in Level 0's rooms besides the shell: a pure function of the layout like {@link Level0Layout}, so each
+ * column decides its own props and multi-block arrangements line up across chunk borders. Rare by design: most of
+ * Level 0 is empty rooms.
+ *
+ * <ul>
+ * <li>Room features (one per room at most): an abandoned office corner (filing cabinet, desk, computer, chair), a
+ *     pile of crates, scattered cardboard boxes, a chain-link fence across the room, sawhorse barricades.</li>
+ * <li>Doorways: boarded up, a locked door (1-wide doorways), or an exit sign hanging in them.</li>
+ * <li>Walls and ceiling: outlets at skirting height, air vents, wet floor signs at the edge of soaked carpet, broken
+ *     ceiling tiles with the pieces on the floor, peeling wallpaper (bunched where the decay field is high).</li>
+ * </ul>
+ */
+public final class Level0Props {
+	public enum Kind {
+		CRATE, BOX, FILING_CABINET, DESK, COMPUTER, CHAIR, CHAIN_FENCE, BARRICADE, SAWHORSE, WET_SIGN, OUTLET,
+		AIR_VENT, EXIT_SIGN, LOCKED_DOOR_LOWER, LOCKED_DOOR_UPPER, LINTEL, FALLEN_TILE
+	}
+
+	/** Horizontal directions plus up/down; dx/dz is the step. */
+	public enum Dir {
+		SOUTH(0, 1), WEST(-1, 0), NORTH(0, -1), EAST(1, 0), UP(0, 0), DOWN(0, 0);
+
+		public final int dx, dz;
+
+		Dir(int dx, int dz) {
+			this.dx = dx;
+			this.dz = dz;
+		}
+
+		Dir opposite() {
+			return switch (this) {
+				case SOUTH -> NORTH; case NORTH -> SOUTH; case EAST -> WEST; case WEST -> EAST; case UP -> DOWN; case DOWN -> UP;
+			};
+		}
+
+		Dir clockwise() {
+			return switch (this) {
+				case SOUTH -> WEST; case WEST -> NORTH; case NORTH -> EAST; case EAST -> SOUTH; default -> this;
+			};
+		}
+
+		static final Dir[] HORIZONTAL = {SOUTH, WEST, NORTH, EAST};
+	}
+
+	/**
+	 * One prop. {@code facing} is where its front looks: away from the wall for wall-mounted things, DOWN for a vent
+	 * on the ceiling; for doors and barricades in a doorway, one of the two directions through it. {@code variant} is
+	 * a free roll in [0, 1) for blocks with a choice (a door's hinge side, a computer left on); for EXIT_SIGN it is
+	 * 1 when the sign hangs from the ceiling and 0 when it is on a wall.
+	 */
+	public record Prop(Kind kind, Dir facing, double variant) {}
+
+	private static final int TOP = Level0Layout.CEILING_Y - 1;
+
+	private final Level0Layout l;
+
+	public Level0Props(Level0Layout layout) {
+		this.l = layout;
+	}
+
+	public Level0Layout layout() { return l; }
+
+	/** Props in the open column (x, z), indexed by y (index 0 and the ceiling are never used); null = air. */
+	public Prop[] column(int x, int z) {
+		Prop[] out = new Prop[Level0Layout.CEILING_Y];
+		if (l.wall(x, z)) return out;
+		int[] door = l.doorway(x, z);
+		if (door != null) doorway(out, x, z, door);
+		else {
+			int[] room = l.room(x, z);
+			if (room != null) roomFeature(out, x, z, room);
+		}
+		decorate(out, x, z);
+		return out;
+	}
+
+	/** True when nothing but air stands in the open column: for the spawn. */
+	public boolean clear(int x, int z) {
+		for (Prop p : column(x, z)) if (p != null) return false;
+		return true;
+	}
+
+	/**
+	 * Wall columns: this wallpaper block (y above the baseboard) is peeling. Strips come away from the top edge, so a
+	 * peel starts in the row under the ceiling and may run on into the block below it.
+	 */
+	public boolean peeling(int x, int z, int y) {
+		if (y <= Level0Layout.FLOOR_Y + 1 || !l.wall(x, z)) return false;
+		if (y < TOP) return peeling(x, z, y + 1) && l.roll(8 + y, x, z) < 0.45;
+		return l.roll(8 + y, x, z) < (l.decay(x, z) > 0.72 ? 0.2 : 0.012);
+	}
+
+	/** A ceiling tile (not a light) that is cracked or missing. */
+	public boolean brokenTile(int x, int z) {
+		if (l.ceiling(x, z) != Level0Layout.Ceiling.TILE) return false;
+		double p = l.dark(x, z) ? 1.0 / 12 : l.decay(x, z) > 0.7 ? 1.0 / 20 : 1.0 / 150;
+		return l.roll(7, x, z) < p;
+	}
+
+	// ---- doorways ----
+
+	private double doorRoll(int x, int z, int[] door) {
+		return door[0] == 0 ? l.roll(20, x, door[1]) : l.roll(21, door[1], z);
+	}
+
+	private static Dir through(int[] door, double r) {
+		return door[0] == 0 ? (r * 1000 % 1 < 0.5 ? Dir.EAST : Dir.WEST) : (r * 1000 % 1 < 0.5 ? Dir.SOUTH : Dir.NORTH);
+	}
+
+	private static boolean locked(int[] door, double r) {
+		return door[2] == 1 && r < 0.05;
+	}
+
+	/** Exit sign on the wall above a locked door, on the side the door is flush with (behind its facing). */
+	private boolean signOverDoor(int x, int z) {
+		for (Dir d : Dir.HORIZONTAL) {
+			int dx = x + d.dx, dz = z + d.dz;
+			int[] door = l.doorway(dx, dz);
+			if (door == null) continue;
+			double r = doorRoll(dx, dz, door);
+			if (locked(door, r) && through(door, r) == d && r < 0.035) return true;
+		}
+		return false;
+	}
+
+	private Dir signFacing(int x, int z) {
+		for (Dir d : Dir.HORIZONTAL) if (l.doorway(x + d.dx, z + d.dz) != null) return d.opposite();
+		return Dir.SOUTH;
+	}
+
+	private void doorway(Prop[] out, int x, int z, int[] door) {
+		int first = door[1], width = door[2];
+		double r = doorRoll(x, z, door);
+		Dir through = through(door, r);
+		int pos = door[0] == 0 ? z : x;
+		if (locked(door, r)) {
+			out[1] = new Prop(Kind.LOCKED_DOOR_LOWER, through, r * 37 % 1);
+			out[2] = new Prop(Kind.LOCKED_DOOR_UPPER, through, r * 37 % 1);
+			out[TOP] = new Prop(Kind.LINTEL, through, 0);
+		} else if (r < 0.11) {
+			for (int y = 1; y <= TOP; y++) {
+				double v = l.roll(22 + y, x, z);
+				if (y == TOP && v < 0.4) continue; // the top board is often missing
+				out[y] = new Prop(Kind.BARRICADE, through, v);
+			}
+		} else if (r < 0.14 && pos == first + (width - 1) / 2) {
+			out[TOP] = new Prop(Kind.EXIT_SIGN, through, 1);
+		}
+	}
+
+	// ---- room features ----
+
+	private void roomFeature(Prop[] out, int x, int z, int[] room) {
+		int x0 = room[0], xl = room[1], z0 = room[2], zl = room[3];
+		double r = l.roll(1, x0, z0);
+		if (xl < 4 || zl < 4) return;
+		// A corner of the interior and the two walls that meet there.
+		int corner = (int) (l.roll(2, x0, z0) * 4);
+		int cx = (corner & 1) == 0 ? x0 + 1 : x0 + xl - 1, cz = (corner & 2) == 0 ? z0 + 1 : z0 + zl - 1;
+		Dir awayX = (corner & 1) == 0 ? Dir.EAST : Dir.WEST, awayZ = (corner & 2) == 0 ? Dir.SOUTH : Dir.NORTH;
+		if (r < 0.035) office(out, x, z, cx, cz, awayX, awayZ);
+		else if (r < 0.075) pile(out, x, z, cx, cz, awayX, awayZ, Kind.CRATE, x0, z0);
+		else if (r < 0.115) pile(out, x, z, cx, cz, awayX, awayZ, Kind.BOX, x0, z0);
+		else if (r < 0.13 && xl >= 5 && zl >= 5) fence(out, x, z, room);
+		else if (r < 0.142) sawhorses(out, x, z, room);
+	}
+
+	/** Filing cabinet in the corner, desk beside it along the wall with a computer on it, chair in front of the desk. */
+	private void office(Prop[] out, int x, int z, int cx, int cz, Dir awayX, Dir awayZ) {
+		// The desk runs along the wall behind awayZ (its back to that wall), one step from the corner.
+		Dir front = awayZ, along = awayX;
+		int dx = cx + along.dx, dz = cz + along.dz;
+		if (!l.wall(cx - front.dx, cz - front.dz) || !l.wall(dx - front.dx, dz - front.dz)) return;
+		if (x == cx && z == cz) out[1] = new Prop(Kind.FILING_CABINET, front, 0);
+		else if (x == dx && z == dz) {
+			out[1] = new Prop(Kind.DESK, front, 0);
+			out[2] = new Prop(Kind.COMPUTER, front, l.roll(30, x, z));
+		} else if (x == dx + front.dx && z == dz + front.dz) {
+			Dir seat = l.roll(31, x, z) < 0.7 ? front.opposite() : front.opposite().clockwise();
+			out[1] = new Prop(Kind.CHAIR, seat, 0);
+		}
+	}
+
+	/** A 2x3 heap in the corner: some cells empty, some stacked two high. */
+	private void pile(Prop[] out, int x, int z, int cx, int cz, Dir awayX, Dir awayZ, Kind kind, int x0, int z0) {
+		int i = (x - cx) * awayX.dx, j = (z - cz) * awayZ.dz;
+		if (i < 0 || j < 0 || i > 2 || j > 1) return;
+		double v = l.roll(40, x, z);
+		boolean anchor = i == 0 && j == 0;
+		double keep = kind == Kind.CRATE ? 0.75 - 0.2 * (i + j) : 0.6 - 0.15 * (i + j);
+		if (!anchor && v >= keep) return;
+		if (l.wall(x, z) || l.doorway(x + awayX.dx, z) != null || l.doorway(x, z + awayZ.dz) != null) return;
+		Dir facing = Dir.HORIZONTAL[(int) (l.roll(41, x, z) * 4)];
+		out[1] = new Prop(kind, facing, v);
+		if (l.roll(42, x, z) < (anchor ? 0.7 : 0.3)) out[2] = new Prop(kind, Dir.HORIZONTAL[(int) (l.roll(43, x, z) * 4)], v);
+	}
+
+	/** Chain-link from wall to wall across the room's middle, sometimes with one panel missing. */
+	private void fence(Prop[] out, int x, int z, int[] room) {
+		boolean alongX = l.roll(50, room[0], room[2]) < 0.5;
+		int mid = alongX ? room[2] + room[3] / 2 : room[0] + room[1] / 2;
+		if ((alongX ? z : x) != mid) return;
+		int gap = alongX ? room[0] + 1 + (int) (l.roll(51, room[0], room[2]) * (room[1] - 1))
+				: room[2] + 1 + (int) (l.roll(51, room[0], room[2]) * (room[3] - 1));
+		if (l.roll(52, room[0], room[2]) < 0.5 && (alongX ? x : z) == gap) return;
+		for (int y = 1; y <= TOP; y++) out[y] = new Prop(Kind.CHAIN_FENCE, alongX ? Dir.SOUTH : Dir.EAST, 0);
+	}
+
+	/** One or two sawhorse barricades standing in the room. */
+	private void sawhorses(Prop[] out, int x, int z, int[] room) {
+		int sx = room[0] + room[1] / 2, sz = room[2] + room[3] / 2;
+		boolean alongX = l.roll(55, room[0], room[2]) < 0.5;
+		Dir facing = alongX ? Dir.SOUTH : Dir.EAST;
+		boolean two = l.roll(56, room[0], room[2]) < 0.5;
+		if ((x == sx && z == sz) || (two && x == sx + (alongX ? 2 : 0) && z == sz + (alongX ? 0 : 2))) out[1] = new Prop(Kind.SAWHORSE, facing, 0);
+	}
+
+	// ---- small things ----
+
+	private void decorate(Prop[] out, int x, int z) {
+		if (out[TOP] == null && signOverDoor(x, z)) out[TOP] = new Prop(Kind.EXIT_SIGN, signFacing(x, z), 0);
+		if (out[1] == null) {
+			Dir wall = wallBeside(x, z);
+			if (wall != null && l.roll(3, x, z) < 1.0 / 40) out[1] = new Prop(Kind.OUTLET, wall.opposite(), 0);
+			else if (l.floor(x, z) == Level0Layout.Floor.CARPET && soakedBeside(x, z) && l.roll(4, x, z) < 0.03)
+				out[1] = new Prop(Kind.WET_SIGN, Dir.HORIZONTAL[(int) (l.roll(5, x, z) * 4)], 0);
+			else if (brokenTile(x, z) && l.roll(6, x, z) < 0.6) out[1] = new Prop(Kind.FALLEN_TILE, Dir.HORIZONTAL[(int) (l.roll(9, x, z) * 4)], 0);
+		}
+		if (out[TOP] == null) {
+			Dir wall = wallBeside(x, z);
+			if (wall != null && l.roll(11, x, z) < 1.0 / 220) out[TOP] = new Prop(Kind.AIR_VENT, wall.opposite(), 0);
+			else if (l.ceiling(x, z) == Level0Layout.Ceiling.TILE && !brokenTile(x, z) && l.roll(12, x, z) < 1.0 / 90)
+				out[TOP] = new Prop(Kind.AIR_VENT, Dir.DOWN, 0);
+		}
+	}
+
+	private Dir wallBeside(int x, int z) {
+		int start = (int) (l.roll(13, x, z) * 4);
+		for (int i = 0; i < 4; i++) {
+			Dir d = Dir.HORIZONTAL[(start + i) % 4];
+			if (l.wall(x + d.dx, z + d.dz)) return d;
+		}
+		return null;
+	}
+
+	private boolean soakedBeside(int x, int z) {
+		for (Dir d : Dir.HORIZONTAL) if (l.floor(x + d.dx, z + d.dz) == Level0Layout.Floor.SOAKED) return true;
+		return false;
+	}
+}
