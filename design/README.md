@@ -76,16 +76,27 @@ screenshots as backgrounds.
   button under it, no result slot. Hovering a recipe ghosts it into the grid, but you move the items in yourself and
   press Craft. First round (C1 with arrow + result, C2 Known recipes, C3 Combine) in `crafting/alternatives/`.
 
+- **Status effects: E1 Corner row moodles — APPROVED (Dec 7 2026)** — `effects/E1-corner-row.png`,
+  `effects/E1-inventory-hover.png`, set in `effects/moodles.png`. Vanilla's effect boxes (top-right in game, beside the
+  inventory) are replaced by Casualties: Unknown-style moodles in a row in the bottom-left corner, level with the
+  hotbar, worst first. Bad = circle with a light ring, fill black -> dark red -> red -> bright red with severity (4
+  levels, a name per level); good = green rounded square (2 levels). Same pictogram at every level. Timed effects drain
+  the ring. In game: icons only, no text (owner Dec 7: no pop-up name when one appears). With the inventory open the
+  row stays in the corner, low-importance moodles (the mildest bad level, hidden in game) join it, and hovering one shows its
+  name and one line to the right of the row, no box. Moodle ids/pictograms in `tools/effects.py` are shared with the
+  health system design. Rejected E2 By the hotbar, E3 Right column, and moodles in the Health tab in
+  `effects/alternatives/`.
+
 ## Open
 - Inventory tab free space when no container/workbench is open; Health tab free space.
 - Level and Codex tab details (owner has ideas).
-- HUD in low light; status effect icons (injuries, bleeding).
+- HUD in low light.
 - Toasts (Codex unlocks); readable notes; what Spectate looks like.
 
 ## Tools
 `python3 tools/designs.py [A-E]` (rarity sheets), `python3 tools/invdesigns.py [1-4]` (first-round inventory layouts),
 `python3 tools/pdoll.py [regular|low] [inventory|health|level|codex]` (chosen paper-doll tabs),
 `python3 tools/titles.py [a..g]` (title screen concepts; default renders round 2),
-`python3 tools/menus.py` (main menu + sub-screens in the chosen style), `python3 tools/hud.py` (HUD; B is the chosen one), `python3 tools/pause.py [alts]` (pause menu), `python3 tools/death.py [alts]` (death screen), `python3 tools/level.py` (level entry; L3 chosen), `python3 tools/containers.py` (containers; K1 chosen), `python3 tools/crafting.py [alts]` (crafting; C1 v2 chosen).
+`python3 tools/menus.py` (main menu + sub-screens in the chosen style), `python3 tools/hud.py` (HUD; B is the chosen one), `python3 tools/pause.py [alts]` (pause menu), `python3 tools/death.py [alts]` (death screen), `python3 tools/level.py` (level entry; L3 chosen), `python3 tools/containers.py` (containers; K1 chosen), `python3 tools/crafting.py [alts]` (crafting; C1 v2 chosen), `python3 tools/effects.py` (moodles; E1 chosen).
 `tools/assets.py` extracts vanilla assets from the Loom cache into ~/.cache/backrooms-design on first run;
 `tools/player.py` is a small software renderer for the player model (any skin, yaw/pitch).
