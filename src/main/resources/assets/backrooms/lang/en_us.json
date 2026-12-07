@@ -12,5 +12,8 @@
   "menu.backrooms.resource_packs": "Resource Packs",
   "menu.backrooms.accessibility": "Accessibility",
   "menu.backrooms.options": "Options",
-  "menu.backrooms.quit": "Quit"
+  "menu.backrooms.quit": "Quit",
+  "menu.backrooms.calibration": "Brightness",
+  "menu.backrooms.calibration.message": "Adjust until the icon is barely visible",
+  "menu.backrooms.continue": "Continue"
 }

@@ -2,6 +2,7 @@ package com.yeyito.backrooms.gametest;
 
 import com.yeyito.backrooms.client.menu.BackroomsTitleScreen;
 import com.yeyito.backrooms.client.menu.ColumnMenu;
+import com.yeyito.backrooms.client.menu.CalibrationScreen;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
@@ -19,6 +20,15 @@ final class TitleQa {
 				list.save();
 			}
 		});
+		for (int notch : new int[]{2, 13}) {
+			ctx.setScreen(() -> {
+				CalibrationScreen c = new CalibrationScreen(() -> {});
+				return c;
+			});
+			ctx.runOnClient(mc -> ((CalibrationScreen) mc.gui.screen()).setNotch(notch));
+			ctx.getInput().setCursorPos(1800, 900);
+			Qa.shot(ctx, "calibration-notch-" + (notch + 1));
+		}
 		ctx.setScreen(BackroomsTitleScreen::new);
 		ctx.getInput().setCursorPos(1800, 900);
 		ctx.waitTicks(10);
