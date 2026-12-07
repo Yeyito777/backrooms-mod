@@ -24,8 +24,12 @@ import net.minecraft.world.level.material.PushReaction;
 /**
  * Level 0's building blocks (design/research/agent-4, the round-3 set). They make up the level's shell, so in
  * survival they cannot be broken: one layer of carpet is all that stands between you and the void.
+ *
+ * <p>Every block registered through {@link #register} lands in the "Backrooms: Level 0" creative tab, in
+ * registration order: the shell here, then block/level0's props (Level0Storage, Level0Fixtures, Level0Barriers).
  */
 public final class BackroomsBlocks {
+	/** The "Backrooms: Level 0" tab's contents, in order. */
 	public static final List<Item> ITEMS = new ArrayList<>();
 
 	public static final Block WALLPAPER = register("wallpaper", Block::new, shell(MapColor.SAND, SoundType.WOOD));
@@ -38,9 +42,9 @@ public final class BackroomsBlocks {
 			shell(MapColor.SNOW, SoundType.GLASS).lightLevel(state -> 15).noOcclusion());
 
 	public static final CreativeModeTab TAB = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB,
-			Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "blocks"),
+			Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "level_0"),
 			FabricCreativeModeTab.builder()
-					.title(Component.translatable("itemGroup.backrooms.blocks"))
+					.title(Component.translatable("itemGroup.backrooms.level_0"))
 					.icon(() -> new ItemStack(WALLPAPER))
 					.displayItems((params, out) -> ITEMS.forEach(out::accept))
 					.build());
@@ -51,7 +55,8 @@ public final class BackroomsBlocks {
 		return BlockBehaviour.Properties.of().mapColor(color).sound(sound).strength(-1.0F, 3600000.0F).noLootTable().pushReaction(PushReaction.IMMOVEABLE);
 	}
 
-	private static Block register(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {
+	/** Registers a Level 0 block and its block item, and lists the item in the Level 0 tab. */
+	public static Block register(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {
 		Identifier id = Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, name);
 		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, id);
 		Block block = Registry.register(BuiltInRegistries.BLOCK, key, factory.apply(properties.setId(key)));

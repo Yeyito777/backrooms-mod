@@ -16,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * The mod's general items (design/items/ITEMS.md, sprites in assets/backrooms/items). Each carries its default
- * backrooms:rarity. Plain items for now: drinking, healing and lights come with the systems that use them.
+ * backrooms:rarity, and they fill the "Backrooms: General" creative tab (each level has its own tab). Plain items for now: drinking, healing and lights come with the systems that use them.
  */
 public final class BackroomsItems {
 	public static final List<Item> ALL = new ArrayList<>();
@@ -63,9 +63,9 @@ public final class BackroomsItems {
 	public static final Item BACKPACK = item("backpack", LootRarity.UNCOMMON, 1);
 
 	public static final CreativeModeTab TAB = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB,
-			Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "items"),
+			Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "general"),
 			FabricCreativeModeTab.builder()
-					.title(Component.translatable("itemGroup.backrooms.items"))
+					.title(Component.translatable("itemGroup.backrooms.general"))
 					.icon(() -> new ItemStack(ALMOND_WATER))
 					.displayItems((params, out) -> ALL.forEach(out::accept))
 					.build());
