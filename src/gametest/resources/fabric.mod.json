@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "backrooms-gametest",
+  "version": "1",
+  "name": "Backrooms QA",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "com.yeyito.backrooms.gametest.BackroomsQa"
+    ]
+  }
+}

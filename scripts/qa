@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# QA walkthrough: runs the client game test (src/gametest) on a nested X display and copies its screenshots
+# to build/qa/. Usage: scripts/qa [DISPLAY]   (default: the dwm "backrooms-qa" environment)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+DISP="${1:-$(dwm start backrooms-qa | tail -1)}"
+rm -rf build/qa && mkdir -p build/qa
+DISPLAY="$DISP" nice -n 5 ./gradlew runClientGameTest --console=plain -q 2>&1 | grep -vE "deprecat|warning-mode|docs.gradle|Problems report" || true
+find build/run/clientGameTest run -path '*screenshots*' -name '*.png' -newer build.gradle 2>/dev/null -exec cp {} build/qa/ \; || true
+ls build/qa
