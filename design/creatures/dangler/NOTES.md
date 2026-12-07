@@ -9,7 +9,8 @@ into the hole there is a dark, hunched shape and a pale face with no mouth looki
 - Model + animations: `src/main/resources/assets/backrooms/cube/entity/dangler.json`
 - Texture: `src/main/resources/assets/backrooms/textures/entity/dangler/dangler.png` (64x32, no glow layer)
 - Scripts in this folder: `build.sh` (does `make_model.py | entity set`, `uvpack`, `paint.py`; always rebuild with
-  it), `stage.sh OUT` (stage views), `anim.sh OUT` (tick sheets + gifs). `uv-map.png` is the texture layout.
+  it), `stage.sh OUT` (stage views), `anim.sh OUT` (tick sheets + gifs), `check_seams.py` (checks that every
+  allowed sequence below meets without a jump). `uv-map.png` is the texture layout.
 
 ## Size
 
@@ -38,32 +39,52 @@ against them.
 
 ## Animations
 
-| Name | Length | Loop | What |
-| --- | --- | --- | --- |
-| `idle` | 4.0 s | yes | A slow pendulum sway. The upper arm swings 3° and each lower segment swings further and later (lag 0.35 / 0.7 / 1.0 s), so the hands trail. The left arm runs 1.3 s behind the right, and the fingers flex a little. |
-| `reach` | 1.0 s | no, holds its last pose | Pulls back (0.25 s), then lurches toward the player with the upper arms at about -45° and the forearms hooking down. The fingers splay, then curl shut from 0.55 to 1.0 s, and the body drops 2 px toward the tile line. The claws close at chest height about 1.5 blocks in front of the hole. |
-| `retract` | 1.2 s | no | **Starts from reach's end pose.** The arms snap back to vertical and lean inward so both hands fit through the middle of the hole. The `root` bone then hauls the whole model up 54 px, behind the plenum, and from 0.8 s nothing shows. |
+All of them meet on two shared poses. The **rest hang** is every animated channel at 0, the slack hang of the
+model's rest rotations. **Hidden** is the model lifted 54 px (behind the plenum, nothing visible) with the arms
+leaning in and the fingers half curled.
 
-`idle` is wired into the export's setupAnim. `reach` and `retract` need AnimationStates.
+| Name | Length | Loop | Starts on | Ends on | What |
+| --- | --- | --- | --- | --- | --- |
+| `idle` | 4.0 s | yes | rest hang | rest hang | A slow pendulum sway. The upper arm swings 3° and each lower segment swings further and later (lag 0.35 / 0.7 / 1.0 s), so the hands trail. The left arm runs 1.3 s behind the right, and the fingers flex a little. Each channel is offset so that t 0 and 4 are exactly the rest hang; mid-cycle a channel is at most 8° from it. |
+| `reach` | 1.0 s | no, holds its last pose | rest hang | reach end | Pulls back (0.25 s), then lurches toward the player with the upper arms at about -45° and the forearms hooking down. The fingers splay, then curl shut from 0.55 to 1.0 s, and the body drops 2 px toward the tile line. The claws close at chest height about 1.5 blocks in front of the hole. |
+| `retract_grab` | 1.2 s | no, holds | reach end | hidden | After a grab: the arms snap back to vertical and lean inward so both hands fit through the middle of the hole. The `root` bone then hauls the whole model up 54 px, and from 0.8 s nothing shows. |
+| `retract` | 1.2 s | no, holds | rest hang | hidden | Startled, with no grab: the fingers curl, the arms lean in, and the same 54 px haul takes it out of view by 0.8 s. |
+| `lower` | 1.5 s | no, holds | hidden | rest hang | Slow and quiet. It stays hidden until about 0.5 s, then the arms come straight down through the middle of the hole with the fingers still curled. The fingers uncurl, the arms sag 1 px past the rest hang, and they settle on it at 1.5 s. |
+
+**Allowed sequences** (each one checked by `check_seams.py`, max jump 0.00°):
+
+- `lower` → `idle` → `reach` → `retract_grab` → (hidden) → `lower`
+- `idle` → `retract` → (hidden) → `lower`
+- `lower` → `reach` and `lower` → `retract` (something below it as it arrives)
+- `idle` → `idle` (the loop)
+
+`reach` is only ever followed by `retract_grab`, and only `lower` starts from hidden.
+
+**For the implementer:** the export applies `idle` unconditionally in setupAnim (`idleAnimation.apply(ageInTicks)`).
+Change that to run `idle` only while no other state is running; otherwise its sway is added on top of the others.
+`idle` is the only one that can be cut part way. Starting `reach` or `retract` mid-cycle jumps by up to 8°,
+which hardly shows at that size; restarting idle's clock when it begins keeps `lower` → `idle` seamless.
 
 ## Behaviour (for whoever implements it)
 
-It never walks: no gravity, no pathing, and it sits under a missing ceiling tile it is spawned with. It plays
-`idle` until a player comes within about 1.5 blocks horizontally of the hole or walks under it. It then plays
-`reach` and hits (or grabs and holds) the player around 0.75 s in. After that it plays `retract` and goes
-inactive (invisible, no hitbox) until a cooldown runs out, then lowers again (no lowering animation: play
-`retract` backwards) or despawns. Lowering only while no player is looking at the hole keeps it scary.
+It never walks: no gravity and no pathing. It spawns under a `backrooms:missing_ceiling_tile` (see below) and
+starts with `lower` (or straight in `idle` if it spawns out of sight). It plays `idle` until a player comes
+within about 1.5 blocks horizontally of the hole or walks under it. It then plays `reach`, hits (or grabs and
+holds) the player around 0.75 s in, and plays `retract_grab`. If it is hurt or startled before a grab, it plays
+`retract`. While hidden it is inactive (invisible, no hitbox). After a cooldown it plays `lower`, best while no
+player is looking at the hole, or it despawns.
 
-**Ceiling block:** the Dangler needs `backrooms:block/broken_ceiling_tile_missing` above it. The
-`broken_ceiling_tile` blockstate picks among 5 weighted variants at random. Three of them are solid tiles, and
-`missing_wire`'s dangling wire runs through the head. Spawning code therefore needs a way to place exactly the
-`missing` model: a `variant` property, or a separate block that uses that model. Its recess is 14x14 px wide
-and 10 px deep. The body (12 wide, 7 tall) fits inside it. Arms at x ±5 pass through it, and retract leans them inward so the 5 px hands clear the 14 px opening.
+**Ceiling block:** the Dangler spawns under `backrooms:missing_ceiling_tile`. That block always uses
+`backrooms:block/broken_ceiling_tile_missing`, unlike the random `broken_ceiling_tile`, which also has solid
+variants and a `missing_wire` variant whose wire would run through the head. Spawning code should place it in
+the ceiling above the Dangler. Its recess is 14x14 px wide and 10 px deep. The body (12 wide, 7 tall) fits
+inside it. Arms at x ±5 pass through it, and `retract`, `retract_grab` and `lower` lean them inward so the 5 px
+hands clear the 14 px opening.
 
 ## cube check
 
-`cube check backrooms`: **412 files, 0 errors**, 3 warnings, none of them in Dangler files (`fluorescent_light.json`
-elements 8-10 use `"shade"`, which is already in the project). `entity set` has no warnings for `dangler.json`.
+`cube check backrooms`: **468 files (4 entities), 0 errors, 0 warnings, 0 notes**. `entity set` has no
+warnings for `dangler.json`.
 
 ## Renders
 
@@ -72,9 +93,9 @@ elements 8-10 use `"shade"`, which is already in the project). `entity set` has 
 - Stage (`stage.sh`): `stage-lit` (5 blocks ahead under the lights), `stage-lit-near` (walking toward it),
   `stage-dim` and `stage-dim-near` (back of the room by the pillar), `stage-side`, `stage-up` and `stage-up-dim`
   (standing in front of it, looking up into the hole), `stage-far` and `stage-far-near` (unlit corridor),
-  `stage-grab` (the reach end pose from the grabbed player's view).
-- Animations (`anim.sh`): `anim-{idle,reach,retract}-ticks.png` and `anim-{idle,reach,retract}.gif`. Idle is seen
-  from the front at 3.5 blocks; reach and retract from a three-quarter side view.
+  `stage-grab` (the reach end pose from the grabbed player's view). Every stage uses `backrooms:missing_ceiling_tile`.
+- Animations (`anim.sh`): `anim-{idle,reach,retract_grab,retract,lower}-ticks.png` and `.gif`. Idle is seen
+  from the front at 3.5 blocks; the others from a three-quarter side view.
 
 ## Check log
 
@@ -96,6 +117,13 @@ elements 8-10 use `"shade"`, which is already in the project). `entity set` has 
    back to 3.4 blocks. This confirmed the claws close at chest height about 1.5 blocks out.
 7. **Sheet after staging:** it rendered with the stage's black background, lighting and fog. Fix: reset them
    before `render entity`.
+8. **Sequences (follow-up):** `idle` did not start on the rest hang: its lagged sines put each channel a few
+   degrees off at t 0. That would have made `lower` → `idle` and `idle` → `reach` jump. Fix: offset each idle
+   channel by its t 0 value, and add `check_seams.py` to assert every allowed seam. `retract` now starts from
+   the rest hang; the old one is `retract_grab`. Both end on the shared hidden pose that `lower` starts from.
+9. **lower / retract ticks:** both stay inside the hole: nothing pokes through the tiles beside it, and no frame
+   shows anything while hidden. `lower` comes out curled and uncurls as it settles, with no pop into `idle`.
+10. **Stage with `backrooms:missing_ceiling_tile`:** looks the same as the model placement it replaced.
 
 ## cube: missing, wrong or awkward
 
@@ -110,7 +138,9 @@ elements 8-10 use `"shade"`, which is already in the project). `entity set` has 
 - The sheet's `below` view did not show the underside clearly enough to judge the face. I used a stage camera
   looking up instead (`stage-up`).
 - `scene add ... block broken_ceiling_tile` picks a weighted variant by position, and there is no way to ask
-  for a given variant. `scene add ... model` works around it but skips the blockstate. Not a big problem.
+  for a given variant. Moot now that `missing_ceiling_tile` exists.
+- No check that animations meet each other: a `cube entity seams ID A>B ...` (end pose of A vs start of B)
+  would replace `check_seams.py`.
 - There is no way to preview the game's per-entity light probe (eye height). The scene lights the entity "at
   its eyes", but the reply doesn't say where that is. For a mob that reaches into a block this matters
   (see Size).

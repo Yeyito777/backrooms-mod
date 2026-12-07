@@ -100,6 +100,27 @@ turn = {"length": 3.0, "loop": False, "bones": {
                           k(3.0, [0, 200, 9], False)]},
 }}
 
+
+def mirror(anim):
+    """The animation mirrored left/right (across the model's x = 0 plane): rotations keep x and negate y and z,
+    positions negate x, and bones named left_/right_ swap sides. Same timing and interpolation."""
+    def side(name):
+        return ('left_' + name[6:] if name.startswith('right_') else
+                'right_' + name[5:] if name.startswith('left_') else name)
+
+    bones = {}
+    for bone, chans in anim["bones"].items():
+        out = {}
+        for ch, keys in chans.items():
+            sx, sy, sz = (1, -1, -1) if ch == "rotation" else (-1, 1, 1) if ch == "position" else (1, 1, 1)
+            out[ch] = [[kf[0], [kf[1][0] * sx, kf[1][1] * sy, kf[1][2] * sz]] + kf[2:] for kf in keys]
+        bones[side(bone)] = out
+    return {**anim, "bones": bones}
+
+
+# turn_head_left: the exact mirror, over its left shoulder. The game picks the side the player is on.
+turn_left = mirror(turn)
+
 model = {
     "texture": "backrooms:entity/tenant/tenant",
     "glow": "backrooms:entity/tenant/tenant_eyes",
@@ -107,7 +128,7 @@ model = {
     "hitbox": [0.6, 2.75],
     "shadow": 0.4,
     "parts": parts,
-    "animations": {"idle": idle, "walk": walk, "turn_head": turn},
+    "animations": {"idle": idle, "walk": walk, "turn_head": turn, "turn_head_left": turn_left},
 }
 
 if __name__ == '__main__':

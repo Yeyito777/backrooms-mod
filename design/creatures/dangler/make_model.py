@@ -94,6 +94,11 @@ def idle():
                 prevz = wave(t, P, phase + lag[i - 1] + 1.0, az[i - 1]) if i else 0
                 keys.append([round(t, 3), r([absx - prevx, 0, absz - prevz]), 'catmullrom'])
                 t += step
+            # subtract the t=0 pose: idle starts and ends exactly on the rest hang (all channels 0), the pose
+            # lower ends on and reach/retract start from; this only shifts each channel's mean by a few degrees
+            k0 = keys[0][1]
+            for kk in keys:
+                kk[1] = r([a - b for a, b in zip(kk[1], k0)])
             bones[f'{side}_{seg}'] = {'rotation': keys}
         # fingers flex a little, slowly
         bones[f'{side}_fingers'] = {'rotation': [
@@ -102,7 +107,7 @@ def idle():
     return {'length': L, 'loop': True, 'bones': bones}
 
 
-# reach end pose (also retract's start): the arms angled ~45 deg toward the player, forearms hooking back
+# reach end pose (also retract_grab's start): the arms angled ~45 deg toward the player, forearms hooking back
 # down so the hands close at chest height about 1.5 blocks out, fingers curled shut
 REACH_END = {'arm_upper': [-44, 0, 4], 'arm_mid': [-6, 0, 0], 'arm_lower': [14, 0, 0], 'hand': [-10, 0, 0],
              'fingers': [-95, 0, 0], 'thumb': [-60, 0, 0]}
@@ -141,27 +146,80 @@ def reach():
     return {'length': L, 'loop': False, 'bones': bones}
 
 
-def retract():
+# hidden pose: where both retracts end and lower starts. The model is lifted 54 px, behind the plenum.
+HIDDEN = {'arm_upper': [0, 0, 6], 'arm_mid': [0, 0, 0], 'arm_lower': [0, 0, 0], 'hand': [0, 0, 0],
+          'fingers': [-60, 0, 0], 'thumb': [-40, 0, 0]}
+HIDDEN_ROOT = [0, 54, 0]
+
+
+def retract_grab():
+    """From reach's end pose (claws shut) up into the hole."""
     L = 1.2
     bones = {}
     for side in ('right', 'left'):
         e = {n: inward(v, side) for n, v in REACH_END.items()}
+        h = {n: inward(v, side) for n, v in HIDDEN.items()}
         i = lambda v: inward(v, side)
         # snap back to hanging, then lean in (z) so both hands rise through the middle of the hole
         bones[f'{side}_arm_upper'] = {'rotation': k(
-            (0, e['arm_upper']), (0.25, i([6, 0, 5])), (0.6, i([0, 0, 6])), (1.2, i([0, 0, 6])))}
+            (0, e['arm_upper']), (0.25, i([6, 0, 5])), (0.6, h['arm_upper']), (1.2, h['arm_upper']))}
         bones[f'{side}_arm_mid'] = {'rotation': k(
-            (0, e['arm_mid']), (0.25, [6, 0, 0]), (0.6, [-3, 0, 0]), (1.2, [0, 0, 0]))}
+            (0, e['arm_mid']), (0.25, [6, 0, 0]), (0.6, [-3, 0, 0]), (1.2, h['arm_mid']))}
         bones[f'{side}_arm_lower'] = {'rotation': k(
-            (0, e['arm_lower']), (0.25, [-8, 0, 0]), (0.6, [4, 0, 0]), (1.2, [0, 0, 0]))}
+            (0, e['arm_lower']), (0.25, [-8, 0, 0]), (0.6, [4, 0, 0]), (1.2, h['arm_lower']))}
         bones[f'{side}_hand'] = {'rotation': k(
-            (0, e['hand']), (0.25, [-12, 0, 0]), (0.6, [6, 0, 0]), (1.2, [0, 0, 0]))}
-        bones[f'{side}_fingers'] = {'rotation': k((0, e['fingers']), (0.6, [-80, 0, 0]), (1.2, [-60, 0, 0]))}
-        bones[f'{side}_thumb'] = {'rotation': k((0, e['thumb']), (1.2, [-40, 0, 0]))}
+            (0, e['hand']), (0.25, [-12, 0, 0]), (0.6, [6, 0, 0]), (1.2, h['hand']))}
+        bones[f'{side}_fingers'] = {'rotation': k((0, e['fingers']), (0.6, [-80, 0, 0]), (1.2, h['fingers']))}
+        bones[f'{side}_thumb'] = {'rotation': k((0, e['thumb']), (1.2, h['thumb']))}
     bones['body'] = {'position': k((0, [0, -2, -1]), (0.25, [0, 0, 0]), (1.2, [0, 0, 0]))}
     # the whole thing is hauled up through the hole, behind the plenum (y -34 and above)
     bones['root'] = {'position': k((0, [0, 0, 0]), (0.25, [0, -1, 0]), (0.5, [0, 10, 0]), (0.9, [0, 44, 0]),
-                                   (1.2, [0, 54, 0]))}
+                                   (1.2, HIDDEN_ROOT))}
+    return {'length': L, 'loop': False, 'bones': bones}
+
+
+def retract():
+    """From the rest hang (after idle or lower) up into the hole: a startled, quick haul."""
+    L = 1.2
+    bones = {}
+    for side in ('right', 'left'):
+        h = {n: inward(v, side) for n, v in HIDDEN.items()}
+        i = lambda v: inward(v, side)
+        z = [0, 0, 0]
+        bones[f'{side}_arm_upper'] = {'rotation': k(
+            (0, z), (0.2, i([-4, 0, 4])), (0.5, h['arm_upper']), (1.2, h['arm_upper']))}
+        bones[f'{side}_arm_mid'] = {'rotation': k((0, z), (0.2, [5, 0, 0]), (0.6, [-2, 0, 0]), (1.2, h['arm_mid']))}
+        bones[f'{side}_arm_lower'] = {'rotation': k((0, z), (0.2, [6, 0, 0]), (0.6, [3, 0, 0]), (1.2, h['arm_lower']))}
+        bones[f'{side}_hand'] = {'rotation': k((0, z), (0.2, [8, 0, 0]), (0.6, [4, 0, 0]), (1.2, h['hand']))}
+        bones[f'{side}_fingers'] = {'rotation': k((0, z), (0.2, [-35, 0, 0]), (1.2, h['fingers']))}
+        bones[f'{side}_thumb'] = {'rotation': k((0, z), (0.2, [-20, 0, 0]), (1.2, h['thumb']))}
+    bones['body'] = {'position': k((0, [0, 0, 0]), (0.2, [0, 1, 0]), (0.5, [0, 0, 0]), (1.2, [0, 0, 0]))}
+    bones['root'] = {'position': k((0, [0, 0, 0]), (0.2, [0, -1, 0]), (0.5, [0, 10, 0]), (0.9, [0, 44, 0]),
+                                   (1.2, HIDDEN_ROOT))}
+    return {'length': L, 'loop': False, 'bones': bones}
+
+
+def lower():
+    """From hidden down to the rest hang, slow and quiet: straight down the middle of the hole, then settle."""
+    L = 1.5
+    bones = {}
+    for side in ('right', 'left'):
+        h = {n: inward(v, side) for n, v in HIDDEN.items()}
+        i = lambda v: inward(v, side)
+        z = [0, 0, 0]
+        bones[f'{side}_arm_upper'] = {'rotation': k(
+            (0, h['arm_upper']), (0.6, h['arm_upper']), (1.0, i([0, 0, 4])), (1.3, i([1, 0, -1])), (1.5, z))}
+        bones[f'{side}_arm_mid'] = {'rotation': k((0, z), (1.0, z), (1.3, [-2, 0, 0]), (1.5, z))}
+        bones[f'{side}_arm_lower'] = {'rotation': k((0, z), (1.0, [2, 0, 0]), (1.3, [-3, 0, 0]), (1.5, z))}
+        bones[f'{side}_hand'] = {'rotation': k((0, z), (1.0, [4, 0, 0]), (1.3, [-3, 0, 0]), (1.5, z))}
+        # fingers uncurl as they come out of the hole
+        bones[f'{side}_fingers'] = {'rotation': k((0, h['fingers']), (0.6, h['fingers']), (1.1, [-15, 0, 0]),
+                                                  (1.5, z))}
+        bones[f'{side}_thumb'] = {'rotation': k((0, h['thumb']), (0.6, h['thumb']), (1.2, [-5, 0, 0]), (1.5, z))}
+    bones['body'] = {'position': k((0, [0, 0, 0]), (1.5, [0, 0, 0]))}
+    # eases down: hidden until ~0.4 s (root above ~36 px), a slight sag past the rest at 1.25 s, then rest
+    bones['root'] = {'position': k((0, HIDDEN_ROOT), (0.35, [0, 46, 0]), (0.9, [0, 10, 0]), (1.25, [0, -1, 0]),
+                                   (1.5, [0, 0, 0]))}
     return {'length': L, 'loop': False, 'bones': bones}
 
 
@@ -172,7 +230,8 @@ def main():
         'hitbox': [0.75, 2.9],
         'shadow': 0.0,
         'parts': parts(),
-        'animations': {'idle': idle(), 'reach': reach(), 'retract': retract()},
+        'animations': {'idle': idle(), 'reach': reach(), 'retract_grab': retract_grab(), 'retract': retract(),
+                       'lower': lower()},
     }
     json.dump(d, sys.stdout, indent=1)
 

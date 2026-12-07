@@ -31,10 +31,16 @@ with Level 0 lighting and fog).
 | Dangler | two pale arms hanging nearly to the floor through a missing ceiling tile (hitbox 0.75 × 2.9) | idle, reach, retract |
 | Hummer | a moth just under a block across that rests on and circles the fluorescent fixtures | rest, hover, fly |
 
-## Open questions
+## For the implementation
 
-- Dangler: it needs a missing or open ceiling tile, either a new variant of `broken_ceiling_tile` or a property on it. `retract` assumes it starts from the end of `reach`, and there is no lowering animation.
-- Tenant: `turn_head` only turns over the right shoulder. Mirror it in code, or add a second animation.
-- Sop: during rise and flatten the legs briefly spread about 3.75 blocks, which is wider than a 3-wide corridor. The risen hitbox should switch in code (about 1.4 × 1.0).
-- None of these has been checked in the game. Brightness was matched against cube's lighting only.
-- `models/block/fluorescent_light.json` (existing, not part of this round) uses `shade`, which 26.x ignores; `cube check` gives 3 warnings for it.
+- Dangler: it spawns under `backrooms:missing_ceiling_tile`, which always shows the missing-tile recess. The
+  animations join in these orders: lower → idle → reach → retract_grab, and idle → retract (both retracts
+  end hidden, and lower starts there). `cube entity seam` checks any pair.
+- Tenant: `turn_head` looks back over its right shoulder and `turn_head_left` over its left. Code picks by
+  the side the player is on.
+- Sop: it stays under 2.55 blocks wide at every tick facing along a corridor, and fits a 3-wide corridor at
+  any facing. Its hitbox switches in code from 1.5 × 0.25 (dormant) to 1.25 × 1.1 (risen), at 0.30 s into
+  `rise` and 0.50 s into `flatten`.
+- `cube entity export` writes a model, its animations and a render state with one AnimationState per
+  animation. The entity starts and stops them, and the renderer copies them over, as vanilla's warden does.
+- Nothing here has been checked in the game. Brightness was matched against cube's lighting.

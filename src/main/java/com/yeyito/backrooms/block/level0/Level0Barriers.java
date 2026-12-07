@@ -35,6 +35,9 @@ public final class Level0Barriers {
 	/** Part of the shell like ceiling_tile (unbreakable, no loot): a cracked, holed or missing tile. */
 	public static final Block BROKEN_CEILING_TILE = register("broken_ceiling_tile", Block::new, shell(MapColor.SAND, SoundType.WOOD));
 
+	/** Part of the shell: a tile frame with the tile gone, open to the dark plenum. Always the missing look (the Dangler's hole). */
+	public static final Block MISSING_CEILING_TILE = register("missing_ceiling_tile", Block::new, shell(MapColor.SAND, SoundType.WOOD).noOcclusion());
+
 	/** The pieces of a fallen tile on the carpet: breaks at a touch, drops itself, no collision. */
 	public static final Block FALLEN_CEILING_TILE = register("fallen_ceiling_tile", FallenCeilingTileBlock::new,
 			BlockBehaviour.Properties.of().mapColor(MapColor.SAND).sound(SoundType.CALCITE).strength(0.2F).noCollision().noOcclusion()

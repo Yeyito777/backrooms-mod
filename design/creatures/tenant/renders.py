@@ -33,8 +33,11 @@ def main(out):
         ('dim', f'scene entity -3 1 -10 {ID} --anim idle --time 4.5', [('dim', None)]),
         ('far', f'scene entity 0 1 -20 {ID} --anim idle', [('far', None)]),
         ('close', f'scene entity 0 1 -2.5 {ID} --yaw 180 --anim turn_head --time 3', [('close', None)]),
+        # facing the west wall, its right is north: the player behind-right sees turn_head, behind-left turn_head_left
         ('wall-turned', f'scene entity -6.2 1 -5 {ID} --yaw 90 --anim turn_head --time 3', [
-            ('wall-turned', ('-3 2.12 -2', '-6.2 1.7 -5'))]),
+            ('wall-turned', ('-2.5 2.12 -8', '-6.2 1.7 -5'))]),
+        ('wall-turned-left', f'scene entity -6.2 1 -5 {ID} --yaw 90 --anim turn_head_left --time 3', [
+            ('wall-turned-left', ('-3 2.12 -2', '-6.2 1.7 -5'))]),
     ]
     for _, ent, views in spots:
         L += stage.setup([ent])
@@ -45,15 +48,17 @@ def main(out):
                 L += cam(pl[0], pl[1], o(f'stage-{name}.png'))
 
     # animations, in a plain view from the front three-quarter
-    anims = [('idle', 0, 160, 10, 30), ('walk', 0, 32, 2, 70), ('turn_head', 0, 60, 4, 30)]   # walk from the side
+    anims = [('idle', 0, 160, 10, 30), ('walk', 0, 32, 2, 70), ('turn_head', 0, 60, 4, 30),
+             ('turn_head_left', 0, 60, 4, 30)]   # walk from the side
     L += ['scene clear', 'grid on', 'bg #303030', 'light off', 'light fog off', 'camera fov 40']
     for a, t0, t1, step, yaw in anims:
         L += [f'show entity {ID} --anim {a}', f'camera orbit {yaw} 8 5.2', 'camera lookat 0 1.35 0', 'anim pause',
               f'render ticks {o(f"anim-{a}-ticks.png")} --from {t0} --to {t1} --step {step} --cell 240x340 --cols 9',
               f'render gif {o(f"anim-{a}.gif")} 300 420 --from {t0} --to {t1} --step {max(1, step // 2)}']
     # turn_head from behind, as the player sees it (it faces the wall, the player is behind it)
-    L += [f'show entity {ID} --anim turn_head', 'camera orbit 200 8 5.2', 'camera lookat 0 1.5 0',
-          f'render ticks {o("anim-turn_head-back-ticks.png")} --from 0 --to 60 --step 5 --cell 240x340 --cols 7']
+    for a, yaw in (('turn_head', 200), ('turn_head_left', 160)):        # each from behind its own shoulder
+        L += [f'show entity {ID} --anim {a}', f'camera orbit {yaw} 8 5.2', 'camera lookat 0 1.5 0',
+              f'render ticks {o(f"anim-{a}-back-ticks.png")} --from 0 --to 60 --step 5 --cell 240x340 --cols 7']
     print('\n'.join(L))
 
 

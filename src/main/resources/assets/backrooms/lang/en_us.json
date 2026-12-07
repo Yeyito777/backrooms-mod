@@ -94,6 +94,7 @@
   "block.backrooms.sawhorse_barricade": "Sawhorse Barricade",
   "block.backrooms.wet_floor_sign": "Wet Floor Sign",
   "block.backrooms.broken_ceiling_tile": "Broken Ceiling Tile",
+  "block.backrooms.missing_ceiling_tile": "Missing Ceiling Tile",
   "block.backrooms.fallen_ceiling_tile": "Fallen Ceiling Tile",
   "block.backrooms.peeling_wallpaper": "Peeling Yellow Wallpaper",
   "effect.backrooms.bleeding": "Bleeding",

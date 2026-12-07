@@ -10,6 +10,12 @@ when risen. Animations hold the standing pose as offsets from that flat rest pos
 import json, math, sys
 
 L1, L2 = 7, 16
+# the folded legs and the face plate sit half a pixel up inside the 2 px rug (abs y 22.5..23.5), so none of their
+# faces share a plane with the rug's top (22) or underside (24): no flicker
+HIP_Y = -0.5
+# folded lower leg's side offset from its upper leg (its lane); the middle leg's lane straddles the rug's internal
+# wall at x = 6 instead of ending on it
+LOWER_LANE = {'front': 1, 'middle': 0.5, 'back': 1}
 
 # left-side legs (x > 0); right side mirrors x. (name, hip x, hip z, rest yaw, standing yaw)
 # rest yaw +90 folds the leg forward (+x -> -z), -90 backward.
@@ -22,7 +28,7 @@ def leg_parts(side):
     for name, hx, hz, ryaw, _ in LEGS:
         # right legs: cube along -x, so the same yaw folds them the other way; flip yaw sign
         out[f'{side}_{name}_hip'] = {
-            'pivot': [s * hx, 0, hz],
+            'pivot': [s * hx, HIP_Y, hz],
             'rotation': [0, s * ryaw, 0],
             'cubes': [],
             'children': {f'{side}_{name}_upper': {
@@ -31,7 +37,7 @@ def leg_parts(side):
                 'children': {f'{side}_{name}_lower': {
                     'pivot': [s * L1, 0, 0],
                     'rotation': [0, 180, 0],
-                    'cubes': [{'uv': [0, 0], 'from': [0 if s > 0 else -L2, 0, 1], 'size': [L2, 1, 1]}],
+                    'cubes': [{'uv': [0, 0], 'from': [0 if s > 0 else -L2, 0, LOWER_LANE[name]], 'size': [L2, 1, 1]}],
                 }},
             }},
         }
@@ -67,7 +73,7 @@ def model():
     mid['pivot'] = [0, -1, 0]
     front = panel('front', -4)
     front['pivot'] = [0, 0, -4]
-    front['children']['face'] = {'pivot': [0, 1, -7], 'cubes': [{'uv': [0, 0], 'from': [-3, 0, 0], 'size': [6, 1, 5]}]}
+    front['children']['face'] = {'pivot': [0, 1 + HIP_Y, -7], 'cubes': [{'uv': [0, 0], 'from': [-3, 0, 0], 'size': [6, 1, 5]}]}
     back = panel('back', 4)
     back['pivot'] = [0, 0, 4]
     mid['children']['front'] = front
@@ -85,18 +91,51 @@ def model():
     }
 
 
-def lower_roll_on_floor(body_up, upper_roll):
-    """lower-leg roll (left side, degrees) that puts the foot's lowest corner on the floor (model y 24),
-    for a hip lifted body_up px with the upper leg rolled upper_roll; hip yaw doesn't change heights"""
-    def foot_y(roll):
-        u, l = math.radians(upper_roll), math.radians(upper_roll + roll)
-        kx, ky = L1 * math.cos(u), L1 * math.sin(u)
-        ys = [23 - body_up + ky + px * math.sin(l) + py * math.cos(l) for px in (0, L2) for py in (0, 1)]
-        return max(ys)
-    lo, hi = 0.0, 140.0
-    for _ in range(40):
+def _rz(t):
+    c, n = math.cos(math.radians(t)), math.sin(math.radians(t))
+    return [[c, -n, 0], [n, c, 0], [0, 0, 1]]
+
+
+def _mul(A, B):
+    return [[sum(A[i][k] * B[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+
+
+def _app(A, v):
+    return [sum(A[i][k] * v[k] for k in range(3)) for i in range(3)]
+
+
+RY180 = [[-1, 0, 0], [0, 1, 0], [0, 0, -1]]
+
+
+def leg_low(u, phi):
+    """lowest point (model y, down +) of a left leg relative to its hip pivot, with the knee lifted u degrees
+    and the lower leg pointing phi degrees below the outward horizontal (180 = folded back inward, the rest
+    pose; 90 = straight down). Hip yaw doesn't change heights."""
+    Ru = _rz(-u)
+    knee = _app(Ru, [L1, 0, 0])
+    Rl = _mul(_mul(Ru, _rz(lower_alpha(phi, u))), RY180)
+    ys = [_app(Ru, [x, y, z])[1] for x in (0, L1) for y in (0, 1) for z in (0, 1)]
+    ys += [knee[1] + _app(Rl, [x, y, z])[1] for x in (0, L2) for y in (0, 1) for z in (1, 2)]
+    return max(ys)
+
+
+def lower_alpha(phi, u):
+    """left lower-leg roll (its rest yaw of 180 kept) for a world direction phi below the outward horizontal,
+    with the upper leg (its parent) lifted u degrees"""
+    return phi + u - 180
+
+
+def body_for(u, phi):
+    """body lift (px) that puts the feet on the floor; 0 when the feet are in the air"""
+    return max(0.0, leg_low(u, phi) + HIP_Y - 1)
+
+
+def phi_for(body_up, u):
+    """outward lower-leg angle that puts the feet on the floor for a given body lift"""
+    lo, hi = 1.0, 90.0          # body_for grows with phi on this branch
+    for _ in range(50):
         mid = (lo + hi) / 2
-        if foot_y(mid) < 24:
+        if body_for(u, mid) < body_up:
             lo = mid
         else:
             hi = mid
@@ -108,9 +147,10 @@ def lower_roll_on_floor(body_up, upper_roll):
 BODY_UP = 8        # standing: about 1 block to the top of the hump
 UPPER_LIFT = 50    # knees high, feet in: under 3 blocks wide
 MID_UP = 5
+PHI_STAND = phi_for(BODY_UP, UPPER_LIFT)
 STAND = {
     'body': {'position': [0, BODY_UP, 0]},
-    'mid': {'position': [0, MID_UP, 0], 'rotation': [6, 0, 0]},
+    'mid': {'position': [0, MID_UP, 0], 'rotation': [10, 0, 0]},
     'front': {'rotation': [38, 0, 0]},
     'back': {'rotation': [-62, 0, 0]},
     'face': {'rotation': [-135, 0, 0]},
@@ -120,11 +160,17 @@ FLAPS = {'mid': (62, 74), 'front': (50, 58), 'back': (70, 64)}
 for p, (l, r) in FLAPS.items():
     STAND[f'{p}_left'] = {'rotation': [0, 0, l]}
     STAND[f'{p}_right'] = {'rotation': [0, 0, -r]}
+# the standing pose is crawl's first frame (mid-stride: one tripod swung forward, the other back), so rise ends
+# and flatten starts exactly where crawl begins and ends
+SWING = 22
+TRIPOD_A = {('left', 'front'), ('right', 'middle'), ('left', 'back')}
+def tri(side, name):
+    return 1 if (side, name) in TRIPOD_A else -1
 for side, s in (('left', 1), ('right', -1)):
     for name, hx, hz, ryaw, syaw in LEGS:
-        STAND[f'{side}_{name}_hip'] = {'rotation': [0, s * (syaw - ryaw), 0]}
+        STAND[f'{side}_{name}_hip'] = {'rotation': [0, s * (syaw - ryaw + tri(side, name) * SWING), 0]}
         STAND[f'{side}_{name}_upper'] = {'rotation': [0, 0, -s * UPPER_LIFT]}
-        STAND[f'{side}_{name}_lower'] = {'rotation': [0, -180, s * round(lower_roll_on_floor(BODY_UP, -UPPER_LIFT), 1)]}
+        STAND[f'{side}_{name}_lower'] = {'rotation': [0, 0, s * round(lower_alpha(PHI_STAND, UPPER_LIFT), 2)]}
 
 
 def kf(t, v, interp='catmullrom'):
@@ -152,34 +198,56 @@ def animations():
             dorm[f'{p}_{side}'] = {'rotation': [kf(0, [0, 0, 0]), kf(1.6, [0, 0, s * 4]), kf(2.4, [0, 0, s * 4]), kf(T, [0, 0, 0])]}
     A['dormant'] = {'length': T, 'loop': True, 'bones': dorm}
 
-    # rise: 0-0.35 the middle swells; 0.3-0.7 the legs slide out flat from under the edges (yaw only, still in
-    # the floor plane); 0.7-1.2 they bend and push the body up (linear, so the feet stay on the floor) while the
-    # rug drapes; 1.2-1.5 the rug and the face settle with a little overshoot.
+    # rise: 0-0.35 s the middle swells. 0.3-0.75 s the folded lower legs swing down under the body and push it up
+    # on near-vertical legs (narrow, inside the rug's footprint) while the hips turn to their standing yaw.
+    # 0.75-1.2 s the knees lift and the feet step out to the standing angle as the body settles to its height.
+    # The body height is solved at every key so the feet stay on the floor. 1.2-1.5 s the rug and face settle.
     rise = {}
+    U1, PHI1 = 12, 84            # the stilt pose at 0.75 s
+    def leg_path(t):
+        if t <= 0.3:
+            return 0.0, 180.0
+        if t <= 0.75:
+            f = (t - 0.3) / 0.45
+            return U1 * f, 180 + (PHI1 - 180) * f
+        if t <= 1.2:
+            f = (t - 0.75) / 0.45
+            return U1 + (UPPER_LIFT - U1) * f, None
+        return UPPER_LIFT, None
+    times = [round(0.3 + 0.05 * i, 2) for i in range(19)]       # 0.3 .. 1.2
+    legkeys = []
+    for t in times:
+        u, phi = leg_path(t)
+        if phi is None:           # second half: the body eases from the stilt height down to standing
+            f = (t - 0.75) / 0.45
+            b0 = body_for(U1, PHI1)
+            body = b0 + (BODY_UP - b0) * (f * f * (3 - 2 * f))
+            phi = phi_for(body, u)
+        else:
+            body = body_for(u, phi)
+        legkeys.append((t, u, phi, body))
+    rise['body'] = {'position': [kf(0, [0, 0, 0], 'linear')] + [kf(t, [0, b, 0], 'linear') for t, u, p, b in legkeys]}
+    for side, s in (('left', 1), ('right', -1)):
+        for name, *_ in LEGS:
+            hip = f'{side}_{name}_hip'
+            rise[hip] = {'rotation': [kf(0, [0, 0, 0], 'linear'), kf(0.3, [0, 0, 0], 'linear'),
+                                      kf(0.75, stand(hip, 'rotation'), 'linear')]}
+            rise[f'{side}_{name}_upper'] = {'rotation': [kf(0, [0, 0, 0], 'linear')] +
+                                            [kf(t, [0, 0, -s * u], 'linear') for t, u, p, b in legkeys]}
+            rise[f'{side}_{name}_lower'] = {'rotation': [kf(0, [0, 0, 0], 'linear')] +
+                                            [kf(t, [0, 0, s * lower_alpha(p, u)], 'linear') for t, u, p, b in legkeys]}
     for part, chans in STAND.items():
+        if part in rise:
+            continue
         rise[part] = {}
         for ch, v in chans.items():
             keys = [kf(0, [0, 0, 0])]
             if part == 'mid' and ch == 'position':
-                keys += [kf(0.35, [0, 1.5, 0]), kf(0.7, [0, 1.5, 0]), kf(1.2, v)]
-            elif part.endswith('_hip'):
-                keys += [kf(0.3, [0, 0, 0], 'linear'), kf(0.7, v, 'linear')]
-            elif part.endswith('_lower'):
-                s = 1 if part.startswith('left') else -1
-                keys = [kf(0, [0, 0, 0], 'linear'), kf(0.3, [0, 0, 0], 'linear'), kf(0.7, [v[0], v[1], 0], 'linear')]
-                for t in (0.8, 0.9, 1.0, 1.1):     # feet planted while the body lifts
-                    f = (t - 0.7) / 0.5
-                    roll = lower_roll_on_floor(BODY_UP * f, -UPPER_LIFT * f)
-                    keys.append(kf(t, [v[0], v[1], s * roll], 'linear'))
-                keys.append(kf(1.2, v, 'linear'))
-            elif part.endswith('_upper'):
-                keys = [kf(0, [0, 0, 0], 'linear'), kf(0.7, [0, 0, 0], 'linear'), kf(1.2, v, 'linear')]
-            elif part == 'body':
-                keys = [kf(0, [0, 0, 0], 'linear'), kf(0.7, [0, 0, 0], 'linear'), kf(1.2, v, 'linear')]
+                keys += [kf(0.35, [0, 1.5, 0]), kf(0.7, [0, 2.5, 0]), kf(1.2, v)]
             elif part == 'face':
                 keys += [kf(1.0, [0, 0, 0]), kf(1.35, [x * 1.1 for x in v]), kf(1.5, v)]
             else:   # rug panels and flaps drape as the body lifts
-                keys += [kf(0.7, [x * 0.1 for x in v]), kf(1.25, [x * 1.1 for x in v]), kf(1.5, v)]
+                keys += [kf(0.5, [x * 0.1 for x in v]), kf(1.1, [x * 1.1 for x in v]), kf(1.5, v)]
             rise[part][ch] = keys
     A['rise'] = {'length': 1.5, 'loop': False, 'bones': rise}
 
@@ -188,18 +256,15 @@ def animations():
     crawl = {}
     for part, chans in STAND.items():
         crawl[part] = {ch: [kf(0, v, 'linear')] for ch, v in chans.items()}
-    # the rug leans forward a little
     CRAWL_UP, CRAWL_LIFT = BODY_UP, UPPER_LIFT
-    crawl['mid']['rotation'] = [kf(0, add(stand('mid', 'rotation'), [4, 0, 0]), 'linear')]
-    tripod_a = {('left', 'front'), ('right', 'middle'), ('left', 'back')}
     for side, s in (('left', 1), ('right', -1)):
         for name, *_ in LEGS:
-            phase = 0 if (side, name) in tripod_a else C / 2
+            phase = 0 if tri(side, name) > 0 else C / 2
             hip = f'{side}_{name}_hip'
             up = f'{side}_{name}_upper'
-            base_h = stand(hip, 'rotation')
+            base_h = add(stand(hip, 'rotation'), [0, -s * tri(side, name) * SWING, 0])   # neutral yaw
             base_u = [0, 0, -s * CRAWL_LIFT]
-            sw = 22   # swing degrees
+            sw = SWING
             keys_h, keys_u = [], []
             for i in range(9):
                 t = i * C / 8
@@ -220,11 +285,13 @@ def animations():
     for i in range(5):
         t = i * C / 4
         bob.append(kf(t, [0, CRAWL_UP + (0.5 if i % 2 else 0), 0], 'linear'))
-    crawl['body'] = {'position': bob, 'rotation': [kf(0, [0, 0, 1]), kf(C / 2, [0, 0, -1]), kf(C, [0, 0, 1])]}
+    crawl['body'] = {'position': bob, 'rotation': [kf(0, [0, 0, 0]), kf(C / 4, [0, 0, 1]), kf(3 * C / 4, [0, 0, -1]),
+                                                   kf(C, [0, 0, 0])]}
     for p in ('mid', 'front', 'back'):
         for side, s in (('left', 1), ('right', -1)):
             b = stand(f'{p}_{side}', 'rotation')
-            crawl[f'{p}_{side}'] = {'rotation': [kf(0, add(b, [0, 0, s * 4])), kf(C / 2, add(b, [0, 0, -s * 4])), kf(C, add(b, [0, 0, s * 4]))]}
+            crawl[f'{p}_{side}'] = {'rotation': [kf(0, b), kf(C / 4, add(b, [0, 0, s * 4])), kf(3 * C / 4, add(b, [0, 0, -s * 4])),
+                                                 kf(C, b)]}
     A['crawl'] = {'length': C, 'loop': True, 'bones': crawl}
 
     # flatten: the rise run backwards at 2.5x speed (0.6 s): the rug lifts off, the legs bend down and splay flat
