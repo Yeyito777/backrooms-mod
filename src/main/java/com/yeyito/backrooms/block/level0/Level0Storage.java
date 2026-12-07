@@ -31,11 +31,17 @@ public final class Level0Storage {
 			Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).instrument(NoteBlockInstrument.BASS).strength(2.5F).sound(SoundType.WOOD).noOcclusion());
 	public static final Block OFFICE_CHAIR = register("office_chair", OfficeChairBlock::new,
 			Properties.of().mapColor(MapColor.COLOR_BLUE).strength(1.0F).sound(SoundType.WOOL).noOcclusion());
+	public static final Block OFFICE_FRIDGE = register("office_fridge", FridgeBlock.Office::new,
+			Properties.of().mapColor(MapColor.SAND).strength(3.0F, 6.0F).sound(SoundType.IRON).noOcclusion()
+					.lightLevel(FridgeBlock.Office::light));
+	public static final Block MINI_FRIDGE = register("mini_fridge", FridgeBlock.Mini::new,
+			Properties.of().mapColor(MapColor.SAND).strength(2.5F, 6.0F).sound(SoundType.IRON).noOcclusion()
+					.lightLevel(s -> s.getValue(FridgeBlock.OPEN) ? 5 : 0));
 
-	/** The inventory of the crate, box and filing cabinet (each knows its own size and sounds). */
+	/** The inventory of the crate, box, filing cabinet and fridges (each knows its own size and sounds). */
 	public static final BlockEntityType<StorageBlockEntity> STORAGE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
 			Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "level0_storage"),
-			new BlockEntityType<>(StorageBlockEntity::new, Set.of(WOODEN_CRATE, CARDBOARD_BOX, FILING_CABINET)));
+			new BlockEntityType<>(StorageBlockEntity::new, Set.of(WOODEN_CRATE, CARDBOARD_BOX, FILING_CABINET, OFFICE_FRIDGE, MINI_FRIDGE)));
 
 	private Level0Storage() {}
 
