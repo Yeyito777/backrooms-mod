@@ -10,16 +10,27 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.world.level.block.Block;
 
 /**
  * The mod's general items (design/items/ITEMS.md, sprites in assets/backrooms/items). Each carries its default
- * backrooms:rarity, and they fill the "Backrooms: General" creative tab (each level has its own tab). Food and drink get their components from Provisions.
+ * backrooms:rarity, and they fill the "Backrooms: General" creative tab (each level has its own tab). Food and drink get their components from Provisions; the crowbar and box cutter are tools (PryToolItem).
  */
 public final class BackroomsItems {
 	public static final List<Item> ALL = new ArrayList<>();
+
+	/** Blocks the crowbar pries apart fast: barricades and crates. */
+	public static final TagKey<Block> CROWBAR_MINEABLE = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "mineable/crowbar"));
+	/** Blocks the box cutter slices open fast: cardboard. */
+	public static final TagKey<Block> BOX_CUTTER_MINEABLE = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "mineable/box_cutter"));
 
 	public static final Item ALMOND_WATER = item("almond_water", LootRarity.UNCOMMON, 16);
 	public static final Item BOTTLED_WATER = item("bottled_water", LootRarity.COMMON, 16);
@@ -53,8 +64,10 @@ public final class BackroomsItems {
 	public static final Item NOCLIP_COMPASS = item("noclip_compass", LootRarity.EPIC, 1);
 	public static final Item STOPPED_CLOCK = item("stopped_clock", LootRarity.LEGENDARY, 1);
 	public static final Item EXIT_KEY = item("exit_key", LootRarity.MYTHICAL, 1);
-	public static final Item CROWBAR = item("crowbar", LootRarity.UNCOMMON, 1);
-	public static final Item BOX_CUTTER = item("box_cutter", LootRarity.COMMON, 1);
+	public static final Item CROWBAR = tool("crowbar", LootRarity.UNCOMMON, CROWBAR_MINEABLE, sound("item.crowbar.pry"),
+			new ToolMaterial(BlockTags.INCORRECT_FOR_IRON_TOOL, 250, 8.0F, 1.0F, 10, ItemTags.IRON_TOOL_MATERIALS), 2.0F, -3.0F);
+	public static final Item BOX_CUTTER = tool("box_cutter", LootRarity.COMMON, BOX_CUTTER_MINEABLE, sound("item.box_cutter.slice"),
+			new ToolMaterial(BlockTags.INCORRECT_FOR_WOODEN_TOOL, 120, 8.0F, 0.0F, 5, ItemTags.IRON_TOOL_MATERIALS), 1.5F, -2.0F);
 	public static final Item DUCT_TAPE = item("duct_tape", LootRarity.COMMON, 64);
 	public static final Item ROPE = item("rope", LootRarity.COMMON, 64);
 	public static final Item VALVE_KEY = item("valve_key", LootRarity.UNCOMMON, 1);
@@ -85,6 +98,23 @@ public final class BackroomsItems {
 				factory.apply(new Item.Properties().setId(key).stacksTo(stack).component(BackroomsComponents.RARITY, rarity)));
 		ALL.add(item);
 		return item;
+	}
+
+	/**
+	 * A tool item ({@link PryToolItem}): fast on {@code mineable} at the material's speed, a weak weapon (1 + damage +
+	 * the material's bonus, 4 + speed attacks a second), worn down by use.
+	 */
+	private static Item tool(String id, LootRarity rarity, TagKey<Block> mineable, SoundEvent sound, ToolMaterial material, float damage, float speed) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, id));
+		Item item = Registry.register(BuiltInRegistries.ITEM, key, new PryToolItem(new Item.Properties().setId(key)
+				.tool(material, mineable, damage, speed, 0.0F).component(BackroomsComponents.RARITY, rarity), mineable, sound));
+		ALL.add(item);
+		return item;
+	}
+
+	private static SoundEvent sound(String name) {
+		Identifier id = Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, name);
+		return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
 	}
 
 	public static void init() {}

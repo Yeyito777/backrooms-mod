@@ -193,5 +193,11 @@
   "moodle.backrooms.warm.0": "Warm",
   "moodle.backrooms.warm.1": "Cozy",
   "moodle.backrooms.warm.line": "The cold is somewhere else for now.",
-  "subtitles.backrooms.ambient.menu.hum": "Fluorescent lights hum"
+  "subtitles.backrooms.ambient.menu.hum": "Fluorescent lights hum",
+  "subtitles.backrooms.block.fluorescent_light.flicker": "Light flickers",
+  "subtitles.backrooms.block.electrical_outlet.zap": "Outlet sparks",
+  "subtitles.backrooms.block.air_vent.draft": "Air vent blows",
+  "subtitles.backrooms.item.crowbar.pry": "Wood splinters",
+  "subtitles.backrooms.item.box_cutter.slice": "Cardboard slices",
+  "entity.backrooms.seat": "Seat"
 }

@@ -159,5 +159,85 @@
         "pitch": 1.05
       }
     ]
+  },
+  "block.fluorescent_light.flicker": {
+    "sounds": [
+      {
+        "name": "backrooms:block/fluorescent_light/flicker1",
+        "volume": 0.5
+      },
+      {
+        "name": "backrooms:block/fluorescent_light/flicker2",
+        "volume": 0.5
+      },
+      {
+        "name": "backrooms:block/fluorescent_light/flicker3",
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.fluorescent_light.flicker"
+  },
+  "block.electrical_outlet.zap": {
+    "sounds": [
+      {
+        "name": "backrooms:block/electrical_outlet/zap1",
+        "volume": 0.3
+      },
+      {
+        "name": "backrooms:block/electrical_outlet/zap2",
+        "volume": 0.3
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.electrical_outlet.zap"
+  },
+  "block.air_vent.draft": {
+    "sounds": [
+      {
+        "name": "backrooms:block/air_vent/draft1",
+        "volume": 0.25,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "backrooms:block/air_vent/draft2",
+        "volume": 0.25,
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.air_vent.draft"
+  },
+  "item.crowbar.pry": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/zombie/woodbreak",
+        "volume": 0.45,
+        "pitch": 1.1
+      },
+      {
+        "name": "minecraft:mob/zombie/woodbreak",
+        "volume": 0.45,
+        "pitch": 1.25
+      },
+      {
+        "name": "minecraft:mob/zombie/woodbreak",
+        "volume": 0.45,
+        "pitch": 1.4
+      }
+    ],
+    "subtitle": "subtitles.backrooms.item.crowbar.pry"
+  },
+  "item.box_cutter.slice": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/sheep/shear",
+        "volume": 0.7,
+        "pitch": 1.15
+      },
+      {
+        "name": "minecraft:mob/sheep/shear",
+        "volume": 0.7,
+        "pitch": 1.3
+      }
+    ],
+    "subtitle": "subtitles.backrooms.item.box_cutter.slice"
   }
 }
