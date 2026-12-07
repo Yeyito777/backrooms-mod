@@ -45,6 +45,7 @@ final class SopQa {
 		ClickQa.check(wet != null, "sop: found a lit soaked patch with an open approach (" + wet + ")");
 		if (wet == null) return;
 		GameType mode = ctx.computeOnClient(mc -> mc.gameMode.getPlayerMode());
+		String difficulty = server.computeOnServer(s -> s.getWorldData().getDifficulty().getSerializedName());
 		server.runCommand("gamerule spawn_mobs false");
 		server.runCommand("difficulty normal");
 		server.runCommand("execute in backrooms:level_0 run kill @e[type=backrooms:sop]");
@@ -56,6 +57,7 @@ final class SopQa {
 		} finally {
 			server.runCommand("execute in backrooms:level_0 run kill @e[type=backrooms:sop]");
 			server.runCommand("gamemode " + mode.getName() + " @a");
+			server.runCommand("difficulty " + difficulty);
 			server.runCommand("gamerule spawn_mobs false");
 			server.computeOnServer(s -> { for (ServerPlayer p : s.getPlayerList().getPlayers()) p.setHealth(p.getMaxHealth()); return null; });
 			hud(ctx, true);
