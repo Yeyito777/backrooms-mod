@@ -111,5 +111,30 @@ def dark():
             im.putpixel((x, y), (0, 0, 0, round(255 * (1 - 0.42 * light))))
     im.save(os.path.join(ROOT, 'doll_dark.png'))
 
+DROP = ['....#....',
+        '...#o#...',
+        '...#o#...',
+        '..#ooo#..',
+        '.#ooooo#.',
+        '.#ooooo#.',
+        '.#ooooo#.',
+        '..#ooo#..',
+        '...###...']
+def thirst():
+    """HUD thirst drops (design/tools/hud.py icon(DROP, WATER)): full, half (left half), empty container."""
+    water = (0x3C, 0x8C, 0xE6); empty = (0x26, 0x24, 0x24)
+    hi = tuple(int(c + (255 - c) * 0.45) for c in water); lo = tuple(int(c * 0.62) for c in water)
+    d = os.path.join(SPR, 'hud'); os.makedirs(d, exist_ok=True)
+    for name, part in [('thirst_full', 1.0), ('thirst_half', 0.5), ('thirst_empty', 0.0)]:
+        im = Image.new('RGBA', (9, 9))
+        for y, r in enumerate(DROP):
+            for x, ch in enumerate(r):
+                if ch == '#': im.putpixel((x, y), (0, 0, 0, 255))
+                elif ch == 'o':
+                    on = part >= 1 or (part > 0 and x <= 4)
+                    c = (hi if (x, y) in [(3, 4), (3, 5)] else lo if y >= 6 or x >= 6 else water) if on else empty
+                    im.putpixel((x, y), c + (255,))
+        im.save(os.path.join(d, name + '.png'))
+
 if __name__ == '__main__':
-    icons(); glow(); orb(); dark(); print('ok')
+    icons(); glow(); orb(); dark(); thirst(); print('ok')

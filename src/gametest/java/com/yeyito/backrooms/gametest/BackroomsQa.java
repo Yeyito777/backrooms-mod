@@ -25,6 +25,7 @@ public final class BackroomsQa implements FabricClientGameTest {
 			world.getConnection().waitForChunksRender();
 			rarity(ctx, world);
 			DollQa.run(ctx, world);
+			HudQa.run(ctx, world);
 		}
 	}
 

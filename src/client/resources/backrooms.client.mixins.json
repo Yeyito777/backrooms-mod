@@ -5,9 +5,11 @@
   "client": [
     "AbstractContainerScreenMixin",
     "CreativeModeInventoryScreenMixin",
+    "ExperienceBarMixin",
     "GuiGraphicsExtractorMixin",
     "GuiHudMixin",
-    "GuiMixin"
+    "GuiMixin",
+    "HudMixin"
   ],
   "injectors": {
     "defaultRequire": 1

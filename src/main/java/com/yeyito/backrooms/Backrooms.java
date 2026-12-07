@@ -12,6 +12,7 @@ public final class Backrooms implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		BackroomsComponents.init();
+		com.yeyito.backrooms.player.Vitals.init();
 		LOGGER.info("Backrooms loaded");
 	}
 }
