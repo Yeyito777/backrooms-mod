@@ -657,7 +657,6 @@ def main():
         'cardboard_box_side_arrows': box_side_arrows(),
         'cardboard_box_side_handle': box_side_handle(),
         'cardboard_box_side_hband': box_side_hband(),
-        'cardboard_box_side_hband_taped': box_side_hband_taped(),
         'cardboard_box_side_damp': damp(box_side_plain(17), 61),
         'cardboard_box_side_taped_damp': damp(box_side_taped(18), 62),
         'cardboard_box_top': box_top(),
