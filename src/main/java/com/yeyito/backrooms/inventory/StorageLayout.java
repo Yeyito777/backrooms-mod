@@ -60,7 +60,7 @@ public final class StorageLayout {
 	}
 
 	/** Your grid and hotbar where the paper doll has them, then the appended extra columns, armor, offhand and gear. */
-	private static void player(AbstractContainerMenu menu, Inventory inv) {
+	static void player(AbstractContainerMenu menu, Inventory inv) {
 		for (Slot s : menu.slots) {
 			if (s.container != inv) continue;
 			int k = s.getContainerSlot();
@@ -92,7 +92,7 @@ public final class StorageLayout {
 		add.backrooms$addSlot(new GearSlot(inv, CHARM, GEAR_X, GEAR_Y + 3 * GEAR_STEP, Gear.CHARM, Gear.CHARM_ICON));
 	}
 
-	private static void place(Slot s, int x, int y) {
+	static void place(Slot s, int x, int y) {
 		((SlotAccessor) s).backrooms$setX(x);
 		((SlotAccessor) s).backrooms$setY(y);
 	}

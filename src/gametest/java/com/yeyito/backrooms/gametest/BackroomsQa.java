@@ -83,6 +83,11 @@ public final class BackroomsQa implements FabricClientGameTest {
 				ClickQa.finish();
 				return;
 			}
+			if ("workstations".equals(System.getenv("BACKROOMS_QA"))) {
+				WorkstationsQa.run(ctx, world);
+				ClickQa.finish();
+				return;
+			}
 			if ("moodles".equals(System.getenv("BACKROOMS_QA"))) {
 				MoodleQa.run(ctx, world);
 				return;
@@ -98,6 +103,7 @@ public final class BackroomsQa implements FabricClientGameTest {
 			CraftingQa.run(ctx, world);
 			OverlaysQa.run(ctx, world);
 			TextScreensQa.run(ctx, world);
+			WorkstationsQa.run(ctx, world);
 			ClickQa.world(ctx, world);
 			OptionsQa.world(ctx);
 			SoundsQa.world(ctx, world);

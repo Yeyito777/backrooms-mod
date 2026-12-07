@@ -33,6 +33,16 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public abstract class GuiMixin {
 	/** Storage screens and the workbench, whose menus StorageLayout lays out (Containers K1, Crafting C1 v2). */
 	private static final java.util.Set<Class<?>> STORAGE = java.util.Set.of(ContainerScreen.class, ShulkerBoxScreen.class, DispenserScreen.class, HopperScreen.class, CraftingScreen.class);
+	/** Workstations, whose menus StationLayout lays out: their controls fill the same free space. */
+	private static final java.util.Set<Class<?>> STATIONS = java.util.Set.of(
+			net.minecraft.client.gui.screens.inventory.FurnaceScreen.class, net.minecraft.client.gui.screens.inventory.BlastFurnaceScreen.class,
+			net.minecraft.client.gui.screens.inventory.SmokerScreen.class, net.minecraft.client.gui.screens.inventory.BrewingStandScreen.class,
+			net.minecraft.client.gui.screens.inventory.EnchantmentScreen.class, net.minecraft.client.gui.screens.inventory.AnvilScreen.class,
+			net.minecraft.client.gui.screens.inventory.GrindstoneScreen.class, net.minecraft.client.gui.screens.inventory.SmithingScreen.class,
+			net.minecraft.client.gui.screens.inventory.StonecutterScreen.class, net.minecraft.client.gui.screens.inventory.LoomScreen.class,
+			net.minecraft.client.gui.screens.inventory.CartographyTableScreen.class, net.minecraft.client.gui.screens.inventory.CrafterScreen.class,
+			net.minecraft.client.gui.screens.inventory.BeaconScreen.class, net.minecraft.client.gui.screens.inventory.MerchantScreen.class,
+			net.minecraft.client.gui.screens.inventory.HorseInventoryScreen.class, net.minecraft.client.gui.screens.inventory.NautilusInventoryScreen.class);
 
 	@ModifyVariable(method = "setScreen", at = @At("HEAD"), argsOnly = true)
 	private Screen backrooms$paperDoll(Screen screen) {
@@ -71,7 +81,7 @@ public abstract class GuiMixin {
 			DeathScreenAccessor death = (DeathScreenAccessor) screen;
 			return new BackroomsDeathScreen(death.backrooms$cause(), death.backrooms$player());
 		}
-		if (screen instanceof AbstractContainerScreen<?> storage && STORAGE.contains(screen.getClass()) && mc.player != null) {
+		if (screen instanceof AbstractContainerScreen<?> storage && (STORAGE.contains(screen.getClass()) || STATIONS.contains(screen.getClass())) && mc.player != null) {
 			return new PaperDollScreen(storage.getMenu(), mc.player, storage.getTitle());
 		}
 		if (screen != null && screen.getClass() == InventoryScreen.class && mc.player != null && !mc.player.hasInfiniteMaterials()) {

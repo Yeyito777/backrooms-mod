@@ -49,6 +49,8 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 
 	private final boolean container;
 	private final @org.jspecify.annotations.Nullable WorkbenchPanel bench;
+	/** Workstation controls (furnace, anvil, villager ...) in the Inventory tab's free space; null for other screens. */
+	private final @org.jspecify.annotations.Nullable StationPanel station;
 
 	public PaperDollScreen(Player player) {
 		this(player.inventoryMenu, player, Component.translatable("container.inventory"));
@@ -60,6 +62,34 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 		this.player = player;
 		this.container = menu != player.inventoryMenu;
 		this.bench = menu instanceof net.minecraft.world.inventory.CraftingMenu ? new WorkbenchPanel(menu) : null;
+		this.station = this.container ? StationPanel.of(this, menu) : null;
+	}
+
+	/** The workstation panel when this screen is a furnace, anvil, villager ..., else null. */
+	public @org.jspecify.annotations.Nullable StationPanel station() {
+		return station;
+	}
+
+	/** Station panels add their widgets (the anvil's name field) through here. */
+	<T extends net.minecraft.client.gui.components.events.GuiEventListener & net.minecraft.client.gui.components.Renderable
+			& net.minecraft.client.gui.narration.NarratableEntry> T addStationWidget(T widget) {
+		return addRenderableWidget(widget);
+	}
+
+	@org.jspecify.annotations.Nullable Slot hoveredSlot() {
+		return hoveredSlot;
+	}
+
+	@Override
+	protected void slotClicked(@org.jspecify.annotations.Nullable Slot slot, int slotId, int buttonNum, net.minecraft.world.inventory.ContainerInput input) {
+		if (station != null && slot != null) station.slotClicked(slot, slotId, buttonNum, input);
+		super.slotClicked(slot, slotId, buttonNum, input);
+	}
+
+	@Override
+	public void extractSlot(GuiGraphicsExtractor g, Slot slot, int mouseX, int mouseY) {
+		if (station != null && station.drawSlot(g, slot)) return;
+		super.extractSlot(g, slot, mouseX, mouseY);
 	}
 
 	/** The workbench panel when this screen is a crafting table, else null. */
@@ -115,6 +145,7 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 	protected void containerTick() {
 		super.containerTick();
 		updateLight();
+		if (station != null) station.tick();
 	}
 
 	@Override
@@ -122,6 +153,7 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 		updateLight();
 		fitScale();
 		super.init();
+		if (station != null) station.init(leftPos, topPos);
 	}
 
 	private void fitScale() {
@@ -141,6 +173,7 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 	@Override
 	public void removed() {
 		super.removed();
+		if (station != null) station.removed();
 		if (rescaled) {
 			Window win = minecraft.getWindow();
 			win.setGuiScale(win.calculateScale(minecraft.options.guiScale().get(), minecraft.isEnforceUnicode()));
@@ -150,7 +183,9 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+		if (station != null) station.shown(tab == Tab.INVENTORY);
 		super.extractRenderState(g, mouseX, mouseY, a);
+		if (station != null && tab == Tab.INVENTORY) station.tooltips(g, font, mouseX - leftPos, mouseY - topPos, mouseX, mouseY);
 		com.yeyito.backrooms.client.moodle.MoodleRender.inventory(g, mouseX, mouseY);
 		xMouse = mouseX;
 		yMouse = mouseY;
@@ -175,18 +210,20 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 		Draw.glow(g, DOLL_X - 58, DOLL_FEET - 11, 116, 22, 0xC0000000);
 		tabs(g, p);
 		for (Slot s : menu.slots) {
-			if (s.x > HIDDEN && (tab == Tab.INVENTORY || !isGridSlot(s))) Draw.slot(g, p, s.x, s.y);
+			if (s.x > HIDDEN && s.isActive() && (tab == Tab.INVENTORY || !isGridSlot(s))) Draw.slot(g, p, s.x, s.y);
 		}
 		switch (tab) {
 			case INVENTORY -> {
 				if (container) Draw.divider(g, p, INNER_X + 10, INNER_X + INNER_W - 10, StorageLayout.DIVIDER_Y);
 				if (bench != null) bench.draw(g, font, p, mouseX - leftPos, mouseY - topPos);
+				if (station != null) station.draw(g, font, p, mouseX - leftPos, mouseY - topPos, a);
 			}
 			case HEALTH -> DollTabs.health(g, font, p, player);
 			case LEVEL -> DollTabs.level(g, font, p, LevelInfo.current());
 			case CODEX -> DollTabs.codex(g, font, p, codexCategory);
 		}
 		g.pose().popMatrix();
+		if (station != null && tab == Tab.INVENTORY) station.drawAbsolute(g, leftPos, topPos, mouseX, mouseY, a);
 		if (!lowLight) doll(g);
 	}
 
@@ -270,6 +307,7 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		double mx = event.x() - leftPos, my = event.y() - topPos;
 		if (bench != null && tab == Tab.INVENTORY && bench.mouseClicked(mx, my, event.button())) return true;
+		if (station != null && tab == Tab.INVENTORY && station.mouseClicked(mx, my, event.button())) return true;
 		if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && menu.getCarried().isEmpty()) {
 			for (Tab t : Tab.values()) {
 				int tx = TAB_X + t.ordinal() * TAB_STEP;
@@ -300,19 +338,34 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 	@Override
 	public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
 		if (bench != null && tab == Tab.INVENTORY && bench.keyPressed(event)) return true;
+		if (station != null && tab == Tab.INVENTORY && station.keyPressed(event)) return true;
 		return super.keyPressed(event);
 	}
 
 	@Override
 	public boolean charTyped(net.minecraft.client.input.CharacterEvent event) {
 		if (bench != null && tab == Tab.INVENTORY && bench.charTyped(event)) return true;
+		if (station != null && tab == Tab.INVENTORY && station.charTyped(event)) return true;
 		return super.charTyped(event);
 	}
 
 	@Override
 	public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
 		if (bench != null && tab == Tab.INVENTORY && bench.mouseScrolled(x - leftPos, y - topPos, scrollY)) return true;
+		if (station != null && tab == Tab.INVENTORY && station.mouseScrolled(x - leftPos, y - topPos, scrollY)) return true;
 		return super.mouseScrolled(x, y, scrollX, scrollY);
+	}
+
+	@Override
+	public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+		if (station != null && tab == Tab.INVENTORY && station.mouseDragged(event.x() - leftPos, event.y() - topPos)) return true;
+		return super.mouseDragged(event, dx, dy);
+	}
+
+	@Override
+	public boolean mouseReleased(MouseButtonEvent event) {
+		if (station != null) station.mouseReleased();
+		return super.mouseReleased(event);
 	}
 
 	private void click() {

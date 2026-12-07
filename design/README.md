@@ -181,6 +181,15 @@ screenshots as backgrounds.
   title-style text items, fields as text over an underline, thin checkboxes / sliders / scrollbars, text tabs, no
   dirt separators, the dim backdrop (deeper for full-screen menus) or the title room. Social and friends sit in the
   dark panel. WidgetSkin is opt-in by exact screen class (`WidgetSkin.register(SomeScreen.class)`).
+- **Workstations (Dec 7 2026, UI finish lane "workstations")**: K1 for every station. Furnace / blast furnace /
+  smoker, brewing stand, enchanting table, anvil, grindstone, smithing table, stonecutter, loom, cartography table,
+  crafter, beacon, villager / wandering trader trades and horse / llama / camel / nautilus inventories open on the
+  paper doll's screen; the station's slots and controls sit in the Inventory tab's free space (`StationLayout`
+  origins, one `client/inventory/*Panel` each), your grid, hotbar, armor and gear where they always are, and the
+  other tabs still work. No titles or labels. Progress as gold arrows and flames, results in a bigger gold-dark
+  frame, errors as a thin red X, choices (enchantments, recipes, patterns, trades, powers) as dark boxes with a gold
+  ring on hover and selection; previews (book, armor stand, banner, map, mount) in black wells. The lectern follows
+  the book view (text screens).
 
 ## Open
 - Inventory tab free space when no container/workbench is open.

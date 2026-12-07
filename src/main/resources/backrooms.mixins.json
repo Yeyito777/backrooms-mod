@@ -14,7 +14,21 @@
 		"StorageMenusMixin$Chest",
 		"StorageMenusMixin$Dispenser",
 		"StorageMenusMixin$Hopper",
-		"StorageMenusMixin$Shulker"
+		"StorageMenusMixin$Shulker",
+		"StationMenusMixin$Furnace",
+		"StationMenusMixin$Brewing",
+		"StationMenusMixin$Enchanting",
+		"StationMenusMixin$Combiner",
+		"StationMenusMixin$Grindstone",
+		"StationMenusMixin$Stonecutter",
+		"StationMenusMixin$Loom",
+		"StationMenusMixin$Cartography",
+		"StationMenusMixin$Crafter",
+		"StationMenusMixin$Beacon",
+		"StationMenusMixin$Merchant",
+		"StationMenusMixin$Horse",
+		"StationMenusMixin$Nautilus",
+		"StationMenusMixin$Menu"
 	],
 	"injectors": {
 		"defaultRequire": 1

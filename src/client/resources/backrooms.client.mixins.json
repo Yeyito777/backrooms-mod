@@ -37,6 +37,7 @@
     "LevelLoadingScreenAccessor",
     "MinecraftMusicMixin",
     "MoodleHudMixin",
+    "MountMenuAccessor",
     "OptimizeWorldScreenMixin",
     "RecipeToastEntryAccessor",
     "ToastStyleMixin$Advancement",
