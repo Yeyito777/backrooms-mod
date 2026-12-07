@@ -2,6 +2,8 @@ package com.yeyito.backrooms.entity;
 
 import com.yeyito.backrooms.Backrooms;
 import com.yeyito.backrooms.block.BackroomsBlocks;
+import com.yeyito.backrooms.health.BodyPart;
+import com.yeyito.backrooms.health.Damage;
 import com.yeyito.backrooms.world.Level0Layout;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -348,7 +350,8 @@ public class Sop extends Monster {
 
 	@Override
 	public boolean doHurtTarget(ServerLevel level, Entity target) {
-		boolean hit = super.doHurtTarget(level, target);
+		// it bites low: the hit lands on a leg, as a bite
+		boolean hit = Damage.aimed(() -> super.doHurtTarget(level, target), Damage.Kind.BITE, BodyPart.RIGHT_LEG, BodyPart.LEFT_LEG);
 		if (hit) playSound(BITE_SOUND, 1.0F, 0.9F + this.random.nextFloat() * 0.2F);
 		return hit;
 	}

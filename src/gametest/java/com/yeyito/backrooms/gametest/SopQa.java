@@ -4,6 +4,9 @@ import com.yeyito.backrooms.block.BackroomsBlocks;
 import com.yeyito.backrooms.entity.BackroomsEntities;
 import com.yeyito.backrooms.entity.Level0Spawner;
 import com.yeyito.backrooms.entity.Sop;
+import com.yeyito.backrooms.health.Body;
+import com.yeyito.backrooms.health.BodyPart;
+import com.yeyito.backrooms.health.Health;
 import com.yeyito.backrooms.world.Level0;
 import com.yeyito.backrooms.world.Level0Layout;
 import com.yeyito.backrooms.world.Level0Props;
@@ -46,6 +49,7 @@ final class SopQa {
 		if (wet == null) return;
 		GameType mode = ctx.computeOnClient(mc -> mc.gameMode.getPlayerMode());
 		String difficulty = server.computeOnServer(s -> s.getWorldData().getDifficulty().getSerializedName());
+		Body body0 = server.computeOnServer(s -> Health.body(s.getPlayerList().getPlayers().get(0)).copy());
 		server.runCommand("gamerule spawn_mobs false");
 		server.runCommand("difficulty normal");
 		server.runCommand("execute in backrooms:level_0 run kill @e[type=backrooms:sop]");
@@ -59,7 +63,14 @@ final class SopQa {
 			server.runCommand("gamemode " + mode.getName() + " @a");
 			server.runCommand("difficulty " + difficulty);
 			server.runCommand("gamerule spawn_mobs false");
-			server.computeOnServer(s -> { for (ServerPlayer p : s.getPlayerList().getPlayers()) p.setHealth(p.getMaxHealth()); return null; });
+			// the bite's wound goes away with the test: the player gets the body it came in with
+			server.computeOnServer(s -> {
+				for (ServerPlayer p : s.getPlayerList().getPlayers()) {
+					p.setAttached(Health.BODY, body0.copy());
+					p.setHealth(p.getMaxHealth());
+				}
+				return null;
+			});
 			hud(ctx, true);
 		}
 	}
@@ -152,6 +163,7 @@ final class SopQa {
 
 		// chase: back off to 15 blocks and stand still; it crawls over and bites
 		float hp0 = server.computeOnServer(s -> s.getPlayerList().getPlayers().get(0).getHealth());
+		float[] skin0 = server.computeOnServer(s -> skins(s.getPlayerList().getPlayers().get(0)));
 		tpFacing(ctx, world, cx + site.dx * 15.0, cz + site.dz * 15.0, cx, cz);
 		Snap crawlStart = poll(ctx, world, id, 40, s -> s.state == Sop.CRAWLING);
 		ClickQa.check(crawlStart != null, "sop: crawls after the player");
@@ -166,7 +178,10 @@ final class SopQa {
 		double speed = dist(a, b) / ((b.time - a.time) / 20.0);
 		ClickQa.check(speed > 3.5 && speed < 5.3, String.format("sop: crawls at %.2f blocks/s, slower than a sprinting player (5.6)", speed));
 		hud(ctx, true);
-		Snap bit = poll(ctx, world, id, 200, s -> server.computeOnServer(sv -> sv.getPlayerList().getPlayers().get(0).getHealth()) < hp0);
+		Snap bit = poll(ctx, world, id, 200, s -> server.computeOnServer(sv -> {
+			var last = sv.getPlayerList().getPlayers().get(0).getLastHurtByMob();
+			return last != null && last.getUUID().equals(id);
+		}));
 		float hp1 = server.computeOnServer(s -> s.getPlayerList().getPlayers().get(0).getHealth());
 		boolean byIt = server.computeOnServer(s -> {
 			var last = s.getPlayerList().getPlayers().get(0).getLastHurtByMob();
@@ -174,6 +189,21 @@ final class SopQa {
 		});
 		ClickQa.check(bit != null && byIt, "sop: bites the player (health " + hp0 + " -> " + hp1 + ")");
 		ClickQa.check(hp0 - hp1 <= 6.0F, "sop: one bite is not a one-shot (" + (hp0 - hp1) + " damage)");
+		// the bite lands on a leg as a bite wound (Damage.aimed), nowhere else
+		String wound = server.computeOnServer(s -> {
+			ServerPlayer p = s.getPlayerList().getPlayers().get(0);
+			Body body = Health.body(p);
+			float[] skin1 = skins(p);
+			StringBuilder legs = new StringBuilder(), others = new StringBuilder();
+			for (BodyPart part : BodyPart.ALL) {
+				boolean hurt = skin1[part.ordinal()] < skin0[part.ordinal()] || body.part(part).bitten > 0;
+				if (!hurt) continue;
+				(part.leg() ? legs : others).append(part.id).append(body.part(part).bitten > 0 ? "(bitten) " : " ");
+			}
+			return "legs: " + legs.toString().trim() + "; others: " + others.toString().trim();
+		});
+		ClickQa.check(wound.contains("(bitten)") && wound.endsWith("others: ") && !wound.startsWith("legs: ;"),
+				"sop: a bite wounds a leg as a bite (" + wound + ")");
 
 		// lose it: the player goes 28+ blocks off (past its 16 give-up range); it stops and lies down where it is
 		server.computeOnServer(s -> { for (ServerPlayer p : s.getPlayerList().getPlayers()) p.setHealth(p.getMaxHealth()); return null; });
@@ -398,6 +428,13 @@ final class SopQa {
 			ctx.waitTick();
 		}
 		return null;
+	}
+
+	private static float[] skins(ServerPlayer p) {
+		Body b = Health.body(p);
+		float[] out = new float[BodyPart.ALL.length];
+		for (BodyPart part : BodyPart.ALL) out[part.ordinal()] = b.part(part).skin;
+		return out;
 	}
 
 	private static double dist(Snap a, Snap b) {

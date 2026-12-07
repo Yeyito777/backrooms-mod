@@ -108,7 +108,7 @@ so both sides agree where in an animation it is.
 - **Rising**: 1.5 s, it cannot move or turn. Hitbox switches to 1.25 x 1.1 at tick 6. The rise sound plays here:
   this is the telegraph.
 - **Up**: chases with a melee goal (`crawl` while moving, `rise`'s last frame held when it stops; it changes only at
-  a crawl cycle end). Bites for 3 (1.5 hearts on Normal) once a second. 14 health. Speed attribute 0.32, about
+  a crawl cycle end). Bites for 3 (Normal; the health system scales it) once a second, aimed at a leg as a bite wound (`Damage.aimed`). 14 health. Speed attribute 0.32, about
   4.5 blocks/s measured: faster than walking, slower than sprinting (5.6).
 - **Losing the player**: farther than 16 blocks or out of sight for 4 s. It stops, turns to the nearest 90°, plays
   `flatten` from the standing pose (hitbox back at tick 10) and is dormant **where it stopped** (not on the nearest
