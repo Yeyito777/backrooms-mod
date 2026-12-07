@@ -14,5 +14,150 @@
       "minecraft:block/chest/open_locked"
     ],
     "subtitle": "subtitles.backrooms.block.locked_door.rattle"
+  },
+  "ambient.menu.hum": {
+    "sounds": [
+      {
+        "name": "backrooms:ambient/menu_hum",
+        "volume": 0.5,
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.backrooms.ambient.menu.hum"
+  },
+  "ui.hover": {
+    "sounds": [
+      {
+        "name": "backrooms:ui/hover",
+        "pitch": 0.92
+      },
+      "backrooms:ui/hover",
+      {
+        "name": "backrooms:ui/hover",
+        "pitch": 1.08
+      }
+    ]
+  },
+  "ui.select": {
+    "sounds": [
+      {
+        "name": "backrooms:ui/select",
+        "pitch": 0.97
+      },
+      "backrooms:ui/select",
+      {
+        "name": "backrooms:ui/select",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "ui.toggle": {
+    "sounds": [
+      {
+        "name": "backrooms:ui/toggle",
+        "pitch": 0.97
+      },
+      "backrooms:ui/toggle",
+      {
+        "name": "backrooms:ui/toggle",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "ui.drill": {
+    "sounds": [
+      {
+        "name": "backrooms:ui/drill",
+        "pitch": 0.96
+      },
+      "backrooms:ui/drill",
+      {
+        "name": "backrooms:ui/drill",
+        "pitch": 1.04
+      }
+    ]
+  },
+  "ui.back": {
+    "sounds": [
+      {
+        "name": "backrooms:ui/back",
+        "pitch": 0.96
+      },
+      "backrooms:ui/back",
+      {
+        "name": "backrooms:ui/back",
+        "pitch": 1.04
+      }
+    ]
+  },
+  "ui.type": {
+    "sounds": [
+      {
+        "name": "backrooms:ui/key1",
+        "pitch": 0.94
+      },
+      "backrooms:ui/key1",
+      {
+        "name": "backrooms:ui/key1",
+        "pitch": 1.06
+      },
+      {
+        "name": "backrooms:ui/key2",
+        "pitch": 0.94
+      },
+      "backrooms:ui/key2",
+      {
+        "name": "backrooms:ui/key2",
+        "pitch": 1.06
+      },
+      {
+        "name": "backrooms:ui/key3",
+        "pitch": 0.94
+      },
+      "backrooms:ui/key3",
+      {
+        "name": "backrooms:ui/key3",
+        "pitch": 1.06
+      }
+    ]
+  },
+  "ui.pickup": {
+    "sounds": [
+      {
+        "name": "backrooms:ui/pickup",
+        "pitch": 0.95
+      },
+      "backrooms:ui/pickup",
+      {
+        "name": "backrooms:ui/pickup",
+        "pitch": 1.05
+      }
+    ]
+  },
+  "ui.place": {
+    "sounds": [
+      {
+        "name": "backrooms:ui/place",
+        "pitch": 0.95
+      },
+      "backrooms:ui/place",
+      {
+        "name": "backrooms:ui/place",
+        "pitch": 1.05
+      }
+    ]
+  },
+  "ui.tab": {
+    "sounds": [
+      {
+        "name": "backrooms:ui/tab",
+        "pitch": 0.95
+      },
+      "backrooms:ui/tab",
+      {
+        "name": "backrooms:ui/tab",
+        "pitch": 1.05
+      }
+    ]
   }
 }

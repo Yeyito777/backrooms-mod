@@ -239,11 +239,23 @@ public class BackroomsTitleScreen extends TitleScreen {
 		room(g, width, height, menu.dimsBackground() ? 0.55f : 1f);
 	}
 
+	private static long roomDrawn;
+
+	/** The tube's light right now, 0..1 (the menu hum dips with it). */
+	public static float roomLight() {
+		return FLICKER[(int) (Util.getMillis() / 83 % FLICKER.length)];
+	}
+
+	/** Whether the lit room is on screen (drawn in the last few frames). */
+	public static boolean roomShowing() {
+		return Util.getMillis() - roomDrawn < 250;
+	}
+
 	/** The flickering lit room covering the screen, at this much of its light (also behind Create World). */
 	public static void room(GuiGraphicsExtractor g, int width, int height, float level) {
 		g.fill(0, 0, width, height, 0xFF000000);
-		int frame = (int) (Util.getMillis() / 83 % FLICKER.length);
-		float light = FLICKER[frame] * level;
+		roomDrawn = Util.getMillis();
+		float light = roomLight() * level;
 		// cover the screen with the 16:9 room, centred
 		int w = width, h = Math.round(width * 9 / 16f);
 		if (h < height) {

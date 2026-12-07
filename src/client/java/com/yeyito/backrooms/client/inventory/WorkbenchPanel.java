@@ -13,9 +13,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Util;
 import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -266,7 +264,10 @@ public final class WorkbenchPanel {
 			focused = false;
 			return true;
 		}
-		if (event.input() == 42 && !query.isEmpty()) setQuery(query.substring(0, query.length() - 1));
+		if (event.input() == 42 && !query.isEmpty()) {
+			setQuery(query.substring(0, query.length() - 1));
+			com.yeyito.backrooms.client.sound.UiSounds.play(com.yeyito.backrooms.client.sound.UiSounds.TYPE);
+		}
 		return true; // typing must not trigger inventory keys
 	}
 
@@ -274,7 +275,10 @@ public final class WorkbenchPanel {
 		if (!focused) return false;
 		String s = event.codepointAsString();
 		if (!s.isBlank() || (s.equals(" ") && !query.isEmpty())) {
-			if (query.length() < 24) setQuery(query + s);
+			if (query.length() < 24) {
+				setQuery(query + s);
+				com.yeyito.backrooms.client.sound.UiSounds.play(com.yeyito.backrooms.client.sound.UiSounds.TYPE);
+			}
 		}
 		return true;
 	}
@@ -331,6 +335,6 @@ public final class WorkbenchPanel {
 	}
 
 	private void click() {
-		mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+		com.yeyito.backrooms.client.sound.UiSounds.play(com.yeyito.backrooms.client.sound.UiSounds.SELECT);
 	}
 }
