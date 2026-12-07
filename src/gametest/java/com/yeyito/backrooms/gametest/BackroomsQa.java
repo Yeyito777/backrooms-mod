@@ -22,7 +22,9 @@ public final class BackroomsQa implements FabricClientGameTest {
 		Qa.mockupWindow(ctx);
 		TitleQa.run(ctx);
 		ClickQa.title(ctx);
+		net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save;
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+			save = world.getWorldSave();
 			world.getConnection().waitForChunksRender();
 			Level0Qa.run(ctx, world);
 			if ("level0".equals(System.getenv("BACKROOMS_QA"))) return;
@@ -37,6 +39,7 @@ public final class BackroomsQa implements FabricClientGameTest {
 			LevelQa.run(ctx, world);
 			DeathQa.run(ctx, world);
 		}
+		LoadingQa.run(ctx, save);
 		ClickQa.finish();
 	}
 

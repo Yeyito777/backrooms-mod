@@ -5,8 +5,10 @@
   "client": [
     "AbstractContainerScreenMixin",
     "CameraMixin",
+    "ConnectScreenMixin",
     "CreativeModeInventoryScreenMixin",
     "DeathScreenAccessor",
+    "DisconnectedScreenAccessor",
     "ExperienceBarMixin",
     "GuiGraphicsExtractorMixin",
     "GuiHudMixin",

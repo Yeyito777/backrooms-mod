@@ -34,7 +34,7 @@ final class ClickQa {
 
 	private static final List<String> FAILED = new ArrayList<>();
 
-	private static void check(boolean ok, String what) {
+	static void check(boolean ok, String what) {
 		System.out.println("[click-qa] " + (ok ? "PASS " : "FAIL ") + what);
 		if (!ok) FAILED.add(what);
 	}

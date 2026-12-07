@@ -56,6 +56,11 @@ screenshots as backgrounds.
   in this mod. The camera does not move (a drop/roll needed a zoom that looked goofy); the whole view dims while the ceiling light flickers, into full
   black; then the cause of death ("You bled out.", 2x pixel font), then Spectate / Title Screen as the title-screen
   text list. First round (D1 Cut, D2 red overlay, D3 Last light, all with Respawn) in `death/alternatives/`.
+- **Loading between the menus and the game (owner Dec 7: no vanilla loading screens, look like the mod)**: Reading
+  world data / Saving world / the disconnect progress screen are plain black (`BlackScreen`); joining a world or a
+  server uses L3 Waking from black (no smear); connecting to a server stays black, and after 1 s the status and a
+  Cancel text item fade in at the menu's spot; Failed to connect / kicked is the title-screen text style
+  (heading, reason, Back to Server List). Create World is still vanilla's screen.
 - **Entering a new level: L3 Waking — APPROVED (Dec 7 2026)** — `level-entry/L3-waking.mp4` + `.png` (key frames).
   You slip through (the view smears toward the floor for two frames), cut to plain black while it loads (no bar, no
   words), then your eyes open on the new level: soft lids part from the middle and the blur clears; the HUD returns

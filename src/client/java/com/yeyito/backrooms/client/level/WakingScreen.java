@@ -34,10 +34,13 @@ public class WakingScreen extends LevelLoadingScreen {
 	private final long openedAt = Util.getMillis();
 	private long openStart = -1;
 	private long pinned = -1;
+	private final boolean smear;
 
-	public WakingScreen(LevelLoadTracker tracker, Reason reason) {
+	/** smear: a dimension change, whose last frame slips away first; joining a world or server starts from black. */
+	public WakingScreen(LevelLoadTracker tracker, Reason reason, boolean smear) {
 		super(tracker, reason);
 		this.tracker = tracker;
+		this.smear = smear;
 	}
 
 	@Override
@@ -132,7 +135,7 @@ public class WakingScreen extends LevelLoadingScreen {
 		if (f < 0 || now() < openStart) {
 			g.fill(0, 0, width, height, 0xFF000000);
 			int k = (int) (t / FRAME_MS) + 1;
-			if (k <= 2 && last != null && capturedAt >= 0) smear(g, k);
+			if (smear && k <= 2 && last != null && capturedAt >= 0) smear(g, k);
 			return;
 		}
 		float o = lerpKey(f, 0);

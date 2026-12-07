@@ -8,6 +8,11 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
+import net.minecraft.client.gui.screens.DisconnectedScreen;
+import net.minecraft.client.gui.screens.GenericMessageScreen;
+import net.minecraft.client.gui.screens.ProgressScreen;
+import com.yeyito.backrooms.client.menu.BackroomsDisconnectedScreen;
+import com.yeyito.backrooms.client.menu.BlackScreen;
 import com.yeyito.backrooms.client.level.WakingScreen;
 import com.yeyito.backrooms.client.menu.BackroomsDeathScreen;
 import com.yeyito.backrooms.client.menu.BackroomsPauseScreen;
@@ -23,7 +28,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
-/** Swaps vanilla screens for the Backrooms ones: title screen, pause menu, death screen, level loading on a dimension change, storage containers, and the survival inventory (creative keeps its own). */
+/** Swaps vanilla screens for the Backrooms ones: title screen, pause menu, death screen, loading (black, then waking), disconnects, storage containers, and the survival inventory (creative keeps its own). */
 @Mixin(Gui.class)
 public abstract class GuiMixin {
 	/** Storage screens and the workbench, whose menus StorageLayout lays out (Containers K1, Crafting C1 v2). */
@@ -38,9 +43,17 @@ public abstract class GuiMixin {
 		if (screen != null && screen.getClass() == PauseScreen.class && ((PauseScreen) screen).showsPauseMenu()) {
 			return new BackroomsPauseScreen();
 		}
-		if (screen != null && screen.getClass() == LevelLoadingScreen.class && WakingScreen.consumePending()) {
+		if (screen != null && (screen.getClass() == GenericMessageScreen.class || screen.getClass() == ProgressScreen.class)) {
+			return new BlackScreen(screen.getTitle());
+		}
+		if (screen != null && screen.getClass() == LevelLoadingScreen.class) {
+			// joining a world or server, or a dimension change (which also smears the last frame)
 			LevelLoadingScreenAccessor loading = (LevelLoadingScreenAccessor) screen;
-			return new WakingScreen(loading.backrooms$tracker(), loading.backrooms$reason());
+			return new WakingScreen(loading.backrooms$tracker(), loading.backrooms$reason(), WakingScreen.consumePending());
+		}
+		if (screen != null && screen.getClass() == DisconnectedScreen.class) {
+			DisconnectedScreenAccessor d = (DisconnectedScreenAccessor) screen;
+			return new BackroomsDisconnectedScreen(d.backrooms$parent(), screen.getTitle(), d.backrooms$details(), d.backrooms$buttonText());
 		}
 		if (screen != null && screen.getClass() == DeathScreen.class) {
 			DeathScreenAccessor death = (DeathScreenAccessor) screen;
