@@ -89,6 +89,7 @@ public final class DialogStyle {
 	public static boolean styled(Screen s) {
 		if (s == null) return false;
 		Class<?> c = s.getClass();
+		if (WidgetSkin.isRegistered(c)) return false; // the text-screens lane's skin owns it
 		for (Class<?> k : EXACT) if (k.isInstance(s)) return true;
 		if (c.getName().equals(ConfirmExperimentalFeaturesScreen.class.getName() + "$DetailsScreen")) return true;
 		if (s instanceof ConfirmScreen || s instanceof DialogScreen<?>) return true;
