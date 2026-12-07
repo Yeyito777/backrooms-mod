@@ -7,7 +7,7 @@ screenshots as backgrounds.
 ## Decisions
 - **Item rarity: A "Loot Tint"** (chosen Dec 7 2026) — `rarity/rarity-A-loot-tint.png`.
   Tiers common → uncommon → rare → epic → legendary → mythical; colours #FFFFFF/#5ED84E/#459CFF/#B25BFF/#FF9B1C/#FF366A.
-  Common = vanilla (no slot tint, white name, stock tooltip). Others: slot fills with the tier colour from the bottom,
+  Common = vanilla (no slot tint, white name, plain tooltip; the plain tooltip has the dark panel frame since the UI finish). Others: slot fills with the tier colour from the bottom,
   tooltip frame in the tier colour, "<Tier> Item" line under the name, divider; legendary+ add corner studs.
   Rejected alternatives in `rarity/alternatives/`.
 
@@ -114,6 +114,17 @@ screenshots as backgrounds.
   Menus (no world loaded) have no vanilla menu music; instead the title room's fluorescent tubes hum (Ambient
   category, a 24 s loop with a distant ballast buzz and air in the vents, a little under vanilla's menu music), dip
   when the room's light cuts out, and fade out into the black of loading. In-game (pause menu) keeps the world's sound.
+
+- **Overlays in the panel style (Dec 7 2026, UI finish)**: plain tooltips (common items, widget and chat hover text)
+  use the dark panel frame (near-black, black + dark-gold rings, gold corner studs) instead of vanilla's purple; the
+  rarity tiers keep their Loot Tint frames. Toasts (advancement, recipe, system, tutorial, now playing) are small dark
+  panels with a dark slot behind the item, gold heading and warm-white text; the recipe toast's second line names the
+  unlocked item (there is no recipe book). Boss bars: black-ringed dark track with the bar colour (muted) filling it,
+  black notches. Chat: lines on the panel's near-black with a dark-gold left rule, gold scrollbar; the input is an
+  opaque panel strip with gold studs and draws above the HUD; command suggestions are an opaque panel list with a
+  dark-gold ring, the picked one gold. Titles / subtitle / action bar stay vanilla (white pixel font reads fine).
+  Sprites: `tools/gen_overlay_sprites.py` (overrides vanilla's tooltip/toast/boss_bar sprites); text colours and chat
+  in `client/overlay/OverlayStyle` + `mixin/ToastStyleMixin`, `mixin/ChatStyleMixin`.
 
 ## Open
 - Inventory tab free space when no container/workbench is open.
