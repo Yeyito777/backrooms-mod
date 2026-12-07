@@ -6,8 +6,9 @@ package com.yeyito.backrooms.world;
  * Level 0 is empty rooms.
  *
  * <ul>
- * <li>Room features (one per room at most): an abandoned office corner (filing cabinet, desk, computer, chair), a
- *     pile of crates, scattered cardboard boxes, a chain-link fence across the room, sawhorse barricades.</li>
+ * <li>Room features (one per room at most): an abandoned office corner (filing cabinet, desk, computer, chair, maybe a
+ *     mini fridge), a pile of crates, scattered cardboard boxes, a chain-link fence across the room, sawhorse
+ *     barricades, a break-room corner (fridge and a counter).</li>
  * <li>Doorways: boarded up, a locked door (1-wide doorways), or an exit sign hanging in them.</li>
  * <li>Walls and ceiling: outlets at skirting height, air vents, wet floor signs at the edge of soaked carpet, broken
  *     ceiling tiles with the pieces on the floor, peeling wallpaper (bunched where the decay field is high).</li>
@@ -16,7 +17,7 @@ package com.yeyito.backrooms.world;
 public final class Level0Props {
 	public enum Kind {
 		CRATE, BOX, FILING_CABINET, DESK, COMPUTER, CHAIR, CHAIN_FENCE, BARRICADE, SAWHORSE, WET_SIGN, OUTLET,
-		AIR_VENT, EXIT_SIGN, LOCKED_DOOR_LOWER, LOCKED_DOOR_UPPER, LINTEL, FALLEN_TILE
+		AIR_VENT, EXIT_SIGN, LOCKED_DOOR_LOWER, LOCKED_DOOR_UPPER, LINTEL, FALLEN_TILE, FRIDGE_LOWER, FRIDGE_UPPER, MINI_FRIDGE
 	}
 
 	/** Horizontal directions plus up/down; dx/dz is the step. */
@@ -166,6 +167,21 @@ public final class Level0Props {
 		else if (r < 0.115) pile(out, x, z, cx, cz, awayX, awayZ, Kind.BOX, x0, z0);
 		else if (r < 0.13 && xl >= 5 && zl >= 5) fence(out, x, z, room);
 		else if (r < 0.142) sawhorses(out, x, z, room);
+		else if (r < 0.157) breakRoom(out, x, z, cx, cz, awayX, awayZ);
+	}
+
+	/** A fridge in the corner, its back to the wall, and a desk beside it as a counter (sometimes a mini fridge on it). */
+	private void breakRoom(Prop[] out, int x, int z, int cx, int cz, Dir awayX, Dir awayZ) {
+		Dir front = awayZ, along = awayX;
+		int dx = cx + along.dx, dz = cz + along.dz;
+		if (!l.wall(cx - front.dx, cz - front.dz) || !l.wall(dx - front.dx, dz - front.dz)) return;
+		if (x == cx && z == cz) {
+			out[1] = new Prop(Kind.FRIDGE_LOWER, front, 0);
+			out[2] = new Prop(Kind.FRIDGE_UPPER, front, 0);
+		} else if (x == dx && z == dz) {
+			out[1] = new Prop(Kind.DESK, front, 0);
+			if (l.roll(32, x, z) < 0.4) out[2] = new Prop(Kind.MINI_FRIDGE, front, 0);
+		}
 	}
 
 	/** Filing cabinet in the corner, desk beside it along the wall with a computer on it, chair in front of the desk. */
@@ -181,6 +197,8 @@ public final class Level0Props {
 		} else if (x == dx + front.dx && z == dz + front.dz) {
 			Dir seat = l.roll(31, x, z) < 0.7 ? front.opposite() : front.opposite().clockwise();
 			out[1] = new Prop(Kind.CHAIR, seat, 0);
+		} else if (x == dx + along.dx && z == dz + along.dz && l.wall(x - front.dx, z - front.dz) && l.roll(33, cx, cz) < 0.35) {
+			out[1] = new Prop(Kind.MINI_FRIDGE, front, 0);
 		}
 	}
 

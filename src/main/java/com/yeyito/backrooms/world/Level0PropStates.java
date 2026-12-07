@@ -12,6 +12,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
@@ -44,6 +45,7 @@ final class Level0PropStates {
 			case SAWHORSE -> facing(Level0Barriers.SAWHORSE_BARRICADE, f);
 			case WET_SIGN -> facing(Level0Barriers.WET_FLOOR_SIGN, f);
 			case FALLEN_TILE -> facing(Level0Barriers.FALLEN_CEILING_TILE, f);
+			case FRIDGE_LOWER, FRIDGE_UPPER, MINI_FRIDGE -> Blocks.AIR.defaultBlockState(); // placed once the fridge blocks land
 		};
 	}
 

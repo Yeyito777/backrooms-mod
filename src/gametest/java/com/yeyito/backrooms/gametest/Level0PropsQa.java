@@ -2,7 +2,9 @@ package com.yeyito.backrooms.gametest;
 
 import com.yeyito.backrooms.block.BackroomsBlocks;
 import com.yeyito.backrooms.world.Level0;
+import com.yeyito.backrooms.block.level0.StorageBlockEntity;
 import com.yeyito.backrooms.world.Level0Layout;
+import com.yeyito.backrooms.world.Level0Loot;
 import com.yeyito.backrooms.world.Level0Props;
 import java.util.ArrayList;
 import java.util.List;
@@ -51,6 +53,8 @@ final class Level0PropsQa {
 			Qa.shot(ctx, "props-" + kind.name().toLowerCase());
 		}
 		ctx.runOnClient(mc -> { if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
+		int[] stocked = findLooted(props, spawn, Level0Props.Kind.CRATE, Level0Loot.Table.SUPPLIES);
+		if (stocked != null) crate = stocked;
 		if (crate != null) {
 			BlockPos pos = new BlockPos(crate[0], crate[2], crate[1]);
 			int[] stand = viewpoint(props, crate);
@@ -68,8 +72,83 @@ final class Level0PropsQa {
 			Qa.shot(ctx, "props-crate-opened");
 			ctx.setScreen(() -> null);
 		}
+		loot(world, props, spawn);
 		levelTab(ctx, world);
 		if (!missing.isEmpty()) System.out.println("[Level0PropsQa] not found near the spawn: " + missing);
+	}
+
+	private static final java.util.Set<Level0Props.Kind> CONTAINERS = java.util.EnumSet.of(Level0Props.Kind.CRATE, Level0Props.Kind.BOX,
+			Level0Props.Kind.FILING_CABINET, Level0Props.Kind.FRIDGE_LOWER, Level0Props.Kind.MINI_FRIDGE);
+
+	/**
+	 * Every loot table loads, and the generated containers near the spawn unpack to what their table says: the ones
+	 * picked empty stay empty, the rest are mostly stocked. Prints a census per table.
+	 */
+	private static void loot(TestSingleplayerContext world, Level0Props props, int[] spawn) {
+		String result = world.getServer().computeOnServer(s -> {
+			for (Level0Loot.Table t : Level0Loot.Table.values()) {
+				if (s.reloadableRegistries().getLootTable(t.key) == net.minecraft.world.level.storage.loot.LootTable.EMPTY) return "loot table missing: " + t.key;
+			}
+			ServerLevel level = s.getLevel(Level0.LEVEL);
+			java.util.Map<String, int[]> census = new java.util.TreeMap<>(); // table -> {containers, stocked, stacks}
+			java.util.Map<String, Integer> items = new java.util.TreeMap<>();
+			int r = 80;
+			for (int x = spawn[0] - r; x <= spawn[0] + r; x++) {
+				for (int z = spawn[1] - r; z <= spawn[1] + r; z++) {
+					if (props.layout().wall(x, z)) continue;
+					Level0Props.Prop[] col = props.column(x, z);
+					for (int y = 1; y < col.length; y++) {
+						if (col[y] == null || !CONTAINERS.contains(col[y].kind())) continue;
+						Level0Loot.Table t = Level0Loot.table(props.layout(), col[y].kind(), x, y, z);
+						BlockEntity be = level.getBlockEntity(new BlockPos(x, y, z));
+						if (!(be instanceof StorageBlockEntity c)) {
+							if (col[y].kind() == Level0Props.Kind.FRIDGE_LOWER || col[y].kind() == Level0Props.Kind.MINI_FRIDGE) continue;
+							return "no container at generated " + col[y].kind() + " " + x + "," + y + "," + z;
+						}
+						c.unpackLootTable(null);
+						int stacks = 0;
+						for (int i = 0; i < c.getContainerSize(); i++) {
+							net.minecraft.world.item.ItemStack st = c.getItem(i);
+							if (st.isEmpty()) continue;
+							stacks++;
+							items.merge(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(st.getItem()).getPath(), st.getCount(), Integer::sum);
+						}
+						String name = col[y].kind() + ":" + (t == null ? "empty" : t.name().toLowerCase());
+						if (t == null && stacks > 0) return name + " at " + x + "," + y + "," + z + " has items";
+						int[] row = census.computeIfAbsent(name, k -> new int[3]);
+						row[0]++;
+						if (stacks > 0) row[1]++;
+						row[2] += stacks;
+					}
+				}
+			}
+			StringBuilder out = new StringBuilder();
+			census.forEach((k, v) -> out.append(String.format("%n  %-28s %3d containers, %3d stocked, %4d stacks", k, v[0], v[1], v[2])));
+			System.out.println("[Level0PropsQa] loot census within " + r + " blocks:" + out + "\n  items: " + items);
+			for (var e : census.entrySet()) {
+				if (!e.getKey().endsWith(":empty") && e.getValue()[0] >= 3 && e.getValue()[1] == 0) return "nothing stocked in " + e.getKey();
+			}
+			return census.keySet().stream().anyMatch(k -> !k.endsWith(":empty")) ? null : "no stocked containers near the spawn";
+		});
+		if (result != null) throw new AssertionError(result);
+	}
+
+	/** Nearest container of this kind whose generated table is {@code table}: {x, z, y}. */
+	private static int[] findLooted(Level0Props props, int[] from, Level0Props.Kind kind, Level0Loot.Table table) {
+		for (int r = 2; r < 320; r++) {
+			for (int i = -r; i <= r; i++) {
+				int[][] cs = {{from[0] + i, from[1] - r}, {from[0] + i, from[1] + r}, {from[0] - r, from[1] + i}, {from[0] + r, from[1] + i}};
+				for (int[] c : cs) {
+					if (props.layout().wall(c[0], c[1])) continue;
+					Level0Props.Prop[] col = props.column(c[0], c[1]);
+					for (int y = 1; y < col.length; y++) {
+						if (col[y] != null && col[y].kind() == kind && Level0Loot.table(props.layout(), kind, c[0], y, c[1]) == table && viewpoint(props, new int[] {c[0], c[1], y}) != null)
+							return new int[] {c[0], c[1], y};
+					}
+				}
+			}
+		}
+		return null;
 	}
 
 	/** The "Backrooms: Level 0" creative tab lists every Level 0 block. */

@@ -25,6 +25,7 @@ public final class BackroomsItems {
 	public static final Item BOTTLED_WATER = item("bottled_water", LootRarity.COMMON, 16);
 	public static final Item DIRTY_WATER = item("dirty_water", LootRarity.COMMON, 16);
 	public static final Item EMPTY_BOTTLE = item("empty_bottle", LootRarity.COMMON, 16);
+	public static final Item EMPTY_CAN = item("empty_can", LootRarity.COMMON, 64);
 	public static final Item CANNED_FOOD = item("canned_food", LootRarity.COMMON, 16);
 	public static final Item ENERGY_BAR = item("energy_bar", LootRarity.COMMON, 16);
 	public static final Item ENERGY_DRINK = item("energy_drink", LootRarity.UNCOMMON, 16);

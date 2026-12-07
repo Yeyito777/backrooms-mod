@@ -1,10 +1,11 @@
-# Backrooms general items (42)
+# Backrooms general items (43)
 
 id | name | suggested default rarity | held preset | notes
 backrooms:almond_water | Almond Water | uncommon | generated | drink: sanity + thirst
 backrooms:bottled_water | Bottled Water | common | generated | drink: thirst
 backrooms:dirty_water | Dirty Water | common | generated | drink: thirst, risky
 backrooms:empty_bottle | Empty Bottle | common | generated | refillable
+backrooms:empty_can | Empty Can | common | generated | junk found in Level 0 containers (sprite: src/level0/paint.py)
 backrooms:canned_food | Canned Food | common | generated | 
 backrooms:energy_bar | Energy Bar | common | generated | 
 backrooms:energy_drink | Energy Drink | uncommon | generated | 
