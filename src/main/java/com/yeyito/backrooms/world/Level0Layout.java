@@ -15,7 +15,7 @@ import java.util.ArrayDeque;
 public final class Level0Layout {
 	/** Carpet. Walls stand on {@code FLOOR_Y + 1 .. CEILING_Y - 1}; the ceiling (tiles and lights) is at CEILING_Y. */
 	public static final int FLOOR_Y = 0;
-	public static final int CEILING_Y = 4;
+	public static final int CEILING_Y = 5;
 
 	public enum Floor { CARPET, PUDDLE, SOAKED }
 	public enum Ceiling { TILE, LIGHT }
