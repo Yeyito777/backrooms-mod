@@ -60,7 +60,13 @@ screenshots as backgrounds.
   world data / Saving world / the disconnect progress screen are plain black (`BlackScreen`); joining a world or a
   server uses L3 Waking from black (no smear); connecting to a server stays black, and after 1 s the status and a
   Cancel text item fade in at the menu's spot; Failed to connect / kicked is the title-screen text style
-  (heading, reason, Back to Server List). Create World is still vanilla's screen.
+  (heading, reason, Back to Server List).
+- **Create World (owner Dec 7: restyle it)**: the title screen's text column over the dimmed room. World Name (typed
+  into at once, all selected), Game Mode, Difficulty, Allow Commands as label / value rows (click or Enter cycles),
+  then World (Seed, World Type, Customize, Generate Structures, Bonus Chest) and More (Game Rules, Data Packs,
+  Experiments) drilling to the right, then Create New World / Cancel. It is still vanilla's `CreateWorldScreen`
+  (restyled by `CreateWorldScreenMixin`; its widgets are built but never drawn), so its creation flow and sub-screens
+  are unchanged.
 - **Entering a new level: L3 Waking — APPROVED (Dec 7 2026)** — `level-entry/L3-waking.mp4` + `.png` (key frames).
   You slip through (the view smears toward the floor for two frames), cut to plain black while it loads (no bar, no
   words), then your eyes open on the new level: soft lids part from the middle and the blur clears; the HUD returns

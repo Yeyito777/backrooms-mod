@@ -11,6 +11,9 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.util.Util;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -32,6 +35,7 @@ public final class ColumnMenu {
 	private int hover;
 	private int x0, y0, bottom;
 	private @Nullable AbstractWidget dragging;
+	private @Nullable MenuItem editing;
 
 	public ColumnMenu(MenuColumn root) {
 		stack.add(root);
@@ -44,8 +48,19 @@ public final class ColumnMenu {
 		this.bottom = bottom;
 	}
 
-	public static int columnX(int c) {
+	private static int step(int c) {
 		return c == 0 ? 0 : c == 1 ? 96 : 196 + (c - 2) * 100;
+	}
+
+	/** A column's x from the menu's left; a column of value or text rows (Create World) pushes the next past its width. */
+	private int columnX(int c) {
+		if (c == 0) return 0;
+		int x = columnX(c - 1) + step(c) - step(c - 1);
+		MenuColumn prev = stack.get(c - 1);
+		for (MenuItem item : prev.items) {
+			if (item.value != null || item.field != null) return Math.max(x, columnX(c - 1) + prev.width + 16);
+		}
+		return x;
 	}
 
 	public boolean dimsBackground() {
@@ -83,7 +98,7 @@ public final class ColumnMenu {
 	}
 
 	private int rowWidth(Font font, MenuColumn col, MenuItem item) {
-		return item.option != null ? col.width : Math.max(col.width, font.width(item.label.get()) + 12);
+		return item.option != null || item.value != null || item.field != null ? col.width : Math.max(col.width, font.width(item.label.get()) + 12);
 	}
 
 	// ---------- drawing ----------
@@ -108,10 +123,14 @@ public final class ColumnMenu {
 					option(g, font, item, col, x, row.y, active && hov);
 					continue;
 				}
+				if (item.value != null || item.field != null) {
+					valueRow(g, font, item, col, x, row.y, active, hov);
+					continue;
+				}
 				int xx = x, color;
 				if (active) {
-					color = !item.enabled ? DIM : hov ? LIT : GRAY;
-					if (hov && item.enabled) {
+					color = !item.enabled() ? DIM : hov ? LIT : GRAY;
+					if (hov && item.enabled()) {
 						g.fill(x, row.y + 3, x + 4, row.y + 5, f(LIT));
 						xx += 8;
 					}
@@ -155,6 +174,55 @@ public final class ColumnMenu {
 		g.text(font, value, x + col.width - font.width(value), y, f(GRAY), true);
 	}
 
+	/** label on the left; a value on the right, or an edit box's text from x + 96 with a caret while editing. */
+	private void valueRow(GuiGraphicsExtractor g, Font font, MenuItem item, MenuColumn col, int x, int y, boolean active, boolean hov) {
+		boolean on = item.enabled();
+		int xx = x, color;
+		if (active) {
+			color = !on ? DIM : hov ? LIT : GRAY;
+			if (hov && on) {
+				g.fill(x, y + 3, x + 4, y + 5, f(LIT));
+				xx += 8;
+			}
+		} else {
+			color = hov ? MID : DIM;
+		}
+		g.text(font, item.label.get(), xx, y, f(color), true);
+		int valueColor = !active || !on ? DIM : GRAY;
+		if (item.value != null) {
+			String v = item.value.get();
+			g.text(font, v, x + col.width - font.width(v), y, f(valueColor), true);
+			return;
+		}
+		EditBox box = item.field;
+		int fx = x + 104, fw = col.width - 104;
+		String text = box.getValue();
+		boolean editingThis = editing == item;
+		if (text.isEmpty() && !editingThis && item.hint != null) {
+			g.text(font, font.plainSubstrByWidth(item.hint.getString(), fw), fx, y, f(FOOT), true);
+		} else {
+			int cursor = Math.min(box.getCursorPosition(), text.length());
+			// keep the caret in view: drop characters from the left while the text before it is too wide
+			int from = 0;
+			while (from < cursor && font.width(text.substring(from, cursor)) > fw - 4) from++;
+			String shown = font.plainSubstrByWidth(text.substring(from), fw);
+			if (editingThis) {
+				int hl = Math.max(from, Math.min(((com.yeyito.backrooms.client.mixin.EditBoxAccessor) box).backrooms$highlightPos(), text.length()));
+				int a0 = Math.min(cursor, hl), a1 = Math.min(Math.max(cursor, hl), from + shown.length());
+				if (a1 > a0) {
+					int sx = fx + font.width(text.substring(from, a0)), ex = fx + font.width(text.substring(from, a1));
+					g.fill(sx, y - 1, ex, y + 9, f(0x80706C64));
+				}
+			}
+			g.text(font, shown, fx, y, f(editingThis ? LIT : valueColor), true);
+			if (editingThis && Util.getMillis() / 500 % 2 == 0) {
+				int cx = fx + font.width(text.substring(from, cursor));
+				g.fill(cx, y - 1, cx + 1, y + 9, f(LIT));
+			}
+		}
+		g.fill(fx, y + 10, x + col.width, y + 11, f(editingThis ? GRAY : DIM));
+	}
+
 	private AbstractWidget widget(MenuItem item) {
 		return widgets.computeIfAbsent(item, i -> i.option.createButton(mc.options, 0, 0, 100));
 	}
@@ -189,16 +257,25 @@ public final class ColumnMenu {
 
 	public void mouseMoved(Font font, double mx, double my) {
 		int[] h = hit(font, mx, my);
-		if (h != null && h[0] == stack.size() - 1 && stack.get(h[0]).items.get(h[1]).enabled) hover = h[1];
+		if (h != null && h[0] == stack.size() - 1 && stack.get(h[0]).items.get(h[1]).enabled()) hover = h[1];
 	}
 
 	public boolean mouseClicked(Font font, MouseButtonEvent event, boolean doubleClick) {
 		if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
 		int[] h = hit(font, event.x(), event.y());
-		if (h == null) return false;
+		if (h == null) {
+			stopEditing();
+			return false;
+		}
 		int c = h[0];
 		MenuItem item = stack.get(c).items.get(h[1]);
-		if (!item.enabled) return true;
+		if (!item.enabled()) return true;
+		if (item.field != null && c == stack.size() - 1) {
+			hover = h[1];
+			edit(item);
+			return true;
+		}
+		stopEditing();
 		if (c < stack.size() - 1) {
 			while (stack.size() > c + 1) pop();
 			hover = h[1];
@@ -243,11 +320,26 @@ public final class ColumnMenu {
 
 	public boolean keyPressed(KeyEvent event) {
 		MenuColumn col = stack.getLast();
+		if (editing != null) {
+			if (event.isEscape() || event.isConfirmation()) {
+				stopEditing();
+				return true;
+			}
+			if (!event.isUp() && !event.isDown()) {
+				editing.field.keyPressed(event);
+				return true; // typing must not move the menu
+			}
+			stopEditing();
+		}
+		if (hover >= 0 && hover < col.items.size() && col.items.get(hover).field != null && event.isConfirmation()) {
+			edit(col.items.get(hover));
+			return true;
+		}
 		if (event.isUp() || event.isDown()) {
 			int n = col.items.size(), step = event.isUp() ? -1 : 1, i = hover;
 			for (int k = 0; k < n; k++) {
 				i = Math.floorMod(i + step, n);
-				if (col.items.get(i).enabled) break;
+				if (col.items.get(i).enabled()) break;
 			}
 			hover = i;
 			return true;
@@ -267,9 +359,35 @@ public final class ColumnMenu {
 		return false;
 	}
 
+	public boolean charTyped(CharacterEvent event) {
+		return editing != null && editing.field.charTyped(event);
+	}
+
+	/** Starts typing into a text row (and puts the caret at its end). */
+	public void edit(MenuItem item) {
+		if (editing == item) return;
+		stopEditing();
+		editing = item;
+		item.field.setFocused(true);
+		// select the whole text, so typing replaces it (like a fresh name box)
+		item.field.moveCursorToEnd(false);
+		item.field.setHighlightPos(0);
+		int i = stack.getLast().items.indexOf(item);
+		if (i >= 0) hover = i;
+	}
+
+	public void stopEditing() {
+		if (editing != null) editing.field.setFocused(false);
+		editing = null;
+	}
+
+	public boolean isEditing() {
+		return editing != null;
+	}
+
 	// ---------- navigation ----------
 	public void activate(MenuItem item) {
-		if (!item.enabled) return;
+		if (!item.enabled()) return;
 		if (item.child != null) {
 			MenuColumn child = item.child.get();
 			picked.add(hover);
@@ -293,6 +411,7 @@ public final class ColumnMenu {
 
 	private void pop() {
 		MenuColumn col = stack.removeLast();
+		if (editing != null && col.items.contains(editing)) stopEditing();
 		for (MenuItem item : col.items) widgets.remove(item);
 		if (col.onClose != null) col.onClose.run();
 		hover = picked.removeLast();
@@ -350,7 +469,7 @@ public final class ColumnMenu {
 	}
 
 	private static int firstEnabled(MenuColumn col) {
-		for (int i = 0; i < col.items.size(); i++) if (col.items.get(i).enabled) return i;
+		for (int i = 0; i < col.items.size(); i++) if (col.items.get(i).enabled()) return i;
 		return 0;
 	}
 

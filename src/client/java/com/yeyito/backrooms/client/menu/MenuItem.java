@@ -1,6 +1,8 @@
 package com.yeyito.backrooms.client.menu;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -21,8 +23,14 @@ public final class MenuItem {
 	@Nullable Runnable action;
 	@Nullable Supplier<MenuColumn> child;
 	@Nullable OptionInstance<?> option;
+	/** Value rows: the value drawn on the right; clicking runs the action (cycles it). */
+	@Nullable Supplier<String> value;
+	/** Text rows: an edit box drawn as plain text with a caret; hint shows while it is empty. */
+	@Nullable EditBox field;
+	@Nullable Component hint;
 	int gapBefore;
 	boolean enabled = true;
+	BooleanSupplier enabledIf = () -> true;
 
 	private MenuItem(Supplier<Component> label) {
 		this.label = label;
@@ -44,6 +52,30 @@ public final class MenuItem {
 		MenuItem i = new MenuItem(() -> Component.literal(option.toString()));
 		i.option = option;
 		return i;
+	}
+
+	public static MenuItem value(Component label, Supplier<String> value, Runnable onClick) {
+		MenuItem i = new MenuItem(() -> label);
+		i.value = value;
+		i.action = onClick;
+		return i;
+	}
+
+	public static MenuItem field(Component label, EditBox box, @Nullable Component hint) {
+		MenuItem i = new MenuItem(() -> label);
+		i.field = box;
+		i.hint = hint;
+		return i;
+	}
+
+	/** Enabled while the condition holds (checked every frame). */
+	public MenuItem enabledIf(BooleanSupplier condition) {
+		this.enabledIf = condition;
+		return this;
+	}
+
+	boolean enabled() {
+		return enabled && enabledIf.getAsBoolean();
 	}
 
 	public MenuItem sub(Supplier<String> sub) {
