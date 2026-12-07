@@ -1,98 +1,130 @@
 #!/usr/bin/env python3
-"""peeling_wallpaper (shell): the shell's yellow wallpaper with strips torn and hanging down, showing an older
-crimson layer underneath (the red rooms' lore). Built on wallpaper.png's own pixels, so the stripes run on
-unbroken into the neighbouring wallpaper. Weighted variants: a small tear, one strip, two strips."""
+"""peeling_wallpaper (shell): the shell's yellow wallpaper coming away in vertical strips, showing an older, darker
+crimson paper underneath (the red rooms' lore). Built on wallpaper.png's own pixels, so the stripes run on unbroken
+into the neighbouring wallpaper; only the torn areas change.
+
+How real peeling reads: a strip lets go at the top edge and hangs down, its free end curled into a roll (the dull
+back of the paper, lit on top, shaded under, a shadow beneath); or a seam lifts and
+its edge curls outward. Torn edges are ragged, by whole pixels.
+
+Weighted variants: 'light' (a lifting seam + a small curl from the top), 'strip' (one strip down to two-thirds),
+'heavy' (two strips, one hanging almost to the bottom)."""
 import numpy as np
 
 from common import *
 
-CR = [(84, 16, 22), (108, 24, 30), (128, 32, 36), (146, 44, 44)]     # the crimson layer, dark -> light
-BACKP = [(176, 166, 136), (198, 189, 160), (216, 208, 182)]           # back of the paper (unprinted, glue-stained)
-EDGE = (176, 158, 94)                                                 # the torn paper edge lifting off the wall
-SHADOW = (112, 92, 52)                                                # under the hanging roll, on the yellow
-SHADOW_R = CR[0]
+# old patterned crimson paper: dark, low saturation, a few shades
+CR = [(60, 25, 26), (74, 32, 32), (88, 40, 38), (101, 49, 44), (114, 60, 52)]
+# back of the yellow paper: dull aged manila, darker and greyer than the printed face
+BACK = [(136, 122, 86), (152, 138, 98), (167, 153, 110)]
+LIFT = (180, 163, 98)              # attached paper along a tear, standing a hair off the wall
+SHADOW = (126, 110, 66)            # cast on the yellow
+SHADOW_R = (42, 16, 18)            # cast on the crimson
 
 
-def crimson(x, y, seed):
-    """Old red wallpaper: clumpy mid shades and its own faint pattern (a dot lattice every 4 px)."""
-    h = (x * 7 + y * 13 + seed * 5) % 11
-    c = CR[2] if h < 6 else CR[1]
-    if (x % 4 == 2 and y % 4 == 1) or (x % 4 == 0 and y % 4 == 3):
+def crimson(x, y):
+    """Old striped crimson paper (its own 4 px stripe, offset from the yellow's): clumped mid shades, a dark
+    pinstripe, a faint lighter thread now and then."""
+    h = (x * 5 + y * 3 + (x // 3) * 7 + (y // 2) * 11) % 13
+    c = CR[2] if h < 7 else CR[1]
+    if x % 4 == 3:
         c = CR[0]
-    if h == 10:
+    elif x % 4 == 1 and h < 5:
         c = CR[3]
+    if h == 12 and x % 4 != 3:
+        c = CR[4] if y % 3 == 0 else CR[3]
     return c
 
 
-def inside(p, tri):
-    """Point-in-triangle (pixel centre p) by sign of the three edge cross products."""
-    (x, y) = p
-    sg = []
-    for i in range(3):
-        (x1, y1), (x2, y2) = tri[i], tri[(i + 1) % 3]
-        sg.append((x2 - x1) * (y - y1) - (y2 - y1) * (x - x1))
-    return all(v >= -0.01 for v in sg) or all(v <= 0.01 for v in sg)
+def walk(r, n, lo=-1, hi=1):
+    """Ragged offsets: a random walk by whole pixels, clipped to [lo, hi]."""
+    v, out = 0, []
+    for _ in range(n):
+        if r.random() < 0.4:      # edges hold for a few rows, then jog by a pixel
+            v = int(np.clip(v + r.choice([-1, 1]), lo, hi))
+        out.append(v)
+    return out
 
 
-def mirror(c, a, b):
-    ax, ay = a
-    dx, dy = b[0] - ax, b[1] - ay
-    l2 = dx * dx + dy * dy
-    vx, vy = c[0] - ax, c[1] - ay
-    k = (vx * dx + vy * dy) / l2
-    return (ax + 2 * k * dx - vx, ay + 2 * k * dy - vy)
+class Peel:
+    def __init__(self, base, seed):
+        self.t = base.copy()
+        self.r = rng(seed)
+        self.gone = np.zeros((N, N), bool)
+        self.paper = {}     # (y, x) -> colour drawn over everything (rolls, lifted edges)
+        self.shade = set()  # (y, x) shadows, applied last
 
-
-def dog_ear(t, a, b, c, seed, curl=0.8, jagged=True):
-    """Paper torn away over triangle (a, b, c) and folded back along a-b: the crimson layer shows where it was,
-    the paper's back hangs as the mirrored triangle (shortened by `curl`: its tip rolls away from the wall)."""
-    r = rng(seed)
-    cm = mirror(c, a, b)
-    mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-    cm = (mid[0] + (cm[0] - mid[0]) * curl, mid[1] + (cm[1] - mid[1]) * curl)
-    gone = np.zeros((N, N), bool)
-    flap = np.zeros((N, N), int)
-    for y in range(N):
-        for x in range(N):
-            p = (x + 0.5, y + 0.5)
-            if inside(p, (a, b, c)):
-                gone[y, x] = True
-            if inside(p, (a, b, cm)):
-                # 2 = crease (next to the fold line), 1 = flap, 3 = tip turning away
-                fx, fy = b[0] - a[0], b[1] - a[1]
-                dist = abs(fx * (p[1] - a[1]) - fy * (p[0] - a[0])) / np.hypot(fx, fy)
-                full = abs(fx * (cm[1] - a[1]) - fy * (cm[0] - a[0])) / np.hypot(fx, fy)
-                flap[y, x] = 2 if dist < 1.0 else (3 if dist > full - 1.2 else 1)
-    if jagged:    # tear edges: knock out or add single pixels along the boundary of the exposed area
-        for y in range(1, N - 1):
-            for x in range(1, N - 1):
-                edge = gone[y, x] != gone[y - 1, x] or gone[y, x] != gone[y, x - 1]
-                # only bite into the paper (never leave crimson islands), and only now and then
-                if edge and not gone[y, x] and not flap[y, x] and r.random() < 0.18:
-                    gone[y, x] = True
-    for y in range(N):
-        for x in range(N):
-            if gone[y, x] and not flap[y, x]:
-                t[y, x] = crimson(x, y, seed)
-    # the attached paper's torn edge sits a hair off the wall: a darker line just outside the exposed area
-    for y in range(N):
-        for x in range(N):
-            if gone[y, x] or flap[y, x]:
+    def strip(self, x0, x1, bottom, roll=3, drift=1):
+        """Paper gone from the top edge down to a ragged `bottom` between ragged sides x0..x1, the free end hanging
+        as a roll just below it, `drift` px longer on the right (it hangs off the wall, so it isn't cut square)."""
+        r = self.r
+        left, right = walk(r, N), walk(r, N)
+        bot = {x: bottom + int(r.integers(-1, 2)) for x in range(x0 - 2, x1 + 3)}
+        for y in range(N):
+            for x in range(x0 + left[y], x1 + right[y] + 1):
+                if 0 <= x < N and y <= bot[x]:
+                    self.gone[y, x] = True
+        # the roll: the dull back of the paper, lit on top and shaded underneath, ends rounded off (one row
+        # shorter), one row of shadow under it on the wall
+        rows = [BACK[2]] + [BACK[1]] * (roll - 2) + [BACK[0]]
+        start = x0 - 1 + int(r.random() < 0.5)
+        end = x1 + 1 + drift
+        for x in range(start, end + 1):
+            if not 0 <= x < N:
                 continue
-            if (y + 1 < N and gone[y + 1, x] and not flap[y + 1, x]) or (x + 1 < N and gone[y, x + 1] and not flap[y, x + 1]):
-                t[y, x] = EDGE
-    for y in range(N):
-        for x in range(N):
-            if flap[y, x]:
-                t[y, x] = {1: BACKP[1], 2: BACKP[2], 3: BACKP[0]}[flap[y, x]]
-    # shadow the flap casts below and to its right
-    for y in range(N):
-        for x in range(N):
-            if flap[y, x]:
+            y0 = max(bot[min(x, x1 + 2)], bot[max(x - 1, x0 - 2)]) + 1
+            n = len(rows) - (1 if x in (start, end) else 0)
+            col = rows[:n - 1] + [rows[-1]] if n >= 2 else rows[:1]
+            for k, c in enumerate(col):
+                if y0 + k < N:
+                    self.paper[(y0 + k, x)] = c
+            self.shade.add((y0 + len(col), x))
+        return self
+
+    def seam(self, x, y0, y1, width=2, side=1):
+        """A seam letting go between y0 and y1: the strip's edge curls out from the wall, opening a long ragged
+        lens of crimson (widest in the middle) with the curled edge (paper back) beside it and a shadow past that."""
+        r = self.r
+        for y in range(y0, y1 + 1):
+            f = np.sin(np.pi * (y - y0 + 0.5) / (y1 - y0 + 1))
+            w = int(round(width * f + r.choice([-0.4, 0, 0.4])))
+            for k in range(0, max(w, 1)):
+                self.gone[y, x + k * side] = True
+            if w >= 1:
+                ex = x + w * side
+                self.paper[(y, ex)] = BACK[2] if f > 0.8 else BACK[1]
+                if f > 0.5:
+                    self.paper[(y, ex + side)] = BACK[0]
+                    self.shade.add((y, ex + 2 * side))
+                else:
+                    self.shade.add((y, ex + side))
+        return self
+
+    def done(self, residue=3):
+        t, r = self.t, self.r
+        for y in range(N):
+            for x in range(N):
+                if self.gone[y, x]:
+                    t[y, x] = crimson(x, y)
+        # the attached paper's torn edge, standing a hair off the wall
+        for y in range(N):
+            for x in range(N):
+                if self.gone[y, x] or (y, x) in self.paper:
+                    continue
+                nb = [(y + 1, x), (y, x - 1), (y, x + 1)]
+                if any(0 <= yy < N and 0 <= xx < N and self.gone[yy, xx] for yy, xx in nb) and r.random() < 0.7:
+                    t[y, x] = LIFT
+        # scraps of the yellow paper's backing still glued to the crimson
+        ys, xs = np.nonzero(self.gone)
+        for i in r.choice(len(ys), min(residue, len(ys)), replace=False):
+            t[ys[i], xs[i]] = BACK[0]
+        for (y, x), c in self.paper.items():
+            t[y, x] = c
+        for (y, x) in self.shade:
+            if (y, x) in self.paper or not (0 <= x < N and 0 <= y < N):
                 continue
-            if (y > 0 and flap[y - 1, x]) or (x > 0 and flap[y, x - 1] and r.random() < 0.6):
-                t[y, x] = SHADOW_R if gone[y, x] else SHADOW
-    return gone
+            t[y, x] = SHADOW_R if self.gone[y, x] else SHADOW
+        return t
 
 
 def models_states():
@@ -110,16 +142,10 @@ def models_states():
 def main():
     base = load_rgb('wallpaper')
     alt = load_rgb('wallpaper_alt')
-    t = base.copy()
-    dog_ear(t, (9.0, 2.0), (2.0, 10.0), (2.0, 2.0), 1)   # mirrored: this one folds down to the right
-    save_tex('peeling_wallpaper_light', t)
-    t = alt.copy()
-    dog_ear(t, (3.0, 1.0), (9.0, 15.0), (9.0, 1.0), 2)
-    save_tex('peeling_wallpaper_strip', t)
-    t = base.copy()
-    dog_ear(t, (1.0, 1.0), (9.0, 15.0), (9.0, 1.0), 3, curl=0.75)
-    dog_ear(t, (9.0, 3.0), (15.0, 11.0), (15.0, 1.0), 4, curl=0.85)
-    save_tex('peeling_wallpaper_heavy', t)
+    save_tex('peeling_wallpaper_light', Peel(base, 1).seam(3, 4, 14, width=2).strip(9, 12, 9, roll=2, drift=1).done(2))
+    save_tex('peeling_wallpaper_strip', Peel(alt, 2).strip(3, 8, 11, roll=3).done(3))
+    save_tex('peeling_wallpaper_heavy', Peel(base, 3).strip(1, 6, 12, roll=3).strip(10, 14, 7, roll=2, drift=0)
+             .done(5))
     models_states()
 
 

@@ -122,9 +122,11 @@ def room_scene():
     s = Scene()
     level0_room(s, -8, -12, 8, 4)
     # back wall (z=-12) has peeling patches at eye height
-    for x in (-5, -4, 2, 3, 6):
-        s.add(x, 2, -12, B + 'peeling_wallpaper')
-    s.add(-4, 3, -12, B + 'peeling_wallpaper')
+    # peeling runs along the top row under the ceiling (strips let go at the top), in clusters
+    for x in (-6, -5, -4, 1, 2, 3, 6):
+        s.add(x, 3, -12, B + 'peeling_wallpaper')
+    s.add(-5, 2, -12, B + 'peeling_wallpaper')
+    s.add(8, 3, -7, B + 'peeling_wallpaper'); s.add(8, 3, -6, B + 'peeling_wallpaper')
     # side wall x=-8 : a doorway boarded up
     for z in (-6, -5):
         for y in (1, 2, 3):
@@ -166,6 +168,8 @@ CAMS = {
     'door': ((-4.2, 1.6, -3.2), (-8, 1.9, -5.5)),
     'door_close': ((-6.4, 1.7, -4.3), (-8, 1.7, -5.6)),
     'wall': ((-1.0, 1.6, -7.5), (0.5, 2.0, -12)),
+    'peel': ((-1.5, 1.6, -5.0), (-1.0, 2.6, -12)),
+    'peel_close': ((-4.5, 1.7, -9.5), (-4.8, 2.9, -12)),
     'hole': ((-1.5, 1.6, -6.5), (-1.2, 4.0, -8.8)),
     'debris': ((-1.0, 1.7, -6.8), (-1.5, 1.0, -9.0)),
     'props': ((0.5, 1.6, -2.0), (-0.5, 1.0, -6.0)),
