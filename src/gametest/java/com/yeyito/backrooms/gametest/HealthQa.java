@@ -38,6 +38,7 @@ final class HealthQa {
 
 	static void run(ClientGameTestContext ctx, TestSingleplayerContext world) {
 		world.getServer().runCommand("gamemode survival @a");
+		world.getServer().runCommand("difficulty normal");   // peaceful zeroes mob hits
 		world.getServer().runCommand("time set noon");
 		ctx.waitTicks(5);
 
@@ -50,6 +51,22 @@ final class HealthQa {
 		if (blood >= Body.BLOOD_FULL) throw new AssertionError("a fall took no blood");
 		float hearts = world.getServer().computeOnServer(server -> player(server).getHealth());
 		if (Math.abs(hearts - 20 * (blood - 2.5f) / 2.5f) > 0.6f) throw new AssertionError("hearts " + hearts + " don't mirror blood " + blood);
+		// a creature's aimed hit (Damage.aimed) lands where it was aimed, as the kind it asked for
+		String aimed = world.getServer().computeOnServer(server -> {
+			ServerPlayer p = player(server);
+			var zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(p.level(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			zombie.setPos(p.getX() + 1, p.getY(), p.getZ());
+			for (int i = 0; i < 1; i++) {   // one hit: vanilla's hurt cooldown swallows a second
+				p.setInvulnerableTime(0);
+				float before = Health.body(p).part(BodyPart.RIGHT_ARM).skin;
+				boolean hurt = com.yeyito.backrooms.health.Damage.aimed(() -> p.hurtServer(p.level(), p.damageSources().mobAttack(zombie), 3),
+						com.yeyito.backrooms.health.Damage.Kind.CUT, BodyPart.RIGHT_ARM);
+				float after = Health.body(p).part(BodyPart.RIGHT_ARM).skin;
+				if (after >= before) return "hit " + i + " hurt=" + hurt + " skin " + before + " -> " + after;
+			}
+			return null;
+		});
+		if (aimed != null) throw new AssertionError("an aimed hit did not land on the aimed part: " + aimed);
 		world.getServer().runCommand("damage @p 5 minecraft:player_attack");
 		world.getServer().runCommand("damage @p 4 minecraft:arrow");
 		ctx.waitTicks(15);

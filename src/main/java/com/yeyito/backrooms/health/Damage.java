@@ -34,14 +34,42 @@ public final class Damage {
 
 	private Damage() {}
 
-	/** Kinds of hit, by what the wound looks like. */
-	enum Kind { CUT, PIERCE, BITE, BLUNT, FALL, BLAST, BURN, FROST, BREATH, STARVE, BLOOD }
+	/** Kinds of hit, by what the wound looks like. Creatures can force one with {@link #aimed}. */
+	public enum Kind { CUT, PIERCE, BITE, BLUNT, FALL, BLAST, BURN, FROST, BREATH, STARVE, BLOOD }
+
+	// ---------- aiming (for mod creatures) ----------
+	private record Aim(Kind kind, BodyPart[] parts) {}
+	private static final ThreadLocal<Aim> AIM = new ThreadLocal<>();
+
+	/**
+	 * Runs {@code hit} (e.g. {@code () -> super.doHurtTarget(level, target)}) with its damage aimed: a player hit inside
+	 * lands on one of {@code parts} (random, skipping lost ones; none given or all lost = the usual height/side pick),
+	 * as wound {@code kind} (null = judged from the source as usual). Returns what {@code hit} returns.
+	 * Example: the Sop's bite {@code Damage.aimed(() -> super.doHurtTarget(l, t), Kind.BITE, BodyPart.RIGHT_LEG, BodyPart.LEFT_LEG)}.
+	 */
+	public static boolean aimed(java.util.function.BooleanSupplier hit, Kind kind, BodyPart... parts) {
+		Aim before = AIM.get();
+		AIM.set(new Aim(kind, parts));
+		try {
+			return hit.getAsBoolean();
+		} finally {
+			if (before == null) AIM.remove();
+			else AIM.set(before);
+		}
+	}
 
 	// ---------- choosing a part ----------
 	/** The part this hit lands on; null for hits with no place (drowning, starving, magic). */
 	public static BodyPart pick(ServerPlayer p, DamageSource s) {
 		Kind k = kind(p, s);
 		RandomSource r = p.getRandom();
+		Aim aim = AIM.get();
+		if (aim != null && aim.parts().length > 0 && k != Kind.BREATH && k != Kind.STARVE && k != Kind.BLOOD && k != Kind.BLAST) {
+			Body b = Health.body(p);
+			java.util.List<BodyPart> open = new java.util.ArrayList<>();
+			for (BodyPart bp : aim.parts()) if (!b.part(bp).lost()) open.add(bp);
+			if (!open.isEmpty()) return open.get(r.nextInt(open.size()));
+		}
 		switch (k) {
 			case BREATH, STARVE, BLOOD, BLAST:
 				return null;
@@ -93,6 +121,8 @@ public final class Damage {
 	}
 
 	static Kind kind(ServerPlayer p, DamageSource s) {
+		Aim aim = AIM.get();
+		if (aim != null && aim.kind() != null && s.getEntity() != null) return aim.kind();
 		if (s.is(DamageTypeTags.IS_FALL) || s.is(DamageTypes.FLY_INTO_WALL)) return s.is(DamageTypes.FLY_INTO_WALL) ? Kind.BLUNT : Kind.FALL;
 		if (s.is(DamageTypeTags.IS_EXPLOSION) || s.is(DamageTypes.SONIC_BOOM)) return Kind.BLAST;
 		if (s.is(DamageTypeTags.IS_FIRE) || s.is(DamageTypes.HOT_FLOOR) || s.is(DamageTypes.LIGHTNING_BOLT) || s.is(DamageTypes.DRAGON_BREATH)) return Kind.BURN;

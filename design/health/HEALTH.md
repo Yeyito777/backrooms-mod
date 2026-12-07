@@ -164,4 +164,6 @@ Numbers worth knowing (tune in Health / Damage / Treatment):
 - Setting a joint: 5% fracture chance per hit; pulling or setting by hand refused above 75 pain.
 - Death causes: bled out, heart, breath, head, sepsis, froze, starved, burned (`data/backrooms/damage_type`).
 - Hand rules: a broken (unsplinted) or lost arm's hand can't use or attack; using a dislocated arm hurts.
+- Aimed hits (mod creatures): wrap the attack in `Damage.aimed(() -> super.doHurtTarget(level, target), Kind, parts...)`;
+  the hit lands on one of the parts (lost ones skipped) as that wound kind (null = judged from the source).
 - Pass-through: /kill, the void, and the mod's own death types skip the body and act as in vanilla.
