@@ -1,0 +1,29 @@
+package com.yeyito.backrooms.client.entity;
+
+import com.yeyito.backrooms.client.entity.dangler.DanglerModel;
+import com.yeyito.backrooms.client.entity.dangler.DanglerRenderer;
+import com.yeyito.backrooms.client.entity.hummer.HummerModel;
+import com.yeyito.backrooms.client.entity.hummer.HummerRenderer;
+import com.yeyito.backrooms.client.entity.sop.SopModel;
+import com.yeyito.backrooms.client.entity.sop.SopRenderer;
+import com.yeyito.backrooms.client.entity.tenant.TenantModel;
+import com.yeyito.backrooms.client.entity.tenant.TenantRenderer;
+import com.yeyito.backrooms.entity.BackroomsEntities;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
+
+/** Model layers and renderers for the Level 0 creatures. */
+public final class BackroomsEntityRenderers {
+	private BackroomsEntityRenderers() {}
+
+	public static void init() {
+		ModelLayerRegistry.registerModelLayer(TenantModel.LAYER, TenantModel::createBodyLayer);
+		ModelLayerRegistry.registerModelLayer(SopModel.LAYER, SopModel::createBodyLayer);
+		ModelLayerRegistry.registerModelLayer(DanglerModel.LAYER, DanglerModel::createBodyLayer);
+		ModelLayerRegistry.registerModelLayer(HummerModel.LAYER, HummerModel::createBodyLayer);
+		EntityRendererRegistry.register(BackroomsEntities.TENANT, TenantRenderer::new);
+		EntityRendererRegistry.register(BackroomsEntities.SOP, SopRenderer::new);
+		EntityRendererRegistry.register(BackroomsEntities.DANGLER, DanglerRenderer::new);
+		EntityRendererRegistry.register(BackroomsEntities.HUMMER, HummerRenderer::new);
+	}
+}
