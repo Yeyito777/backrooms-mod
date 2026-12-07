@@ -9,6 +9,8 @@ A Fabric mod for Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, 
 
 Design images and videos are stored with Git LFS (`git lfs install` before cloning).
 
+MIT licensed (see `LICENSE`).
+
 ## Build
 
 ```

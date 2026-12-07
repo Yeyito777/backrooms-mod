@@ -7,6 +7,12 @@
   "authors": [
     "yeyito"
   ],
+  "contact": {
+    "homepage": "https://github.com/Yeyito777/backrooms-mod",
+    "sources": "https://github.com/Yeyito777/backrooms-mod",
+    "issues": "https://github.com/Yeyito777/backrooms-mod/issues"
+  },
+  "license": "MIT",
   "icon": "assets/backrooms/icon.png",
   "environment": "*",
   "entrypoints": {
