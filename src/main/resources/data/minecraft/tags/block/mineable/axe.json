@@ -4,6 +4,8 @@
     "backrooms:cardboard_box",
     "backrooms:office_desk",
     "backrooms:office_chair",
-    "backrooms:locked_door"
+    "backrooms:locked_door",
+    "backrooms:wooden_barricade",
+    "backrooms:sawhorse_barricade"
   ]
 }

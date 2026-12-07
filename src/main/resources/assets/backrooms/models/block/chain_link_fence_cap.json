@@ -1,0 +1,76 @@
+{
+  "textures": {
+    "particle": "backrooms:block/chain_link_pipe",
+    "pipe": "backrooms:block/chain_link_pipe"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        14,
+        6
+      ],
+      "to": [
+        10,
+        17,
+        10
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8,
+            0,
+            12,
+            4
+          ],
+          "texture": "#pipe"
+        },
+        "down": {
+          "uv": [
+            8,
+            0,
+            12,
+            4
+          ],
+          "texture": "#pipe"
+        },
+        "north": {
+          "uv": [
+            8,
+            4,
+            12,
+            7
+          ],
+          "texture": "#pipe"
+        },
+        "south": {
+          "uv": [
+            12,
+            4,
+            16,
+            7
+          ],
+          "texture": "#pipe"
+        },
+        "east": {
+          "uv": [
+            8,
+            4,
+            12,
+            7
+          ],
+          "texture": "#pipe"
+        },
+        "west": {
+          "uv": [
+            12,
+            4,
+            16,
+            7
+          ],
+          "texture": "#pipe"
+        }
+      }
+    }
+  ]
+}

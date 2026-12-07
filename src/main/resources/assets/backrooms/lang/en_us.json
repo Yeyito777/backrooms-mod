@@ -83,5 +83,12 @@
   "block.backrooms.air_vent": "Air Vent",
   "block.backrooms.exit_sign": "Exit Sign",
   "block.backrooms.locked_door": "Locked Door",
-  "subtitles.backrooms.block.locked_door.rattle": "Door handle rattles"
+  "subtitles.backrooms.block.locked_door.rattle": "Door handle rattles",
+  "block.backrooms.chain_link_fence": "Chain-Link Fence",
+  "block.backrooms.wooden_barricade": "Wooden Barricade",
+  "block.backrooms.sawhorse_barricade": "Sawhorse Barricade",
+  "block.backrooms.wet_floor_sign": "Wet Floor Sign",
+  "block.backrooms.broken_ceiling_tile": "Broken Ceiling Tile",
+  "block.backrooms.fallen_ceiling_tile": "Fallen Ceiling Tile",
+  "block.backrooms.peeling_wallpaper": "Peeling Yellow Wallpaper"
 }
