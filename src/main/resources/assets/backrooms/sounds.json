@@ -1,0 +1,11 @@
+{
+  "ambient.level_0.hum": {
+    "sounds": [
+      {
+        "name": "backrooms:ambient/level_0_hum",
+        "volume": 0.35,
+        "stream": true
+      }
+    ]
+  }
+}

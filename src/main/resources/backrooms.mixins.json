@@ -7,6 +7,7 @@
 		"CraftingMenuMixin",
 		"InventoryMenuMixin",
 		"InventoryMixin",
+		"MinecraftServerMixin",
 		"PlayerListMixin",
 		"PlayerMixin",
 		"SlotAccessor",

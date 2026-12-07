@@ -1,0 +1,35 @@
+{
+  "variants": {
+    "axis=x": [
+      {
+        "model": "backrooms:block/fluorescent_light_a",
+        "weight": 2
+      },
+      {
+        "model": "backrooms:block/fluorescent_light_b",
+        "weight": 3
+      },
+      {
+        "model": "backrooms:block/fluorescent_light_c",
+        "weight": 1
+      }
+    ],
+    "axis=z": [
+      {
+        "model": "backrooms:block/fluorescent_light_a",
+        "weight": 2,
+        "y": 90
+      },
+      {
+        "model": "backrooms:block/fluorescent_light_b",
+        "weight": 3,
+        "y": 90
+      },
+      {
+        "model": "backrooms:block/fluorescent_light_c",
+        "weight": 1,
+        "y": 90
+      }
+    ]
+  }
+}

@@ -7,6 +7,17 @@ A Fabric mod for Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, 
 - `design/` — UI design: approved decisions in `design/README.md`, mockups, and the Python tools that render them.
   `design/research/` holds the earlier block and level modelling rounds.
 
+## Levels
+
+- **Level 0 ("The Lobby")** — dimension `backrooms:level_0`, where every new world starts (the world spawn is put
+  there instead of the overworld; worlds created before this keep their old spawn). Generated column by column from
+  the seed by `world/Level0Layout` (irregular wall lattice, doorways, pillared halls, wet carpet, dark patches with
+  the lights out) and `world/Level0ChunkGenerator`; floor at y=0, 3 blocks of room, drop ceiling with fluorescent
+  lights at y=4. Its blocks (design/research/agent-4's round-3 set) can't be broken in survival. Ambient loop: a
+  synthesized fluorescent hum (`tools/level0hum/hum.py`).
+  Top-down map of a seed without the game: `javac -d /tmp/l0 src/main/java/com/yeyito/backrooms/world/Level0Layout.java
+  tools/level0map/Level0Map.java && java -cp /tmp/l0 Level0Map SEED RADIUS SCALE out.png`.
+
 Design images and videos are stored with Git LFS (`git lfs install` before cloning).
 
 MIT licensed (see `LICENSE`).
@@ -16,4 +27,5 @@ MIT licensed (see `LICENSE`).
 ```
 ./gradlew build      # jar in build/libs/
 ./gradlew runClient  # dev client in run/client
+scripts/qa :N        # screenshot walkthrough on a nested X display (BACKROOMS_QA=level0 for Level 0 only)
 ```

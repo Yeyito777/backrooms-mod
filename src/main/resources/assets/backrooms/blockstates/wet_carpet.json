@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "backrooms:block/wet_carpet"
+      },
+      {
+        "model": "backrooms:block/wet_carpet",
+        "y": 90
+      },
+      {
+        "model": "backrooms:block/wet_carpet",
+        "y": 180
+      },
+      {
+        "model": "backrooms:block/wet_carpet",
+        "y": 270
+      }
+    ]
+  }
+}

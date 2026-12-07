@@ -63,5 +63,14 @@
   "menu.backrooms.workbench.search": "Search",
   "menu.backrooms.workbench.general": "General",
   "menu.backrooms.workbench.level": "Level %s",
-  "menu.backrooms.workbench.craft": "Craft"
+  "menu.backrooms.workbench.craft": "Craft",
+  "itemGroup.backrooms.blocks": "Backrooms Blocks",
+  "block.backrooms.wallpaper": "Yellow Wallpaper",
+  "block.backrooms.wallpaper_baseboard": "Yellow Wallpaper Baseboard",
+  "block.backrooms.moist_carpet": "Moist Carpet",
+  "block.backrooms.moist_carpet_puddle": "Moist Carpet Puddle",
+  "block.backrooms.wet_carpet": "Soaked Carpet",
+  "block.backrooms.ceiling_tile": "Ceiling Tile",
+  "block.backrooms.fluorescent_light": "Fluorescent Light",
+  "block.backrooms.bed.no_sleep": "You can't sleep here"
 }

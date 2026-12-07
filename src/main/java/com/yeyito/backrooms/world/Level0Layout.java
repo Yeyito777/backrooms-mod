@@ -1,0 +1,261 @@
+package com.yeyito.backrooms.world;
+
+import java.util.ArrayDeque;
+
+/**
+ * Level 0's floor plan: a pure function of the world seed and a column (x, z), so every chunk generates on its own
+ * and the same seed always gives the same maze. No Minecraft types in here (tools/level0map renders it to a PNG).
+ *
+ * <p>Walls stand on an irregular lattice: every 32 blocks of each axis is cut into strips by one of {@link #PARTS},
+ * so rooms run from 3-wide corridors to 15-wide halls. Each lattice edge between two corners is a wall segment that
+ * is absent, full, has a doorway, or is a stub; how many are present follows a slow "openness" field, which gives
+ * cramped mazes in some places and big pillared halls in others. A room never ends up sealed: if all four of its
+ * walls came out full, one of them gets a doorway.
+ */
+public final class Level0Layout {
+	/** Carpet. Walls stand on {@code FLOOR_Y + 1 .. CEILING_Y - 1}; the ceiling (tiles and lights) is at CEILING_Y. */
+	public static final int FLOOR_Y = 0;
+	public static final int CEILING_Y = 4;
+
+	public enum Floor { CARPET, PUDDLE, SOAKED }
+	public enum Ceiling { TILE, LIGHT }
+
+	private static final int SPAN = 32;
+	private static final int[][] PARTS = {
+			{8, 8, 8, 8}, {6, 10, 6, 10}, {10, 6, 10, 6}, {5, 6, 5, 6, 5, 5}, {12, 4, 12, 4}, {4, 12, 4, 12},
+			{7, 9, 7, 9}, {16, 16}, {11, 10, 11}, {6, 6, 6, 6, 8}, {8, 4, 8, 4, 8}, {9, 7, 8, 8}, {4, 8, 4, 8, 8},
+			{13, 6, 13},
+	};
+	private static final int LIGHT_GRID = 4;
+
+	static {
+		for (int[] p : PARTS) {
+			int sum = 0;
+			for (int len : p) sum += len;
+			if (sum != SPAN) throw new IllegalStateException("partition does not add up to " + SPAN);
+		}
+	}
+
+	private final long seed;
+
+	public Level0Layout(long seed) {
+		this.seed = seed;
+	}
+
+	public long seed() { return seed; }
+
+	// ---- columns ----
+
+	/** True where a wall (or pillar) fills the column from floor to ceiling. */
+	public boolean wall(int x, int z) {
+		Span xs = span(0, x), zs = span(1, z);
+		int lx = x - xs.start, lz = z - zs.start;
+		if (lx == 0 && lz == 0) return corner(x, z);
+		if (lx == 0) return segment(0, x, zs).wallAt(lz);
+		if (lz == 0) return segment(1, z, xs).wallAt(lx);
+		return roomPillar(xs, zs, lx, lz);
+	}
+
+	public Floor floor(int x, int z) {
+		double wet = noise(50, x, z, 20);
+		if (wet > 0.83) return Floor.SOAKED;
+		double r = unit(hash(51, x, z));
+		if (wet > 0.77) return r < 0.15 ? Floor.PUDDLE : Floor.CARPET;
+		return r < 1.0 / 110 ? Floor.PUDDLE : Floor.CARPET;
+	}
+
+	public Ceiling ceiling(int x, int z) {
+		if (Math.floorMod(x, LIGHT_GRID) != 1 || Math.floorMod(z, LIGHT_GRID) != 1) return Ceiling.TILE;
+		if (dark(x, z) || unit(hash(41, x, z)) < 0.05 || wall(x, z)) return Ceiling.TILE;
+		return Ceiling.LIGHT;
+	}
+
+	/** Patches where the lights are out. */
+	public boolean dark(int x, int z) {
+		return noise(40, x, z, 36) > 0.8;
+	}
+
+	// ---- spawn ----
+
+	/** An open, lit spot near the origin with plenty of maze reachable from it: {x, z}. */
+	public int[] findSpawn() {
+		int x = 0, z = 0, dx = 0, dz = -1;
+		for (int i = 0; i < 129 * 129; i++) {
+			if (goodSpawn(x, z)) return new int[] {x, z};
+			if (x == z || (x < 0 && x == -z) || (x > 0 && x == 1 - z)) {
+				int t = dx;
+				dx = -dz;
+				dz = t;
+			}
+			x += dx;
+			z += dz;
+		}
+		return new int[] {0, 0};
+	}
+
+	private boolean goodSpawn(int x, int z) {
+		for (int ox = -1; ox <= 1; ox++) for (int oz = -1; oz <= 1; oz++) if (wall(x + ox, z + oz)) return false;
+		if (dark(x, z) || floor(x, z) != Floor.CARPET) return false;
+		return reachable(x, z, 24) >= 600;
+	}
+
+	/** Open columns reachable from (x, z) without leaving the square of the given radius around it. */
+	int reachable(int x0, int z0, int radius) {
+		int size = radius * 2 + 1;
+		boolean[] seen = new boolean[size * size];
+		ArrayDeque<int[]> queue = new ArrayDeque<>();
+		queue.add(new int[] {x0, z0});
+		seen[radius * size + radius] = true;
+		int count = 0;
+		int[][] steps = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+		while (!queue.isEmpty()) {
+			int[] p = queue.poll();
+			count++;
+			for (int[] s : steps) {
+				int nx = p[0] + s[0], nz = p[1] + s[1];
+				int ix = nx - x0 + radius, iz = nz - z0 + radius;
+				if (ix < 0 || iz < 0 || ix >= size || iz >= size || seen[iz * size + ix]) continue;
+				seen[iz * size + ix] = true;
+				if (!wall(nx, nz)) queue.add(new int[] {nx, nz});
+			}
+		}
+		return count;
+	}
+
+	// ---- lattice ----
+
+	private record Span(int start, int length) {}
+
+	/** The strip of the lattice that contains coordinate c on axis 0 (x) or 1 (z). */
+	private Span span(int axis, int c) {
+		int s = Math.floorDiv(c, SPAN);
+		int off = c - s * SPAN;
+		int[] parts = PARTS[(int) Long.remainderUnsigned(hash(10 + axis, s, 0), PARTS.length)];
+		int start = 0;
+		for (int len : parts) {
+			if (off < start + len) return new Span(s * SPAN + start, len);
+			start += len;
+		}
+		throw new IllegalStateException();
+	}
+
+	/** How open the maze is around (x, z): 0 = cramped rooms, 1 = open halls. */
+	private double openness(int x, int z) {
+		return clamp((noise(1, x, z, 56) - 0.38) / 0.4);
+	}
+
+	private boolean corner(int x, int z) {
+		Span zBefore = span(1, z - 1), zAfter = span(1, z), xBefore = span(0, x - 1), xAfter = span(0, x);
+		if (segment(0, x, zBefore).wallAt(zBefore.length - 1) || segment(0, x, zAfter).wallAt(1)
+				|| segment(1, z, xBefore).wallAt(xBefore.length - 1) || segment(1, z, xAfter).wallAt(1)) return true;
+		return unit(hash(31, x, z)) < 0.12 + 0.4 * openness(x, z);
+	}
+
+	private boolean roomPillar(Span xs, Span zs, int lx, int lz) {
+		if (xs.length < 10 || zs.length < 10) return false;
+		if (unit(hash(30, xs.start, zs.start)) >= 0.6) return false;
+		return pillarAt(xs.length, lx) && pillarAt(zs.length, lz);
+	}
+
+	private static boolean pillarAt(int len, int l) {
+		if (len >= 14) return l == len / 3 || l == len - len / 3;
+		return l == len / 2;
+	}
+
+	// ---- wall segments ----
+
+	private static final int ABSENT = 0, FULL = 1, DOOR = 2, STUB = 3;
+
+	/** A lattice edge; positions 1..length-1 run between its two corners. DOOR: gap at [a, b]; STUB: wall at [a, b]. */
+	private record Segment(int kind, int a, int b) {
+		static final Segment NONE = new Segment(ABSENT, 0, 0);
+
+		boolean wallAt(int pos) {
+			return switch (kind) {
+				case FULL -> true;
+				case DOOR -> pos < a || pos > b;
+				case STUB -> pos >= a && pos <= b;
+				default -> false;
+			};
+		}
+	}
+
+	/**
+	 * The segment on lattice line {@code line} of orientation {@code orient} (0: the line is x = line and runs along
+	 * z; 1: z = line, along x), over the strip {@code along}.
+	 */
+	private Segment segment(int orient, int line, Span along) {
+		Segment base = baseSegment(orient, line, along);
+		if (base.kind != FULL) return base;
+		int perp = orient == 0 ? 0 : 1;
+		Span before = span(perp, line - 1), after = span(perp, line);
+		if (opens(orient, before, along, 1) || opens(orient, after, along, 0)) {
+			int w = Math.min(2, along.length - 2);
+			int a = Math.max(1, (along.length - w) / 2);
+			return new Segment(DOOR, a, a + w - 1);
+		}
+		return base;
+	}
+
+	/**
+	 * Whether the room spanning {@code across} x {@code along} (across is on the segment's perpendicular axis) picks its
+	 * {@code side} wall on this orientation (0 = low side, 1 = high side) to cut a doorway, because all four of its
+	 * walls came out full.
+	 */
+	private boolean opens(int orient, Span across, Span along, int side) {
+		Span xs = orient == 0 ? across : along, zs = orient == 0 ? along : across;
+		Segment[] walls = {
+				baseSegment(0, xs.start, zs), baseSegment(0, xs.start + xs.length, zs),
+				baseSegment(1, zs.start, xs), baseSegment(1, zs.start + zs.length, xs),
+		};
+		for (Segment w : walls) if (w.kind != FULL) return false;
+		int pick = (int) Long.remainderUnsigned(hash(32, xs.start, zs.start), 4);
+		return pick == orient * 2 + side;
+	}
+
+	private Segment baseSegment(int orient, int line, Span along) {
+		long h = hash(20 + orient, line, along.start);
+		int mid = along.start + along.length / 2;
+		double open = orient == 0 ? openness(line, mid) : openness(mid, line);
+		if (unit(h) >= 0.93 - 0.7 * open) return Segment.NONE;
+		int len = along.length;
+		double kind = unit(mix(h + 1));
+		if (kind < 0.3) return new Segment(FULL, 0, 0);
+		if (kind < 0.85 || len < 4) {
+			int w = 1 + (int) (unit(mix(h + 2)) * Math.min(3, len - 2));
+			int a = 1 + (int) (unit(mix(h + 3)) * (len - w));
+			return new Segment(DOOR, a, a + w - 1);
+		}
+		int k = 1 + (int) (unit(mix(h + 4)) * (len - 2));
+		return unit(mix(h + 5)) < 0.5 ? new Segment(STUB, 1, k) : new Segment(STUB, len - k, len - 1);
+	}
+
+	// ---- randomness ----
+
+	private long hash(int salt, int a, int b) {
+		return mix(seed ^ mix(salt * 0x9E3779B97F4A7C15L ^ mix(((long) a << 32) ^ (b & 0xFFFFFFFFL))));
+	}
+
+	private static long mix(long z) {
+		z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
+		z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
+		return z ^ (z >>> 31);
+	}
+
+	private static double unit(long h) {
+		return (h >>> 11) * 0x1.0p-53;
+	}
+
+	/** Smooth value noise in [0, 1] on a lattice of {@code cell} blocks. */
+	private double noise(int salt, int x, int z, int cell) {
+		int cx = Math.floorDiv(x, cell), cz = Math.floorDiv(z, cell);
+		double fx = smooth((x - cx * cell + 0.5) / cell), fz = smooth((z - cz * cell + 0.5) / cell);
+		double a = unit(hash(salt, cx, cz)), b = unit(hash(salt, cx + 1, cz));
+		double c = unit(hash(salt, cx, cz + 1)), d = unit(hash(salt, cx + 1, cz + 1));
+		return lerp(fz, lerp(fx, a, b), lerp(fx, c, d));
+	}
+
+	private static double smooth(double t) { return t * t * (3 - 2 * t); }
+	private static double lerp(double t, double a, double b) { return a + (b - a) * t; }
+	private static double clamp(double v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+}

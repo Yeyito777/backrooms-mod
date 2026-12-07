@@ -1,0 +1,7 @@
+{
+  "type": "backrooms:level_0",
+  "generator": {
+    "type": "backrooms:level_0",
+    "biome": "backrooms:level_0"
+  }
+}

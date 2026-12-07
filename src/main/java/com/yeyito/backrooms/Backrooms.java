@@ -13,6 +13,8 @@ public final class Backrooms implements ModInitializer {
 	public void onInitialize() {
 		BackroomsComponents.init();
 		com.yeyito.backrooms.item.BackroomsItems.init();
+		com.yeyito.backrooms.block.BackroomsBlocks.init();
+		com.yeyito.backrooms.world.Level0.init();
 		com.yeyito.backrooms.player.Vitals.init();
 		com.yeyito.backrooms.player.NoRespawn.init();
 		com.yeyito.backrooms.crafting.WorkbenchRecipes.init();
