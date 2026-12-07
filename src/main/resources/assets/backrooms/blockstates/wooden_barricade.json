@@ -1,0 +1,88 @@
+{
+  "variants": {
+    "facing=north": [
+      {
+        "model": "backrooms:block/wooden_barricade_a",
+        "weight": 3
+      },
+      {
+        "model": "backrooms:block/wooden_barricade_b",
+        "weight": 3
+      },
+      {
+        "model": "backrooms:block/wooden_barricade_c",
+        "weight": 2
+      },
+      {
+        "model": "backrooms:block/wooden_barricade_d",
+        "weight": 2
+      }
+    ],
+    "facing=east": [
+      {
+        "model": "backrooms:block/wooden_barricade_a",
+        "weight": 3,
+        "y": 90
+      },
+      {
+        "model": "backrooms:block/wooden_barricade_b",
+        "weight": 3,
+        "y": 90
+      },
+      {
+        "model": "backrooms:block/wooden_barricade_c",
+        "weight": 2,
+        "y": 90
+      },
+      {
+        "model": "backrooms:block/wooden_barricade_d",
+        "weight": 2,
+        "y": 90
+      }
+    ],
+    "facing=south": [
+      {
+        "model": "backrooms:block/wooden_barricade_a",
+        "weight": 3,
+        "y": 180
+      },
+      {
+        "model": "backrooms:block/wooden_barricade_b",
+        "weight": 3,
+        "y": 180
+      },
+      {
+        "model": "backrooms:block/wooden_barricade_c",
+        "weight": 2,
+        "y": 180
+      },
+      {
+        "model": "backrooms:block/wooden_barricade_d",
+        "weight": 2,
+        "y": 180
+      }
+    ],
+    "facing=west": [
+      {
+        "model": "backrooms:block/wooden_barricade_a",
+        "weight": 3,
+        "y": 270
+      },
+      {
+        "model": "backrooms:block/wooden_barricade_b",
+        "weight": 3,
+        "y": 270
+      },
+      {
+        "model": "backrooms:block/wooden_barricade_c",
+        "weight": 2,
+        "y": 270
+      },
+      {
+        "model": "backrooms:block/wooden_barricade_d",
+        "weight": 2,
+        "y": 270
+      }
+    ]
+  }
+}

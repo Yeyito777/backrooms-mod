@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "backrooms:block/ceiling_tile",
+    "up": "backrooms:block/broken_ceiling_tile_hole",
+    "down": "backrooms:block/ceiling_tile",
+    "north": "backrooms:block/ceiling_tile",
+    "south": "backrooms:block/ceiling_tile",
+    "east": "backrooms:block/ceiling_tile",
+    "west": "backrooms:block/ceiling_tile"
+  }
+}

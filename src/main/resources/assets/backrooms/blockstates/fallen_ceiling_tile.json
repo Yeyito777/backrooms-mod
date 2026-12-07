@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "backrooms:block/fallen_ceiling_tile_a"
+      },
+      {
+        "model": "backrooms:block/fallen_ceiling_tile_a",
+        "y": 90
+      },
+      {
+        "model": "backrooms:block/fallen_ceiling_tile_a",
+        "y": 180
+      },
+      {
+        "model": "backrooms:block/fallen_ceiling_tile_a",
+        "y": 270
+      },
+      {
+        "model": "backrooms:block/fallen_ceiling_tile_b"
+      },
+      {
+        "model": "backrooms:block/fallen_ceiling_tile_b",
+        "y": 90
+      },
+      {
+        "model": "backrooms:block/fallen_ceiling_tile_b",
+        "y": 180
+      },
+      {
+        "model": "backrooms:block/fallen_ceiling_tile_b",
+        "y": 270
+      },
+      {
+        "model": "backrooms:block/fallen_ceiling_tile_c"
+      },
+      {
+        "model": "backrooms:block/fallen_ceiling_tile_c",
+        "y": 90
+      },
+      {
+        "model": "backrooms:block/fallen_ceiling_tile_c",
+        "y": 180
+      },
+      {
+        "model": "backrooms:block/fallen_ceiling_tile_c",
+        "y": 270
+      }
+    ]
+  }
+}

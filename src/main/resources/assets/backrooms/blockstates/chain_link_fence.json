@@ -1,0 +1,95 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "post": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/chain_link_fence_post"
+      }
+    },
+    {
+      "when": {
+        "post": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/chain_link_fence_cap"
+      }
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/chain_link_fence_side"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/chain_link_fence_rail"
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/chain_link_fence_side",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/chain_link_fence_rail",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/chain_link_fence_side",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/chain_link_fence_rail",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/chain_link_fence_side",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "top": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/chain_link_fence_rail",
+        "y": 270
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "backrooms:block/peeling_wallpaper_light",
+        "weight": 4
+      },
+      {
+        "model": "backrooms:block/peeling_wallpaper_strip",
+        "weight": 3
+      },
+      {
+        "model": "backrooms:block/peeling_wallpaper_heavy",
+        "weight": 2
+      }
+    ]
+  }
+}

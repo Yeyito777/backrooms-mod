@@ -72,5 +72,12 @@
   "block.backrooms.wet_carpet": "Soaked Carpet",
   "block.backrooms.ceiling_tile": "Ceiling Tile",
   "block.backrooms.fluorescent_light": "Fluorescent Light",
-  "block.backrooms.bed.no_sleep": "You can't sleep here"
+  "block.backrooms.bed.no_sleep": "You can't sleep here",
+  "block.backrooms.chain_link_fence": "Chain-Link Fence",
+  "block.backrooms.wooden_barricade": "Wooden Barricade",
+  "block.backrooms.sawhorse_barricade": "Sawhorse Barricade",
+  "block.backrooms.wet_floor_sign": "Wet Floor Sign",
+  "block.backrooms.broken_ceiling_tile": "Broken Ceiling Tile",
+  "block.backrooms.fallen_ceiling_tile": "Fallen Ceiling Tile",
+  "block.backrooms.peeling_wallpaper": "Peeling Yellow Wallpaper"
 }
