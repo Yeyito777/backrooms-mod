@@ -141,6 +141,14 @@ screenshots as backgrounds.
   `backrooms:<id>` (amplifier = level, no behaviour yet); vanilla effects fold into the matching moodle (poison ->
   Infected, slowness -> Tired, blindness -> In the Dark ...) or show as a generic one with vanilla's icon; hunger,
   thirst, sanity, wet, cold and darkness are read off the player. Textures from `python3 tools/effects.py export`.
+  Vitals wired (Dec 7, player/Vitals.java): thirst loses a half drop per 2.5 min, +1 per 30 s sprinting, and hurts
+  like starvation at 0 (backrooms:thirst death); sanity drains only in Level 0 (2 h lit, 10 min at light <= 5) and
+  recovers over 10 min elsewhere; under 0.12 a cave sound behind you and a hidden Darkness pulse every 1-2 min.
+  Food and drink (item/Provisions.java, vanilla consume components + backrooms:vitals consume effect): bottled water
+  +8 thirst, almond water +6 and +0.3 sanity, dirty water +5 with 40% Hunger (Nauseous), energy drink +4 and 30 s
+  Speed, canned food 6 food, energy bar 4, moth jelly 3 and +0.15 sanity (always edible), thermos 3 sips of +5.
+  Bottles and cans leave empties; an empty bottle fills with dirty water at a puddle or soaked carpet; plain water
+  is refused at full thirst. QA: BACKROOMS_QA=vitals.
 - **Health system (Casualties: Unknown style) — APPROVED (Dec 7 2026)** — `health/HEALTH.md` + `health/*.png`. Six body
   parts (the MC model) with skin / muscle / bone and injuries shown as big icons on the doll; organs inside the head
   and torso cards; hearts show blood above the lethal 2.5 L (0.25 L per heart). Picking a part on the doll fills the
