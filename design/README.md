@@ -35,16 +35,9 @@ screenshots as backgrounds.
   Backdrop (owner Dec 7: replaced the smooth-shaded room, no deep vignette, not so dim): a Level 0 maze chunk in the
   cube-made blocks (`research/agent-3`), rendered by cube with in-game block light; menu corner on the left a bit
   darker, a light falloff at the left edge only. `tools/gen_title_room.py` rebuilds it.
-  - Screen 0, first launch only (APPROVED Dec 7 2026): brightness calibration (Lethal Company style) — `titlescreen/menus/brightness/`.
-    Black screen, one faint abstract pixel icon, a notched 14-step slider (owner Dec 7: no message line)
-    (grid of blocks, current step tall and lit), Continue. Icon: **pixelated Burning Ship fractal** (Dec 7; replaced the eye) —
-    the fractal fills the whole screen (214 x 120 cells of 3 GUI px, no frame edge), ship about 1.6x the first
-    version, hull resting on the message line. Escape-time bands are tied to notches: notches 1-2 show nothing,
-    notch 3 (the correct one) shows only the hull, barely; each notch higher uncovers one more band outward, so the
-    masts climb out and by notch 14 the full detail runs under the message and slider. Final screen:
-    `titlescreen/menus/0-brightness` (PNG + MP4); `brightness/ship-steps-brightened.png` compares notches
-    3/6/10/14 (3x brightened). Earlier icon candidates
-    (eye, labyrinth, recursion, sigil, octagram, vesica, Smiler) stay in `brightness/`.
+  - Screen 0, first-launch brightness calibration: REMOVED (owner Dec 7 2026: drop the whole screen; brightness stays
+    in Options > Video). The design (pixel Burning Ship, 14 notches) is archived in `titlescreen/menus/0-brightness`
+    and `titlescreen/menus/brightness/`.
   Earlier rounds: `titlescreen/round1/` (did too much), round 2 concepts D-G in `titlescreen/`.
 - **HUD: B "Dark hotbar" — APPROVED (Dec 7 2026)** — `hud/B-dark-hotbar.png`. Vanilla layout, sizes, hearts and hunger
   sprites (hearts always in the hardcore look, owner Dec 7: one life); the hotbar takes the inventory panel style (black, gold border, gold selection with corner studs) and shows

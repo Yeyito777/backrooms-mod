@@ -12,9 +12,6 @@ import com.yeyito.backrooms.client.level.WakingScreen;
 import com.yeyito.backrooms.client.menu.BackroomsDeathScreen;
 import com.yeyito.backrooms.client.menu.BackroomsPauseScreen;
 import com.yeyito.backrooms.client.menu.BackroomsTitleScreen;
-import com.yeyito.backrooms.client.menu.CalibrationScreen;
-import com.yeyito.backrooms.client.BackroomsConfig;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
@@ -36,7 +33,6 @@ public abstract class GuiMixin {
 	private Screen backrooms$paperDoll(Screen screen) {
 		Minecraft mc = Minecraft.getInstance();
 		if ((screen == null && mc.level == null) || (screen != null && screen.getClass() == TitleScreen.class)) {
-			if (!BackroomsConfig.calibrated() && !FabricLoader.getInstance().isModLoaded("backrooms-gametest")) return CalibrationScreen.firstLaunch();
 			return new BackroomsTitleScreen();
 		}
 		if (screen != null && screen.getClass() == PauseScreen.class && ((PauseScreen) screen).showsPauseMenu()) {
