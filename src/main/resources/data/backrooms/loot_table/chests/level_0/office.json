@@ -1,0 +1,108 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "backrooms:chests/level_0/office",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 5
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:paper",
+          "weight": 16,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 6
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:note",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:cobweb",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:battery",
+          "weight": 4,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:fuse",
+          "weight": 3,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:lighter",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:painkillers",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:bandage",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:energy_bar",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:empty_can",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:box_cutter",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:keycard",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 6
+        }
+      ]
+    }
+  ]
+}

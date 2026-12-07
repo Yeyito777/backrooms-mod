@@ -13,9 +13,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import com.yeyito.backrooms.inventory.StorageLayout;
@@ -318,7 +316,7 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 	}
 
 	private void click() {
-		minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+		com.yeyito.backrooms.client.sound.UiSounds.play(com.yeyito.backrooms.client.sound.UiSounds.TAB);
 	}
 
 	@Override

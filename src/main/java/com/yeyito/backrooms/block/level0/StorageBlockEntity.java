@@ -23,9 +23,9 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 /**
- * The inventory behind Level 0's crates, boxes and filing cabinets: a vanilla ChestMenu of the block's row count
+ * The inventory behind Level 0's crates, boxes, filing cabinets and fridges: a vanilla ChestMenu of the block's row count
  * (StorageMenusMixin gives it the mod's layout), loot-table ready, with the block's own open/close sounds. Blocks
- * with an {@code open} property (the filing cabinet) show it while someone has it open, like the barrel.
+ * with an {@code open} property (the filing cabinet, the fridges) show it while someone has it open, like the barrel.
  */
 public class StorageBlockEntity extends RandomizableContainerBlockEntity {
 	private NonNullList<ItemStack> items;

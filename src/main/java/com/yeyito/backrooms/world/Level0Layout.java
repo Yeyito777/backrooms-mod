@@ -114,6 +114,11 @@ public final class Level0Layout {
 		return unit(hash(1000 + salt, x, z));
 	}
 
+	/** A per-position random long, independent per salt (seeds for loot rolls). */
+	public long random(int salt, int x, int z) {
+		return hash(5000 + salt, x, z);
+	}
+
 	// ---- spawn ----
 
 	/** An open, lit spot near the origin with plenty of maze reachable from it: {x, z}. */

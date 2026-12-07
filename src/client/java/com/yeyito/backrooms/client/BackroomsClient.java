@@ -8,5 +8,9 @@ public final class BackroomsClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		RarityTooltips.init();
 		com.yeyito.backrooms.client.inventory.WorkbenchPanel.registerReceiver();
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			com.yeyito.backrooms.client.sound.MenuAmbience.tick(mc);
+			com.yeyito.backrooms.client.sound.UiSounds.tick(mc);
+		});
 	}
 }

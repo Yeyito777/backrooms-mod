@@ -23,6 +23,7 @@
   "item.backrooms.bottled_water": "Bottled Water",
   "item.backrooms.dirty_water": "Dirty Water",
   "item.backrooms.empty_bottle": "Empty Bottle",
+  "item.backrooms.empty_can": "Empty Can",
   "item.backrooms.canned_food": "Canned Food",
   "item.backrooms.energy_bar": "Energy Bar",
   "item.backrooms.energy_drink": "Energy Drink",
@@ -36,6 +37,8 @@
   "item.backrooms.sedatives": "Sedatives",
   "item.backrooms.adrenaline": "Adrenaline",
   "item.backrooms.suture_kit": "Suture Kit",
+  "item.backrooms.tweezers": "Tweezers",
+  "item.backrooms.blood_bag": "Blood Bag",
   "item.backrooms.first_aid_kit": "First Aid Kit",
   "item.backrooms.flashlight": "Flashlight",
   "item.backrooms.battery": "Battery",
@@ -76,6 +79,8 @@
   "block.backrooms.wooden_crate": "Wooden Crate",
   "block.backrooms.cardboard_box": "Cardboard Box",
   "block.backrooms.filing_cabinet": "Filing Cabinet",
+  "block.backrooms.office_fridge": "Office Fridge",
+  "block.backrooms.mini_fridge": "Mini Fridge",
   "block.backrooms.office_desk": "Office Desk",
   "block.backrooms.office_chair": "Office Chair",
   "block.backrooms.crt_computer": "Computer",
@@ -178,5 +183,6 @@
   "effect.backrooms.warm": "Warm",
   "moodle.backrooms.warm.0": "Warm",
   "moodle.backrooms.warm.1": "Cozy",
-  "moodle.backrooms.warm.line": "The cold is somewhere else for now."
+  "moodle.backrooms.warm.line": "The cold is somewhere else for now.",
+  "subtitles.backrooms.ambient.menu.hum": "Fluorescent lights hum"
 }

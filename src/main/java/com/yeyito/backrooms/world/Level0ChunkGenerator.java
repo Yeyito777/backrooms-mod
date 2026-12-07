@@ -5,13 +5,17 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.yeyito.backrooms.block.BackroomsBlocks;
 import com.yeyito.backrooms.block.FluorescentLightBlock;
 import com.yeyito.backrooms.block.level0.Level0Barriers;
+import com.yeyito.backrooms.block.level0.Level0Storage;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureManager;
@@ -65,21 +69,38 @@ public final class Level0ChunkGenerator extends ChunkGenerator {
 		int baseX = chunk.getPos().getMinBlockX(), baseZ = chunk.getPos().getMinBlockZ();
 		for (int x = 0; x < 16; x++) {
 			for (int z = 0; z < 16; z++) {
-				BlockState[] column = column(l, baseX + x, baseZ + z);
+				int wx = baseX + x, wz = baseZ + z;
+				Level0Props.Prop[] here = l.layout().wall(wx, wz) ? null : l.column(wx, wz);
+				BlockState[] column = column(l, here, wx, wz);
 				for (int y = 0; y < column.length; y++) {
 					BlockState state = column[y];
 					if (state.isAir()) continue;
 					chunk.setBlockState(pos.set(x, y, z), state);
 					oceanFloor.update(x, y, z, state);
 					worldSurface.update(x, y, z, state);
+					if (here != null && y < here.length && here[y] != null && state.hasBlockEntity()) loot(chunk, l.layout(), here[y], wx, y, wz);
 				}
 			}
 		}
 		return CompletableFuture.completedFuture(chunk);
 	}
 
-	/** Block states for y = 0 .. CEILING_Y at one column. */
-	private static BlockState[] column(Level0Props props, int x, int z) {
+	/** Leaves the container's loot table (if it gets one) for the block entity the chunk creates from it. */
+	private static void loot(ChunkAccess chunk, Level0Layout l, Level0Props.Prop prop, int x, int y, int z) {
+		Level0Loot.Table table = Level0Loot.table(l, prop.kind(), x, y, z);
+		if (table == null) return;
+		CompoundTag tag = new CompoundTag();
+		tag.putString("id", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(Level0Storage.STORAGE).toString());
+		tag.putInt("x", x);
+		tag.putInt("y", y);
+		tag.putInt("z", z);
+		tag.putString(RandomizableContainer.LOOT_TABLE_TAG, table.key.identifier().toString());
+		tag.putLong(RandomizableContainer.LOOT_TABLE_SEED_TAG, Level0Loot.seed(l, x, y, z));
+		chunk.setBlockEntityNbt(tag);
+	}
+
+	/** Block states for y = 0 .. CEILING_Y at one column ({@code here}: its props, null for a wall). */
+	private static BlockState[] column(Level0Props props, Level0Props.Prop @Nullable [] here, int x, int z) {
 		Level0Layout l = props.layout();
 		BlockState[] column = new BlockState[Level0Layout.CEILING_Y + 1];
 		column[Level0Layout.FLOOR_Y] = switch (l.floor(x, z)) {
@@ -88,7 +109,6 @@ public final class Level0ChunkGenerator extends ChunkGenerator {
 			case CARPET -> BackroomsBlocks.MOIST_CARPET.defaultBlockState();
 		};
 		boolean wall = l.wall(x, z);
-		Level0Props.Prop[] here = wall ? null : props.column(x, z);
 		for (int y = Level0Layout.FLOOR_Y + 1; y < Level0Layout.CEILING_Y; y++) {
 			if (wall) {
 				column[y] = y == Level0Layout.FLOOR_Y + 1 ? BackroomsBlocks.WALLPAPER_BASEBOARD.defaultBlockState()
@@ -118,7 +138,8 @@ public final class Level0ChunkGenerator extends ChunkGenerator {
 	@Override
 	public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor heightAccessor, RandomState randomState) {
 		BlockState[] states = new BlockState[HEIGHT];
-		BlockState[] column = column(props(randomState), x, z);
+		Level0Props p = props(randomState);
+		BlockState[] column = column(p, p.layout().wall(x, z) ? null : p.column(x, z), x, z);
 		for (int y = 0; y < HEIGHT; y++) states[y] = y < column.length ? column[y] : Blocks.AIR.defaultBlockState();
 		return new NoiseColumn(0, states);
 	}

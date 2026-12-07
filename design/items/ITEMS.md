@@ -1,10 +1,11 @@
-# Backrooms general items (40)
+# Backrooms general items (43)
 
 id | name | suggested default rarity | held preset | notes
 backrooms:almond_water | Almond Water | uncommon | generated | drink: sanity + thirst
 backrooms:bottled_water | Bottled Water | common | generated | drink: thirst
 backrooms:dirty_water | Dirty Water | common | generated | drink: thirst, risky
 backrooms:empty_bottle | Empty Bottle | common | generated | refillable
+backrooms:empty_can | Empty Can | common | generated | junk found in Level 0 containers (sprite: src/level0/paint.py)
 backrooms:canned_food | Canned Food | common | generated | 
 backrooms:energy_bar | Energy Bar | common | generated | 
 backrooms:energy_drink | Energy Drink | uncommon | generated | 
@@ -19,6 +20,8 @@ backrooms:sedatives | Sedatives | rare | generated |
 backrooms:adrenaline | Adrenaline | rare | handheld | 
 backrooms:suture_kit | Suture Kit | uncommon | generated | 
 backrooms:first_aid_kit | First Aid Kit | rare | generated | 
+backrooms:tweezers | Tweezers | common | generated | health: pull a shard safely
+backrooms:blood_bag | Blood Bag | rare | generated | health: +0.375 L blood, injected
 backrooms:flashlight | Flashlight | uncommon | generated | tag backrooms:gear/light
 backrooms:battery | Battery | common | generated | 
 backrooms:glowstick | Glowstick | common | generated | 
@@ -43,6 +46,6 @@ backrooms:note | Note | common | generated | readable note
 backrooms:backpack | Backpack | uncommon | generated | tag backrooms:gear/backpack
 
 Sprites: `src/main/resources/assets/backrooms/{items,models/item,textures/item}/`, names in `lang/en_us.json`.
-`items.png`: all 40 at GUI 3x, vanilla items in the bottom row. `src/batch-*/` are the scripts that painted them
+`items.png`: all 40 at GUI 3x, vanilla items in the bottom row. `src/batch-*/` are the scripts (batch-E: tweezers, blood bag, painted straight into the mod) that painted them
 (made with cube in staging folders under ~/Workspace/research/backrooms-items; paths in them point there).
 Not registered in Java yet; the rarity column is the suggested default backrooms:rarity.

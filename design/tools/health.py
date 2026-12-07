@@ -77,6 +77,7 @@ def mitem(name):
     p = os.path.join(MODI, name + '.png')
     return Image.open(p).convert('RGBA') if os.path.exists(p) else vitem(name)
 
+SKIN = os.path.join(os.path.dirname(player.SKIN), 'kai.png')   # stands in for the player's own skin
 PARTS = {0: 'Head', 1: 'Torso', 2: 'Right Arm', 3: 'Left Arm', 4: 'Right Leg', 5: 'Left Leg'}
 
 # ---- texture effects drawn onto the doll (texel space) ----
@@ -126,7 +127,7 @@ def make_doll(cfg):
     def post(img, ph):
         if ph != 'mid': return
         MX, FEET, MH = PD.MX, PD.FEET, PD.MH
-        m, ids = player.render(MH * S, yaw=-0.35, pitch=0.12, pose=cfg.get('pose'), stains=cfg.get('stains'),
+        m, ids = player.render(MH * S, yaw=-0.35, pitch=0.12, skin=SKIN, pose=cfg.get('pose'), stains=cfg.get('stains'),
                                offsets=cfg.get('offs'), texfx=cfg.get('texfx'), return_ids=True)
         X = int(MX * S - m.width / 2); Y = int(FEET * S - m.height * 0.97); floor = FEET * S
         sh = Image.new('RGBA', (int(MH * S * 0.55), int(MH * S * 0.09)))
@@ -263,7 +264,7 @@ def screen_wrap():
     y = vitals_block(cv, 3.8, 0.61, ROWS_OK, BARS) + 4
     card_head(cv, y, 'Right Arm', applied=[H.splinted()])
     # close-up: the forearm lying across the free space, texel = 8 GUI px
-    skin = Image.open(player.SKIN).convert('RGBA')
+    skin = Image.open(SKIN).convert('RGBA')
     arm = skin.crop((44, 23, 48, 32)).rotate(90, expand=True)     # forearm (front face of the right arm), lying down
     k = 12; aw, ah = arm.width * k, arm.height * k
     ax = PD.IX + (PD.IW - aw) // 2; ay = y + 22
@@ -327,10 +328,19 @@ def screen_torso():
     compose_h(sc, 'Health / Torso', 'critical: shards, bleeding inside, lungs failing; organs sit in the torso card; the world drains of colour', '3-torso')
 
 
-def closeup(rows=(23, 32), k=12, part=(44, 20)):
-    skin = Image.open(player.SKIN).convert('RGBA')
-    u, v = part
-    arm = skin.crop((u, rows[0], u + 4, rows[1])).rotate(90, expand=True)
+# front faces of each limb in the skin: (base u, v), (outer layer u, v). Wide arms are 4 px; slim arms (3 px) crop 3.
+LIMB_UV = {'right_arm': ((44, 20), (44, 36)), 'left_arm': ((36, 52), (52, 52)),
+           'right_leg': ((4, 20), (4, 36)), 'left_leg': ((20, 52), (4, 52))}
+def limb_tex(part='right_arm', rows=(0, 12), slim=False):
+    """The limb as the game draws it on the player: base skin with the outer layer (sleeve / trouser) on top."""
+    skin = Image.open(SKIN).convert('RGBA')
+    (bu, bv), (ou, ov) = LIMB_UV[part]; w = 3 if slim and 'arm' in part else 4
+    im = skin.crop((bu, bv + rows[0], bu + w, bv + rows[1]))
+    im.alpha_composite(skin.crop((ou, ov + rows[0], ou + w, ov + rows[1])))
+    return im
+def closeup(rows=(23, 32), k=12, part='right_arm'):
+    """A stretch of the player's limb lying down, shoulder/hip on the left; rows are skin rows 20..32 like vanilla's arm."""
+    arm = limb_tex(part, (rows[0] - 20, rows[1] - 20)).rotate(90, expand=True)
     return arm.resize((arm.width * k, arm.height * k), Image.NEAREST)
 
 def screen_minigames():
@@ -421,8 +431,86 @@ def screen_hud():
     full.paste(band.resize((HU.GW * S, 16 * S), Image.NEAREST), (0, 0)); full.paste(img.convert('RGB'), (0, 16 * S))
     full.save(f'{D}/5-hud-low-blood.png')
 
+
+# ---- minigames on screen (Casualties: Unknown): a window over the dimmed screen, the limb big inside it ----
+OW, OH = 300, 176
+OX, OY = (640 - OW) // 2, (360 - OH) // 2 - 6
+def overlay_base(blood=3.8):
+    """The Health tab underneath (arm card), dimmed like the pause overlay; returns sc and the top canvas."""
+    sc, cv = PD.doll_screen('health'); sc.models.clear()
+    sc.post.append(make_doll(dict(pose=ARM_POSE, offs=ARM_OFFS, stains={2: BLOOD_ARM, 5: INF_LEG}, selected=2,
+        icons={2: [(H.bleeding(3), 0.78, 26)], 5: [(H.infection(.6, 1), 0.55, 6)]})))
+    vitals_block(cv, blood, 0.6, ROWS_OK, BARS)
+    top = sc.top
+    rect(top, 0, 0, 640, 360, (0, 0, 0, 170))
+    PD.frame(top, OX, OY, OW, OH, (5, 5, 6, 252))
+    return sc, top
+def guide(top, s):
+    PD.ctext(top, OX + OW // 2, OY + OH - 16, s, PD.TAN)
+def shake_ghost(top, im, x, y, dx=2, a=80):
+    g = im.copy(); g.putalpha(im.getchannel('A').point(lambda v: v * a // 255)); paste(top, g, x + dx, y)
+
+def screen_overlay_wrap():
+    sc, top = overlay_base()
+    arm = closeup((23, 32), 20)
+    ax, ay = OX + (OW - arm.width) // 2, OY + 34
+    a = arm.copy(); d = ImageDraw.Draw(a); r = random.Random(4)
+    for i in range(40):
+        X = r.randrange(40, 120); Y = r.randrange(0, a.height); d.rectangle((X // 4 * 4, Y // 4 * 4, X // 4 * 4 + 3, Y // 4 * 4 + 3), fill=(120 + r.randrange(70), 10, 12, 255))
+    d.rectangle((56, a.height // 2 - 3, 104, a.height // 2 + 2), fill=(70, 4, 6, 255))
+    shake_ghost(top, a, ax, ay, 3, 60)
+    paste(top, a, ax, ay); PD.ring(top, ax - 1, ay - 1, a.width + 2, a.height + 2, (0, 0, 0, 255))
+    band = Image.new('RGBA', a.size); bd = ImageDraw.Draw(band)
+    for i, x0 in enumerate([34, 56, 78]):
+        bd.polygon([(x0, 0), (x0 + 18, 0), (x0 + 18 + 22, a.height), (x0 + 22, a.height)], fill=(232, 226, 210, 255))
+        bd.line([(x0 + 18, 0), (x0 + 18 + 22, a.height)], fill=(178, 170, 148, 255), width=2)
+        if i == 2:
+            for _ in range(14):
+                X = r.randrange(x0 + 6, x0 + 30); Y = r.randrange(10, a.height - 10); bd.rectangle((X, Y, X + 1, Y + 1), fill=(160, 30, 26, 255))
+    paste(top, band, ax, ay)
+    # the strip from the last wrap round under the arm to the roll in the hand
+    rx, ry = ax + a.width - 18, ay + a.height + 22
+    sx0, sy0 = ax + 78 + 40, ay + a.height
+    for t in [i / 30 for i in range(31)]:
+        X = int(sx0 + (rx + 6 - sx0) * t); Y = int(sy0 + (ry + 6 - sy0) * t)
+        rect(top, X, Y, X + 4, Y + 3, (232, 226, 210, 255))
+    b = mitem('bandage'); paste(top, b.resize((32, 32), Image.NEAREST), rx - 8, ry - 10)
+    guide(top, 'Drag the dressing round and round the limb.')
+    compose_h(sc, 'Health / Dressing (on screen)', 'like Casualties: Unknown: the minigame opens in a window over the dimmed screen; hands shake with pain', '2-wrap')
+
+def screen_overlay_amputate():
+    sc, top = overlay_base(3.4)
+    arm = limb_tex('right_arm').rotate(90, expand=True)             # whole right arm lying down, shoulder left
+    k = 18; a = arm.resize((arm.width * k, arm.height * k), Image.NEAREST)
+    d = ImageDraw.Draw(a); r = random.Random(9)
+    for i in range(90):                                              # rot over the forearm (why it has to go)
+        X = r.randrange(7 * k, 12 * k); Y = r.randrange(0, a.height)
+        c = [(96, 118, 36), (128, 150, 52), (92, 38, 116), (58, 74, 22)][r.randrange(4)]
+        d.rectangle((X // 6 * 6, Y // 6 * 6, X // 6 * 6 + 5, Y // 6 * 6 + 5), fill=c + (255,))
+    ax, ay = OX + (OW - a.width) // 2, OY + 40
+    paste(top, a, ax, ay); PD.ring(top, ax - 1, ay - 1, a.width + 2, a.height + 2, (0, 0, 0, 255))
+    # the saw line: dashed where it still has to go, a ragged cut where it has gone (60%)
+    cx = ax + 6 * k; depth = int(a.height * 0.6)
+    for Y in range(ay + depth, ay + a.height):
+        if (Y // 3) % 2 == 0: PD.px(top, cx, Y, PD.GOLD + (255,))
+    for Y in range(ay, ay + depth):
+        w = 2 + (Y * 7 % 3 == 0)
+        rect(top, cx - w, Y, cx + w, Y + 1, (40, 2, 4, 255))
+        PD.px(top, cx - w - 1, Y, (150, 14, 16, 255)); PD.px(top, cx + w, Y, (150, 14, 16, 255))
+    rect(top, cx - 1, ay + depth - 3, cx + 1, ay + depth - 1, (236, 228, 205, 255))   # bone showing at the bottom of the cut
+    for i in range(14):                                              # spatter from the strokes
+        X = cx + r.randrange(-26, 26); Y = ay - r.randrange(2, 14)
+        rect(top, X, Y, X + 2, Y + 2, (170 + r.randrange(60), 12, 14, 255))
+    for i in range(10):                                              # running down the arm and dripping
+        X = cx + r.randrange(-10, 10); Y = ay + depth + r.randrange(0, a.height - depth + 26)
+        rect(top, X, Y, X + 2, Y + 3, (120, 8, 10, 255))
+    # the held sword: just the item on the cursor, like any held stack in an inventory screen
+    paste(top, vitem('iron_sword'), cx - 2, ay + depth - 14)
+    guide(top, 'Saw through the limb.')
+    compose_h(sc, 'Health / Amputate (on screen)', 'hold any sword and drag it back and forth along the line; heavy bleeding and pain, the rot goes with the limb', '6-amputate')
+
 if __name__ == '__main__':
     a = sys.argv[1:] or ['all']
     if 'icons' in a or 'all' in a: sheet(); print('icons')
-    for n in ['limb', 'wrap', 'torso', 'minigames', 'hud']:
+    for n in ['limb', 'overlay_wrap', 'torso', 'minigames', 'hud', 'overlay_amputate']:
         if n in a or 'all' in a: globals()['screen_' + n](); print(n)

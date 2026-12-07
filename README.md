@@ -17,10 +17,13 @@ A Fabric mod for Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, 
   lights at y=4. Its blocks (design/research/agent-4's round-3 set) can't be broken in survival. Ambient loop: a
   synthesized fluorescent hum (`tools/level0hum/hum.py`).
   Props (world/Level0Props, rare by design; blocks in block/level0, made with cube, scripts in tools/level0props/):
-  office corners (filing cabinet, desk, CRT computer, chair), crate piles, cardboard boxes, chain-link fences across
+  office corners (filing cabinet, desk, CRT computer, chair, sometimes a mini fridge), break-room corners (office
+  fridge, counter), crate piles, cardboard boxes, chain-link fences across
   rooms, sawhorses; doorways boarded up, with locked doors (exit sign over most) or a hanging exit sign; outlets, air
   vents, wet floor signs by soaked carpet, broken ceiling tiles with the pieces below, peeling wallpaper with crimson
-  under it (bunched where a decay field is high). Containers generate empty.
+  under it (bunched where a decay field is high). Containers get a themed loot table or none (world/Level0Loot: cobwebs,
+  junk, office, supplies, maintenance spares, medical, fridge, mini fridge); tables are written by
+  `tools/level0loot/gen.py` and unpack on first open. The Level 0 QA prints a loot census around the spawn.
   Top-down map of a seed without the game: `javac -d /tmp/l0 src/main/java/com/yeyito/backrooms/world/Level0Layout.java
   tools/level0map/Level0Map.java && java -cp /tmp/l0 Level0Map SEED RADIUS SCALE out.png`.
 

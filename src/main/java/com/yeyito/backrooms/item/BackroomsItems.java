@@ -25,6 +25,7 @@ public final class BackroomsItems {
 	public static final Item BOTTLED_WATER = item("bottled_water", LootRarity.COMMON, 16);
 	public static final Item DIRTY_WATER = item("dirty_water", LootRarity.COMMON, 16);
 	public static final Item EMPTY_BOTTLE = item("empty_bottle", LootRarity.COMMON, 16);
+	public static final Item EMPTY_CAN = item("empty_can", LootRarity.COMMON, 64);
 	public static final Item CANNED_FOOD = item("canned_food", LootRarity.COMMON, 16);
 	public static final Item ENERGY_BAR = item("energy_bar", LootRarity.COMMON, 16);
 	public static final Item ENERGY_DRINK = item("energy_drink", LootRarity.UNCOMMON, 16);
@@ -38,6 +39,8 @@ public final class BackroomsItems {
 	public static final Item SEDATIVES = item("sedatives", LootRarity.RARE, 16);
 	public static final Item ADRENALINE = item("adrenaline", LootRarity.RARE, 16);
 	public static final Item SUTURE_KIT = item("suture_kit", LootRarity.UNCOMMON, 1);
+	public static final Item TWEEZERS = item("tweezers", LootRarity.COMMON, 1);
+	public static final Item BLOOD_BAG = item("blood_bag", LootRarity.RARE, 4);
 	public static final Item FIRST_AID_KIT = item("first_aid_kit", LootRarity.RARE, 1);
 	public static final Item FLASHLIGHT = item("flashlight", LootRarity.UNCOMMON, 1);
 	public static final Item BATTERY = item("battery", LootRarity.COMMON, 64);

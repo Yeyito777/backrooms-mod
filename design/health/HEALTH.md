@@ -1,10 +1,14 @@
-# Health system (proposal, Dec 7 2026). Inspired by Casualties: Unknown
+# Health system: APPROVED (Dec 7 2026). Inspired by Casualties: Unknown
 
 The idea comes from Casualties: Unknown. The body is simulated part by part. Damage lands on a specific body part,
 and every injury is something you treat by hand from the Health tab. Vanilla health stays on screen, but as
 **blood**. It is not a damage pool any more. One life, no respawning (already decided).
 
-Mockups: `icons.png`, `1-limb.png`, `2-wrap.png`, `3-torso.png`, `4-minigames.png`, `5-hud-low-blood.png`.
+Mockups: `icons.png`, `1-limb.png`, `2-wrap.png` (a minigame on screen), `3-torso.png`, `4-minigames.png` (what the
+other minigames show inside that window), `5-hud-low-blood.png`, `6-amputate.png`.
+
+Owner decisions (Dec 7): six parts; amputation in, needs a sword, works like Casualties: Unknown; minigames open
+on screen like Casualties: Unknown; Tweezers and Blood Bag added (registered as items).
 They are rendered by `tools/health.py` (screens) and `tools/health_icons.py` (every icon, as pixel grids).
 The HUD status icons are the moodles in `design/effects/`. This system is what drives them.
 
@@ -90,6 +94,12 @@ Open the Health tab and pick a part on the doll. A gold rim marks it. That part'
 - the medical items you carry, in a row along the bottom; the ones that help this part are lit
 
 Drag an item onto the doll or onto the card to use it. Using an item from the hotbar treats the worst part.
+Hand treatments open as a **minigame on screen**, as in Casualties: Unknown: the screen dims and a window in the
+middle shows the limb large, the tool in your hand, and one line of the game's guide under it (`2-wrap.png`).
+Pain shakes the hand; Esc or right-click stops early, keeping the progress made. The limb in every minigame is
+cut from the player's own skin: that limb's front face, base layer with the outer layer (sleeve, trouser) on top,
+3 px wide for slim arms (owner Dec 7). Tools are never drawn big: the item you use is just the held stack on the
+cursor, as in any inventory screen.
 
 | Item | Does |
 |---|---|
@@ -101,12 +111,13 @@ Drag an item onto the doll or onto the card to use it. Using an item from the ho
 | Painkillers / Sedatives / Adrenaline | Act on the whole body and show as timed moodles. Adrenaline is a last stand: pain ignored and consciousness up, then a crash. |
 | First Aid Kit | Several uses of everything above. |
 | (no item) Set the joint | **Strike** minigame: hit the bone into its outline. Each hit hurts and has a small chance of a fracture. |
+| Any sword: Amputate | Arms and legs only, never on a prosthesis. **Saw** minigame: with the sword held on the cursor, drag back and forth along the dashed line to cut through (`6-amputate.png`). The limb is lost. The nearest part bleeds heavily and loses a lot of skin and muscle. Pain spikes to agony. An infection or rot in that limb goes with it. Use it to save yourself from rot that has turned septic. |
 | (no item) Pull the shard | **Pull** minigame: draw it out slowly; going too fast tears skin. Tweezers (a new item) make it safe. |
 
 Healing happens on its own while you are fed, watered and rested, and faster while you sleep. Infection stops a
 part from healing until it is disinfected.
 
-Proposed new items: **Tweezers** and **Blood Bag** (+0.375 L, injected).
+New items (registered Dec 7): **Tweezers** (pull a shard with no tearing) and **Blood Bag** (+0.375 L, injected).
 
 ## Moodles this system drives
 Already in `design/effects`:
@@ -130,8 +141,7 @@ Hooking in (moodles are live on main, d89f1cd): apply the mob effect `backrooms:
 enum plus a pictogram in `design/tools/effects.py` ICONS/NAMES, then
 `python3 design/tools/effects.py export src/main/resources/assets/backrooms/textures` and the lang keys.
 
-## Open
-- Six parts or more? Splitting hands and feet off the arms and legs would make frostbite and stepping on glass more
-  precise, but needs more targets on the doll.
-- Amputation and stumps (the icon exists): too dark, or right for the mod?
-- Whether the Wrap/Stitch/Strike/Pull minigames happen in the card (as mocked) or zoomed onto the doll.
+## Lost limbs
+A lost arm cannot hold anything (its hand slot is blocked); a lost leg means crawling with one leg lost, unless a
+prosthesis is fitted later (peg leg, like Casualties: Unknown's: an open item for later levels). The doll and the
+player model show a stump (the `Lost` icon on the doll).
