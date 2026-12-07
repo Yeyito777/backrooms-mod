@@ -77,5 +77,11 @@
   "block.backrooms.cardboard_box": "Cardboard Box",
   "block.backrooms.filing_cabinet": "Filing Cabinet",
   "block.backrooms.office_desk": "Office Desk",
-  "block.backrooms.office_chair": "Office Chair"
+  "block.backrooms.office_chair": "Office Chair",
+  "block.backrooms.crt_computer": "Computer",
+  "block.backrooms.electrical_outlet": "Electrical Outlet",
+  "block.backrooms.air_vent": "Air Vent",
+  "block.backrooms.exit_sign": "Exit Sign",
+  "block.backrooms.locked_door": "Locked Door",
+  "subtitles.backrooms.block.locked_door.rattle": "Door handle rattles"
 }

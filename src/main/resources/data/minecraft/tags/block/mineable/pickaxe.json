@@ -1,5 +1,9 @@
 {
   "values": [
-    "backrooms:filing_cabinet"
+    "backrooms:filing_cabinet",
+    "backrooms:crt_computer",
+    "backrooms:electrical_outlet",
+    "backrooms:air_vent",
+    "backrooms:exit_sign"
   ]
 }

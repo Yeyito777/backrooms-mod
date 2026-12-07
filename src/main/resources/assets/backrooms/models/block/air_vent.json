@@ -1,0 +1,78 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "backrooms:block/air_vent",
+    "v": "backrooms:block/air_vent"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        4,
+        15
+      ],
+      "to": [
+        14,
+        12,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#v",
+          "uv": [
+            0,
+            0,
+            12,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#v",
+          "uv": [
+            0,
+            8,
+            12,
+            9
+          ]
+        },
+        "down": {
+          "texture": "#v",
+          "uv": [
+            0,
+            9,
+            12,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#v",
+          "uv": [
+            0,
+            8,
+            1,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#v",
+          "uv": [
+            1,
+            8,
+            2,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#v",
+          "uv": [
+            0,
+            0,
+            12,
+            8
+          ],
+          "cullface": "south"
+        }
+      }
+    }
+  ]
+}

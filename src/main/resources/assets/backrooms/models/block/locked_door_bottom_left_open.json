@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_bottom_left_open",
+  "textures": {
+    "bottom": "backrooms:block/locked_door_bottom",
+    "top": "backrooms:block/locked_door_top"
+  }
+}

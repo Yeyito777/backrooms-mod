@@ -1,0 +1,26 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "backrooms:block/air_vent"
+    },
+    "facing=east": {
+      "model": "backrooms:block/air_vent",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "backrooms:block/air_vent",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "backrooms:block/air_vent",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "backrooms:block/air_vent",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "backrooms:block/air_vent_ceiling"
+    }
+  }
+}
