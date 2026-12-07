@@ -98,6 +98,31 @@ again. Render it with entityCutoutNoCull (the rug has no
 alpha, but the sides of the 1 px legs are visible from inside the drape). Its brightness is the light at
 its position; there is no glow.
 
+## In the game (Dec 7)
+`entity/Sop.java` runs one state machine on the server: dormant → rising → standing / crawling → flattening →
+dormant. The state and the game time it began are synced, and the client starts the matching animation from them,
+so both sides agree where in an animation it is.
+- **Dormant**: lies still on the grid (yaw snapped to 0/90/180/270), cannot be pushed or knocked back, makes no
+  sound. A survival player within 4 blocks in its line of sight (or one who hits it) wakes it; it then rises at the
+  end of the current `dormant` cycle (up to 4 s later; the player stays "noticed" while within 10 blocks).
+- **Rising**: 1.5 s, it cannot move or turn. Hitbox switches to 1.25 x 1.1 at tick 6. The rise sound plays here:
+  this is the telegraph.
+- **Up**: chases with a melee goal (`crawl` while moving, `rise`'s last frame held when it stops; it changes only at
+  a crawl cycle end). Bites for 3 (1.5 hearts on Normal) once a second. 14 health. Speed attribute 0.32, about
+  4.5 blocks/s measured: faster than walking, slower than sprinting (5.6).
+- **Losing the player**: farther than 16 blocks or out of sight for 4 s. It stops, turns to the nearest 90°, plays
+  `flatten` from the standing pose (hitbox back at tick 10) and is dormant **where it stopped** (not on the nearest
+  wet carpet as planned above; the owner's brief asked for this).
+- **Floor look**: `sop_soaked.png` (`paint_soaked.py`) is the same sheet with wet_carpet's top texture on the rug
+  and lifted side colours; the client uses it when it lies down with 3 of the 4 blocks under it wet carpet, and
+  `sop.png` (the designed wet patch) elsewhere. On wet carpet only its 2 px rim gives it away.
+- **Natural spawns**: one try every 20 s per player in Level 0, half the time, while fewer than 2 are within 64
+  blocks: dormant on a 2 x 2 of wet carpet 14-44 blocks off, centred on the block corner.
+- **Sounds** (`tools/creaturesounds/sop.py`, levelled against spider/slime): rise (squelch + rustle), step (soft
+  wet patter, x4), bite (x2), hurt (x2), death.
+- Saving mid-animation stores the end state (rising → up, flattening → dormant).
+- QA: `BACKROOMS_QA=sop` (`gametest/SopQa.java`).
+
 ## cube check
 `cube check backrooms` (rebuilt cube with the flicker check): 468 files (4 entities), **0 errors,
 0 warnings, 0 notes** (Dec 7). Before the fix below it gave 31 flicker notes on sop.json.

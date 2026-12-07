@@ -250,5 +250,10 @@
   "subtitles.backrooms.entity.tenant.windup": "Wallpaper tears",
   "subtitles.backrooms.entity.tenant.strike": "Tenant strikes",
   "subtitles.backrooms.entity.tenant.hurt": "Tenant hurts",
-  "subtitles.backrooms.entity.tenant.death": "Tenant dies"
+  "subtitles.backrooms.entity.tenant.death": "Tenant dies",
+  "subtitles.backrooms.entity.sop.rise": "Sop rises",
+  "subtitles.backrooms.entity.sop.step": "Sop patters",
+  "subtitles.backrooms.entity.sop.bite": "Sop bites",
+  "subtitles.backrooms.entity.sop.hurt": "Sop hurts",
+  "subtitles.backrooms.entity.sop.death": "Sop dies"
 }

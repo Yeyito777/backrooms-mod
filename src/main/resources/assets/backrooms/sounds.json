@@ -303,5 +303,40 @@
       "backrooms:entity/tenant/death"
     ],
     "subtitle": "subtitles.backrooms.entity.tenant.death"
+  },
+  "entity.sop.rise": {
+    "sounds": [
+      "backrooms:entity/sop/rise"
+    ],
+    "subtitle": "subtitles.backrooms.entity.sop.rise"
+  },
+  "entity.sop.step": {
+    "sounds": [
+      "backrooms:entity/sop/step1",
+      "backrooms:entity/sop/step2",
+      "backrooms:entity/sop/step3",
+      "backrooms:entity/sop/step4"
+    ],
+    "subtitle": "subtitles.backrooms.entity.sop.step"
+  },
+  "entity.sop.bite": {
+    "sounds": [
+      "backrooms:entity/sop/bite1",
+      "backrooms:entity/sop/bite2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.sop.bite"
+  },
+  "entity.sop.hurt": {
+    "sounds": [
+      "backrooms:entity/sop/hurt1",
+      "backrooms:entity/sop/hurt2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.sop.hurt"
+  },
+  "entity.sop.death": {
+    "sounds": [
+      "backrooms:entity/sop/death"
+    ],
+    "subtitle": "subtitles.backrooms.entity.sop.death"
   }
 }
