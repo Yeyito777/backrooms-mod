@@ -153,6 +153,7 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
 		super.extractRenderState(g, mouseX, mouseY, a);
+		com.yeyito.backrooms.client.moodle.MoodleRender.inventory(g, mouseX, mouseY);
 		xMouse = mouseX;
 		yMouse = mouseY;
 	}

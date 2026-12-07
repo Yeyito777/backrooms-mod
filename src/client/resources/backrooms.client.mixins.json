@@ -11,6 +11,7 @@
     "DeathScreenAccessor",
     "DisconnectedScreenAccessor",
     "EditBoxAccessor",
+    "EffectsInInventoryMixin",
     "ExperienceBarMixin",
     "FabricCreativePageButtonMixin",
     "GuiGraphicsExtractorMixin",
@@ -19,6 +20,7 @@
     "HudMixin",
     "LevelEntryMixin",
     "LevelLoadingScreenAccessor",
+    "MoodleHudMixin",
     "WakingBlurMixin"
   ],
   "injectors": {

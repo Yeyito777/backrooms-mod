@@ -401,5 +401,14 @@ def e1_hover():
     sc.compose('E1  Corner row / inventory open', 'all moodles show, low-importance ones too; hover one to read it', '__tmp')
     os.replace(f'{OUT}/inventory/inv-__tmp.png', f'{D}/E1-inventory-hover.png')
 
+def export_sprites(res):
+    """Game textures: gui/sprites/moodle/<id>.png (11x11 pictogram; the shape is drawn in code) and
+    mob_effect/<id>.png (18x18 moodle) for the mod's own effects."""
+    for sub in ('gui/sprites/moodle', 'mob_effect'): os.makedirs(f'{res}/{sub}', exist_ok=True)
+    for k in ICONS:
+        pict(k).save(f'{res}/gui/sprites/moodle/{k}.png')
+        moodle(k, 1 if k in GOOD_KINDS else 2).save(f'{res}/mob_effect/{k}.png')
+
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['export']: export_sprites(sys.argv[2]); print('ok'); sys.exit()
     sheet_set(); e1(); e1_hover(); e2(); e3(); health_tab(); print('ok')

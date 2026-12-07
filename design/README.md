@@ -92,6 +92,10 @@ screenshots as backgrounds.
   name and one line to the right of the row, no box. Moodle ids/pictograms in `tools/effects.py` are shared with the
   health system design. Rejected E2 By the hotbar, E3 Right column, and moodles in the Health tab in
   `effects/alternatives/`.
+  In the mod (Dec 7): `client/moodle/` (Moodles collects, MoodleRender draws); every moodle is also a mob effect
+  `backrooms:<id>` (amplifier = level, no behaviour yet); vanilla effects fold into the matching moodle (poison ->
+  Infected, slowness -> Tired, blindness -> In the Dark ...) or show as a generic one with vanilla's icon; hunger,
+  thirst, sanity, wet, cold and darkness are read off the player. Textures from `python3 tools/effects.py export`.
 
 ## Open
 - Health system (Casualties: Unknown style), PROPOSED Dec 7 2026: `health/HEALTH.md` (body parts, hearts = blood,
