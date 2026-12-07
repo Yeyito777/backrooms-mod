@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "backrooms:blocks/level2_concrete",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:level2_concrete"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

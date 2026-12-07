@@ -1,0 +1,28 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "backrooms:block/fluorescent_light_a",
+    "weight": 3
+   },
+   {
+    "model": "backrooms:block/fluorescent_light_b",
+    "weight": 2
+   },
+   {
+    "model": "backrooms:block/fluorescent_light_c",
+    "weight": 2
+   },
+   {
+    "model": "backrooms:block/fluorescent_light_a",
+    "y": 90,
+    "weight": 1
+   },
+   {
+    "model": "backrooms:block/fluorescent_light_b",
+    "y": 90,
+    "weight": 1
+   }
+  ]
+ }
+}

@@ -1,0 +1,21 @@
+fill -7 -1 -4 7 -1 7 block backrooms_l1:concrete_floor
+fill 2 -1 -1 2 -1 1 block smooth_stone
+fill 3 -1 -1 3 -1 1 block andesite
+fill 4 -1 -1 4 -1 1 block stone
+fill -7 0 5 -1 3 5 block backrooms_l1:concrete_wall
+fill 0 0 5 1 3 5 block andesite
+fill 2 0 5 3 3 5 block tuff
+fill 4 0 5 5 3 5 block polished_andesite
+add -5 1 4 block backrooms_l1:metal_shelf facing=north crates=2
+add -3 2 4 block backrooms_l1:metal_shelf facing=north crates=1
+add 1 1 4 block oak_shelf facing=north
+add -4 0 3 block backrooms_l1:supply_crate facing=north
+add -4 1 3 block backrooms_l1:supply_crate facing=north
+add -3 0 3 block backrooms_l1:supply_crate facing=west
+add -3 0 2 block backrooms_l1:supply_crate facing=north
+add 3 0 3 block barrel facing=up
+add 4 0 3 block spruce_planks
+fill -2 3 1 -2 3 1 block backrooms_l1:concrete_wall
+add -2 2 1 block backrooms_l1:caged_lamp lit=true --light 14
+add 2 3 1 block stone
+add 2 2 1 block lantern hanging=true --light 15

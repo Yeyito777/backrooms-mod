@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "crates=0,facing=north": {
+      "model": "backrooms_l1:block/metal_shelf"
+    },
+    "crates=1,facing=north": {
+      "model": "backrooms_l1:block/metal_shelf_1"
+    },
+    "crates=2,facing=north": {
+      "model": "backrooms_l1:block/metal_shelf_2"
+    },
+    "crates=0,facing=east": {
+      "model": "backrooms_l1:block/metal_shelf",
+      "y": 90
+    },
+    "crates=1,facing=east": {
+      "model": "backrooms_l1:block/metal_shelf_1",
+      "y": 90
+    },
+    "crates=2,facing=east": {
+      "model": "backrooms_l1:block/metal_shelf_2",
+      "y": 90
+    },
+    "crates=0,facing=south": {
+      "model": "backrooms_l1:block/metal_shelf",
+      "y": 180
+    },
+    "crates=1,facing=south": {
+      "model": "backrooms_l1:block/metal_shelf_1",
+      "y": 180
+    },
+    "crates=2,facing=south": {
+      "model": "backrooms_l1:block/metal_shelf_2",
+      "y": 180
+    },
+    "crates=0,facing=west": {
+      "model": "backrooms_l1:block/metal_shelf",
+      "y": 270
+    },
+    "crates=1,facing=west": {
+      "model": "backrooms_l1:block/metal_shelf_1",
+      "y": 270
+    },
+    "crates=2,facing=west": {
+      "model": "backrooms_l1:block/metal_shelf_2",
+      "y": 270
+    }
+  }
+}

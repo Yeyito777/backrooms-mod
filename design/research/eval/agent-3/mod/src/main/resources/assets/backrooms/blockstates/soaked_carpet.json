@@ -1,0 +1,63 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "backrooms:block/soaked_carpet",
+    "weight": 2
+   },
+   {
+    "model": "backrooms:block/soaked_carpet",
+    "weight": 2,
+    "y": 90
+   },
+   {
+    "model": "backrooms:block/soaked_carpet",
+    "weight": 2,
+    "y": 180
+   },
+   {
+    "model": "backrooms:block/soaked_carpet",
+    "weight": 2,
+    "y": 270
+   },
+   {
+    "model": "backrooms:block/soaked_carpet_b",
+    "weight": 2
+   },
+   {
+    "model": "backrooms:block/soaked_carpet_b",
+    "weight": 2,
+    "y": 90
+   },
+   {
+    "model": "backrooms:block/soaked_carpet_b",
+    "weight": 2,
+    "y": 180
+   },
+   {
+    "model": "backrooms:block/soaked_carpet_b",
+    "weight": 2,
+    "y": 270
+   },
+   {
+    "model": "backrooms:block/soaked_carpet_c",
+    "weight": 2
+   },
+   {
+    "model": "backrooms:block/soaked_carpet_c",
+    "weight": 2,
+    "y": 90
+   },
+   {
+    "model": "backrooms:block/soaked_carpet_c",
+    "weight": 2,
+    "y": 180
+   },
+   {
+    "model": "backrooms:block/soaked_carpet_c",
+    "weight": 2,
+    "y": 270
+   }
+  ]
+ }
+}

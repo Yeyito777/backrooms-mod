@@ -1,0 +1,22 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "backrooms:block/concrete_floor",
+    "y": 0
+   },
+   {
+    "model": "backrooms:block/concrete_floor",
+    "y": 90
+   },
+   {
+    "model": "backrooms:block/concrete_floor",
+    "y": 180
+   },
+   {
+    "model": "backrooms:block/concrete_floor",
+    "y": 270
+   }
+  ]
+ }
+}

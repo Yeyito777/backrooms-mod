@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "backrooms",
+  "version": "${version}",
+  "name": "Backrooms Blocks",
+  "description": "Level 0 and Level 2 building blocks.",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.backrooms.Backrooms"],
+    "client": ["dev.backrooms.BackroomsClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "backrooms:block/moist_carpet_puddle"
+      },
+      {
+        "model": "backrooms:block/moist_carpet_puddle",
+        "y": 90
+      },
+      {
+        "model": "backrooms:block/moist_carpet_puddle",
+        "y": 180
+      },
+      {
+        "model": "backrooms:block/moist_carpet_puddle",
+        "y": 270
+      }
+    ]
+  }
+}

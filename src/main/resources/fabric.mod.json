@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "backrooms",
+  "version": "${version}",
+  "name": "Backrooms",
+  "description": "The Backrooms in Minecraft.",
+  "authors": [
+    "yeyito"
+  ],
+  "icon": "assets/backrooms/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.yeyito.backrooms.Backrooms"
+    ],
+    "client": [
+      "com.yeyito.backrooms.client.BackroomsClient"
+    ]
+  },
+  "mixins": [
+    "backrooms.mixins.json",
+    {
+      "config": "backrooms.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

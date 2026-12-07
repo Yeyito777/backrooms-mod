@@ -1,0 +1,92 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "textures": {
+  "drip": "backrooms:block/pipe_drip",
+  "particle": "backrooms:block/pipe_drip"
+ },
+ "elements": [
+  {
+   "from": [
+    6.5,
+    0,
+    8
+   ],
+   "to": [
+    9.5,
+    4.2,
+    8
+   ],
+   "faces": {
+    "north": {
+     "texture": "#drip",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#drip",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     0,
+     8
+    ],
+    "axis": "y",
+    "angle": 45
+   }
+  },
+  {
+   "from": [
+    6.5,
+    0,
+    8
+   ],
+   "to": [
+    9.5,
+    4.2,
+    8
+   ],
+   "faces": {
+    "north": {
+     "texture": "#drip",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#drip",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     0,
+     8
+    ],
+    "axis": "y",
+    "angle": -45
+   }
+  }
+ ]
+}

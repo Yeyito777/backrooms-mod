@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "backrooms:blocks/ceiling_tile",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:ceiling_tile"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "north": "pipe|wall"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe_arm_north"
+   }
+  },
+  {
+   "when": {
+    "north": "wall"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe_wall_north"
+   }
+  },
+  {
+   "when": {
+    "south": "pipe|wall"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe_arm_south"
+   }
+  },
+  {
+   "when": {
+    "south": "wall"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe_wall_south"
+   }
+  },
+  {
+   "when": {
+    "west": "pipe|wall"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe_arm_west"
+   }
+  },
+  {
+   "when": {
+    "west": "wall"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe_wall_west"
+   }
+  },
+  {
+   "when": {
+    "east": "pipe|wall"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe_arm_east"
+   }
+  },
+  {
+   "when": {
+    "east": "wall"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe_wall_east"
+   }
+  },
+  {
+   "when": {
+    "down": "pipe|wall"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe_arm_down"
+   }
+  },
+  {
+   "when": {
+    "down": "wall"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe_wall_down"
+   }
+  },
+  {
+   "when": {
+    "up": "pipe|wall"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe_arm_up"
+   }
+  },
+  {
+   "when": {
+    "up": "wall"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe_wall_up"
+   }
+  },
+  {
+   "when": {
+    "facing": "north"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe_gauge_body"
+   }
+  },
+  {
+   "when": {
+    "facing": "south"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe_gauge_body",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "east"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe_gauge_body",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe_gauge_body",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "up"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe_gauge_body",
+    "x": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "down"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe_gauge_body",
+    "x": 90
+   }
+  }
+ ]
+}

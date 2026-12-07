@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "backrooms:block/ceiling_tile",
+    "weight": 5
+   },
+   {
+    "model": "backrooms:block/ceiling_tile_b",
+    "weight": 4
+   },
+   {
+    "model": "backrooms:block/ceiling_tile_stained",
+    "weight": 1
+   }
+  ]
+ }
+}

@@ -1,0 +1,107 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "backrooms:block/pipe",
+  "pipe": "backrooms:block/pipe",
+  "flange": "backrooms:block/flange",
+  "bolt": "backrooms:block/bolt"
+ },
+ "elements": [
+  {
+   "from": [
+    4.4,
+    5.7,
+    5.7
+   ],
+   "to": [
+    11.6,
+    10.299999999999999,
+    10.299999999999999
+   ],
+   "faces": {
+    "north": {
+     "texture": "#flange"
+    },
+    "south": {
+     "texture": "#flange"
+    },
+    "east": {
+     "texture": "#flange"
+    },
+    "west": {
+     "texture": "#flange"
+    },
+    "up": {
+     "texture": "#flange"
+    },
+    "down": {
+     "texture": "#flange"
+    }
+   }
+  },
+  {
+   "from": [
+    5.7,
+    4.4,
+    5.7
+   ],
+   "to": [
+    10.299999999999999,
+    11.6,
+    10.299999999999999
+   ],
+   "faces": {
+    "north": {
+     "texture": "#flange"
+    },
+    "south": {
+     "texture": "#flange"
+    },
+    "east": {
+     "texture": "#flange"
+    },
+    "west": {
+     "texture": "#flange"
+    },
+    "up": {
+     "texture": "#flange"
+    },
+    "down": {
+     "texture": "#flange"
+    }
+   }
+  },
+  {
+   "from": [
+    5.7,
+    5.7,
+    4.4
+   ],
+   "to": [
+    10.299999999999999,
+    10.299999999999999,
+    11.6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#flange"
+    },
+    "south": {
+     "texture": "#flange"
+    },
+    "east": {
+     "texture": "#flange"
+    },
+    "west": {
+     "texture": "#flange"
+    },
+    "up": {
+     "texture": "#flange"
+    },
+    "down": {
+     "texture": "#flange"
+    }
+   }
+  }
+ ]
+}

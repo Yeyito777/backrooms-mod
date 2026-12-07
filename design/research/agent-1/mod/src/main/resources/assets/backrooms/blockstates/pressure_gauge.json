@@ -1,0 +1,76 @@
+{
+ "variants": {
+  "axis=x,facing=north": {
+   "model": "backrooms:block/pressure_gauge_x",
+   "x": 90
+  },
+  "axis=y,facing=north": {
+   "model": "backrooms:block/pressure_gauge",
+   "x": 90
+  },
+  "axis=z,facing=north": {
+   "model": "backrooms:block/pressure_gauge"
+  },
+  "axis=x,facing=south": {
+   "model": "backrooms:block/pressure_gauge_x",
+   "x": 90,
+   "y": 180
+  },
+  "axis=y,facing=south": {
+   "model": "backrooms:block/pressure_gauge",
+   "x": 90,
+   "y": 180
+  },
+  "axis=z,facing=south": {
+   "model": "backrooms:block/pressure_gauge"
+  },
+  "axis=x,facing=east": {
+   "model": "backrooms:block/pressure_gauge"
+  },
+  "axis=y,facing=east": {
+   "model": "backrooms:block/pressure_gauge",
+   "x": 90,
+   "y": 90
+  },
+  "axis=z,facing=east": {
+   "model": "backrooms:block/pressure_gauge_x",
+   "x": 90,
+   "y": 90
+  },
+  "axis=x,facing=west": {
+   "model": "backrooms:block/pressure_gauge"
+  },
+  "axis=y,facing=west": {
+   "model": "backrooms:block/pressure_gauge",
+   "x": 90,
+   "y": 270
+  },
+  "axis=z,facing=west": {
+   "model": "backrooms:block/pressure_gauge_x",
+   "x": 90,
+   "y": 270
+  },
+  "axis=x,facing=up": {
+   "model": "backrooms:block/pressure_gauge",
+   "y": 90
+  },
+  "axis=y,facing=up": {
+   "model": "backrooms:block/pressure_gauge"
+  },
+  "axis=z,facing=up": {
+   "model": "backrooms:block/pressure_gauge"
+  },
+  "axis=x,facing=down": {
+   "model": "backrooms:block/pressure_gauge",
+   "x": 180,
+   "y": 90
+  },
+  "axis=y,facing=down": {
+   "model": "backrooms:block/pressure_gauge"
+  },
+  "axis=z,facing=down": {
+   "model": "backrooms:block/pressure_gauge",
+   "x": 180
+  }
+ }
+}

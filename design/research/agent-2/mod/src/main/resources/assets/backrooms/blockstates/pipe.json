@@ -1,0 +1,256 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "north": "pipe"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe/arm_north"
+   }
+  },
+  {
+   "when": {
+    "north": "flange"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe/flange_north"
+   }
+  },
+  {
+   "when": {
+    "south": "pipe"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe/arm_south"
+   }
+  },
+  {
+   "when": {
+    "south": "flange"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe/flange_south"
+   }
+  },
+  {
+   "when": {
+    "west": "pipe"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe/arm_west"
+   }
+  },
+  {
+   "when": {
+    "west": "flange"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe/flange_west"
+   }
+  },
+  {
+   "when": {
+    "east": "pipe"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe/arm_east"
+   }
+  },
+  {
+   "when": {
+    "east": "flange"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe/flange_east"
+   }
+  },
+  {
+   "when": {
+    "down": "pipe"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe/arm_down"
+   }
+  },
+  {
+   "when": {
+    "down": "flange"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe/flange_down"
+   }
+  },
+  {
+   "when": {
+    "up": "pipe"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe/arm_up"
+   }
+  },
+  {
+   "when": {
+    "up": "flange"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe/flange_up"
+   }
+  },
+  {
+   "when": {
+    "OR": [
+     {
+      "north": "flange"
+     },
+     {
+      "south": "flange"
+     },
+     {
+      "west": "flange"
+     },
+     {
+      "east": "flange"
+     },
+     {
+      "down": "flange"
+     },
+     {
+      "up": "flange"
+     }
+    ]
+   },
+   "apply": {
+    "model": "backrooms:block/pipe/core"
+   }
+  },
+  {
+   "when": {
+    "north": "none",
+    "south": "none",
+    "west": "none",
+    "east": "none",
+    "down": "none",
+    "up": "none"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe/core"
+   }
+  },
+  {
+   "when": {
+    "mount": "north",
+    "east": "pipe"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe/mount_north_x"
+   }
+  },
+  {
+   "when": {
+    "mount": "north",
+    "up": "pipe"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe/mount_north_y"
+   }
+  },
+  {
+   "when": {
+    "mount": "south",
+    "east": "pipe"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe/mount_south_x"
+   }
+  },
+  {
+   "when": {
+    "mount": "south",
+    "up": "pipe"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe/mount_south_y"
+   }
+  },
+  {
+   "when": {
+    "mount": "west",
+    "up": "pipe"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe/mount_west_y"
+   }
+  },
+  {
+   "when": {
+    "mount": "west",
+    "south": "pipe"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe/mount_west_z"
+   }
+  },
+  {
+   "when": {
+    "mount": "east",
+    "up": "pipe"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe/mount_east_y"
+   }
+  },
+  {
+   "when": {
+    "mount": "east",
+    "south": "pipe"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe/mount_east_z"
+   }
+  },
+  {
+   "when": {
+    "mount": "down",
+    "east": "pipe"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe/mount_down_x"
+   }
+  },
+  {
+   "when": {
+    "mount": "down",
+    "south": "pipe"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe/mount_down_z"
+   }
+  },
+  {
+   "when": {
+    "mount": "up",
+    "east": "pipe"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe/mount_up_x"
+   }
+  },
+  {
+   "when": {
+    "mount": "up",
+    "south": "pipe"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe/mount_up_z"
+   }
+  },
+  {
+   "when": {
+    "leaking": "true"
+   },
+   "apply": {
+    "model": "backrooms:block/pipe/drip"
+   }
+  }
+ ]
+}

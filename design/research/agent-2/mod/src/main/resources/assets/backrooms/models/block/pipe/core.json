@@ -1,0 +1,111 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": true,
+ "textures": {
+  "pipe_h": "backrooms:block/pipe_h",
+  "pipe_v": "backrooms:block/pipe_v",
+  "flange": "backrooms:block/pipe_flange",
+  "bolt": "backrooms:block/pipe_bolt",
+  "fitting": "backrooms:block/pipe_fitting",
+  "bracket": "backrooms:block/pipe_bracket",
+  "particle": "backrooms:block/pipe_h"
+ },
+ "elements": [
+  {
+   "from": [
+    4,
+    4.5,
+    4.5
+   ],
+   "to": [
+    12,
+    11.5,
+    11.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#fitting"
+    },
+    "south": {
+     "texture": "#fitting"
+    },
+    "east": {
+     "texture": "#fitting"
+    },
+    "west": {
+     "texture": "#fitting"
+    },
+    "up": {
+     "texture": "#fitting"
+    },
+    "down": {
+     "texture": "#fitting"
+    }
+   }
+  },
+  {
+   "from": [
+    4.5,
+    4,
+    4.5
+   ],
+   "to": [
+    11.5,
+    12,
+    11.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#fitting"
+    },
+    "south": {
+     "texture": "#fitting"
+    },
+    "east": {
+     "texture": "#fitting"
+    },
+    "west": {
+     "texture": "#fitting"
+    },
+    "up": {
+     "texture": "#fitting"
+    },
+    "down": {
+     "texture": "#fitting"
+    }
+   }
+  },
+  {
+   "from": [
+    4.5,
+    4.5,
+    4
+   ],
+   "to": [
+    11.5,
+    11.5,
+    12
+   ],
+   "faces": {
+    "north": {
+     "texture": "#fitting"
+    },
+    "south": {
+     "texture": "#fitting"
+    },
+    "east": {
+     "texture": "#fitting"
+    },
+    "west": {
+     "texture": "#fitting"
+    },
+    "up": {
+     "texture": "#fitting"
+    },
+    "down": {
+     "texture": "#fitting"
+    }
+   }
+  }
+ ]
+}

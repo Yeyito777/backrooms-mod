@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "backrooms_l1:block/supply_crate"
+    },
+    "facing=east": {
+      "model": "backrooms_l1:block/supply_crate",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "backrooms_l1:block/supply_crate",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "backrooms_l1:block/supply_crate",
+      "y": 270
+    }
+  }
+}

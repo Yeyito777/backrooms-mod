@@ -1,0 +1,88 @@
+# Backrooms mod — UI design
+
+Mockups render in-game-accurate Minecraft GUI (vanilla 26.3 font, slots, tooltip frame, GUI scale 3) from `tools/`.
+`research/` holds the earlier block/level modelling rounds (briefs, agent builds, screenshots); some mockups use its
+screenshots as backgrounds.
+
+## Decisions
+- **Item rarity: A "Loot Tint"** (chosen Dec 7 2026) — `rarity/rarity-A-loot-tint.png`.
+  Tiers common → uncommon → rare → epic → legendary → mythical; colours #FFFFFF/#5ED84E/#459CFF/#B25BFF/#FF9B1C/#FF366A.
+  Common = vanilla (no slot tint, white name, stock tooltip). Others: slot fills with the tier colour from the bottom,
+  tooltip frame in the tier colour, "<Tier> Item" line under the name, divider; legendary+ add corner studs.
+  Rejected alternatives in `rarity/alternatives/`.
+
+- **Inventory UI: Paper Doll v2 — APPROVED as the inventory design (Dec 7 2026)** — `inventory/paper-doll/` (v1 in `paper-doll/v1/`).
+  **Lighting states (Dec 7 2026, approved):** one design whose colours follow the light where the player stands.
+  Regular light = `paper-doll/*.png` (warm spot on the doll, world visible behind). Low light =
+  `paper-doll/low-light/*.png`: world nearly black like the title screen, one soft overhead light on the doll fading
+  toward the feet, panel/slots/tabs pure black, gold and text dimmed. Palettes in `LIGHTS` in `tools/pdoll.py`.
+  Player model stands in the world on the left with gear slots around it (armor left; offhand, light, backpack, charm
+  right). No crafting grid, no recipe book. Right side is one dark Diablo / Path of Exile panel (near-black, no brown
+  tint, gold accents only) with icon tabs. Rule from v2: keep tabs sparse, no headers / counters / meta lines.
+  - bundle = Inventory: main inventory 13 x 3 (39 slots, fills the panel width); hotbar stays 9, centred below.
+  - clock = Health: Blood and Sanity orbs with heart / pressure / oxygen / consciousness between, hunger / thirst /
+    fatigue / warmth bars, then free space. Injuries are shown on the doll, not in text (Casualties: Unknown style):
+    big icons over the hurt limb (broken bone, bleeding, rot) and a dire-looking limb (soaked, sagging out of its
+    socket, dripping into a pool) without spelling out details.
+  - compass = Level: level number + name, explored map, exits.
+  - book = Codex: Items / Entities / Levels / Notes, found grid, selected entry (portrait, name, danger, description).
+  Rejected layouts in `inventory/alternatives/`.
+- **Title screen UI: APPROVED (Dec 7 2026)** — `titlescreen/menus/`. Last Light without a title: black screen, one
+  fluorescent-lit room on the right that flickers and cuts out once per loop, Minecraft pixel font, no logo, no
+  splash, no tagline. Main menu is a text list; Singleplayer / Multiplayer / Options drill down to the right as text
+  columns (parent column dims, picked item stays lit, hovered item gets the dash); room dimmed behind Options.
+  Rule behind it: one idea and one moving thing per screen, mostly black.
+  - Screen 0, first launch only (APPROVED Dec 7 2026): brightness calibration (Lethal Company style) — `titlescreen/menus/brightness/`.
+    Black screen, one faint abstract pixel icon, "Adjust until the icon is barely visible", a notched 14-step slider
+    (grid of blocks, current step tall and lit), Continue. Icon: **pixelated Burning Ship fractal** (Dec 7; replaced the eye) —
+    the fractal fills the whole screen (214 x 120 cells of 3 GUI px, no frame edge), ship about 1.6x the first
+    version, hull resting on the message line. Escape-time bands are tied to notches: notches 1-2 show nothing,
+    notch 3 (the correct one) shows only the hull, barely; each notch higher uncovers one more band outward, so the
+    masts climb out and by notch 14 the full detail runs under the message and slider. Final screen:
+    `titlescreen/menus/0-brightness` (PNG + MP4); `brightness/ship-steps-brightened.png` compares notches
+    3/6/10/14 (3x brightened). Earlier icon candidates
+    (eye, labyrinth, recursion, sigil, octagram, vesica, Smiler) stay in `brightness/`.
+  Earlier rounds: `titlescreen/round1/` (did too much), round 2 concepts D-G in `titlescreen/`.
+- **HUD: B "Dark hotbar" — APPROVED (Dec 7 2026)** — `hud/B-dark-hotbar.png`. Vanilla layout, sizes, hearts and hunger
+  sprites (hearts always in the hardcore look, owner Dec 7: one life); the hotbar takes the inventory panel style (black, gold border, gold selection with corner studs) and shows
+  the Loot Tint rarity in its slots; sanity is a thin purple bar in the XP bar's place (no XP); a thirst row of water
+  drops sits over hunger (where air bubbles go). Rejected A (vanilla + thirst, sanity as a view effect) and C (blood
+  drops, rows hide while full) are in `hud/alternatives/` with the side-by-side strip.
+- **Pause menu: P1 "Dim" overlay — APPROVED (Dec 7 2026)** — `pause/` (`1-pause.png`, `2-options.png`, `pause.mp4`).
+  Works like vanilla's: an overlay on whatever is happening (world keeps running underneath in multiplayer, HUD stays
+  under it). The overlay drains colour and darkens the frame to the title screen's level, a bit more behind the list,
+  and goes deeper when Options opens. Title-screen text list (Back to Game, Options, Open to LAN, gap, Save and Quit)
+  at the main menu's spot; Options drills down to the right with the same columns as the title screen.
+  Rejected framings (frozen-frame P1, P2 Last light, P3 Still) in `pause/alternatives/`.
+- **Death screen — APPROVED (Dec 7 2026)** — `death/death.mp4` + `death/death.png` (key frames). No respawning
+  in this mod. The camera does not move (a drop/roll needed a zoom that looked goofy); the whole view dims while the ceiling light flickers, into full
+  black; then the cause of death ("You bled out.", 2x pixel font), then Spectate / Title Screen as the title-screen
+  text list. First round (D1 Cut, D2 red overlay, D3 Last light, all with Respawn) in `death/alternatives/`.
+- **Entering a new level: L3 Waking — APPROVED (Dec 7 2026)** — `level-entry/L3-waking.mp4` + `.png` (key frames).
+  You slip through (the view smears toward the floor for two frames), cut to plain black while it loads (no bar, no
+  words), then your eyes open on the new level: soft lids part from the middle and the blur clears; the HUD returns
+  once awake. The level's name is never shown on screen, only in the Level tab. Rejected L1 Corner line and L2 Name
+  card in `level-entry/alternatives/`.
+- **Containers: K1 In the free space — APPROVED (Dec 7 2026)** — `containers/K1-free-space.png`. Opening a crate
+  shows the normal inventory screen (doll, tabs, your 13x3 + hotbar); the container's grid (13 wide) fills the
+  Inventory tab's free space right above your grid, split by a divider. No container name. Rejected K2 Beside you
+  (own panel left of the inventory) and K3 Quick loot (centred panel) in `containers/alternatives/`.
+- **Crafting: C1 Workbench v2 — APPROVED (Dec 7 2026)** — `crafting/C1v2-a-hover.png`, `C1v2-b-search.png`.
+  A table in the world; using it fills the Inventory tab's free space. Left: a search bar (finds any recipe, vanilla
+  or Backrooms) over the mod's recipes split into General and the current level's. Right: the 3x3 grid with a Craft
+  button under it, no result slot. Hovering a recipe ghosts it into the grid, but you move the items in yourself and
+  press Craft. First round (C1 with arrow + result, C2 Known recipes, C3 Combine) in `crafting/alternatives/`.
+
+## Open
+- Inventory tab free space when no container/workbench is open; Health tab free space.
+- Level and Codex tab details (owner has ideas).
+- HUD in low light; status effect icons (injuries, bleeding).
+- Mod item art (mockups use vanilla stand-ins); toasts (Codex unlocks); readable notes; what Spectate looks like.
+
+## Tools
+`python3 tools/designs.py [A-E]` (rarity sheets), `python3 tools/invdesigns.py [1-4]` (first-round inventory layouts),
+`python3 tools/pdoll.py [regular|low] [inventory|health|level|codex]` (chosen paper-doll tabs),
+`python3 tools/titles.py [a..g]` (title screen concepts; default renders round 2),
+`python3 tools/menus.py` (main menu + sub-screens in the chosen style), `python3 tools/hud.py` (HUD; B is the chosen one), `python3 tools/pause.py [alts]` (pause menu), `python3 tools/death.py [alts]` (death screen), `python3 tools/level.py` (level entry; L3 chosen), `python3 tools/containers.py` (containers; K1 chosen), `python3 tools/crafting.py [alts]` (crafting; C1 v2 chosen).
+`tools/assets.py` extracts vanilla assets from the Loom cache into ~/.cache/backrooms-design on first run;
+`tools/player.py` is a small software renderer for the player model (any skin, yaw/pitch).

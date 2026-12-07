@@ -1,0 +1,14 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "backrooms:block/wallpaper_baseboard",
+    "weight": 4
+   },
+   {
+    "model": "backrooms:block/wallpaper_baseboard_stained",
+    "weight": 1
+   }
+  ]
+ }
+}

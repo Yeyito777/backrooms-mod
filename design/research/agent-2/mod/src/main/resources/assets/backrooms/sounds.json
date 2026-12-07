@@ -1,0 +1,10 @@
+{
+ "fluorescent_buzz": {
+  "sounds": [
+   {
+    "name": "backrooms:fluorescent_buzz",
+    "attenuation_distance": 10
+   }
+  ]
+ }
+}

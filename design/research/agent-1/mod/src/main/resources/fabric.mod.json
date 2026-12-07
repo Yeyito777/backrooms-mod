@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "backrooms",
+  "version": "${version}",
+  "name": "Backrooms Level 0",
+  "environment": "*",
+  "entrypoints": { "main": ["dev.backrooms.Backrooms"] },
+  "depends": { "fabricloader": ">=0.20.1", "minecraft": "~26.3", "java": ">=25", "fabric-api": "*" }
+}

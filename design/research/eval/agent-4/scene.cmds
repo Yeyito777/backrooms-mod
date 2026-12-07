@@ -1,0 +1,65 @@
+execute positioned 0 -60 0 run fill ~-6 ~0 ~4 ~-6 ~1 ~4 minecraft:smooth_sandstone
+execute positioned 0 -60 0 run fill ~-5 ~0 ~4 ~-5 ~1 ~4 backrooms:wallpaper
+execute positioned 0 -60 0 run fill ~-4 ~0 ~4 ~-4 ~1 ~4 minecraft:cut_sandstone
+execute positioned 0 -60 0 run fill ~-3 ~0 ~4 ~-3 ~1 ~4 minecraft:stone_bricks
+execute positioned 0 -60 0 run fill ~-2 ~0 ~4 ~-2 ~1 ~4 backrooms:level2_concrete
+execute positioned 0 -60 0 run fill ~-1 ~0 ~4 ~-1 ~1 ~4 minecraft:stone
+execute positioned 0 -60 0 run fill ~0 ~0 ~4 ~0 ~1 ~4 minecraft:iron_block
+execute positioned 0 -60 0 run fill ~1 ~0 ~4 ~1 ~1 ~4 backrooms:ceiling_tile
+execute positioned 0 -60 0 run fill ~2 ~0 ~4 ~2 ~1 ~4 minecraft:white_wool
+execute positioned 0 -60 0 run fill ~3 ~0 ~4 ~3 ~1 ~4 minecraft:yellow_wool
+execute positioned 0 -60 0 run fill ~4 ~0 ~4 ~4 ~1 ~4 backrooms:moist_carpet
+execute positioned 0 -60 0 run fill ~5 ~0 ~4 ~5 ~1 ~4 minecraft:packed_mud
+execute positioned 0 -60 0 run setblock ~-5 ~0 ~4 backrooms:wallpaper_baseboard
+execute positioned 0 -60 0 run setblock ~4 ~0 ~3 backrooms:moist_carpet_puddle
+execute positioned 0 -60 0 run setblock ~5 ~0 ~3 backrooms:wet_carpet
+execute positioned 0 -60 0 run setblock ~3 ~0 ~3 minecraft:yellow_wool
+execute positioned 0 -60 0 run fill ~-6 ~-1 ~8 ~6 ~-1 ~20 backrooms:moist_carpet
+execute positioned 0 -60 0 run fill ~-6 ~0 ~8 ~6 ~0 ~20 backrooms:wallpaper_baseboard
+execute positioned 0 -60 0 run fill ~-6 ~1 ~8 ~6 ~2 ~20 backrooms:wallpaper
+execute positioned 0 -60 0 run fill ~-5 ~0 ~9 ~5 ~2 ~19 minecraft:air
+execute positioned 0 -60 0 run fill ~-6 ~3 ~8 ~6 ~3 ~20 backrooms:ceiling_tile
+execute positioned 0 -60 0 run fill ~-2 ~0 ~13 ~-2 ~0 ~15 backrooms:wallpaper_baseboard
+execute positioned 0 -60 0 run fill ~-2 ~1 ~13 ~-2 ~2 ~15 backrooms:wallpaper
+execute positioned 0 -60 0 run fill ~2 ~0 ~17 ~3 ~0 ~17 backrooms:wallpaper_baseboard
+execute positioned 0 -60 0 run fill ~2 ~1 ~17 ~3 ~2 ~17 backrooms:wallpaper
+execute positioned 0 -60 0 run setblock ~-3 ~3 ~11 backrooms:fluorescent_light[axis=x]
+execute positioned 0 -60 0 run setblock ~-3 ~3 ~14 backrooms:fluorescent_light[axis=x]
+execute positioned 0 -60 0 run setblock ~-3 ~3 ~17 backrooms:fluorescent_light[axis=x]
+execute positioned 0 -60 0 run setblock ~0 ~3 ~11 backrooms:fluorescent_light[axis=x]
+execute positioned 0 -60 0 run setblock ~0 ~3 ~14 backrooms:fluorescent_light[axis=x]
+execute positioned 0 -60 0 run setblock ~0 ~3 ~17 backrooms:fluorescent_light[axis=x]
+execute positioned 0 -60 0 run setblock ~3 ~3 ~11 backrooms:fluorescent_light[axis=x]
+execute positioned 0 -60 0 run setblock ~3 ~3 ~14 backrooms:fluorescent_light[axis=x]
+execute positioned 0 -60 0 run setblock ~3 ~3 ~17 backrooms:fluorescent_light[axis=z]
+execute positioned 0 -60 0 run setblock ~-4 ~-1 ~16 backrooms:moist_carpet_puddle
+execute positioned 0 -60 0 run setblock ~1 ~-1 ~10 backrooms:moist_carpet_puddle
+execute positioned 0 -60 0 run setblock ~0 ~-1 ~17 backrooms:moist_carpet_puddle
+execute positioned 0 -60 0 run fill ~3 ~-1 ~13 ~4 ~-1 ~15 backrooms:wet_carpet
+execute positioned 0 -60 0 run setblock ~5 ~-1 ~14 backrooms:wet_carpet
+execute positioned 0 -60 0 run fill ~-1 ~0 ~8 ~0 ~1 ~8 minecraft:air
+execute positioned 0 -60 0 run setblock ~1 ~0 ~9 minecraft:smooth_sandstone
+execute positioned 0 -60 0 run setblock ~1 ~0 ~10 minecraft:stone_bricks
+execute positioned 0 -60 0 run fill ~10 ~-1 ~3 ~25 ~4 ~19 backrooms:level2_concrete
+execute positioned 0 -60 0 run fill ~11 ~0 ~4 ~13 ~3 ~18 minecraft:air
+execute positioned 0 -60 0 run fill ~14 ~0 ~16 ~24 ~3 ~18 minecraft:air
+execute positioned 0 -60 0 run fill ~10 ~0 ~6 ~10 ~1 ~7 minecraft:air
+execute positioned 0 -60 0 run setblock ~10 ~0 ~5 minecraft:iron_block
+execute positioned 0 -60 0 run setblock ~10 ~0 ~8 minecraft:stone_bricks
+execute positioned 0 -60 0 run setblock ~12 ~4 ~7 backrooms:fluorescent_light[axis=z]
+execute positioned 0 -60 0 run setblock ~12 ~4 ~14 backrooms:fluorescent_light[axis=z]
+execute positioned 0 -60 0 run setblock ~16 ~4 ~17 backrooms:fluorescent_light[axis=x]
+execute positioned 0 -60 0 run setblock ~22 ~4 ~17 backrooms:fluorescent_light[axis=x]
+execute positioned 0 -60 0 run fill ~11 ~3 ~4 ~11 ~3 ~18 backrooms:pipe
+execute positioned 0 -60 0 run fill ~12 ~3 ~18 ~24 ~3 ~18 backrooms:pipe
+execute positioned 0 -60 0 run fill ~13 ~1 ~4 ~13 ~1 ~16 backrooms:pipe
+execute positioned 0 -60 0 run fill ~14 ~1 ~16 ~24 ~1 ~16 backrooms:pipe
+execute positioned 0 -60 0 run fill ~13 ~3 ~4 ~13 ~3 ~12 backrooms:pipe
+execute positioned 0 -60 0 run setblock ~13 ~2 ~12 backrooms:pipe
+execute positioned 0 -60 0 run fill ~19 ~0 ~18 ~19 ~2 ~18 backrooms:pipe
+execute positioned 0 -60 0 run setblock ~13 ~1 ~9 backrooms:pipe_valve[axis=z,facing=west]
+execute positioned 0 -60 0 run setblock ~11 ~3 ~14 backrooms:pipe_valve[axis=z,facing=east]
+execute positioned 0 -60 0 run setblock ~18 ~1 ~16 backrooms:pressure_gauge[axis=x,facing=south]
+execute positioned 0 -60 0 run setblock ~13 ~3 ~7 backrooms:pressure_gauge[axis=z,facing=down]
+execute positioned 0 -60 0 run setblock ~11 ~3 ~10 backrooms:pipe[leaking=true]
+execute positioned 0 -60 0 run setblock ~21 ~1 ~16 backrooms:pipe[leaking=true]

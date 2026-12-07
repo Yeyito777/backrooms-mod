@@ -1,0 +1,109 @@
+fill -2 -61 -2 30 -61 30 backrooms:carpet
+fill -2 -60 -2 30 -58 30 air
+fill -2 -57 -2 30 -57 30 backrooms:ceiling_tile
+setblock 0 -57 0 backrooms:fluorescent_light
+setblock 0 -57 4 backrooms:fluorescent_light
+setblock 0 -57 8 backrooms:fluorescent_light
+setblock 0 -57 12 backrooms:fluorescent_light
+setblock 0 -57 16 backrooms:fluorescent_light
+setblock 0 -57 20 backrooms:fluorescent_light
+setblock 0 -57 24 backrooms:fluorescent_light
+setblock 0 -57 28 backrooms:fluorescent_light
+setblock 4 -57 0 backrooms:fluorescent_light
+setblock 4 -57 4 backrooms:fluorescent_light
+setblock 4 -57 8 backrooms:fluorescent_light
+setblock 4 -57 12 backrooms:fluorescent_light
+setblock 4 -57 16 backrooms:fluorescent_light
+setblock 4 -57 20 backrooms:fluorescent_light
+setblock 4 -57 24 backrooms:fluorescent_light
+setblock 4 -57 28 backrooms:fluorescent_light
+setblock 8 -57 0 backrooms:fluorescent_light
+setblock 8 -57 4 backrooms:fluorescent_light
+setblock 8 -57 8 backrooms:fluorescent_light
+setblock 8 -57 12 backrooms:fluorescent_light
+setblock 8 -57 16 backrooms:fluorescent_light
+setblock 8 -57 20 backrooms:fluorescent_light
+setblock 8 -57 24 backrooms:fluorescent_light
+setblock 8 -57 28 backrooms:fluorescent_light
+setblock 12 -57 0 backrooms:fluorescent_light
+setblock 12 -57 4 backrooms:fluorescent_light
+setblock 12 -57 8 backrooms:fluorescent_light
+setblock 12 -57 12 backrooms:fluorescent_light
+setblock 12 -57 16 backrooms:fluorescent_light
+setblock 12 -57 20 backrooms:fluorescent_light
+setblock 12 -57 24 backrooms:fluorescent_light
+setblock 12 -57 28 backrooms:fluorescent_light
+setblock 16 -57 0 backrooms:fluorescent_light
+setblock 16 -57 4 backrooms:fluorescent_light
+setblock 16 -57 8 backrooms:fluorescent_light
+setblock 16 -57 12 backrooms:fluorescent_light
+setblock 16 -57 16 backrooms:fluorescent_light
+setblock 16 -57 20 backrooms:fluorescent_light
+setblock 16 -57 24 backrooms:fluorescent_light
+setblock 16 -57 28 backrooms:fluorescent_light
+setblock 20 -57 0 backrooms:fluorescent_light
+setblock 20 -57 4 backrooms:fluorescent_light
+setblock 20 -57 8 backrooms:fluorescent_light
+setblock 20 -57 12 backrooms:fluorescent_light
+setblock 20 -57 16 backrooms:fluorescent_light
+setblock 20 -57 20 backrooms:fluorescent_light
+setblock 20 -57 24 backrooms:fluorescent_light
+setblock 20 -57 28 backrooms:fluorescent_light
+setblock 24 -57 0 backrooms:fluorescent_light
+setblock 24 -57 4 backrooms:fluorescent_light
+setblock 24 -57 8 backrooms:fluorescent_light
+setblock 24 -57 12 backrooms:fluorescent_light
+setblock 24 -57 16 backrooms:fluorescent_light
+setblock 24 -57 20 backrooms:fluorescent_light
+setblock 24 -57 24 backrooms:fluorescent_light
+setblock 24 -57 28 backrooms:fluorescent_light
+setblock 28 -57 0 backrooms:fluorescent_light
+setblock 28 -57 4 backrooms:fluorescent_light
+setblock 28 -57 8 backrooms:fluorescent_light
+setblock 28 -57 12 backrooms:fluorescent_light
+setblock 28 -57 16 backrooms:fluorescent_light
+setblock 28 -57 20 backrooms:fluorescent_light
+setblock 28 -57 24 backrooms:fluorescent_light
+setblock 28 -57 28 backrooms:fluorescent_light
+fill -2 -60 -2 30 -60 -2 backrooms:wallpaper_baseboard
+fill -2 -59 -2 30 -58 -2 backrooms:wallpaper
+fill -2 -60 30 30 -60 30 backrooms:wallpaper_baseboard
+fill -2 -59 30 30 -58 30 backrooms:wallpaper
+fill -2 -60 -2 -2 -60 30 backrooms:wallpaper_baseboard
+fill -2 -59 -2 -2 -58 30 backrooms:wallpaper
+fill 30 -60 -2 30 -60 30 backrooms:wallpaper_baseboard
+fill 30 -59 -2 30 -58 30 backrooms:wallpaper
+fill 6 -60 4 6 -60 14 backrooms:wallpaper_baseboard
+fill 6 -59 4 6 -58 14 backrooms:wallpaper
+fill 6 -60 4 14 -60 4 backrooms:wallpaper_baseboard
+fill 6 -59 4 14 -58 4 backrooms:wallpaper
+fill 14 -60 10 22 -60 10 backrooms:wallpaper_baseboard
+fill 14 -59 10 22 -58 10 backrooms:wallpaper
+fill 22 -60 10 22 -60 20 backrooms:wallpaper_baseboard
+fill 22 -59 10 22 -58 20 backrooms:wallpaper
+fill 10 -60 18 18 -60 18 backrooms:wallpaper_baseboard
+fill 10 -59 18 18 -58 18 backrooms:wallpaper
+fill 2 -60 22 10 -60 22 backrooms:wallpaper_baseboard
+fill 2 -59 22 10 -58 22 backrooms:wallpaper
+fill 26 -60 4 26 -60 8 backrooms:wallpaper_baseboard
+fill 26 -59 4 26 -58 8 backrooms:wallpaper
+fill 16 -60 24 16 -60 30 backrooms:wallpaper_baseboard
+fill 16 -59 24 16 -58 30 backrooms:wallpaper
+fill 12 -60 12 12 -60 12 backrooms:wallpaper_baseboard
+fill 12 -59 12 12 -58 12 backrooms:wallpaper
+fill 18 -60 14 18 -60 14 backrooms:wallpaper_baseboard
+fill 18 -59 14 18 -58 14 backrooms:wallpaper
+fill 4 -60 16 4 -60 16 backrooms:wallpaper_baseboard
+fill 4 -59 16 4 -58 16 backrooms:wallpaper
+fill 24 -60 24 24 -60 24 backrooms:wallpaper_baseboard
+fill 24 -59 24 24 -58 24 backrooms:wallpaper
+setblock 10 -60 4 backrooms:wallpaper_baseboard_stained
+setblock 10 -59 4 backrooms:wallpaper_stained
+setblock 13 -60 4 backrooms:wallpaper_baseboard_stained
+setblock 13 -59 4 backrooms:wallpaper_stained
+setblock 6 -60 9 backrooms:wallpaper_baseboard_stained
+setblock 6 -59 9 backrooms:wallpaper_stained
+setblock 18 -60 10 backrooms:wallpaper_baseboard_stained
+setblock 18 -59 10 backrooms:wallpaper_stained
+setblock 22 -60 15 backrooms:wallpaper_baseboard_stained
+setblock 22 -59 15 backrooms:wallpaper_stained

@@ -1,0 +1,112 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": true,
+ "textures": {
+  "pipe_h": "backrooms:block/pipe_h",
+  "pipe_v": "backrooms:block/pipe_v",
+  "flange": "backrooms:block/pipe_flange",
+  "bolt": "backrooms:block/pipe_bolt",
+  "fitting": "backrooms:block/pipe_fitting",
+  "bracket": "backrooms:block/pipe_bracket",
+  "particle": "backrooms:block/pipe_h"
+ },
+ "elements": [
+  {
+   "from": [
+    4,
+    7.25,
+    4
+   ],
+   "to": [
+    12,
+    8.75,
+    12
+   ],
+   "faces": {
+    "north": {
+     "texture": "#bracket"
+    },
+    "south": {
+     "texture": "#bracket"
+    },
+    "east": {
+     "texture": "#bracket"
+    },
+    "west": {
+     "texture": "#bracket"
+    },
+    "up": {
+     "texture": "#bracket"
+    },
+    "down": {
+     "texture": "#bracket"
+    }
+   }
+  },
+  {
+   "from": [
+    12,
+    7.4,
+    7.4
+   ],
+   "to": [
+    16,
+    8.6,
+    8.6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#bracket"
+    },
+    "south": {
+     "texture": "#bracket"
+    },
+    "east": {
+     "texture": "#bracket"
+    },
+    "west": {
+     "texture": "#bracket"
+    },
+    "up": {
+     "texture": "#bracket"
+    },
+    "down": {
+     "texture": "#bracket"
+    }
+   }
+  },
+  {
+   "from": [
+    15.25,
+    5,
+    5
+   ],
+   "to": [
+    16,
+    11,
+    11
+   ],
+   "faces": {
+    "north": {
+     "texture": "#bracket"
+    },
+    "south": {
+     "texture": "#bracket"
+    },
+    "east": {
+     "texture": "#bracket",
+     "cullface": "east"
+    },
+    "west": {
+     "texture": "#bracket"
+    },
+    "up": {
+     "texture": "#bracket"
+    },
+    "down": {
+     "texture": "#bracket"
+    }
+   }
+  }
+ ]
+}

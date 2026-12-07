@@ -1,0 +1,76 @@
+{
+ "variants": {
+  "axis=x,facing=north": {
+   "model": "backrooms:block/valve_x",
+   "x": 90
+  },
+  "axis=y,facing=north": {
+   "model": "backrooms:block/valve",
+   "x": 90
+  },
+  "axis=z,facing=north": {
+   "model": "backrooms:block/valve"
+  },
+  "axis=x,facing=south": {
+   "model": "backrooms:block/valve_x",
+   "x": 90,
+   "y": 180
+  },
+  "axis=y,facing=south": {
+   "model": "backrooms:block/valve",
+   "x": 90,
+   "y": 180
+  },
+  "axis=z,facing=south": {
+   "model": "backrooms:block/valve"
+  },
+  "axis=x,facing=east": {
+   "model": "backrooms:block/valve"
+  },
+  "axis=y,facing=east": {
+   "model": "backrooms:block/valve",
+   "x": 90,
+   "y": 90
+  },
+  "axis=z,facing=east": {
+   "model": "backrooms:block/valve_x",
+   "x": 90,
+   "y": 90
+  },
+  "axis=x,facing=west": {
+   "model": "backrooms:block/valve"
+  },
+  "axis=y,facing=west": {
+   "model": "backrooms:block/valve",
+   "x": 90,
+   "y": 270
+  },
+  "axis=z,facing=west": {
+   "model": "backrooms:block/valve_x",
+   "x": 90,
+   "y": 270
+  },
+  "axis=x,facing=up": {
+   "model": "backrooms:block/valve",
+   "y": 90
+  },
+  "axis=y,facing=up": {
+   "model": "backrooms:block/valve"
+  },
+  "axis=z,facing=up": {
+   "model": "backrooms:block/valve"
+  },
+  "axis=x,facing=down": {
+   "model": "backrooms:block/valve",
+   "x": 180,
+   "y": 90
+  },
+  "axis=y,facing=down": {
+   "model": "backrooms:block/valve"
+  },
+  "axis=z,facing=down": {
+   "model": "backrooms:block/valve",
+   "x": 180
+  }
+ }
+}

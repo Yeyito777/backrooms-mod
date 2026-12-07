@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "backrooms_l1",
+  "version": "${version}",
+  "name": "Backrooms: Level 1",
+  "description": "Level 1 (\"Habitable Zone\") building set: warehouse concrete, supply crates, caged industrial lamps and metal wall shelves.",
+  "authors": [
+    "yeyito"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.yeyito.backroomsl1.BackroomsL1"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

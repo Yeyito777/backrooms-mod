@@ -1,0 +1,252 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "fitting": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/pipe_fitting"
+      }
+    },
+    {
+      "when": {
+        "fitting": "false",
+        "north": "none",
+        "south": "none",
+        "east": "none",
+        "west": "none",
+        "up": "none",
+        "down": "none"
+      },
+      "apply": {
+        "model": "backrooms:block/pipe_fitting"
+      }
+    },
+    {
+      "when": {
+        "fitting": "false",
+        "up": "pipe|joint|wall"
+      },
+      "apply": {
+        "model": "backrooms:block/pipe_core_y"
+      }
+    },
+    {
+      "when": {
+        "fitting": "false",
+        "north": "pipe|joint|wall"
+      },
+      "apply": {
+        "model": "backrooms:block/pipe_core_z"
+      }
+    },
+    {
+      "when": {
+        "fitting": "false",
+        "east": "pipe|joint|wall"
+      },
+      "apply": {
+        "model": "backrooms:block/pipe_core_x"
+      }
+    },
+    {
+      "when": {
+        "down": "pipe"
+      },
+      "apply": {
+        "model": "backrooms:block/pipe_down"
+      }
+    },
+    {
+      "when": {
+        "down": "joint"
+      },
+      "apply": {
+        "model": "backrooms:block/pipe_down_joint"
+      }
+    },
+    {
+      "when": {
+        "down": "wall"
+      },
+      "apply": {
+        "model": "backrooms:block/pipe_down_wall"
+      }
+    },
+    {
+      "when": {
+        "up": "pipe"
+      },
+      "apply": {
+        "model": "backrooms:block/pipe_up"
+      }
+    },
+    {
+      "when": {
+        "up": "joint"
+      },
+      "apply": {
+        "model": "backrooms:block/pipe_up_joint"
+      }
+    },
+    {
+      "when": {
+        "up": "wall"
+      },
+      "apply": {
+        "model": "backrooms:block/pipe_up_wall"
+      }
+    },
+    {
+      "when": {
+        "north": "pipe"
+      },
+      "apply": {
+        "model": "backrooms:block/pipe_north"
+      }
+    },
+    {
+      "when": {
+        "north": "joint"
+      },
+      "apply": {
+        "model": "backrooms:block/pipe_north_joint"
+      }
+    },
+    {
+      "when": {
+        "north": "wall"
+      },
+      "apply": {
+        "model": "backrooms:block/pipe_north_wall"
+      }
+    },
+    {
+      "when": {
+        "south": "pipe"
+      },
+      "apply": {
+        "model": "backrooms:block/pipe_south"
+      }
+    },
+    {
+      "when": {
+        "south": "joint"
+      },
+      "apply": {
+        "model": "backrooms:block/pipe_south_joint"
+      }
+    },
+    {
+      "when": {
+        "south": "wall"
+      },
+      "apply": {
+        "model": "backrooms:block/pipe_south_wall"
+      }
+    },
+    {
+      "when": {
+        "west": "pipe"
+      },
+      "apply": {
+        "model": "backrooms:block/pipe_west"
+      }
+    },
+    {
+      "when": {
+        "west": "joint"
+      },
+      "apply": {
+        "model": "backrooms:block/pipe_west_joint"
+      }
+    },
+    {
+      "when": {
+        "west": "wall"
+      },
+      "apply": {
+        "model": "backrooms:block/pipe_west_wall"
+      }
+    },
+    {
+      "when": {
+        "east": "pipe"
+      },
+      "apply": {
+        "model": "backrooms:block/pipe_east"
+      }
+    },
+    {
+      "when": {
+        "east": "joint"
+      },
+      "apply": {
+        "model": "backrooms:block/pipe_east_joint"
+      }
+    },
+    {
+      "when": {
+        "east": "wall"
+      },
+      "apply": {
+        "model": "backrooms:block/pipe_east_wall"
+      }
+    },
+    {
+      "when": {
+        "leaking": "true",
+        "east": "joint"
+      },
+      "apply": {
+        "model": "backrooms:block/pipe_drip_east"
+      }
+    },
+    {
+      "when": {
+        "leaking": "true",
+        "south": "joint",
+        "east": "none|wall"
+      },
+      "apply": {
+        "model": "backrooms:block/pipe_drip_south"
+      }
+    },
+    {
+      "when": {
+        "leaking": "true",
+        "west": "joint",
+        "east": "none|wall",
+        "south": "none|wall"
+      },
+      "apply": {
+        "model": "backrooms:block/pipe_drip_west"
+      }
+    },
+    {
+      "when": {
+        "leaking": "true",
+        "north": "joint",
+        "east": "none|wall",
+        "south": "none|wall",
+        "west": "none|wall"
+      },
+      "apply": {
+        "model": "backrooms:block/pipe_drip_north"
+      }
+    },
+    {
+      "when": {
+        "leaking": "true",
+        "up": "joint",
+        "east": "none|wall",
+        "south": "none|wall",
+        "west": "none|wall",
+        "north": "none|wall"
+      },
+      "apply": {
+        "model": "backrooms:block/pipe_drip_up"
+      }
+    }
+  ]
+}

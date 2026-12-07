@@ -1,0 +1,74 @@
+{
+  "textures": {
+    "drip": "backrooms:block/pipe_drip",
+    "particle": "backrooms:block/pipe"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        -1,
+        16
+      ],
+      "to": [
+        9,
+        3,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#drip",
+          "uv": [
+            7,
+            0,
+            9,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#drip",
+          "uv": [
+            7,
+            0,
+            9,
+            4
+          ]
+        }
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        8,
+        -1,
+        15
+      ],
+      "to": [
+        8,
+        3,
+        17
+      ],
+      "faces": {
+        "west": {
+          "texture": "#drip",
+          "uv": [
+            7,
+            0,
+            9,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#drip",
+          "uv": [
+            7,
+            0,
+            9,
+            4
+          ]
+        }
+      },
+      "shade": false
+    }
+  ]
+}

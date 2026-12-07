@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "front": "backrooms_l1:block/supply_crate_front",
+    "side": "backrooms_l1:block/supply_crate_side",
+    "top": "backrooms_l1:block/supply_crate_top",
+    "bottom": "backrooms_l1:block/supply_crate_top"
+  }
+}

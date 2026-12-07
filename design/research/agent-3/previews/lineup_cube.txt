@@ -1,0 +1,24 @@
+fill -1 -1 -1 12 -1 6 block minecraft:smooth_stone
+fill 0 0 4 2 2 4 block backrooms:wallpaper
+add 0 0 4 block backrooms:wallpaper_baseboard
+add 1 0 4 block backrooms:wallpaper_baseboard
+add 2 0 4 block backrooms:wallpaper_baseboard
+fill 3 0 4 3 2 4 block minecraft:smooth_sandstone
+fill 4 0 4 4 2 4 block minecraft:sandstone
+fill 5 0 4 6 2 4 block backrooms:level2_concrete
+fill 7 0 4 7 2 4 block minecraft:stone_bricks
+fill 8 0 4 8 2 4 block minecraft:polished_andesite
+fill 9 0 4 9 2 4 block minecraft:iron_block
+fill 10 0 4 10 2 4 block minecraft:yellow_wool
+fill 0 -1 1 2 -1 3 block backrooms:moist_carpet
+add 1 -1 2 block backrooms:moist_carpet_puddle
+fill 3 -1 1 4 -1 3 block backrooms:soaked_carpet
+add 5 -1 2 block minecraft:yellow_wool
+add 6 -1 2 block minecraft:mud
+add 7 0 2 block backrooms:pipe north=none south=none west=wall east=pipe up=none down=none leaking=false joint=straight
+add 8 0 2 block backrooms:pipe_valve north=none south=none west=pipe east=pipe up=none down=none facing=up
+add 9 0 2 block backrooms:pipe north=none south=none west=pipe east=none up=pipe down=none leaking=true joint=fitting
+add 9 1 2 block backrooms:pipe_gauge north=none south=none west=none east=none up=pipe down=pipe facing=south
+add 9 2 2 block backrooms:pipe north=none south=none west=none east=none up=none down=pipe leaking=false joint=fitting
+add 6 0 2 block minecraft:iron_block
+add 10 0 2 block minecraft:lantern

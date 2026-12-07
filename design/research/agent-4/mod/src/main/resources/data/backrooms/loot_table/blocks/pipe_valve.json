@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "backrooms:blocks/pipe_valve",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:pipe_valve"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

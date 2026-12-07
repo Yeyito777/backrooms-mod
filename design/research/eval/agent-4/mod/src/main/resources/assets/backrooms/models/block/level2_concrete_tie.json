@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "backrooms:block/level2_concrete_tie",
+    "end": "backrooms:block/level2_concrete_alt"
+  }
+}

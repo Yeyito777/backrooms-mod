@@ -1,0 +1,71 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "backrooms:block/pipe",
+  "pipe": "backrooms:block/pipe",
+  "fitting": "backrooms:block/pipe_fitting",
+  "fitting_wet": "backrooms:block/pipe_fitting_wet",
+  "plate": "backrooms:block/pipe_plate",
+  "flange": "backrooms:block/pipe_flange",
+  "flange_wet": "backrooms:block/pipe_flange_wet",
+  "drip": "backrooms:block/pipe_drip",
+  "valve": "backrooms:block/pipe_valve",
+  "gauge": "backrooms:block/pipe_gauge"
+ },
+ "elements": [
+  {
+   "from": [
+    8,
+    5,
+    5
+   ],
+   "to": [
+    16,
+    11,
+    11
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      5,
+      0,
+      11,
+      8
+     ],
+     "texture": "#pipe",
+     "rotation": 90
+    },
+    "south": {
+     "uv": [
+      5,
+      0,
+      11,
+      8
+     ],
+     "texture": "#pipe",
+     "rotation": 90
+    },
+    "down": {
+     "uv": [
+      5,
+      0,
+      11,
+      8
+     ],
+     "texture": "#pipe",
+     "rotation": 90
+    },
+    "up": {
+     "uv": [
+      5,
+      0,
+      11,
+      8
+     ],
+     "texture": "#pipe",
+     "rotation": 90
+    }
+   }
+  }
+ ]
+}

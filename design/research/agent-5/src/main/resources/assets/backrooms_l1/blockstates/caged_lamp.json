@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "lit=true": [
+      {
+        "model": "backrooms_l1:block/caged_lamp"
+      },
+      {
+        "model": "backrooms_l1:block/caged_lamp_2"
+      },
+      {
+        "model": "backrooms_l1:block/caged_lamp_3"
+      }
+    ],
+    "lit=false": {
+      "model": "backrooms_l1:block/caged_lamp_off"
+    }
+  }
+}

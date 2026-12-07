@@ -1,0 +1,19 @@
+# Gradle / Loom
+.gradle/
+build/
+out/
+run/
+*.log
+local.properties
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+bin/
+
+# Design tools
+__pycache__/

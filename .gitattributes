@@ -1,0 +1,7 @@
+# Design mockups, screenshots and videos are kept in Git LFS so the code history stays small.
+design/**/*.png filter=lfs diff=lfs merge=lfs -text
+design/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+design/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+design/**/*.gif filter=lfs diff=lfs merge=lfs -text
+design/**/*.webm filter=lfs diff=lfs merge=lfs -text
+design/**/*.jar filter=lfs diff=lfs merge=lfs -text

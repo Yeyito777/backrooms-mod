@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "backrooms:block/level2_concrete",
+        "weight": 7
+      },
+      {
+        "model": "backrooms:block/level2_concrete_alt",
+        "weight": 6
+      },
+      {
+        "model": "backrooms:block/level2_concrete_streaked",
+        "weight": 1
+      },
+      {
+        "model": "backrooms:block/level2_concrete_tie",
+        "weight": 2
+      }
+    ]
+  }
+}

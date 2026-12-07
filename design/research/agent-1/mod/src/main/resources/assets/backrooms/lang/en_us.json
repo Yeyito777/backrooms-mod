@@ -1,0 +1,17 @@
+{
+ "block.backrooms.wallpaper": "Level 0 Wallpaper",
+ "block.backrooms.wallpaper_stained": "Level 0 Wallpaper Stained",
+ "block.backrooms.wallpaper_baseboard": "Level 0 Wallpaper Baseboard",
+ "block.backrooms.wallpaper_baseboard_stained": "Level 0 Wallpaper Baseboard Stained",
+ "block.backrooms.carpet": "Level 0 Carpet",
+ "block.backrooms.ceiling_tile": "Level 0 Ceiling Tile",
+ "block.backrooms.fluorescent_light": "Fluorescent Troffer",
+ "block.backrooms.damp_carpet": "Damp Carpet",
+ "block.backrooms.soaked_carpet": "Soaked Carpet (Wet Floor)",
+ "block.backrooms.concrete": "Level 2 Concrete",
+ "block.backrooms.concrete_floor": "Level 2 Concrete Floor",
+ "block.backrooms.pipe": "Rusty Pipe",
+ "block.backrooms.leaking_pipe": "Leaking Pipe Joint",
+ "block.backrooms.valve": "Valve",
+ "block.backrooms.pressure_gauge": "Pressure Gauge"
+}

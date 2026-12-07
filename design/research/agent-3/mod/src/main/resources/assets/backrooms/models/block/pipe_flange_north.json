@@ -1,0 +1,323 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "backrooms:block/pipe",
+  "pipe": "backrooms:block/pipe",
+  "fitting": "backrooms:block/pipe_fitting",
+  "fitting_wet": "backrooms:block/pipe_fitting_wet",
+  "plate": "backrooms:block/pipe_plate",
+  "flange": "backrooms:block/pipe_flange",
+  "flange_wet": "backrooms:block/pipe_flange_wet",
+  "drip": "backrooms:block/pipe_drip",
+  "valve": "backrooms:block/pipe_valve",
+  "gauge": "backrooms:block/pipe_gauge"
+ },
+ "elements": [
+  {
+   "from": [
+    3,
+    3,
+    0
+   ],
+   "to": [
+    13,
+    13,
+    2
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      3,
+      3,
+      13,
+      13
+     ],
+     "texture": "#flange"
+    },
+    "south": {
+     "uv": [
+      3,
+      3,
+      13,
+      13
+     ],
+     "texture": "#flange"
+    },
+    "west": {
+     "uv": [
+      3,
+      0,
+      13,
+      2
+     ],
+     "texture": "#flange",
+     "rotation": 90
+    },
+    "east": {
+     "uv": [
+      3,
+      0,
+      13,
+      2
+     ],
+     "texture": "#flange",
+     "rotation": 90
+    },
+    "down": {
+     "uv": [
+      3,
+      0,
+      13,
+      2
+     ],
+     "texture": "#flange"
+    },
+    "up": {
+     "uv": [
+      3,
+      0,
+      13,
+      2
+     ],
+     "texture": "#flange"
+    }
+   }
+  },
+  {
+   "from": [
+    4,
+    4,
+    2
+   ],
+   "to": [
+    5,
+    5,
+    3
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      14,
+      14,
+      15,
+      15
+     ],
+     "texture": "#flange"
+    },
+    "west": {
+     "uv": [
+      14,
+      14,
+      15,
+      15
+     ],
+     "texture": "#flange"
+    },
+    "east": {
+     "uv": [
+      14,
+      14,
+      15,
+      15
+     ],
+     "texture": "#flange"
+    },
+    "down": {
+     "uv": [
+      14,
+      14,
+      15,
+      15
+     ],
+     "texture": "#flange"
+    },
+    "up": {
+     "uv": [
+      14,
+      14,
+      15,
+      15
+     ],
+     "texture": "#flange"
+    }
+   }
+  },
+  {
+   "from": [
+    4,
+    11,
+    2
+   ],
+   "to": [
+    5,
+    12,
+    3
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      14,
+      14,
+      15,
+      15
+     ],
+     "texture": "#flange"
+    },
+    "west": {
+     "uv": [
+      14,
+      14,
+      15,
+      15
+     ],
+     "texture": "#flange"
+    },
+    "east": {
+     "uv": [
+      14,
+      14,
+      15,
+      15
+     ],
+     "texture": "#flange"
+    },
+    "down": {
+     "uv": [
+      14,
+      14,
+      15,
+      15
+     ],
+     "texture": "#flange"
+    },
+    "up": {
+     "uv": [
+      14,
+      14,
+      15,
+      15
+     ],
+     "texture": "#flange"
+    }
+   }
+  },
+  {
+   "from": [
+    11,
+    4,
+    2
+   ],
+   "to": [
+    12,
+    5,
+    3
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      14,
+      14,
+      15,
+      15
+     ],
+     "texture": "#flange"
+    },
+    "west": {
+     "uv": [
+      14,
+      14,
+      15,
+      15
+     ],
+     "texture": "#flange"
+    },
+    "east": {
+     "uv": [
+      14,
+      14,
+      15,
+      15
+     ],
+     "texture": "#flange"
+    },
+    "down": {
+     "uv": [
+      14,
+      14,
+      15,
+      15
+     ],
+     "texture": "#flange"
+    },
+    "up": {
+     "uv": [
+      14,
+      14,
+      15,
+      15
+     ],
+     "texture": "#flange"
+    }
+   }
+  },
+  {
+   "from": [
+    11,
+    11,
+    2
+   ],
+   "to": [
+    12,
+    12,
+    3
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      14,
+      14,
+      15,
+      15
+     ],
+     "texture": "#flange"
+    },
+    "west": {
+     "uv": [
+      14,
+      14,
+      15,
+      15
+     ],
+     "texture": "#flange"
+    },
+    "east": {
+     "uv": [
+      14,
+      14,
+      15,
+      15
+     ],
+     "texture": "#flange"
+    },
+    "down": {
+     "uv": [
+      14,
+      14,
+      15,
+      15
+     ],
+     "texture": "#flange"
+    },
+    "up": {
+     "uv": [
+      14,
+      14,
+      15,
+      15
+     ],
+     "texture": "#flange"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "backrooms:block/moist_carpet_puddle",
+    "side": "backrooms:block/moist_carpet_plain",
+    "bottom": "backrooms:block/moist_carpet_plain"
+  }
+}
