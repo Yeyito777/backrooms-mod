@@ -67,6 +67,16 @@ screenshots as backgrounds.
   Experiments) drilling to the right, then Create New World / Cancel. It is still vanilla's `CreateWorldScreen`
   (restyled by `CreateWorldScreenMixin`; its widgets are built but never drawn), so its creation flow and sub-screens
   are unchanged.
+- **System dialogs (Dec 7, UI finish)**: every vanilla pop-up (confirms incl. delete / quit / link / resource pack /
+  friends list, alerts, backup prompt, world recovery and load failures, experimental features + details, accessibility
+  onboarding, multiplayer safety / code of conduct, out of memory, telemetry, restrictions, waiting / reconfiguring,
+  server-sent dialogs) is drawn like Failed to connect: the heading and the message as plain text at the menu's spot,
+  then its buttons as a text column (checkboxes and cycle buttons are label / value rows, text inputs are text rows).
+  Dimmed room behind it outside a world, the pause dim inside one. Vanilla's screen stays the live one (callbacks
+  unchanged), restyled in place by `client/menu/DialogStyle`; Esc does what vanilla's Esc did. A long message scrolls.
+  Screens with a control we can't show as text (sliders, multi-line boxes in server dialogs) keep vanilla's look.
+  F3+F4 game mode switcher: the four mode slots on the inventory's dark panel with the hotbar's gold selection, name
+  above, no "F4 Next" hint. Which lane styles every vanilla screen: `screens.md`.
 - **Entering a new level: L3 Waking — APPROVED (Dec 7 2026)** — `level-entry/L3-waking.mp4` + `.png` (key frames).
   You slip through (the view smears toward the floor for two frames), cut to plain black while it loads (no bar, no
   words), then your eyes open on the new level: soft lids part from the middle and the blur clears; the HUD returns
