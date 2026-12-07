@@ -16,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * The mod's general items (design/items/ITEMS.md, sprites in assets/backrooms/items). Each carries its default
- * backrooms:rarity, and they fill the "Backrooms: General" creative tab (each level has its own tab). Plain items for now: drinking, healing and lights come with the systems that use them.
+ * backrooms:rarity, and they fill the "Backrooms: General" creative tab (each level has its own tab). Food and drink get their components from Provisions.
  */
 public final class BackroomsItems {
 	public static final List<Item> ALL = new ArrayList<>();
@@ -30,7 +30,7 @@ public final class BackroomsItems {
 	public static final Item ENERGY_BAR = item("energy_bar", LootRarity.COMMON, 16);
 	public static final Item ENERGY_DRINK = item("energy_drink", LootRarity.UNCOMMON, 16);
 	public static final Item MOTH_JELLY = item("moth_jelly", LootRarity.RARE, 16);
-	public static final Item THERMOS = item("thermos", LootRarity.UNCOMMON, 1);
+	public static final Item THERMOS = item("thermos", LootRarity.UNCOMMON, 1, Provisions.ThermosItem::new);
 	public static final Item BANDAGE = item("bandage", LootRarity.COMMON, 16);
 	public static final Item SPLINT = item("splint", LootRarity.COMMON, 16);
 	public static final Item TOURNIQUET = item("tourniquet", LootRarity.UNCOMMON, 16);
@@ -76,9 +76,13 @@ public final class BackroomsItems {
 	private BackroomsItems() {}
 
 	private static Item item(String id, LootRarity rarity, int stack) {
+		return item(id, rarity, stack, Item::new);
+	}
+
+	private static Item item(String id, LootRarity rarity, int stack, java.util.function.Function<Item.Properties, Item> factory) {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, id));
 		Item item = Registry.register(BuiltInRegistries.ITEM, key,
-				new Item(new Item.Properties().setId(key).stacksTo(stack).component(BackroomsComponents.RARITY, rarity)));
+				factory.apply(new Item.Properties().setId(key).stacksTo(stack).component(BackroomsComponents.RARITY, rarity)));
 		ALL.add(item);
 		return item;
 	}

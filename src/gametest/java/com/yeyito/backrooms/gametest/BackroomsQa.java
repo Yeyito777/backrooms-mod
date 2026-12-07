@@ -33,6 +33,13 @@ public final class BackroomsQa implements FabricClientGameTest {
 			ClickQa.finish();
 			return;
 		}
+		if ("vitals".equals(System.getenv("BACKROOMS_QA"))) {
+			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+				world.getConnection().waitForChunksRender();
+				VitalsQa.run(ctx, world);
+			}
+			return;
+		}
 		if ("dialogs".equals(System.getenv("BACKROOMS_QA"))) {
 			DialogsQa.title(ctx);
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {

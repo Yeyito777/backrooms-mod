@@ -25,6 +25,7 @@
   "menu.backrooms.spectate": "Spectate",
   "menu.backrooms.you_died": "You died.",
   "death.attack.backrooms.bleed": "%1$s bled out",
+  "death.attack.backrooms.thirst": "%1$s died of thirst",
   "item.backrooms.almond_water": "Almond Water",
   "item.backrooms.bottled_water": "Bottled Water",
   "item.backrooms.dirty_water": "Dirty Water",
