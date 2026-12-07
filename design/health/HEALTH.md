@@ -1,0 +1,132 @@
+# Health system (proposal, Dec 7 2026). Inspired by Casualties: Unknown
+
+The idea comes from Casualties: Unknown. The body is simulated part by part. Damage lands on a specific body part,
+and every injury is something you treat by hand from the Health tab. Vanilla health stays on screen, but as
+**blood**. It is not a damage pool any more. One life, no respawning (already decided).
+
+Mockups: `icons.png`, `1-limb.png`, `2-wrap.png`, `3-torso.png`, `4-minigames.png`, `5-hud-low-blood.png`.
+They are rendered by `tools/health.py` (screens) and `tools/health_icons.py` (every icon, as pixel grids).
+The HUD status icons are the moodles in `design/effects/`. This system is what drives them.
+
+## The body
+There are six parts, matching the Minecraft model and the doll: **Head, Torso, Right Arm, Left Arm, Right Leg,
+Left Leg**. Casualties: Unknown uses 14 parts. Six keeps every part a clean click target on the doll, and the
+organs supply the extra depth.
+
+Each part has:
+- **Skin** (0-100): cuts and burns. Low skin bleeds and gets infected.
+- **Muscle** (0-100): blunt hits and strain. Low muscle makes the part weak: slower swings and mining from an
+  arm, a slower walk from a leg.
+- **Bone**: intact, dislocated, broken or lost.
+- **Injuries** on top of that:
+  - bleeding, with a rate
+  - shard
+  - infection: hidden until it reaches 25, it heals only once disinfected, and at the end it rots
+  - burn, frostbite, bite (a bite seeds infection), concussion (head), bleeding inside (torso)
+- **Treatments** currently on it: dressed, splinted, tourniquet (with a timer), stitched, disinfected.
+
+The organs live inside parts: the brain is in the head; the heart, lungs and stomach are in the torso. Each organ is
+ok, strained, failing or stopped, and is shown in that part's card.
+
+## Body-wide readings (the top of the Health tab, as approved)
+- **Blood**: 5.0 L. You die at 2.5 L. It comes back slowly while you are fed, watered and resting.
+- **Heart**: goes up with blood loss, pain, fear and adrenaline. Pressure follows blood volume.
+- **Oxygen**: drowning, suffocation, failing lungs.
+- **Conscious**: drops with low pressure, head hits, too much pain and low oxygen. Below 40% the view swims.
+  At 0 you pass out: the eyelids close (the reverse of L3 Waking), you lie down, and you wake when it recovers.
+- **Pain**: the worst part's pain, minus any drugs. Pain makes the aim sway and makes the hands shake in the
+  minigames. Above 75% you cannot set a joint or pull a shard by hand.
+- Hunger, Thirst, Fatigue, Warmth and Sanity stay as approved.
+
+## Hearts are blood
+The approved HUD keeps the hardcore hearts. They now show blood above the lethal line. One heart is 0.25 L, so ten
+full hearts mean 5.0 L and empty hearts mean 2.5 L, which is death. Bleeding drains the hearts visibly. Vanilla's
+natural regeneration is off, and blood refills slowly instead.
+
+Deaths that are not blood loss go straight to the death screen with their own cause. Examples:
+- "You bled out."
+- "Your heart stopped."
+- "You stopped breathing."
+- "Your head took too much."
+- "The wound turned."
+- "You froze."
+- "You starved."
+
+## Where damage lands
+| Source | Lands on | Does |
+|---|---|---|
+| Melee, mob attack, projectile | Whichever part sits at the hit's height and side: top ~25% of the hitbox is the head, then the torso, or an arm if the hit comes from the side, then the legs. A projectile uses its impact point. | Cuts (skin, bleeding) scaled by damage. Blunt sources hit muscle. Hard hits can fracture. Entities with teeth bite. |
+| Fall | Both legs first; a big fall also hits the torso and head | Muscle, then dislocation or fracture chances that grow with height |
+| Explosion | Parts facing the blast | Shards, burns, and concussion on the head |
+| Fire, lava, magma | Exposed parts, or the feet (legs) on magma | Burns |
+| Cold, powder snow | Arms and legs (hands and feet) | Frostbite |
+| Drowning, suffocation | None | Oxygen |
+| Hunger, thirst, void, magic | None, or the torso | Readings only |
+
+Armour protects its own parts: helmet the head, chestplate the torso and arms, leggings and boots the legs.
+
+## What injuries do
+- **Arms:** the right arm is the main hand and the left is the offhand (swapped if the player is left-handed).
+  - Broken: that hand cannot hold anything.
+  - Dislocated: using it hurts.
+  - Low muscle: slower swings and slower mining.
+- **Legs:**
+  - Low muscle: slower walking.
+  - One broken leg: no sprinting, and jumping or landing hurts.
+  - Both legs broken: you crawl, using vanilla's crawl pose.
+- **Head:** concussion brings blur and lowers consciousness. Bleeding from the head runs into the eyes, which
+  shows as a red edge.
+- **Torso:** bleeding inside cannot be dressed. Failing lungs lower oxygen. A failing heart makes the heart beat
+  unevenly, then stop.
+- **Treatments show on the body.** Dressings, splints and tourniquets are drawn on the doll and on the player model
+  in the world. Other players see your splint and see you limp.
+
+## Treating
+Open the Health tab and pick a part on the doll. A gold rim marks it. That part's **card** fills the free space:
+- its name, with the treatments on it as small icons
+- Skin and Muscle bars
+- a big tile for each injury (and each organ, on the head and torso)
+- one line about the selected tile
+- the medical items you carry, in a row along the bottom; the ones that help this part are lit
+
+Drag an item onto the doll or onto the card to use it. Using an item from the hotbar treats the worst part.
+
+| Item | Does |
+|---|---|
+| Bandage (Cloth Scrap = makeshift, can cause infection; Duct Tape in a pinch) | **Wrap** minigame: the card turns into a close-up of the limb and you drag the roll round it. Each pass slows bleeding and helps skin; it also steadies a fracture a little. |
+| Suture Kit | **Stitch** minigame: click along the cut. It ends a cut's bleeding for good. It hurts. |
+| Tourniquet | Arms and legs only. It stops all bleeding at and below it. The dial drains over about 9 minutes; after that the muscle below it starts to die. |
+| Splint | Arms and legs only. Fractures and dislocations heal much faster, and the limb becomes partly usable. |
+| Antiseptic | Disinfects the part for a while. It stings (pain). |
+| Painkillers / Sedatives / Adrenaline | Act on the whole body and show as timed moodles. Adrenaline is a last stand: pain ignored and consciousness up, then a crash. |
+| First Aid Kit | Several uses of everything above. |
+| (no item) Set the joint | **Strike** minigame: hit the bone into its outline. Each hit hurts and has a small chance of a fracture. |
+| (no item) Pull the shard | **Pull** minigame: draw it out slowly; going too fast tears skin. Tweezers (a new item) make it safe. |
+
+Healing happens on its own while you are fed, watered and rested, and faster while you sleep. Infection stops a
+part from healing until it is disinfected.
+
+Proposed new items: **Tweezers** and **Blood Bag** (+0.375 L, injected).
+
+## Moodles this system drives
+Already in `design/effects`:
+- bleeding (4 stages, from the total bleeding rate)
+- fracture
+- pain
+- infected
+- nauseous (from concussion)
+- tired
+- cold
+- the rest are already there
+
+To add, in the same style:
+- **Dislocated**
+- **Concussed**
+- **Faint** (low pressure, low consciousness)
+- **Tourniquet**: a timed moodle whose ring drains
+
+## Open
+- Six parts or more? Splitting hands and feet off the arms and legs would make frostbite and stepping on glass more
+  precise, but needs more targets on the doll.
+- Amputation and stumps (the icon exists): too dark, or right for the mod?
+- Whether the Wrap/Stitch/Strike/Pull minigames happen in the card (as mocked) or zoomed onto the doll.

@@ -88,6 +88,8 @@ screenshots as backgrounds.
   `effects/alternatives/`.
 
 ## Open
+- Health system (Casualties: Unknown style), PROPOSED Dec 7 2026: `health/HEALTH.md` (body parts, hearts = blood,
+  damage routing, treatments, minigames) with `health/icons.png` and the Health tab limb-card mockups `health/1-5`.
 - Inventory tab free space when no container/workbench is open; Health tab free space.
 - Level and Codex tab details (owner has ideas).
 - HUD in low light.

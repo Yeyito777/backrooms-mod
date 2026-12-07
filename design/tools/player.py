@@ -49,7 +49,7 @@ def steve_parts(arm_out=0.07, swing=0.0):
     return P
 
 def render(height_px, yaw=-0.45, pitch=0.18, skin=SKIN, ss=2, arm_out=0.07, swing=0.0, light=True, tints=None,
-           pose=None, stains=None, return_ids=False, offsets=None):
+           pose=None, stains=None, return_ids=False, offsets=None, texfx=None):
     """pose: {part_id: extra rotation matrix about the part pivot}.
     stains: {part_id: [(rgb, density, seed, lower_bias), ...]} texel-level grime/blood, denser toward the limb's end."""
     pose = pose or {}; stains = stains or {}; offsets = offsets or {}
@@ -105,6 +105,7 @@ def render(height_px, yaw=-0.45, pitch=0.18, skin=SKIN, ss=2, arm_out=0.07, swin
                 sm = (hsh * 0.6 + hsh2 * 0.4) < d_eff
                 k = np.where(sm, 0.88, 0.0)[..., None]
                 c2[..., :3] = c2[..., :3] * (1 - k) + np.array(srgb, np.float32) * (0.7 + 0.6 * hsh[..., None]) * k
+            if texfx and pid in texfx: c2 = texfx[pid](tu, tv, u0, v0, uw, vh, c2)
             c2[..., :3] *= shade
             if pid in tints:
                 tr, tg, tb, k = tints[pid]
