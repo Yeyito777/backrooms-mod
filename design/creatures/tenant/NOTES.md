@@ -47,7 +47,8 @@ paler specks, and in the dark they are two points. `paint.py` paints both textur
   one to hunt it stands flat against the nearest wall. Speed 0.34, about 5.1 blocks/s (measured in QA): faster
   than a walk (4.3) and slower than a sprint (5.6).
 - *Strike.* When it is adjacent and unwatched it plays `windup` (paper tearing, 0.7 s), then hits with ordinary
-  mob damage: 6 on normal (4 on easy, 9 on hard), out of 20. If anyone looks at it during the wind-up, the strike
+  mob damage aimed with `Damage.aimed` as a CUT to the torso or an arm (its fingers rake your back): 6 on
+  normal (4 on easy, 9 on hard), out of 20. If anyone looks at it during the wind-up, the strike
   is cancelled. After a strike it waits 1.5 s before it can wind up again. Health 40.
 - *Fairness.* A player who checks behind them catches it frozen. A player who backs away while watching gains
   distance for free, and a sprinting player outruns it. A player who ignores it is caught and takes 6 per
@@ -65,7 +66,7 @@ paler specks, and in the dark they are two points. `paint.py` paints both textur
 
 **QA** (`TenantQa`, BACKROOMS_QA=tenant): it doesn't move while watched for 3 s, moves once the player looks away,
 and freezes again the moment it is looked at. Closing in, it measured 5.1 blocks/s. Adjacent and unseen, it winds
-up, then strikes 14 ticks later for 6 of 20. A look during the wind-up cancels the strike. It looks back over the
+up, then strikes 14 ticks later, cutting the torso or an arm (one hit from full leaves 16.4 hearts). A look during the wind-up cancels the strike. It looks back over the
 right or left shoulder by the watcher's side, holds the turn while watched and drops it once unseen. It doesn't look
 back at a watcher standing beside it along the wall, and it stays flat against the wall with no one to hunt. In an
 unlit patch (block light 0) only its eyes show. 12 of 12 natural spawns stood against a wall, face to it, 14-26

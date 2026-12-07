@@ -1,6 +1,8 @@
 package com.yeyito.backrooms.entity;
 
 import com.yeyito.backrooms.Backrooms;
+import com.yeyito.backrooms.health.BodyPart;
+import com.yeyito.backrooms.health.Damage;
 import com.yeyito.backrooms.world.Level0Layout;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,6 +19,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -275,6 +278,12 @@ public class Tenant extends Monster {
 			return;
 		}
 		creep(level, target);
+	}
+
+	/** Its long fingers rake the back of whoever turned away: a cut to the torso or an arm. */
+	@Override
+	public boolean doHurtTarget(ServerLevel level, Entity target) {
+		return Damage.aimed(() -> super.doHurtTarget(level, target), Damage.Kind.CUT, BodyPart.TORSO, BodyPart.RIGHT_ARM, BodyPart.LEFT_ARM);
 	}
 
 	/** The nearest survival player in follow range, or null. */

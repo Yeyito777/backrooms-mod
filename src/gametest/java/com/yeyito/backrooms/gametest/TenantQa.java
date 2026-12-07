@@ -3,6 +3,8 @@ package com.yeyito.backrooms.gametest;
 import com.yeyito.backrooms.entity.BackroomsEntities;
 import com.yeyito.backrooms.entity.Level0Spawner;
 import com.yeyito.backrooms.entity.Tenant;
+import com.yeyito.backrooms.health.BodyPart;
+import com.yeyito.backrooms.health.Health;
 import com.yeyito.backrooms.world.Level0;
 import com.yeyito.backrooms.world.Level0Layout;
 import java.util.ArrayList;
@@ -32,6 +34,8 @@ final class TenantQa {
 		long seed = world.getServer().computeOnServer(s -> s.overworld().getSeed());
 		int[] spawn = Level0.spawnColumn(seed);
 		boolean wasCreative = world.getServer().computeOnServer(s -> s.getPlayerList().getPlayers().get(0).isCreative());
+		String difficulty = world.getServer().computeOnServer(s -> s.getWorldData().getDifficulty().getSerializedName());
+		com.yeyito.backrooms.health.Body bodyIn = world.getServer().computeOnServer(s -> Health.body(s.getPlayerList().getPlayers().get(0)).copy());
 		cmd(world, "gamerule spawn_mobs false");
 		cmd(world, "difficulty normal");
 		clear(ctx, world);
@@ -80,11 +84,12 @@ final class TenantQa {
 		Qa.shot(ctx, "tenant-1-caught");
 		hud(ctx, true);
 
-		// ---- 4. closes in at about 5 blocks/s, winds up, strikes, doesn't one-shot ----
+		// ---- 4. closes in at about 5 blocks/s, winds up, strikes, doesn't kill ----
 		clear(ctx, world);
 		heal(ctx, world);
 		Level0Qa.tp(ctx, world, x0 + 4.5, z0 + 4.5, 90, 0);
 		float hp0 = state0Hp(world);
+		float[] body0 = body(world);
 		summon(world, x0 + 11.5, y, z0 + 4.5, 90, false);
 		List<double[]> track = new ArrayList<>();
 		int tWind = -1, tHit = -1;
@@ -95,7 +100,7 @@ final class TenantQa {
 			if (s == null) continue;
 			track.add(new double[] {t, s.x(), s.z()});
 			if (tWind < 0 && s.windups() > 0) tWind = t;
-			if (s.hp() < hp0) tHit = t;
+			if (s.strikes() > 0) tHit = t;
 			last = s;
 		}
 		double speed = 0;
@@ -107,14 +112,25 @@ final class TenantQa {
 		ClickQa.check(tWind >= 0, "tenant: winds up when adjacent and unwatched");
 		ClickQa.check(tWind >= 0 && tHit >= 0 && tHit - tWind >= Tenant.WINDUP - 1,
 				"tenant: strikes after its wind-up (" + (tHit - tWind) + " ticks between the sound and the hit)");
-		float dmg = last == null ? 0 : hp0 - last.hp();
-		ClickQa.check(dmg > 0 && last.hp() > 0 && dmg <= 10, "tenant: one strike hurts but doesn't one-shot (" + dmg + " of " + hp0 + ")");
+		ctx.waitTicks(5);
+		float[] body1 = body(world);
+		String hurt = "";
+		boolean elsewhere = false;
+		for (BodyPart bp : BodyPart.values()) {
+			if (body1[bp.ordinal()] >= body0[bp.ordinal()]) continue;
+			hurt += (hurt.isEmpty() ? "" : ", ") + bp + " " + String.format("%.0f", body0[bp.ordinal()] - body1[bp.ordinal()]);
+			if (bp != BodyPart.TORSO && bp != BodyPart.RIGHT_ARM && bp != BodyPart.LEFT_ARM) elsewhere = true;
+		}
+		ClickQa.check(!hurt.isEmpty() && !elsewhere, "tenant: the strike wounds the torso or an arm (" + (hurt.isEmpty() ? "no wound" : hurt) + ")");
+		float hpAfter = state0Hp(world);
+		boolean alive = world.getServer().computeOnServer(s -> s.getPlayerList().getPlayers().get(0).isAlive());
+		ClickQa.check(alive && hpAfter > 0, "tenant: one strike doesn't kill from full (hearts " + hpAfter + " of " + hp0 + ")");
 
 		// ---- 5. a look during the wind-up cancels the strike ----
 		clear(ctx, world);
 		heal(ctx, world);
 		Level0Qa.tp(ctx, world, x0 + 4.5, z0 + 4.5, 90, 0);
-		float hp1 = state0Hp(world);
+		float[] body2 = body(world);
 		summon(world, x0 + 6.8, y, z0 + 4.5, 90, false);
 		S w = null;
 		for (int t = 0; t < 80 && w == null; t++) {
@@ -125,8 +141,12 @@ final class TenantQa {
 		if (w != null) look(ctx, world, w.x(), 1.5, w.z());
 		ctx.waitTicks(30);
 		S after = state(world);
-		ClickQa.check(w != null && after.strikes() == 0 && after.hp() >= hp1 && after.watched(),
-				"tenant: turning round during its wind-up stops the strike (hp " + (after == null ? "?" : after.hp()) + " of " + hp1 + ")");
+		// the earlier strike's wound keeps changing as it heals: a new hit would show as a part losing skin or muscle
+		float[] body3 = body(world);
+		boolean unhurt = true;
+		for (int i = 0; i < body3.length; i++) if (body3[i] < body2[i] - 0.5f) unhurt = false;
+		ClickQa.check(w != null && after.strikes() == 0 && unhurt && after.watched(),
+				"tenant: turning round during its wind-up stops the strike (strikes " + (after == null ? "?" : after.strikes()) + ", new wounds " + !unhurt + ")");
 		hud(ctx, false);
 		Qa.shot(ctx, "tenant-5-turned-in-time");
 		hud(ctx, true);
@@ -240,6 +260,15 @@ final class TenantQa {
 		clear(ctx, world);
 		heal(ctx, world);
 		cmd(world, "gamemode " + (wasCreative ? "creative" : "survival") + " @p");
+		cmd(world, "difficulty " + difficulty);
+		// the strike's wound goes with the test: the player leaves with the body it came in with
+		world.getServer().computeOnServer(s -> {
+			for (ServerPlayer p : s.getPlayerList().getPlayers()) {
+				p.setAttached(Health.BODY, bodyIn.copy());
+				p.setHealth(p.getMaxHealth());
+			}
+			return null;
+		});
 		Level0Qa.tp(ctx, world, spawn[0] + 0.5, spawn[1] + 0.5, 0, 0);
 	}
 
@@ -318,6 +347,16 @@ final class TenantQa {
 
 	private static void hud(ClientGameTestContext ctx, boolean show) {
 		ctx.runOnClient(mc -> { if (mc.gui.hud.isHidden() == show) mc.gui.hud.toggle(); });
+	}
+
+	/** Skin + muscle of each body part (BodyPart order), to see where a hit landed. */
+	private static float[] body(TestSingleplayerContext world) {
+		return world.getServer().computeOnServer(s -> {
+			var b = Health.body(s.getPlayerList().getPlayers().get(0));
+			float[] out = new float[BodyPart.values().length];
+			for (BodyPart bp : BodyPart.values()) out[bp.ordinal()] = b.part(bp).skin + b.part(bp).muscle;
+			return out;
+		});
 	}
 
 	private static float state0Hp(TestSingleplayerContext world) {
