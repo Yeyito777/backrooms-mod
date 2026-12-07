@@ -20,9 +20,19 @@ public final class BackroomsQa implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
 		Qa.mockupWindow(ctx);
+		if ("dialogs".equals(System.getenv("BACKROOMS_QA"))) {
+			DialogsQa.title(ctx);
+			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+				world.getConnection().waitForChunksRender();
+				DialogsQa.world(ctx, world);
+			}
+			ClickQa.finish();
+			return;
+		}
 		TitleQa.run(ctx);
 		ClickQa.title(ctx);
 		SoundsQa.title(ctx);
+		DialogsQa.title(ctx);
 		net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save;
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			save = world.getWorldSave();
@@ -43,6 +53,11 @@ public final class BackroomsQa implements FabricClientGameTest {
 				ClickQa.finish();
 				return;
 			}
+			if ("overlays".equals(System.getenv("BACKROOMS_QA"))) {
+				OverlaysQa.run(ctx, world);
+				ClickQa.finish();
+				return;
+			}
 			if ("moodles".equals(System.getenv("BACKROOMS_QA"))) {
 				MoodleQa.run(ctx, world);
 				return;
@@ -56,8 +71,10 @@ public final class BackroomsQa implements FabricClientGameTest {
 			ItemsQa.run(ctx, world);
 			CreativeQa.run(ctx, world);
 			CraftingQa.run(ctx, world);
+			OverlaysQa.run(ctx, world);
 			ClickQa.world(ctx, world);
 			SoundsQa.world(ctx, world);
+			DialogsQa.world(ctx, world);
 			LevelQa.run(ctx, world);
 			DeathQa.run(ctx, world);
 		}

@@ -42,6 +42,13 @@ public final class MenuItem {
 		return i;
 	}
 
+	/** An action whose label is read every frame (a vanilla button whose text changes). */
+	public static MenuItem action(Supplier<Component> label, Runnable action) {
+		MenuItem i = new MenuItem(label);
+		i.action = action;
+		return i;
+	}
+
 	public static MenuItem drill(Component label, Supplier<MenuColumn> child) {
 		MenuItem i = new MenuItem(() -> label);
 		i.child = child;

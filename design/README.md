@@ -7,7 +7,7 @@ screenshots as backgrounds.
 ## Decisions
 - **Item rarity: A "Loot Tint"** (chosen Dec 7 2026) — `rarity/rarity-A-loot-tint.png`.
   Tiers common → uncommon → rare → epic → legendary → mythical; colours #FFFFFF/#5ED84E/#459CFF/#B25BFF/#FF9B1C/#FF366A.
-  Common = vanilla (no slot tint, white name, stock tooltip). Others: slot fills with the tier colour from the bottom,
+  Common = vanilla (no slot tint, white name, plain tooltip; the plain tooltip has the dark panel frame since the UI finish). Others: slot fills with the tier colour from the bottom,
   tooltip frame in the tier colour, "<Tier> Item" line under the name, divider; legendary+ add corner studs.
   Rejected alternatives in `rarity/alternatives/`.
 
@@ -67,6 +67,16 @@ screenshots as backgrounds.
   Experiments) drilling to the right, then Create New World / Cancel. It is still vanilla's `CreateWorldScreen`
   (restyled by `CreateWorldScreenMixin`; its widgets are built but never drawn), so its creation flow and sub-screens
   are unchanged.
+- **System dialogs (Dec 7, UI finish)**: every vanilla pop-up (confirms incl. delete / quit / link / resource pack /
+  friends list, alerts, backup prompt, world recovery and load failures, experimental features + details, accessibility
+  onboarding, multiplayer safety / code of conduct, out of memory, telemetry, restrictions, waiting / reconfiguring,
+  server-sent dialogs) is drawn like Failed to connect: the heading and the message as plain text at the menu's spot,
+  then its buttons as a text column (checkboxes and cycle buttons are label / value rows, text inputs are text rows).
+  Dimmed room behind it outside a world, the pause dim inside one. Vanilla's screen stays the live one (callbacks
+  unchanged), restyled in place by `client/menu/DialogStyle`; Esc does what vanilla's Esc did. A long message scrolls.
+  Screens with a control we can't show as text (sliders, multi-line boxes in server dialogs) keep vanilla's look.
+  F3+F4 game mode switcher: the four mode slots on the inventory's dark panel with the hotbar's gold selection, name
+  above, no "F4 Next" hint. Which lane styles every vanilla screen: `screens.md`.
 - **Entering a new level: L3 Waking — APPROVED (Dec 7 2026)** — `level-entry/L3-waking.mp4` + `.png` (key frames).
   You slip through (the view smears toward the floor for two frames), cut to plain black while it loads (no bar, no
   words), then your eyes open on the new level: soft lids part from the middle and the blur clears; the HUD returns
@@ -114,6 +124,17 @@ screenshots as backgrounds.
   Menus (no world loaded) have no vanilla menu music; instead the title room's fluorescent tubes hum (Ambient
   category, a 24 s loop with a distant ballast buzz and air in the vents, a little under vanilla's menu music), dip
   when the room's light cuts out, and fade out into the black of loading. In-game (pause menu) keeps the world's sound.
+
+- **Overlays in the panel style (Dec 7 2026, UI finish)**: plain tooltips (common items, widget and chat hover text)
+  use the dark panel frame (near-black, black + dark-gold rings, gold corner studs) instead of vanilla's purple; the
+  rarity tiers keep their Loot Tint frames. Toasts (advancement, recipe, system, tutorial, now playing) are small dark
+  panels with a dark slot behind the item, gold heading and warm-white text; the recipe toast's second line names the
+  unlocked item (there is no recipe book). Boss bars: black-ringed dark track with the bar colour (muted) filling it,
+  black notches. Chat: lines on the panel's near-black with a dark-gold left rule, gold scrollbar; the input is an
+  opaque panel strip with gold studs and draws above the HUD; command suggestions are an opaque panel list with a
+  dark-gold ring, the picked one gold. Titles / subtitle / action bar stay vanilla (white pixel font reads fine).
+  Sprites: `tools/gen_overlay_sprites.py` (overrides vanilla's tooltip/toast/boss_bar sprites); text colours and chat
+  in `client/overlay/OverlayStyle` + `mixin/ToastStyleMixin`, `mixin/ChatStyleMixin`.
 
 ## Open
 - Inventory tab free space when no container/workbench is open.
