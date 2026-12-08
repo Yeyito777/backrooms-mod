@@ -651,5 +651,14 @@
   "block.backrooms.workbench": "Workbench",
   "block.backrooms.workbench.desc": "A scuffed work table with a vise on one corner.",
   "block.backrooms.toolbox": "Toolbox",
-  "block.backrooms.toolbox.desc": "Dented, but the latch still works."
+  "block.backrooms.toolbox.desc": "Dented, but the latch still works.",
+  "codex.backrooms.items.workbench": "Someone set up shop down here. The vise still turns.",
+  "codex.backrooms.items.toolbox": "Left on a workbench. Whoever owned it didn't come back for it.",
+  "codex.backrooms.items.pipe_club": "Two lengths of pipe taped into a handle. Slow, but whatever it hits goes back a step.",
+  "codex.backrooms.items.shiv": "A sharpened scrap of metal with a cloth grip. Quick, and it goes in deep.",
+  "codex.backrooms.items.water_filter": "Cloth and crushed tile in a cut bottle. Good for about eight bottles of the water down here.",
+  "codex.backrooms.items.chalk": "Ceiling tile crumbles into chalk. Arrows on the walls are how you find your way back.",
+  "codex.backrooms.items.padded_vest": "Cardboard taped over cloth. Better than nothing.",
+  "codex.backrooms.items.can_alarm": "Cans on a string across a doorway. Nothing gets past without you hearing it.",
+  "codex.backrooms.items.bedroll": "Cardboard and cloth. Off the wet carpet, at least."
 }
