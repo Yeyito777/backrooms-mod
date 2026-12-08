@@ -33,6 +33,9 @@ public final class Headless {
 			for (ServerPlayer p : List.copyOf(PLAYERS)) {
 				if (p.isRemoved() && !p.level().getServer().getPlayerList().getPlayers().contains(p)) PLAYERS.remove(p);
 				else {
+					// a client's first movement packet in a new dimension ends the change (until then the player is
+					// invulnerable and its portal cooldown never runs down, so it could never take another exit)
+					if (p.isChangingDimension()) p.hasChangedDimension();
 					p.doTick();
 					// a client's movement packets move its chunk tickets along with it; a stand-in sends none
 					if (!p.isRemoved()) p.level().getChunkSource().move(p);
