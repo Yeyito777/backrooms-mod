@@ -19,7 +19,7 @@ A Fabric mod for Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, 
   Room shapes (heights per column: `Level0Layout.shape/floorY/ceilingY/topY/step`): raised floors (whole groups of
   rooms at y=1 from a slow field, some pits back at 0 inside them, the odd platform at 1 or 2), carpet steps (a carpet
   half slab) where floor levels meet, ceilings 4 above the floor around; rare tall halls 8-10 high (always pillared when
-  14+ wide; doorways into them stay 4 high under wallpaper; storage most, offices least); long one-wide corridors that
+  10+ wide; doorways into them stay 4 high under wallpaper; storage most, offices least); long one-wide corridors that
   cut through everything for 32-100+ blocks; fake doorways with wall right behind them; interior windows (frame and
   glass, `backrooms:interior_window`) into sealed rooms (a room is only ever sealed if it has a window). Walls rise to
   the tallest open column beside them. `BACKROOMS_QA=shapes` finds and shoots each one near the spawn.

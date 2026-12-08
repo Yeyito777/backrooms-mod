@@ -75,7 +75,7 @@ final class LoopQa {
 		if (props.layout().wall(t[0] + open.getStepX() * 2, t[1] + open.getStepZ() * 2)) open = open.getOpposite();
 		int sx = t[0] + open.getStepX() * 2, sz = t[1] + open.getStepZ() * 2;
 		float yaw = open.getOpposite().toYRot();
-		BlockPos base = new BlockPos(t[0], Level0Layout.FLOOR_Y + 1, t[1]);
+		BlockPos base = new BlockPos(t[0], props.layout().floorY(t[0], t[1]) + 1, t[1]);
 		setSanity(world, 1f);
 		Level0Qa.tp(ctx, world, sx + 0.5, sz + 0.5, yaw, 10);
 		boolean placed = world.getServer().computeOnServer(s -> s.getLevel(Level0.LEVEL).getBlockState(base).is(Level0Exits.THIN_WALL));
@@ -148,9 +148,10 @@ final class LoopQa {
 				int[][] cs = {{from[0] + i, from[1] - r}, {from[0] + i, from[1] + r}, {from[0] - r, from[1] + i}, {from[0] + r, from[1] + i}};
 				for (int[] c : cs) {
 					if (props.layout().wall(c[0], c[1])) continue;
-					Level0Props.Prop p = props.column(c[0], c[1])[1];
+					int y = props.layout().floorY(c[0], c[1]) + 1;
+					Level0Props.Prop p = props.column(c[0], c[1])[y];
 					if (p == null || p.kind() != Level0Props.Kind.LOCKED_DOOR_LOWER) continue;
-					BlockPos pos = new BlockPos(c[0], Level0Layout.FLOOR_Y + 1, c[1]);
+					BlockPos pos = new BlockPos(c[0], y, c[1]);
 					Level0Qa.tp(ctx, world, c[0] + 0.5 + 3, c[1] + 0.5, 0, 0);
 					if (world.getServer().computeOnServer(s -> LockedDoorBlock.signedExit(s.getLevel(Level0.LEVEL), pos))) return pos;
 				}
