@@ -18,6 +18,10 @@ public abstract class WakingBlurMixin {
 	@Inject(method = "extractOptions", at = @At("TAIL"))
 	private void backrooms$wakingBlur(CallbackInfo ci) {
 		int r = Math.max(WakingScreen.blurRadius(), com.yeyito.backrooms.client.hud.HealthFx.blurRadius());
-		if (r > 0) gameRenderState.optionsRenderState.menuBackgroundBlurriness = r;
+		if (r <= 0) return;
+		// one blur serves the frame: with a screen open it is also the screen's background blur, so never less than that
+		var screen = net.minecraft.client.Minecraft.getInstance().gui.screen();
+		int own = gameRenderState.optionsRenderState.menuBackgroundBlurriness;
+		gameRenderState.optionsRenderState.menuBackgroundBlurriness = screen != null ? Math.max(own, r) : r;
 	}
 }

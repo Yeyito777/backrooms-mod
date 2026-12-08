@@ -151,7 +151,12 @@ public final class Afflictions {
 			float bleed = t.effectiveBleed();
 			if (bleed <= 0.004f || r.nextFloat() > Math.min(0.6f, bleed * 4)) continue;
 			Vec3 at = partPos(p, bp);
-			level.sendParticles(BLOOD, at.x, at.y, at.z, 1, 0.04, 0.02, 0.04, 0);
+			// head and torso drips would sit inside the bleeder's own camera: only others see those
+			boolean nearEyes = bp == BodyPart.HEAD || bp == BodyPart.TORSO;
+			for (ServerPlayer o : level.players()) {
+				if (o == p && nearEyes || o.distanceToSqr(at) > 48 * 48) continue;
+				level.sendParticles(o, BLOOD, false, false, at.x, at.y, at.z, 1, 0.04, 0.02, 0.04, 0);
+			}
 			if (bleed > 0.05f && r.nextFloat() < 0.08f) play(p, BodySounds.DRIP, 0.4f + bleed, 0.9f + r.nextFloat() * 0.25f);
 		}
 		// nausea: now and then you retch, losing what you ate and drank

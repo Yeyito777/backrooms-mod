@@ -32,13 +32,13 @@ public final class HealthFx {
 
 	static @Nullable Body body(Minecraft mc) {
 		LocalPlayer p = mc.player;
-		if (p == null || !Health.active(p)) return null;
+		if (p == null || !Health.shown(p)) return null;
 		return p.getAttached(Health.BODY);
 	}
 
 	private static void tick(Minecraft mc) {
 		Body b = body(mc);
-		if (b == null) return;
+		if (b == null || !mc.player.isAlive()) return;
 		if (b.unconscious && mc.gui.screen() != null && mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) mc.player.closeContainer();
 		// pain sways the aim: move the view by the change in a slow wobble so it never drifts
 		float pain = b.pain() / 100f;
@@ -59,7 +59,7 @@ public final class HealthFx {
 	public static int blurRadius() {
 		Minecraft mc = Minecraft.getInstance();
 		Body b = body(mc);
-		if (b == null || mc.gui.screen() != null) return 0;
+		if (b == null) return 0;
 		float v = b.volume(), k = Math.max(0, (0.55f - v) / 0.55f);
 		k = Math.max(k, Math.max(0, (0.5f - b.conscious) * 1.2f));
 		return Math.round((k * 7 + AfflictionFx.blur()) * mc.getWindow().getWidth() / 1920f);

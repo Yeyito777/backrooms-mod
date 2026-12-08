@@ -6,6 +6,7 @@
     "AbstractContainerScreenMixin",
     "AbstractSliderButtonAccessor",
     "CameraMixin",
+    "OneBlurMixin",
     "ChatStyleMixin$Focused",
     "ChatStyleMixin$Hud",
     "ChatStyleMixin$Input",
