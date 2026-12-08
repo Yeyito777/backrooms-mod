@@ -71,7 +71,7 @@ public final class Level0ExitFinder implements LevelExits.Finder {
 		for (int ox = 0; ox < CELL; ox++) {
 			for (int oz = 0; oz < CELL; oz++) {
 				int wx = x * CELL + ox, wz = z * CELL + oz;
-				if (p.thin(wx, wz) || l.doorway(wx, wz) != null && exitDoor(p, wx, wz)) found.add(new int[] {wx, wz});
+				if (p.thin(wx, wz) || l.doorway(wx, wz) != null && exitDoor(p, wx, wz) || hallExit(p, wx, wz)) found.add(new int[] {wx, wz});
 			}
 		}
 		int[] out = new int[found.size() * 2];
@@ -102,6 +102,12 @@ public final class Level0ExitFinder implements LevelExits.Finder {
 			}
 		}
 		return false;
+	}
+
+	/** A hall of doors' exit door (Level0Landmarks DOORS): a locked door in the wall with an exit sign over it. */
+	public static boolean hallExit(Level0Props p, int x, int z) {
+		Level0Landmarks.Site s = p.landmarks().at(x, z);
+		return s != null && p.landmarks().hallExit(s, x, z) && p.landmarks().hallDoor(s, x, z) && !p.thin(x, z);
 	}
 
 	private static boolean has(Level0Props.Prop[] column, Level0Props.Kind kind) {

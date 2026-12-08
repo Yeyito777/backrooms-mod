@@ -716,5 +716,11 @@
   "codex.backrooms.place.stairwell": "Stairwell",
   "codex.backrooms.place.stairwell.desc": "A concrete stair core standing in a room, an exit sign over its door. The stairs only go down, six flights into the dark. The bottom is another level.",
   "codex.backrooms.place.reception": "Reception",
-  "codex.backrooms.place.reception.desc": "The building's front lobby: a tall ceiling, polished tile, a desk with its computer on, chairs along the walls, dead plants and closed elevators. At the far end, glass doors under an exit sign, and daylight."
+  "codex.backrooms.place.reception.desc": "The building's front lobby: a tall ceiling, polished tile, a desk with its computer on, chairs along the walls, dead plants and closed elevators. At the far end, glass doors under an exit sign, and daylight.",
+  "block.backrooms.carpet_stairs": "Carpet Stairs",
+  "block.backrooms.carpet_stairs.desc": "They go up into the ceiling and stop.",
+  "block.backrooms.lobby_tile": "Lobby Tile",
+  "block.backrooms.lobby_tile.desc": "Polished. Somebody kept this floor.",
+  "block.backrooms.front_door": "Front Door",
+  "block.backrooms.outside_light": "Daylight"
 }

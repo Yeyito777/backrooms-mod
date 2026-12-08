@@ -87,7 +87,10 @@ public final class Level0ChunkGenerator extends ChunkGenerator {
 					chunk.setBlockState(pos.set(x, y, z), state);
 					oceanFloor.update(x, y, z, state);
 					worldSurface.update(x, y, z, state);
-					if (here != null && y < here.length && here[y] != null && state.hasBlockEntity()) loot(chunk, l.layout(), here[y], wx, y, wz);
+					if (!state.hasBlockEntity()) continue;
+					Level0Loot.Table table = Level0LandmarkBlocks.loot(l, wx, y, wz);
+					if (table == null && here != null && y < here.length && here[y] != null) table = Level0Loot.table(l.layout(), here[y].kind(), wx, y, wz);
+					if (table != null) loot(chunk, l.layout(), table, wx, y, wz);
 				}
 				BlockState[] below = Level0LandmarkBlocks.below(l, wx, wz); // a landmark that goes under the floor
 				if (below != null) for (int i = 0; i < below.length; i++) if (below[i] != null) chunk.setBlockState(pos.set(x, MIN_Y + i, z), below[i]);
@@ -96,10 +99,8 @@ public final class Level0ChunkGenerator extends ChunkGenerator {
 		return CompletableFuture.completedFuture(chunk);
 	}
 
-	/** Leaves the container's loot table (if it gets one) for the block entity the chunk creates from it. */
-	private static void loot(ChunkAccess chunk, Level0Layout l, Level0Props.Prop prop, int x, int y, int z) {
-		Level0Loot.Table table = Level0Loot.table(l, prop.kind(), x, y, z);
-		if (table == null) return;
+	/** Leaves the container's loot table for the block entity the chunk creates from it. */
+	private static void loot(ChunkAccess chunk, Level0Layout l, Level0Loot.Table table, int x, int y, int z) {
 		CompoundTag tag = new CompoundTag();
 		tag.putString("id", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(Level0Storage.STORAGE).toString());
 		tag.putInt("x", x);

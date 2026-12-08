@@ -1,6 +1,7 @@
 package com.yeyito.backrooms.world;
 
 import java.util.concurrent.ConcurrentHashMap;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Level 0's landmarks: rare one-off set pieces people remember and find their way by. Like {@link Level0Layout} this is
@@ -84,7 +85,7 @@ public final class Level0Landmarks {
 	/** Cell size; a cell's site and everything it touches stay inside the cell. */
 	public static final int CELL = 256;
 	/** Chance a cell has a landmark at all. */
-	private static final double CHANCE = 0.85;
+	private static final double CHANCE = 0.95;
 	static final int SPAWN_CLEAR = 160, STAIRWELL_MIN = 400, STAIRWELL_MAX = 700;
 	/** Lights within this many blocks of a LAMP's light are dead. */
 	public static final int LAMP_DARK = 20;
@@ -93,8 +94,30 @@ public final class Level0Landmarks {
 	/** The stairwell's bottom landing's floor block. */
 	public static final int STAIRWELL_BOTTOM = -FLIGHT * FLIGHTS;
 
+	/**
+	 * The finer grid of epic set pieces (CAMP, DOORS, STAIRS; design/rarity/WORLD.md): at most one per {@value #MINOR}-block
+	 * cell, never touching a landmark of the {@value #CELL} grid or the reception.
+	 */
+	public static final int MINOR = 128;
+	private static final double MINOR_CHANCE = 0.62;
+	/** The reception (mythical): once per world, its centre {@value #RECEPTION_MIN}-{@value #RECEPTION_MAX} blocks from the origin. */
+	static final int RECEPTION_MIN = 1000, RECEPTION_MAX = 1400;
+	/**
+	 * Reception footprint: walls on the lines x0, x0 + xl, z0, z0 + zl; the inside {@value #RECEPTION_W} - 1 across and
+	 * {@value #RECEPTION_D} - 1 deep, its ceiling at {@value #RECEPTION_CEIL}. dir points at the front (the glass wall).
+	 */
+	public static final int RECEPTION_W = 20, RECEPTION_D = 28, RECEPTION_CEIL = 9;
+	/** Hall of doors: a locked door every {@value #DOOR_STEP} blocks down both walls of a corridor at least {@value #HALL_MIN} long. */
+	public static final int DOOR_STEP = 4, HALL_MIN = 24, HALL_MAX = 44;
+	/** Stairs to nowhere: {@value #STAIRS_W} wide, rising {@value #STAIRS_STEPS} steps into the ceiling, then a solid block. */
+	public static final int STAIRS_W = 2, STAIRS_STEPS = 4;
+
 	private final Level0Layout l;
 	private final ConcurrentHashMap<Long, Site> sites = new ConcurrentHashMap<>();
+	private final ConcurrentHashMap<Long, Site> minors = new ConcurrentHashMap<>();
+	private volatile @Nullable Site reception;
+	private volatile int @Nullable [] receptionDoors;
+	private volatile boolean receptionDone;
 	private static final Site NONE = new Site(null, 0, 0, 0, 0, 0, 0, 0, 0);
 	private volatile Site forced;
 	private volatile long forcedCell = Long.MIN_VALUE;
@@ -107,34 +130,47 @@ public final class Level0Landmarks {
 
 	// ---- lookups ----
 
-	/** The landmark whose room (walls included) or LAMP darkness covers column (x, z), or null. */
-	public Site at(int x, int z) {
+	/**
+	 * The landmark whose room (walls included) or LAMP darkness covers column (x, z), or null: the reception, a landmark
+	 * of the {@value #CELL} grid, or an epic set piece of the {@value #MINOR} grid.
+	 */
+	public @Nullable Site at(int x, int z) {
+		Site r = reception();
+		if (r != null && covers(r, x, z)) return r;
 		Site s = site(Math.floorDiv(x, CELL), Math.floorDiv(z, CELL));
-		if (s == null) return null;
+		if (s != null && covers(s, x, z)) return s;
+		Site m = minor(Math.floorDiv(x, MINOR), Math.floorDiv(z, MINOR));
+		return m != null && covers(m, x, z) ? m : null;
+	}
+
+	private static boolean covers(Site s, int x, int z) {
 		if (s.kind == Kind.LAMP) {
 			long dx = x - s.ax, dz = z - s.az;
-			return dx * dx + dz * dz <= (long) LAMP_DARK * LAMP_DARK || s.ring(x, z) ? s : null;
+			return dx * dx + dz * dz <= (long) LAMP_DARK * LAMP_DARK || s.ring(x, z);
 		}
-		return s.ring(x, z) || s.interior(x, z) ? s : null;
+		return s.ring(x, z) || s.interior(x, z);
 	}
 
 	/**
 	 * True where a landmark replaces the room's props (Level0Props leaves the column empty): every landmark's
-	 * interior, and a SEALED room's walls, whose doorways are walled up.
+	 * interior, and the walls of a SEALED room (its doorways walled up), a CAMP (boarded up) and the reception.
 	 */
 	public boolean claims(int x, int z) {
 		Site s = at(x, z);
-		return s != null && (s.interior(x, z) || (s.kind == Kind.SEALED && s.ring(x, z)));
+		return s != null && (s.interior(x, z) || (s.ring(x, z) && (s.kind == Kind.SEALED || s.kind == Kind.CAMP || s.kind == Kind.RECEPTION)));
 	}
 
 	/** The nearest landmark of a kind to (x, z), looking up to {@code cells} cells away; null if none. */
-	public Site find(Kind kind, int x, int z, int cells) {
-		int ci = Math.floorDiv(x, CELL), cj = Math.floorDiv(z, CELL);
+	public @Nullable Site find(Kind kind, int x, int z, int cells) {
+		if (kind == Kind.RECEPTION) return reception();
+		boolean minor = minor(kind);
+		int size = minor ? MINOR : CELL, n = minor ? cells * (CELL / MINOR) : cells;
+		int ci = Math.floorDiv(x, size), cj = Math.floorDiv(z, size);
 		Site best = null;
 		long bestD = Long.MAX_VALUE;
-		for (int i = ci - cells; i <= ci + cells; i++) {
-			for (int j = cj - cells; j <= cj + cells; j++) {
-				Site s = site(i, j);
+		for (int i = ci - n; i <= ci + n; i++) {
+			for (int j = cj - n; j <= cj + n; j++) {
+				Site s = minor ? minor(i, j) : site(i, j);
 				if (s == null || s.kind != kind) continue;
 				long dx = s.centreX() - x, dz = s.centreZ() - z, d = dx * dx + dz * dz;
 				if (d < bestD) {
@@ -176,7 +212,209 @@ public final class Level0Landmarks {
 		if (s == null) return null;
 		double d = Math.hypot(s.centreX(), s.centreZ());
 		if (d < SPAWN_CLEAR || (kind == Kind.STAIRWELL && d < STAIRWELL_MIN)) return null;
-		return s;
+		Site rec = reception();
+		return rec != null && overlaps(rec, s) ? null : s;
+	}
+
+	private static boolean minor(Kind kind) {
+		return kind == Kind.CAMP || kind == Kind.DOORS || kind == Kind.STAIRS;
+	}
+
+	/** The epic set piece of {@value #MINOR}-cell (i, j), or null. */
+	public @Nullable Site minor(int i, int j) {
+		long key = key(i, j);
+		Site s = minors.get(key);
+		if (s == null) {
+			s = computeMinor(i, j);
+			if (minors.size() > 8192) minors.clear();
+			minors.put(key, s == null ? NONE : s);
+		}
+		return s == NONE ? null : s;
+	}
+
+	private @Nullable Site computeMinor(int i, int j) {
+		if (l.roll(700, i, j) >= MINOR_CHANCE) return null;
+		int ox = i * MINOR, oz = j * MINOR;
+		int px = ox + 24 + (int) (l.roll(701, i, j) * 80), pz = oz + 24 + (int) (l.roll(702, i, j) * 80);
+		Kind kind = pickMinor(l.region(px, pz), l.roll(703, i, j));
+		Site s = kind == Kind.DOORS ? hall(px, pz, ox, oz) : search(kind, px, pz, ox, oz, MINOR);
+		if (s == null || Math.hypot(s.centreX(), s.centreZ()) < SPAWN_CLEAR) return null;
+		Site big = site(Math.floorDiv(ox, CELL), Math.floorDiv(oz, CELL));
+		if (big != null && overlaps(big, s)) return null;
+		Site r = reception();
+		return r != null && overlaps(r, s) ? null : s;
+	}
+
+	private static Kind pickMinor(Level0Layout.Region region, double r) {
+		double camp = 3.5, doors = 5, stairs = 3;
+		switch (region) {
+			case STORAGE, OLD -> camp *= 1.5;
+			case OFFICE -> doors *= 1.5;
+			case DEAD -> stairs *= 1.5;
+			default -> {}
+		}
+		r *= camp + doors + stairs;
+		return r < camp ? Kind.CAMP : r < camp + doors ? Kind.DOORS : Kind.STAIRS;
+	}
+
+	/** {lo x, hi x, lo z, hi z} a site touches: its room and walls, a LAMP's dark circle too. */
+	private static int[] bounds(Site s) {
+		if (s.kind == Kind.LAMP) return new int[] {Math.min(s.x0, s.ax - LAMP_DARK), Math.max(s.x0 + s.xl, s.ax + LAMP_DARK),
+				Math.min(s.z0, s.az - LAMP_DARK), Math.max(s.z0 + s.zl, s.az + LAMP_DARK)};
+		return new int[] {s.x0, s.x0 + s.xl, s.z0, s.z0 + s.zl};
+	}
+
+	/** The two sites come within 2 blocks of each other. */
+	private static boolean overlaps(Site a, Site b) {
+		int[] p = bounds(a), q = bounds(b);
+		return p[0] - 2 <= q[1] && q[0] - 2 <= p[1] && p[2] - 2 <= q[3] && q[2] - 2 <= p[3];
+	}
+
+	// ---- the reception ----
+
+	/** The reception, the once-a-world way out by the front door (null in the odd world where none fits). */
+	public @Nullable Site reception() {
+		if (!receptionDone) {
+			synchronized (this) {
+				if (!receptionDone) {
+					computeReception();
+					receptionDone = true;
+				}
+			}
+		}
+		return reception;
+	}
+
+	/**
+	 * The reception's ways in from the maze, per side (DIRS order: 0 south line z0 + zl, 1 west x0, 2 north z0, 3 east
+	 * x0 + xl): the offset along the side of a two-wide doorway's first column, or -1. The front (side dir) has none.
+	 */
+	public int[] receptionDoors() {
+		reception();
+		int[] d = receptionDoors;
+		return d == null ? new int[] {-1, -1, -1, -1} : d;
+	}
+
+	private void computeReception() {
+		for (int k = 0; k < 24; k++) {
+			double a = l.roll(720, k, 0) * Math.PI * 2, dist = RECEPTION_MIN + l.roll(721, k, 0) * (RECEPTION_MAX - RECEPTION_MIN);
+			int cx = (int) Math.round(Math.cos(a) * dist), cz = (int) Math.round(Math.sin(a) * dist);
+			int dir = (int) (l.roll(722, k, 0) * 4);
+			boolean deepX = DIRS[dir][0] != 0;
+			int xl = deepX ? RECEPTION_D : RECEPTION_W, zl = deepX ? RECEPTION_W : RECEPTION_D;
+			Site s = new Site(Kind.RECEPTION, cx - xl / 2, xl, cz - zl / 2, zl, dir, cx, cz, 0);
+			int[] doors = new int[4];
+			int n = 0;
+			for (int side = 0; side < 4; side++) {
+				doors[side] = side == dir ? -1 : receptionDoor(s, side);
+				if (doors[side] >= 0) n++;
+			}
+			if (n < 2) continue;
+			receptionDoors = doors;
+			reception = s;
+			return;
+		}
+	}
+
+	/** A two-wide way in on one side, as near its middle as the maze outside allows (level floor, room to walk on), or -1. */
+	private int receptionDoor(Site s, int side) {
+		boolean alongX = side == 0 || side == 2;
+		int len = alongX ? s.xl : s.zl;
+		int[] out = DIRS[side];
+		for (int t = 0; t < len; t++) {
+			int k = len / 2 - 1 + ((t & 1) == 0 ? t / 2 : -(t + 1) / 2);
+			if (k < 2 || k + 1 > len - 2) continue;
+			boolean ok = true;
+			for (int c = k; c <= k + 1 && ok; c++) {
+				int x = alongX ? s.x0 + c : side == 3 ? s.x0 + s.xl : s.x0;
+				int z = alongX ? (side == 0 ? s.z0 + s.zl : s.z0) : s.z0 + c;
+				for (int step = 1; step <= 2 && ok; step++) {
+					int ox = x + out[0] * step, oz = z + out[1] * step;
+					ok = !l.wall(ox, oz) && !l.step(ox, oz) && l.floorY(ox, oz) == Level0Layout.FLOOR_Y && !l.pillarField(ox, oz);
+				}
+			}
+			if (ok) return k;
+		}
+		return -1;
+	}
+
+	// ---- the hall of doors ----
+
+	/** A stretch of long corridor near (px, pz), level and lit the same all along, inside the cell: a hall of doors. */
+	private @Nullable Site hall(int px, int pz, int ox, int oz) {
+		int[] offs = {0, 16, -16, 32, -32};
+		for (int t = 0; t <= 48; t++) {
+			for (int sgn = -1; sgn <= 1; sgn += 2) {
+				if (t == 0 && sgn > 0) continue;
+				for (int off : offs) {
+					Site s = hallAt(px + off, pz + sgn * t, ox, oz);
+					if (s == null) s = hallAt(px + sgn * t, pz + off, ox, oz);
+					if (s != null) return s;
+				}
+			}
+		}
+		return null;
+	}
+
+	private @Nullable Site hallAt(int x, int z, int ox, int oz) {
+		if (!l.corridor(x, z)) return null;
+		boolean alongX = l.corridor(x + 1, z) || l.corridor(x - 1, z);
+		int dx = alongX ? 1 : 0, dz = alongX ? 0 : 1;
+		int a = 0, b = 0;
+		while (a > -HALL_MAX && l.corridor(x + (a - 1) * dx, z + (a - 1) * dz)) a--;
+		while (b < HALL_MAX && l.corridor(x + (b + 1) * dx, z + (b + 1) * dz)) b++;
+		if (b - a + 1 < HALL_MIN) return null;
+		if (b - a + 1 > HALL_MAX) {   // keep the middle HALL_MAX
+			int mid = (a + b) / 2;
+			a = mid - HALL_MAX / 2;
+			b = a + HALL_MAX - 1;
+		}
+		int sx = x + a * dx, sz = z + a * dz, len = b - a + 1;
+		int floor = l.floorY(sx, sz), ceil = l.ceilingY(sx, sz);
+		for (int k = 0; k < len; k++) {
+			int cx = sx + k * dx, cz = sz + k * dz;
+			if (l.floorY(cx, cz) != floor || l.ceilingY(cx, cz) != ceil || l.step(cx, cz) || l.topY(cx, cz) != ceil || l.pillarField(cx, cz)) return null;
+		}
+		Site s = alongX ? new Site(Kind.DOORS, sx - 1, len + 1, sz - 1, 2, 3, 0, 0, 0) : new Site(Kind.DOORS, sx - 1, 2, sz - 1, len + 1, 0, 0, 0, 0);
+		if (!inside(s, ox, oz, MINOR)) return null;
+		// The exit: the door nearest the middle on the low side (z0 or x0 line).
+		int ek = doorNear(s, len / 2);
+		int ex = alongX ? s.x0 + ek : s.x0, ez = alongX ? s.z0 : s.z0 + ek;
+		if (!hallDoor(s, ex, ez)) return new Site(Kind.DOORS, s.x0, s.xl, s.z0, s.zl, s.dir, 0, 0, 0);
+		return new Site(Kind.DOORS, s.x0, s.xl, s.z0, s.zl, s.dir, ex, ez, 1);
+	}
+
+	/** The door offset (along the hall, from x0 or z0) nearest k. */
+	private static int doorNear(Site s, int k) {
+		int i = Math.max(1, Math.round((k - 2) / (float) DOOR_STEP));
+		return 2 + i * DOOR_STEP;
+	}
+
+	/** Along offset of a hall wall column from the hall's start line. */
+	public static int hallOffset(Site s, int x, int z) {
+		return s.dir == 3 ? x - s.x0 : z - s.z0;
+	}
+
+	/**
+	 * A hall of doors has a locked door in this wall column (one of its two long walls, every DOOR_STEP from 2): a
+	 * straight run of plain wall (no thin wall or window), not across the corridor from the exit door. Variant 1 sites
+	 * have the exit at (ax, az), an exit sign over it.
+	 */
+	public boolean hallDoor(Site s, int x, int z) {
+		if (s.kind != Kind.DOORS || !s.ring(x, z)) return false;
+		boolean alongX = s.dir == 3;
+		boolean onSide = alongX ? (z == s.z0 || z == s.z0 + s.zl) : (x == s.x0 || x == s.x0 + s.xl);
+		int k = hallOffset(s, x, z), len = alongX ? s.xl : s.zl;
+		if (!onSide || k < 2 || k > len - 2 || (k - 2) % DOOR_STEP != 0) return false;
+		if (s.variant == 1 && k == hallOffset(s, s.ax, s.az) && !(x == s.ax && z == s.az)) return false;   // across from the exit
+		int dx = alongX ? 1 : 0, dz = alongX ? 0 : 1;
+		if (!l.wall(x, z) || !l.wall(x - dx, z - dz) || !l.wall(x + dx, z + dz) || l.window(x, z) != null) return false;
+		return true;
+	}
+
+	/** The hall's exit door: a door with an exit sign over it, which a keycard opens. */
+	public boolean hallExit(Site s, int x, int z) {
+		return s.kind == Kind.DOORS && s.variant == 1 && x == s.ax && z == s.az;
 	}
 
 	private static long key(int i, int j) {
@@ -224,40 +462,47 @@ public final class Level0Landmarks {
 		return Kind.SEALED;
 	}
 
-	/** The room nearest (px, pz), within 24 blocks, that suits the kind, as a site; the site must stay inside cell (i, j). */
-	private Site search(Kind kind, int px, int pz, int i, int j) {
-		for (int rad = 0; rad <= 24; rad += 4) {
+	/** The room nearest (px, pz), within 24 blocks (48 for a lamp), that suits the kind, as a site; the site must stay inside cell (i, j). */
+	private @Nullable Site search(Kind kind, int px, int pz, int i, int j) {
+		return search(kind, px, pz, i * CELL, j * CELL, CELL);
+	}
+
+	private @Nullable Site search(Kind kind, int px, int pz, int ox, int oz, int size) {
+		int reach = kind == Kind.LAMP ? 48 : 24;   // big enough halls are few: the lamp looks further for one
+		for (int rad = 0; rad <= reach; rad += 4) {
 			for (int dx = -rad; dx <= rad; dx += 4) {
 				for (int dz = -rad; dz <= rad; dz += 4) {
 					if (Math.max(Math.abs(dx), Math.abs(dz)) != rad) continue;
 					int[] room = l.room(px + dx, pz + dz);
 					if (room == null) continue;
 					Site s = fit(kind, room);
-					if (s != null && inside(s, i, j)) return s;
+					if (s != null && inside(s, ox, oz, size)) return s;
 				}
 			}
 		}
 		return null;
 	}
 
-	private static boolean inside(Site s, int i, int j) {
-		int pad = s.kind == Kind.LAMP ? LAMP_DARK + 1 : 1;
-		int lo = s.kind == Kind.LAMP ? Math.min(s.x0, s.ax - pad) : s.x0 - pad, hi = s.kind == Kind.LAMP ? Math.max(s.x0 + s.xl, s.ax + pad) : s.x0 + s.xl + pad;
-		int loz = s.kind == Kind.LAMP ? Math.min(s.z0, s.az - pad) : s.z0 - pad, hiz = s.kind == Kind.LAMP ? Math.max(s.z0 + s.zl, s.az + pad) : s.z0 + s.zl + pad;
-		return lo >= i * CELL && hi < (i + 1) * CELL && loz >= j * CELL && hiz < (j + 1) * CELL;
+	/** The site, with a LAMP's dark circle, stays inside the cell of {@code size} at (ox, oz), a block clear of its edges. */
+	private static boolean inside(Site s, int ox, int oz, int size) {
+		int[] b = bounds(s);
+		return b[0] - 1 >= ox && b[1] + 1 < ox + size && b[2] - 1 >= oz && b[3] + 1 < oz + size;
 	}
 
 	private Site fit(Kind kind, int[] room) {
 		int x0 = room[0], xl = room[1], z0 = room[2], zl = room[3];
 		int w = xl - 1, d = zl - 1;
-		if (openings(room) == 0 || !plain(room)) return null;
+		if (openings(room) == 0) return null;
+		if (minor(kind) || kind == Kind.LAMP ? !level(room) : !plain(room)) return null;
 		return switch (kind) {
 			case CHAIRS -> w >= 6 && d >= 6 ? new Site(kind, x0, xl, z0, zl, blankestSide(room), 0, 0, 0) : null;
-			case LAMP -> w >= 10 && d >= 10 ? lamp(room) : null;
+			case LAMP -> w >= 9 && d >= 9 ? lamp(room) : null;
 			case FLOODED -> w >= 5 && d >= 5 ? new Site(kind, x0, xl, z0, zl, 0, 0, 0, 0) : null;
 			case SEALED -> w >= 3 && d >= 3 && w <= 7 && d <= 7 ? sealed(room) : null;
 			case STAIRWELL -> stairwell(room);
-			case CAMP, DOORS, STAIRS, RECEPTION -> null;
+			case CAMP -> w >= 3 && d >= 3 && w <= 7 && d <= 7 ? camp(room) : null;
+			case STAIRS -> w >= 7 && d >= 7 ? stairs(room) : null;
+			case DOORS, RECEPTION -> null;
 		};
 	}
 
@@ -270,10 +515,95 @@ public final class Level0Landmarks {
 			for (int z = room[2]; z <= room[2] + room[3]; z++) {
 				Level0Layout.Shape s = l.shape(x, z);
 				if (s.floor() != Level0Layout.FLOOR_Y || s.ceiling() != Level0Layout.CEILING_Y || s.top() != Level0Layout.CEILING_Y
-						|| s.step() || l.fakeDoor(x, z) || (s.wall() && l.window(x, z) != null)) return false;
+						|| s.step() || l.fakeDoor(x, z) || (s.wall() && l.window(x, z) != null) || l.pillarField(x, z)) return false;
 			}
 		}
 		return true;
+	}
+
+	/**
+	 * Like {@link #plain} at whatever height the room stands (raised rooms too): one floor and ceiling over the room and
+	 * its walls, no step, lintel, window or fake doorway, and not in a pillar field.
+	 */
+	private boolean level(int[] room) {
+		int floor = l.floorY(room[0] + 1, room[2] + 1), ceil = l.ceilingY(room[0] + 1, room[2] + 1);
+		if (ceil - floor != Level0Layout.CEILING_Y - Level0Layout.FLOOR_Y) return false;
+		for (int x = room[0]; x <= room[0] + room[1]; x++) {
+			for (int z = room[2]; z <= room[2] + room[3]; z++) {
+				Level0Layout.Shape s = l.shape(x, z);
+				if (s.floor() != floor || s.ceiling() != ceil || s.top() != ceil || s.step() || l.fakeDoor(x, z)
+						|| (s.wall() && l.window(x, z) != null) || l.pillarField(x, z)) return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * A camp: one opening (picked by roll) stays the way in (anchor; dir is its side, pointing out of the room), the rest
+	 * are boarded up; the stores go in the corner farthest from it (variant: corner index, bit 0 high x, bit 1 high z).
+	 */
+	private @Nullable Site camp(int[] room) {
+		int x0 = room[0], xl = room[1], z0 = room[2], zl = room[3];
+		int bx = 0, bz = 0, bSide = -1;
+		double best = 2;
+		for (int side = 0; side < 4; side++) {
+			boolean alongX = side == 0 || side == 2;
+			int len = alongX ? xl : zl;
+			for (int k = 1; k < len; k++) {
+				int x = alongX ? x0 + k : side == 3 ? x0 + xl : x0;
+				int z = alongX ? (side == 0 ? z0 + zl : z0) : z0 + k;
+				if (l.wall(x, z)) continue;
+				double r = l.roll(680, x, z);
+				if (r < best) {
+					best = r;
+					bx = x;
+					bz = z;
+					bSide = side;
+				}
+			}
+		}
+		if (bSide < 0) return null;
+		int corner = (bx - x0 < xl / 2.0 ? 1 : 0) | (bz - z0 < zl / 2.0 ? 2 : 0);
+		return new Site(Kind.CAMP, x0, xl, z0, zl, bSide, bx, bz, corner);
+	}
+
+	/** A camp keeps this ring column open: the way in and the rest of its doorway (or gap) beside it. */
+	public static boolean campWayIn(Site s, int x, int z) {
+		if (s.kind != Kind.CAMP || !s.ring(x, z)) return false;
+		boolean alongX = s.dir == 0 || s.dir == 2;
+		return alongX ? z == s.az && Math.abs(x - s.ax) <= 1 : x == s.ax && Math.abs(z - s.az) <= 1;
+	}
+
+	/**
+	 * Stairs to nowhere: {@value #STAIRS_W} wide, rising along dir from the foot (anchor, core-local u 0, v 0) for
+	 * {@value #STAIRS_STEPS} steps into the ceiling, a solid block after; standing free in the room's middle with a block
+	 * of floor all round.
+	 */
+	private @Nullable Site stairs(int[] room) {
+		int cx = room[0] + room[1] / 2, cz = room[2] + room[3] / 2;
+		int start = (int) (l.roll(690, room[0], room[2]) * 4);
+		for (int k = 0; k < 4; k++) {
+			int dir = (start + k) % 4;
+			int[] v = DIRS[dir], u = DIRS[(dir + 3) % 4];
+			int ax = cx - v[0] * 2 - u[0], az = cz - v[1] * 2 - u[1];
+			Site s = new Site(Kind.STAIRS, room[0], room[1], room[2], room[3], dir, ax, az, 0);
+			boolean ok = true;
+			for (int uu = -1; uu <= STAIRS_W && ok; uu++) {
+				for (int vv = -1; vv <= STAIRS_STEPS + 1 && ok; vv++) {
+					int[] w = s.world(uu, vv);
+					ok = s.interior(w[0], w[1]) && !l.wall(w[0], w[1]) && l.doorway(w[0], w[1]) == null;
+				}
+			}
+			if (ok) return s;
+		}
+		return null;
+	}
+
+	/** Stairs to nowhere: the steps' footprint (u 0..STAIRS_W-1, v 0..STAIRS_STEPS). */
+	public static boolean stairsAt(Site s, int x, int z) {
+		if (s.kind != Kind.STAIRS) return false;
+		int[] lv = s.local(x, z);
+		return lv[0] >= 0 && lv[0] < STAIRS_W && lv[1] >= 0 && lv[1] <= STAIRS_STEPS;
 	}
 
 	/** Open columns (doorways, missing walls) along the room's sides, corners left out. */

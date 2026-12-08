@@ -41,6 +41,18 @@ public final class Landmarks {
 			BlockBehaviour.Properties.of().mapColor(MapColor.SAND).sound(SoundType.WET_GRASS).instabreak().noCollision().noOcclusion()
 					.noLootTable().pushReaction(PushReaction.POPPED));
 
+	/** Stairs to nowhere (Level0Landmarks STAIRS): carpeted steps climbing into the ceiling. */
+	public static final Block CARPET_STAIRS = BackroomsBlocks.register("carpet_stairs",
+			p -> new StairBlock(BackroomsBlocks.MOIST_CARPET.defaultBlockState(), p), shell(MapColor.TERRACOTTA_YELLOW, SoundType.WOOL));
+	/** The reception's polished floor. */
+	public static final Block LOBBY_TILE = BackroomsBlocks.register("lobby_tile", Block::new, shell(MapColor.SAND, SoundType.STONE));
+	/** The reception's glass front door: opens by hand, and through it is the way out. No item. */
+	public static final Block FRONT_DOOR = registerBare("front_door", FrontDoorBlock::new,
+			shell(MapColor.SNOW, SoundType.GLASS).noOcclusion());
+	/** Daylight past the reception's glass: nothing to see but white. No item. */
+	public static final Block OUTSIDE_LIGHT = registerBare("outside_light", Block::new,
+			shell(MapColor.SNOW, SoundType.GLASS).lightLevel(s -> 15));
+
 	private Landmarks() {}
 
 	private static BlockBehaviour.Properties shell(MapColor color, SoundType sound) {

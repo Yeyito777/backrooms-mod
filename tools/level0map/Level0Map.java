@@ -13,7 +13,8 @@ import javax.imageio.ImageIO;
  * barricades dark brown, doors magenta, exit signs green, signs orange; thin walls red. Each region tints its floor
  * (office blue, storage orange, flooded teal, dead violet, old crimson), as strongly as its weight; region borders are
  * drawn as thin black lines. The spawn is a red square. Landmarks: their rooms outlined and tinted (chairs blue, lamp yellow
- * with its dark circle, stairwell cyan, flooded navy, sealed orange) and listed on stdout.
+ * with its dark circle, stairwell cyan, flooded navy, sealed orange; camp green, hall of doors magenta, stairs to nowhere
+ * tan, the reception white) and listed on stdout. Pillar fields are tinted mint.
  * Shapes: floors shaded by height (raised lighter, level 2 lighter still), tall halls violet, carpet steps tan, the
  * lintel over an opening into a taller room pink, windows cyan, fake doorways red, walls taller than usual brown.
  *
@@ -59,6 +60,7 @@ public final class Level0Map {
 				};
 				c = blend(c, TINT.get(l.region(x, z)), 0.45 * l.regionWeight(x, z));
 				if (l.tall(x, z)) c = blend(c, 0x8040c0, 0.45);
+				if (l.pillarField(x, z)) c = blend(c, 0x40ffd0, 0.35);
 				c = blend(c, sh.floor() > 0 ? 0xffffff : 0x000000, sh.floor() == 0 ? 0.12 : 0.18 * sh.floor());
 				if (sh.step()) c = 0xb08050;
 				if (sh.top() > sh.ceiling()) c = 0xe070a0;
@@ -69,22 +71,32 @@ public final class Level0Map {
 			if (Math.abs(x - spawn[0]) <= 2 && Math.abs(z - spawn[1]) <= 2) c = 0xff2020;
 			for (int a = 0; a < scale; a++) for (int b = 0; b < scale; b++) img.setRGB(i * scale + a, j * scale + b, c);
 		}
-		Level0Landmarks marks = new Level0Landmarks(l);
-		for (int ci = Math.floorDiv(-radius, Level0Landmarks.CELL); ci <= Math.floorDiv(radius, Level0Landmarks.CELL); ci++) {
-			for (int cj = Math.floorDiv(-radius, Level0Landmarks.CELL); cj <= Math.floorDiv(radius, Level0Landmarks.CELL); cj++) {
-				Level0Landmarks.Site s = marks.site(ci, cj);
-				if (s == null) continue;
-				System.out.println(s.kind() + " " + s.centreX() + " " + s.centreZ() + " (" + Math.round(Math.hypot(s.centreX(), s.centreZ())) + " from origin)");
-				int col = switch (s.kind()) { case CHAIRS -> 0x3080ff; case LAMP -> 0xffff00; case STAIRWELL -> 0x00ffff; case FLOODED -> 0x2040a0; case SEALED -> 0xff8000; };
-				for (int x = s.x0() - 1; x <= s.x0() + s.xl() + 1; x++) for (int z = s.z0() - 1; z <= s.z0() + s.zl() + 1; z++) {
-					boolean edge = x == s.x0() - 1 || x == s.x0() + s.xl() + 1 || z == s.z0() - 1 || z == s.z0() + s.zl() + 1;
-					if (edge) paint(img, x + radius, z + radius, scale, col, 1.0);
-					else if (s.interior(x, z)) paint(img, x + radius, z + radius, scale, col, 0.45);
+		Level0Landmarks marks = props.landmarks();
+		java.util.List<Level0Landmarks.Site> found = new java.util.ArrayList<>();
+		for (int grid : new int[] {Level0Landmarks.CELL, Level0Landmarks.MINOR}) {
+			for (int ci = Math.floorDiv(cx - radius, grid); ci <= Math.floorDiv(cx + radius, grid); ci++) {
+				for (int cj = Math.floorDiv(cz - radius, grid); cj <= Math.floorDiv(cz + radius, grid); cj++) {
+					Level0Landmarks.Site s = grid == Level0Landmarks.CELL ? marks.site(ci, cj) : marks.minor(ci, cj);
+					if (s != null) found.add(s);
 				}
-				if (s.kind() == Level0Landmarks.Kind.LAMP) for (int a = 0; a < 360; a += 2)
-					paint(img, s.ax() + radius + (int) Math.round(Math.cos(Math.toRadians(a)) * Level0Landmarks.LAMP_DARK),
-							s.az() + radius + (int) Math.round(Math.sin(Math.toRadians(a)) * Level0Landmarks.LAMP_DARK), scale, col, 0.7);
 			}
+		}
+		if (marks.reception() != null) found.add(marks.reception());
+		for (Level0Landmarks.Site s : found) {
+			System.out.println(s.kind() + " " + s.centreX() + " " + s.centreZ() + " (" + Math.round(Math.hypot(s.centreX(), s.centreZ())) + " from origin)");
+			int col = switch (s.kind()) {
+				case CHAIRS -> 0x3080ff; case LAMP -> 0xffff00; case STAIRWELL -> 0x00ffff; case FLOODED -> 0x2040a0; case SEALED -> 0xff8000;
+				case CAMP -> 0x40ff40; case DOORS -> 0xff40ff; case STAIRS -> 0xc08040; case RECEPTION -> 0xffffff;
+			};
+			int ox = radius - cx, oz = radius - cz;
+			for (int x = s.x0() - 1; x <= s.x0() + s.xl() + 1; x++) for (int z = s.z0() - 1; z <= s.z0() + s.zl() + 1; z++) {
+				boolean edge = x == s.x0() - 1 || x == s.x0() + s.xl() + 1 || z == s.z0() - 1 || z == s.z0() + s.zl() + 1;
+				if (edge) paint(img, x + ox, z + oz, scale, col, 1.0);
+				else if (s.interior(x, z)) paint(img, x + ox, z + oz, scale, col, 0.45);
+			}
+			if (s.kind() == Level0Landmarks.Kind.LAMP) for (int a = 0; a < 360; a += 2)
+				paint(img, s.ax() + ox + (int) Math.round(Math.cos(Math.toRadians(a)) * Level0Landmarks.LAMP_DARK),
+						s.az() + oz + (int) Math.round(Math.sin(Math.toRadians(a)) * Level0Landmarks.LAMP_DARK), scale, col, 0.7);
 		}
 		ImageIO.write(img, "png", new File(args[3]));
 		int tall = 0, raised = 0, steps = 0, windows = 0, fakes = 0, corridor = 0, open = 0;
