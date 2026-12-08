@@ -20,12 +20,11 @@ Level 0 blocks are the mod's own (`src/main/resources/assets/backrooms`).
 | Lookalike (epic) | your own skin, down a long hall | a reflection without glass: mirrors you while watched, steps out of sight if you walk at it, comes nearer if ignored, then follows in step behind you (`lookalike/NOTES.md`) | Noclip Compass (player) |
 | Knocker (Level 2) | the live steam lines | ambusher: knocks along the pipe after you, bites out of cracked joints (`knocker/NOTES.md`) | none |
 
-Rarity (Dec 8): creatures use the items' tiers (Loot Tint colours), set in `Codex.CREATURE_RARITY` from how
-often each turns up: Hummer common; Sop, Dangler, Burnout, Knocker uncommon; Tenant rare; Lookalike epic (about one encounter
-an hour of Level 0 play, only in DEAD and OLD regions); Custodian legendary
-(one per 3.5-4 hours of play out past 200 blocks of the spawn, none nearer); Vacancy mythical (past 400 blocks
-from the spawn, about one per 11 hours of play out there, once per world per player). The Codex shows the tier
-under the name (above the danger skulls) and tints the creature's grid slot like an item's.
+Rarity (Dec 8): creatures have tiers like items (`Codex.CREATURE_RARITY`), set from how often each turns up:
+Hummer common; Sop, Dangler, Burnout, Knocker uncommon; Tenant rare; Lookalike epic; Custodian legendary;
+Vacancy mythical. The tiers drive spawn rates and rewards, but the Codex never shows loot names or colours for a
+creature (owner: "legendary" reads as a good find). It shows a plain tan sightings line under the name instead:
+Often seen, Sometimes seen, Seldom seen, Few accounts, Fewer still, One account. Creature slots get no tint.
 
 Files per creature: `assets/backrooms/cube/entity/NAME.json`, `textures/entity/NAME/`, renders and notes in
 `design/creatures/NAME/`. Stage for renders: `tools/stage.py` (the lit room, the dim back and an unlit corridor

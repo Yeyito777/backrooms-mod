@@ -135,6 +135,8 @@ final class CodexQa {
 			ctx.runOnClient(mc -> ((PaperDollScreen) mc.gui.screen()).setCodexCategory(cc));
 			Qa.shot(ctx, "codex-" + (c + 1) + "-" + names[c]);
 		}
+		ClickQa.check(ctx.computeOnClient(mc -> Codex.CREATURES.stream().allMatch(t -> net.minecraft.locale.Language.getInstance().has(Codex.sightingsKey(t)))),
+				"codex: every creature has a sightings line");
 		// Clicking the second found entity picks it.
 		click(ctx, ctx.computeOnClient(mc -> ((PaperDollScreen) mc.gui.screen()).codexCategoryCenter(1)));
 		String first = ctx.computeOnClient(mc -> ((PaperDollScreen) mc.gui.screen()).codexSelected());

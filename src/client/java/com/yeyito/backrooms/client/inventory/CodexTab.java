@@ -42,8 +42,9 @@ import static com.yeyito.backrooms.inventory.DollLayout.*;
 /**
  * The Codex tab (design/inventory/paper-doll/4-codex.png): Items / Entities / Levels / Notes, a grid of what the
  * player's install has found in any run (ClientCodex; in the order found, then a "?" for each one left; Items, Entities and Notes list what the
- * current level holds, Levels lists every level), and the selected entry: portrait, name, rarity (items and
- * creatures, which also tints their grid slots as in the inventory), danger (creatures and levels), description.
+ * current level holds, Levels lists every level), and the selected entry: portrait, name, rarity (items, in
+ * their tier colour, which also tints their grid slots as in the inventory), how often it is seen (creatures, plain
+ * words: Codex.sightingsKey), danger (creatures and levels), description.
  */
 public final class CodexTab {
 	static final String[] CATEGORIES = {"Items", "Entities", "Levels", "Notes"};
@@ -104,7 +105,7 @@ public final class CodexTab {
 			}
 			case Codex.ENTITIES -> {
 				EntityType<?> t = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.fromNamespaceAndPath("backrooms", id));
-				return new Entry(key, t.getDescription(), ItemStack.EMPTY, t, danger, Codex.rarity(t), null, body);
+				return new Entry(key, t.getDescription(), ItemStack.EMPTY, t, danger, null, Component.translatable(Codex.sightingsKey(t)).getString(), body);
 			}
 			case Codex.LEVELS -> {
 				String n = id.replace("level_", "");
