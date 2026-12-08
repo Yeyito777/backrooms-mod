@@ -3,7 +3,7 @@
     "sounds": [
       {
         "name": "backrooms:ambient/level_0_hum",
-        "volume": 0.35,
+        "volume": 0.15,
         "stream": true
       }
     ]
