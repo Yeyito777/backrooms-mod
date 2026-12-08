@@ -160,6 +160,7 @@ public final class BackroomsQa implements FabricClientGameTest {
 		world("level2", Level2Qa::run);
 		world("health", HealthQa::run);
 		world("peg", PegQa::run);
+		world("care", CareQa::run);
 		world("provisions", ProvisionsQa::run);
 		world("shapes", ShapesQa::run);
 		world("fixtures", FixturesQa::run);
@@ -184,7 +185,7 @@ public final class BackroomsQa implements FabricClientGameTest {
 	static final List<String> ALL = java.util.stream.Stream.concat(java.util.stream.Stream.of("title", "options", "sounds", "dialogs", "world-setup", "worlds", "create-world",
 			"loading", "curios", "lights", "level0", "inventory", "screens", "level", "lineup", "death",
 			"levelmap", "landmarks", "ambience", "crafting0", "vitals", "healthview", "afflictions", "sleep", "codex", "places",
-			"level1", "burnout", "level2", "health", "peg", "provisions", "shapes", "fixtures", "loop", "regions"),
+			"level1", "burnout", "level2", "health", "peg", "care", "provisions", "shapes", "fixtures", "loop", "regions"),
 			CreaturesQa.ids().stream()).toList();
 
 	private static void inWorld(ClientGameTestContext ctx, WorldBody body) {

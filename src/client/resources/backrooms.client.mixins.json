@@ -74,6 +74,8 @@
     "AvatarHealthMixin$Renderer",
     "AvatarHealthMixin$Model",
     "AvatarHealthMixin$Humanoid",
+    "AvatarHealthMixin$Dying",
+    "AvatarHealthMixin$Poof",
     "LimpViewMixin",
     "StatsScreenMixin",
     "StatsRowsMixin",

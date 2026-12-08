@@ -146,6 +146,12 @@ public final class RunLog {
 		event(p, "codex", Map.of("key", key));
 	}
 
+	/** Brought back by CPR (health/Corpses). */
+	public static void revived(ServerPlayer p) {
+		snapshot(p);
+		event(p, "revived", Map.of());
+	}
+
 	/** The Key to the Exit took this player out. */
 	public static void escaped(ServerPlayer p) {
 		snapshot(p);

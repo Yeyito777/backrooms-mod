@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -25,20 +26,29 @@ import net.minecraft.world.item.Items;
 public final class Treatment {
 	public static final int WRAP = 0, STITCH = 1, SPLINT = 2, TOURNIQUET = 3, DISINFECT = 4, DRUG = 5, TRANSFUSE = 6,
 			SET = 7, PULL = 8, SAW = 9, KIT = 10, UNDRESS = 11, UNSPLINT = 12, NONE = -1;
+	/** Chest compressions and breaths on a body whose heart has stopped (Care.md): bare hands, others only. */
+	public static final int CPR = 14;
 
 	/** Bare-handed actions: no item is used. */
 	public static boolean bare(int action) {
-		return action == SET || action == PULL || action == UNDRESS || action == UNSPLINT;
+		return action == SET || action == PULL || action == UNDRESS || action == UNSPLINT || action == CPR;
 	}
 	/** A peg leg onto a lost leg (sent again with one fitted: take it off; the peg is the item, so not bare). */
 	public static final int FIT = 13;
 
-	/** part, action, item (minecraft:air for bare hands), amount (progress or quality, 0-1), count (hits, shards out). */
-	public record Treat(int part, int action, Identifier item, float amount, int count) implements CustomPacketPayload {
+	/**
+	 * part, action, item (minecraft:air for bare hands), amount (progress or quality, 0-1), count (hits, shards out),
+	 * target: the entity id of the one being treated (another player or a body), or -1 for yourself.
+	 */
+	public record Treat(int part, int action, Identifier item, float amount, int count, int target) implements CustomPacketPayload {
 		public static final Type<Treat> TYPE = new Type<>(Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "treat"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Treat> CODEC = StreamCodec.composite(
 				ByteBufCodecs.VAR_INT, Treat::part, ByteBufCodecs.VAR_INT, Treat::action, Identifier.STREAM_CODEC, Treat::item,
-				ByteBufCodecs.FLOAT, Treat::amount, ByteBufCodecs.VAR_INT, Treat::count, Treat::new);
+				ByteBufCodecs.FLOAT, Treat::amount, ByteBufCodecs.VAR_INT, Treat::count, ByteBufCodecs.VAR_INT, Treat::target, Treat::new);
+
+		public Treat(int part, int action, Identifier item, float amount, int count) {
+			this(part, action, item, amount, count, -1);
+		}
 
 		@Override
 		public Type<Treat> type() {
@@ -76,9 +86,33 @@ public final class Treatment {
 		return action == DRUG || action == TRANSFUSE;
 	}
 
-	/** Why this can't be done to this part right now, or null if it can (and would help). */
+	/** Why this can't be done to this part of your own body right now, or null if it can (and would help). */
 	public static String refusal(Body b, BodyPart part, int action, ItemStack stack) {
+		return refusal(b, part, action, stack, Patient.SELF, b.pain());
+	}
+
+	/**
+	 * Why this can't be done to this part right now, or null if it can. {@code who}: yourself, someone awake, someone
+	 * out cold (passed out or asleep) or a body; {@code handsPain}: the pain of whoever does it (above 75 they can't set
+	 * a joint or pull a shard by hand).
+	 */
+	public static String refusal(Body b, BodyPart part, int action, ItemStack stack, Patient who, float handsPain) {
 		Part t = b.part(part);
+		if (who == Patient.BODY) {
+			switch (action) {
+				case CPR -> {
+					return null;
+				}
+				case DRUG -> {
+					if (!stack.is(BackroomsItems.ADRENALINE)) return "They're past that.";
+				}
+				case SET, PULL, UNSPLINT, FIT, KIT, DISINFECT, SAW -> {
+					return "It won't help them now.";
+				}
+				default -> {}
+			}
+		} else if (action == CPR) return who == Patient.SELF ? "Not on yourself." : "Their heart is beating.";
+		if (who == Patient.OUT && action == DRUG && !stack.is(BackroomsItems.ADRENALINE)) return "They can't swallow.";
 		return switch (action) {
 			case WRAP -> t.soiled() ? "Take the old dressing off first." : t.dressed() && t.dressing >= 0.95f ? "Already dressed." : t.skin >= 95 && t.bleed == 0 && !t.lost() && t.bone != Part.BROKEN ? "Nothing to dress." : null;
 			case STITCH -> t.stitched ? "Already stitched." : t.bleed <= 0 && t.skin >= 60 ? "No open cut." : null;
@@ -88,12 +122,13 @@ public final class Treatment {
 			case UNSPLINT -> !t.splint ? "No splint on." : t.bone != Part.OK ? "It hasn't knit yet." : null;
 			case TOURNIQUET -> !part.limb() ? "Only arms and legs." : t.tourniquet == 0 && t.bleed <= 0 ? "Not bleeding." : null;
 			case DISINFECT -> t.disinfected > 600 ? "Already clean." : t.lost() && t.bleed == 0 && t.skin >= 60 ? "Nothing to clean." : null;
-			case PULL -> t.shards == 0 ? "No shard." : !stack.is(BackroomsItems.TWEEZERS) && b.pain() > 75 ? "Too much pain to do it by hand." : null;
-			case SET -> t.bone != Part.DISLOCATED ? "Nothing to set." : b.pain() > 75 ? "Too much pain to do it by hand." : null;
+			case PULL -> t.shards == 0 ? "No shard." : !stack.is(BackroomsItems.TWEEZERS) && handsPain > 75 ? "Too much pain to do it by hand." : null;
+			case SET -> t.bone != Part.DISLOCATED ? "Nothing to set." : handsPain > 75 ? "Too much pain to do it by hand." : null;
 			case SAW -> !part.limb() ? "Only arms and legs." : t.lost() ? "Already gone." : null;
 			case KIT -> kitHelps(t, part) ? null : "Nothing to treat.";
 			case FIT -> !part.leg() || !t.lost() ? "Only on a lost leg." : t.peg ? "Already fitted." : t.bleed > 0.02f ? "Let the stump close first." : null;
-			case DRUG, TRANSFUSE -> null;
+			case DRUG -> null;
+			case TRANSFUSE -> b.blood + b.transfusing >= Body.BLOOD_FULL ? "Full of blood." : null;
 			default -> "That doesn't help.";
 		};
 	}
@@ -108,14 +143,31 @@ public final class Treatment {
 		receive(p, new Treat(BodyPart.TORSO.ordinal(), action(stack), BuiltInRegistries.ITEM.getKey(stack.getItem()), 1, 0), stack);
 	}
 
-	private static void receive(ServerPlayer p, Treat t) {
+	/** Apply a treatment as if {@code p} had sent it (tests use this directly). */
+	public static void receive(ServerPlayer p, Treat t) {
 		receive(p, t, null);
 	}
 
 	private static void receive(ServerPlayer p, Treat t, ItemStack held) {
 		if (!Health.active(p)) return;
-		Body b = Health.body(p);
-		if (b.unconscious) return;
+		Body own = Health.body(p);
+		if (own.unconscious || com.yeyito.backrooms.sleep.Sleep.asleep(p)) return;
+		// whose body: your own, another player's in reach, or a body's
+		Entity at = p;
+		Patient who = Patient.SELF;
+		Body b = own;
+		if (t.target() >= 0 && t.target() != p.getId()) {
+			Entity e = p.level().getEntity(t.target());
+			if (e == null || !Care.inReach(p, e)) return;
+			if (e instanceof ServerPlayer other && Health.active(other)) {
+				b = Health.body(other);
+				who = Care.down(other) ? Patient.OUT : Patient.AWAKE;
+			} else if (Corpses.is(e)) {
+				b = Corpses.body(e);
+				who = Patient.BODY;
+			} else return;
+			at = e;
+		}
 		BodyPart part = BodyPart.of(t.part());
 		Item item = BuiltInRegistries.ITEM.getValue(t.item());
 		ItemStack stack = held != null ? held : item == Items.AIR ? ItemStack.EMPTY : find(p, item);
@@ -127,7 +179,12 @@ public final class Treatment {
 		int action = t.action();
 		boolean bare = stack.isEmpty();
 		if (bare ? !bare(action) : action(stack) != action) return;
-		if (refusal(b, part, action, stack) != null && action != TOURNIQUET && !unfit) return;
+		if (refusal(b, part, action, stack, who, own.pain()) != null && action != TOURNIQUET && !unfit) return;
+		if (action == CPR) {
+			Corpses.cpr(p, at, t.amount(), t.count());
+			return;
+		}
+		float acuteBefore = b.part(part).acute;
 		float amount = Math.max(0, Math.min(1, t.amount()));
 		Part x = b.part(part);
 		boolean use = true;
@@ -139,7 +196,7 @@ public final class Treatment {
 				x.dressAge = 1;
 				if (!x.lost()) x.skin = Math.min(100, x.skin + 4 * amount);
 				if (item == BackroomsItems.CLOTH_SCRAP && x.disinfected == 0 && x.skin < 60) x.infection = Math.min(100, x.infection + 6);
-				sound(p, SoundEvents.WOOL_PLACE);
+				sound(at, SoundEvents.WOOL_PLACE);
 			}
 			case STITCH -> {
 				if (amount <= 0) return;
@@ -149,7 +206,7 @@ public final class Treatment {
 					x.stitched = true;
 					x.bleed = 0;
 				}
-				sound(p, SoundEvents.ARMOR_EQUIP_LEATHER.value());
+				sound(at, SoundEvents.ARMOR_EQUIP_LEATHER.value());
 			}
 			case UNDRESS -> {
 				use = false;
@@ -157,14 +214,14 @@ public final class Treatment {
 				if (x.skin < 60) x.acute += x.soiled() ? 14 : 8;
 				x.dressing = 0;
 				x.dressAge = 0;
-				p.level().playSound(null, p.getX(), p.getY(), p.getZ(), BodySounds.UNROLL, SoundSource.PLAYERS, 0.6f, 0.75f);
+				at.level().playSound(null, at.getX(), at.getY(), at.getZ(), BodySounds.UNROLL, SoundSource.PLAYERS, 0.6f, 0.75f);
 			}
 			case UNSPLINT -> {
 				use = false;
 				x.splint = false;
 				x.splintQ = 0;
 				p.getInventory().placeItemBackInInventory(new ItemStack(BackroomsItems.SPLINT), net.minecraft.util.Prediction.SERVER_ONLY);
-				sound(p, SoundEvents.WOOD_HIT);
+				sound(at, SoundEvents.WOOD_HIT);
 			}
 			case SPLINT -> {
 				if (amount < 0.05f) return;
@@ -172,7 +229,7 @@ public final class Treatment {
 				// amount: how well it went on (straightened, laid along the bone, tied tight)
 				x.splintQ = Math.max(0.15f, amount);
 				x.acute += x.bone == Part.BROKEN ? 25 : 10;
-				sound(p, SoundEvents.WOOD_PLACE);
+				sound(at, SoundEvents.WOOD_PLACE);
 			}
 			case TOURNIQUET -> {
 				if (x.tourniquet > 0) {
@@ -184,12 +241,12 @@ public final class Treatment {
 					x.tourniquet = 1;
 					x.acute += 15;
 				}
-				sound(p, SoundEvents.ARMOR_EQUIP_LEATHER.value());
+				sound(at, SoundEvents.ARMOR_EQUIP_LEATHER.value());
 			}
 			case DISINFECT -> {
 				x.disinfected = 6000;
 				x.acute += 20;
-				sound(p, SoundEvents.BOTTLE_EMPTY);
+				sound(at, SoundEvents.BOTTLE_EMPTY);
 			}
 			case DRUG -> {
 				if (item == BackroomsItems.PAINKILLERS) b.painkillers = 6000;
@@ -201,12 +258,12 @@ public final class Treatment {
 					b.crash = 0;
 					b.conscious = Math.max(b.conscious, 0.85f);
 				}
-				sound(p, SoundEvents.GENERIC_DRINK.value());
+				sound(at, SoundEvents.GENERIC_DRINK.value());
 			}
 			case TRANSFUSE -> {
 				if (b.blood + b.transfusing >= Body.BLOOD_FULL) return;
 				b.transfusing += 0.375f;
-				sound(p, SoundEvents.BOTTLE_EMPTY);
+				sound(at, SoundEvents.BOTTLE_EMPTY);
 			}
 			case KIT -> {
 				x.disinfected = Math.max(x.disinfected, 6000);
@@ -218,7 +275,7 @@ public final class Treatment {
 					x.splintQ = 0.8f;
 				}
 				x.acute += 10;
-				sound(p, SoundEvents.WOOL_PLACE);
+				sound(at, SoundEvents.WOOL_PLACE);
 			}
 			case SET -> {
 				int hits = Math.min(12, Math.max(0, t.count()));
@@ -228,14 +285,14 @@ public final class Treatment {
 					if (p.getRandom().nextFloat() < 0.05f) {
 						x.bone = Part.BROKEN;
 						x.boneHeal = 0;
-						sound(p, SoundEvents.SKELETON_HURT);
+						sound(at, SoundEvents.SKELETON_HURT);
 						break;
 					}
 				}
 				if (x.bone == Part.DISLOCATED && amount >= 1) {
 					x.bone = Part.OK;
 					x.boneHeal = 0;
-					sound(p, SoundEvents.BONE_BLOCK_PLACE);
+					sound(at, SoundEvents.BONE_BLOCK_PLACE);
 				}
 			}
 			case PULL -> {
@@ -252,7 +309,7 @@ public final class Treatment {
 				x.peg = !unfit;
 				x.acute = Math.min(100, x.acute + (unfit ? 4 : 10));
 				if (unfit) p.getInventory().placeItemBackInInventory(new ItemStack(BackroomsItems.PEG_LEG), net.minecraft.util.Prediction.SERVER_ONLY);
-				sound(p, unfit ? SoundEvents.WOOD_BREAK : SoundEvents.WOOD_PLACE);
+				sound(at, unfit ? SoundEvents.WOOD_BREAK : SoundEvents.WOOD_PLACE);
 			}
 			case SAW -> {
 				if (amount <= 0) return;
@@ -262,14 +319,23 @@ public final class Treatment {
 				use = false;
 				stack.hurtAndBreak(Math.max(1, Math.round(amount * 12)), p.level(), p, broken -> {});
 				if (x.saw >= 1) amputate(b, part);
-				sound(p, x.lost() ? SoundEvents.PLAYER_HURT_SWEET_BERRY_BUSH : SoundEvents.PLAYER_HURT);
+				sound(at, x.lost() ? SoundEvents.PLAYER_HURT_SWEET_BERRY_BUSH : SoundEvents.PLAYER_HURT);
 			}
 			default -> {
 				return;
 			}
 		}
 		if (use) consume(p, stack);
-		Health.markDirty(p);
+		if (at instanceof ServerPlayer patient) {
+			Health.markDirty(patient);
+			if (who.other()) Care.treated(p, patient, part, action, b.part(part).acute - acuteBefore);
+		} else if (who == Patient.BODY) {
+			if (action == TRANSFUSE) {   // no heart to draw it in slowly: it goes straight in
+				b.blood += b.transfusing;
+				b.transfusing = 0;
+			}
+			Corpses.changed(at);
+		}
 	}
 
 	/** The limb is gone: the stump bleeds hard and hurts; whatever was wrong with the limb goes with it. */
@@ -319,7 +385,7 @@ public final class Treatment {
 		p.containerMenu.broadcastChanges();
 	}
 
-	private static void sound(ServerPlayer p, net.minecraft.sounds.SoundEvent s) {
-		p.level().playSound(null, p.getX(), p.getY(), p.getZ(), s, SoundSource.PLAYERS, 0.6f, 1);
+	private static void sound(Entity at, net.minecraft.sounds.SoundEvent s) {
+		at.level().playSound(null, at.getX(), at.getY(), at.getZ(), s, SoundSource.PLAYERS, 0.6f, 1);
 	}
 }

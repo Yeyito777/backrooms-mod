@@ -178,6 +178,9 @@ it off and gives it back. On a peg you stand and walk at 0.7 pace, never sprint,
 onto it as it takes the weight, the arms swing unevenly; in first person the view dips on that step. QA:
 `BACKROOMS_QA=peg`.
 
+## Looking after each other (Dec 8 2026)
+Treating another player, carrying someone down or dead, bodies and CPR: `CARE.md`.
+
 ## In the game (Dec 7 2026)
 Code: `src/main/java/.../health/` (Body, Part, BodyPart, Health = per-tick simulation, Damage = where hits land,
 Treatment = the C2S `treat` payload and what each item does, HandRules, MedicalItem); mixins PlayerHealthMixin

@@ -39,9 +39,38 @@ final class HealthCard {
 
 	private HealthCard() {}
 
+	/**
+	 * Someone else being looked after (another player, or a body: design/health/CARE.md), or null for your own body. The
+	 * card, doll and minigames then show theirs; the kit row is still what you carry.
+	 */
+	static net.minecraft.world.entity.@Nullable LivingEntity patient;
+
+	/** The body the card shows: the patient's, else your own. */
 	static Body body(Player p) {
+		return patient != null ? bodyOf(patient) : own(p);
+	}
+
+	/** Your own body, whoever the card shows. */
+	static Body own(Player p) {
 		Body b = p.getAttached(Health.BODY);
 		return b != null ? b : new Body();
+	}
+
+	static Body bodyOf(net.minecraft.world.entity.Entity e) {
+		if (e instanceof Player p) return own(p);
+		var d = com.yeyito.backrooms.health.Corpses.data(e);
+		return d != null ? d.body : new Body();
+	}
+
+	static com.yeyito.backrooms.health.Patient who() {
+		if (patient == null) return com.yeyito.backrooms.health.Patient.SELF;
+		if (!(patient instanceof Player p)) return com.yeyito.backrooms.health.Patient.BODY;
+		return com.yeyito.backrooms.health.Care.down(p) ? com.yeyito.backrooms.health.Patient.OUT : com.yeyito.backrooms.health.Patient.AWAKE;
+	}
+
+	/** Why not, for the card (the patient's body; your own hands' pain). */
+	static @Nullable String refusal(Player player, Body b, BodyPart bp, int action, ItemStack stack) {
+		return Treatment.refusal(b, bp, action, stack, who(), own(player).pain());
 	}
 
 	static BodyPart part(Player p) {
@@ -83,7 +112,10 @@ final class HealthCard {
 		if (t.concussion > 0) out.add(new Tile("concussion", "Concussion", "Rest. The world swims for a while.", Treatment.NONE));
 		if (bp == BodyPart.HEAD) organ(out, b, Body.BRAIN, "Brain");
 		if (bp == BodyPart.TORSO) {
-			organ(out, b, Body.HEART, "Heart");
+			var dead = patient != null && !(patient instanceof Player) ? com.yeyito.backrooms.health.Corpses.data(patient) : null;
+			if (dead != null) out.add(new Tile("organ_heart_stopped", "Heart", dead.beyond() ? "Gone." : "Stopped. Push on the chest.",
+					dead.beyond() ? Treatment.NONE : Treatment.CPR));
+			else organ(out, b, Body.HEART, "Heart");
 			organ(out, b, Body.LUNGS, "Lungs");
 			organ(out, b, Body.STOMACH, "Stomach");
 		}
@@ -222,7 +254,8 @@ final class HealthCard {
 			int x = kx + i * 18;
 			slot(g, p, x + 1, KIT_Y + 1);
 			int action = Treatment.action(s);
-			String no = action == Treatment.NONE ? "" : Treatment.bodyWide(action) ? null : Treatment.refusal(b, bp, action, s);
+			String no = action == Treatment.NONE ? "" : Treatment.bodyWide(action) && patient == null ? null
+					: refusal(player, b, bp, action, s);
 			g.item(s, x + 1, KIT_Y + 1);
 			if (s.getCount() > 1) g.itemDecorations(f, s, x + 1, KIT_Y + 1);
 			if (no != null) g.fill(x + 1, KIT_Y + 1, x + 17, KIT_Y + 17, 0xA0000000);
@@ -403,7 +436,7 @@ final class HealthCard {
 		float worst = -1;
 		for (BodyPart bp : BodyPart.ALL) {
 			float sev = b.part(bp).severity();
-			if (Treatment.refusal(b, bp, action, stack) == null && sev > worst) {
+			if (refusal(player, b, bp, action, stack) == null && sev > worst) {
 				worst = sev;
 				best = bp;
 			}
@@ -420,16 +453,16 @@ final class HealthCard {
 	static void start(PaperDollScreen screen, Player player, BodyPart bp, ItemStack stack, int action) {
 		if (action == Treatment.NONE) return;
 		Body b = body(player);
-		if (!Treatment.bodyWide(action)) {
-			String no = Treatment.refusal(b, bp, action, stack);
+		if (!Treatment.bodyWide(action) || patient != null) {
+			String no = refusal(player, b, bp, action, stack);
 			if (no != null && !(action == Treatment.TOURNIQUET && b.part(bp).tourniquet > 0)) {
 				player.sendOverlayMessage(net.minecraft.network.chat.Component.literal(no));
 				return;
 			}
 		}
 		switch (action) {
-			case Treatment.WRAP, Treatment.STITCH, Treatment.SET, Treatment.PULL, Treatment.SAW, Treatment.SPLINT ->
-					screen.startMinigame(new Minigame(action, bp, stack, player));
+			case Treatment.WRAP, Treatment.STITCH, Treatment.SET, Treatment.PULL, Treatment.SAW, Treatment.SPLINT, Treatment.CPR ->
+					screen.startMinigame(new Minigame(action, bp, stack, player, patient));
 			case Treatment.FIT -> PegFit.begin(bp, stack);
 			default -> send(bp, action, stack, 1, 0);
 		}
@@ -437,6 +470,6 @@ final class HealthCard {
 
 	static void send(BodyPart bp, int action, ItemStack stack, float amount, int count) {
 		Identifier id = stack.isEmpty() ? BuiltInRegistries.ITEM.getKey(Items.AIR) : BuiltInRegistries.ITEM.getKey(stack.getItem());
-		ClientPlayNetworking.send(new Treatment.Treat(bp.ordinal(), action, id, amount, count));
+		ClientPlayNetworking.send(new Treatment.Treat(bp.ordinal(), action, id, amount, count, patient != null ? patient.getId() : -1));
 	}
 }

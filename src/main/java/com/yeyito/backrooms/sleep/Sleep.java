@@ -223,6 +223,7 @@ public final class Sleep {
 				if (p.isSwimming()) rate *= 2;
 				if (b.sedatives > 0) rate *= 4;
 				if (b.crash > 0) rate *= 2;
+				if (com.yeyito.backrooms.health.Carry.carrying(p)) rate *= 2;   // someone on your shoulder
 				r.fatigue += rate;
 			}
 			r.fatigue = Math.max(0, Math.min(1, r.fatigue));

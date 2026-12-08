@@ -37,6 +37,8 @@ public final class Minigame {
 	final BodyPart part;
 	final ItemStack tool;
 	private final Player player;
+	/** Whose limb it is: someone else (a player or a body), or null for your own. */
+	private final net.minecraft.world.entity.@org.jspecify.annotations.Nullable LivingEntity patient;
 	private final RandomSource random = RandomSource.create();
 	boolean done;
 
@@ -76,11 +78,16 @@ public final class Minigame {
 	private static final float[] TIE_AT = {0.2f, 0.5f, 0.8f};
 
 	Minigame(int action, BodyPart part, ItemStack tool, Player player) {
+		this(action, part, tool, player, null);
+	}
+
+	Minigame(int action, BodyPart part, ItemStack tool, Player player, net.minecraft.world.entity.@org.jspecify.annotations.Nullable LivingEntity patient) {
 		this.action = action;
 		this.part = part;
 		this.tool = tool.copyWithCount(1);
 		this.player = player;
-		Body b = HealthCard.body(player);
+		this.patient = patient;
+		Body b = body();
 		this.saw = sent = b.part(part).saw;
 		if (action == Treatment.SPLINT) {
 			sStage = b.part(part).bone == com.yeyito.backrooms.health.Part.BROKEN ? 0 : 1;
@@ -106,6 +113,16 @@ public final class Minigame {
 		return done;
 	}
 
+	/** The one whose limb this is. */
+	private net.minecraft.world.entity.LivingEntity subject() {
+		return patient != null ? patient : player;
+	}
+
+	/** Their body (the patient's, else your own). */
+	private Body body() {
+		return HealthCard.bodyOf(subject());
+	}
+
 	private String guide() {
 		return switch (action) {
 			case Treatment.WRAP -> "Drag the dressing round and round the limb.";
@@ -114,6 +131,7 @@ public final class Minigame {
 			case Treatment.PULL -> tool.isEmpty() ? "Pull the shard slowly, or it tears." : "Draw the shard out.";
 			case Treatment.SAW -> "Saw through the limb.";
 			case Treatment.SPLINT -> sStage == 0 ? "Pull the limb straight." : sStage == 1 ? "Lay the splint along the bone." : "Tie it on at the marks.";
+			case Treatment.CPR -> breaths < 0 ? "Push on the chest in time with the ring." : "Breathe into them: hold on the mouth, then let go.";
 			default -> "";
 		};
 	}
@@ -121,7 +139,7 @@ public final class Minigame {
 	// ---------- the limb from the skin ----------
 	/** Front faces: {base u, v, overlay u, v} and size in skin px. */
 	private int[] face() {
-		boolean slim = player instanceof AbstractClientPlayer cp && cp.getSkin().model() == PlayerModelType.SLIM;
+		boolean slim = subject() instanceof net.minecraft.client.entity.ClientAvatarEntity cp && cp.getSkin().model() == PlayerModelType.SLIM;
 		int aw = slim ? 3 : 4;
 		return switch (part) {
 			case HEAD -> new int[]{8, 8, 40, 8, 8, 8};
@@ -134,7 +152,7 @@ public final class Minigame {
 	}
 
 	private Identifier skin() {
-		if (player instanceof AbstractClientPlayer cp) return cp.getSkin().body().texturePath();
+		if (subject() instanceof net.minecraft.client.entity.ClientAvatarEntity cp) return cp.getSkin().body().texturePath();
 		return Identifier.withDefaultNamespace("textures/entity/player/wide/steve.png");
 	}
 
@@ -142,6 +160,14 @@ public final class Minigame {
 	private void layout(int sw, int sh) {
 		wx = (sw - W) / 2;
 		wy = (sh - H) / 2;
+		if (action == Treatment.CPR) {
+			// the torso upright with the head above it, small enough for both
+			lw = 48;
+			lh = 72;
+			lx = wx + (W - lw) / 2;
+			ly = wy + 20 + 48;
+			return;
+		}
 		int[] f = face();
 		int k = part.limb() ? 13 : part == BodyPart.HEAD ? 11 : 8;
 		if (part.limb()) {
@@ -176,10 +202,22 @@ public final class Minigame {
 	// ---------- frame ----------
 	void draw(GuiGraphicsExtractor g, Font font, DollPalette p, int sw, int sh, int mx, int my) {
 		layout(sw, sh);
-		shake(mx, my);
 		long now = Util.getMillis();
+		flinch(now);
+		shake(mx, my);
 		g.fill(0, 0, sw, sh, 0xB0000000);
 		frame(g, p, wx, wy, W, H, 0xF2080809);
+		// everything on the patient moves with their flinch; the window and your hand don't
+		g.pose().pushMatrix();
+		g.pose().translate(ox, oy);
+		if (action == Treatment.CPR) {
+			drawCpr(g, p, now);
+			g.pose().popMatrix();
+			ctext(g, font, guide(), wx + W / 2, wy + H - 20, p.tan());
+			g.fill((int) (smx + ox) - 1, (int) (smy + oy) - 1, (int) (smx + ox) + 2, (int) (smy + oy) + 2, alpha(p.gold(), 220));
+			lastMs = now;
+			return;
+		}
 		int cutY = ly + lh / 2;
 		if (action == Treatment.WRAP) {
 			if (Float.isNaN(anchorU)) anchorU = woundU()[0] + hw() * 0.2f;
@@ -188,7 +226,7 @@ public final class Minigame {
 		if (action == Treatment.SET) drawSet(g, p);
 		else if (action == Treatment.SPLINT && sStage == 0) drawBent(g, p, now);
 		else drawLimb(g, lx, ly, lw, lh, 0, face()[5]);
-		Body b = HealthCard.body(player);
+		Body b = body();
 		if (action == Treatment.WRAP || action == Treatment.STITCH || action == Treatment.PULL) {
 			// the wound across the middle
 			int bleedDots = (int) Math.min(14, 3 + b.part(part).bleed * 60);
@@ -253,13 +291,15 @@ public final class Minigame {
 			}
 			default -> {}
 		}
+		g.pose().popMatrix();
 		ctext(g, font, guide(), wx + W / 2, wy + H - 20, p.tan());
 		// the tool: the held stack, at the shaking hand (the splint: the board itself while it is being laid)
+		int hx = (int) (smx + ox), hy = (int) (smy + oy);
 		if (action == Treatment.SPLINT) {
-			if (sStage == 1) board(g, (int) smx, (int) smy, false);
-			else if (tieFrom == 0) g.fill((int) smx - 1, (int) smy - 1, (int) smx + 2, (int) smy + 2, alpha(p.gold(), 220));
-		} else if (!tool.isEmpty()) g.item(tool, (int) smx - 8, (int) smy - 8);
-		else g.fill((int) smx - 1, (int) smy - 1, (int) smx + 2, (int) smy + 2, alpha(p.gold(), 220));
+			if (sStage == 1) board(g, hx, hy, false);
+			else if (tieFrom == 0) g.fill(hx - 1, hy - 1, hx + 2, hy + 2, alpha(p.gold(), 220));
+		} else if (!tool.isEmpty()) g.item(tool, hx - 8, hy - 8);
+		else g.fill(hx - 1, hy - 1, hx + 2, hy + 2, alpha(p.gold(), 220));
 		lastMs = now;
 	}
 
@@ -674,15 +714,205 @@ public final class Minigame {
 	}
 
 	private void shake(double mx, double my) {
-		float pain = HealthCard.body(player).pain() / 100f;
+		Body own = HealthCard.own(player);
+		float pain = own.pain() / 100f;
 		double t = Util.getMillis() / 1000.0;
 		double amp = 0.5 + 6 * pain * pain + (bending ? 2.5 : 0);
+		// your own state: panic, and a head going light from blood loss
+		float panic = com.yeyito.backrooms.health.Care.panic(player);
+		amp += 5 * panic * panic;
+		amp += 4 * Math.max(0, 0.6f - own.conscious);
 		// cold hands and a sick, tired body shake too
 		amp += 1.2 * Math.max(0, com.yeyito.backrooms.client.hud.AfflictionFx.cold());
 		amp += 0.8 * Math.max(0, com.yeyito.backrooms.health.Afflictions.tired(player) - 1);
-		amp += 0.8 * Math.max(0, com.yeyito.backrooms.health.Afflictions.feverish(HealthCard.body(player)) - 1);
-		smx = mx + amp * (Math.sin(t * 7.1) * 0.6 + Math.sin(t * 13.7 + 1) * 0.4);
-		smy = my + amp * (Math.cos(t * 6.3) * 0.6 + Math.sin(t * 11.9 + 2) * 0.4);
+		amp += 0.8 * Math.max(0, com.yeyito.backrooms.health.Afflictions.feverish(own) - 1);
+		// in the limb's frame: a patient who flinches moves the limb out from under the hand
+		smx = mx - ox + amp * (Math.sin(t * 7.1) * 0.6 + Math.sin(t * 13.7 + 1) * 0.4);
+		smy = my - oy + amp * (Math.cos(t * 6.3) * 0.6 + Math.sin(t * 11.9 + 2) * 0.4);
+	}
+
+	// ---------- the patient ----------
+	/** Where the patient's flinch has the limb (GUI px), and the flinch in progress. */
+	private float ox, oy, fdx, fdy;
+	private long flinchAt, nextFlinch;
+
+	/** The patient's panic (0 for yourself, a body, or someone out cold). */
+	private float patientPanic() {
+		return patient instanceof Player pp ? com.yeyito.backrooms.health.Care.panic(pp) : 0;
+	}
+
+	/**
+	 * Someone awake and panicked doesn't hold still (CARE.md): the limb trembles, and now and then they jerk it away
+	 * and it eases back, more often and further the worse their panic. Out cold or dead they lie still.
+	 */
+	private void flinch(long now) {
+		float panic = patientPanic();
+		if (panic < 0.05f) {
+			ox = oy = 0;
+			nextFlinch = 0;
+			return;
+		}
+		if (nextFlinch == 0) nextFlinch = now + flinchDelay(panic);
+		if (now >= nextFlinch) {
+			flinchAt = now;
+			double a = random.nextDouble() * Math.PI * 2;
+			float m = 5 + 16 * panic;
+			fdx = (float) Math.cos(a) * m;
+			fdy = (float) Math.sin(a) * m * 0.7f;
+			nextFlinch = now + flinchDelay(panic);
+			if (panic > 0.4f && patient != null) {
+				patient.level().playLocalSound(patient.getX(), patient.getY(), patient.getZ(), net.minecraft.sounds.SoundEvents.PLAYER_HURT,
+						net.minecraft.sounds.SoundSource.PLAYERS, 0.25f, 0.9f + random.nextFloat() * 0.2f, false);
+			}
+		}
+		float t = (now - flinchAt) / 420f;
+		float k = t < 0.12f ? t / 0.12f : t < 1 ? (1 - (t - 0.12f) / 0.88f) * (1 - (t - 0.12f) / 0.88f) : 0;
+		double s = now / 1000.0, tremor = 2.4 * panic;
+		ox = (float) (fdx * k + tremor * Math.sin(s * 23.0) * Math.cos(s * 5.1));
+		oy = (float) (fdy * k + tremor * Math.sin(s * 19.0 + 1.3));
+	}
+
+	private long flinchDelay(float panic) {
+		return (long) (350 + random.nextFloat() * (2800 - 2100 * panic));
+	}
+
+	/** Tests: the patient's current flinch offset {x, y}. */
+	public float[] flinchOffset() {
+		return new float[]{ox, oy};
+	}
+
+	// ---------- CPR ----------
+	/** Target beat: 110 compressions a minute. */
+	private static final long BEAT = 545;
+	private int pushes, sentPushes, breaths = -1;
+	private float pushQ, sentQ, breathQ;
+	private long lastPush, holdAt = -1;
+	private final List<Long> beats = new ArrayList<>();
+
+	private int[] mark() {
+		return breaths < 0 ? new int[]{lx + lw / 2, ly + Math.round(lh * 0.42f)} : new int[]{lx + lw / 2, ly - 12};
+	}
+
+	/** Tests: where to press now (the chest, or the mouth when it's time for breaths), absolute GUI px. */
+	public int[] cprMark() {
+		int[] m = mark();
+		return new int[]{Math.round(m[0] + ox), Math.round(m[1] + oy)};
+	}
+
+	/** Tests: stop as Esc does. */
+	public void stopForTests() {
+		stop();
+	}
+
+	public int cprPushes() {
+		return pushes;
+	}
+
+	public int cprBreaths() {
+		return breaths;
+	}
+
+	private void drawCpr(GuiGraphicsExtractor g, DollPalette p, long now) {
+		int[] f = face();
+		Identifier tex = skin();
+		boolean pressed = breaths < 0 && now - lastPush < 120;
+		float rise = breaths >= 0 && holdAt >= 0 ? Math.min(1, (now - holdAt) / 1000f) : 0;
+		int sink = pressed ? 3 : 0, swell = Math.round(rise * 3);
+		// head above, torso below; the chest sinks under a push and swells with a breath
+		g.blit(RenderPipelines.GUI_TEXTURED, tex, lx, ly - 48, 8, 8, 48, 48, 8, 8, 64, 64);
+		g.blit(RenderPipelines.GUI_TEXTURED, tex, lx, ly - 48, 40, 8, 48, 48, 8, 8, 64, 64);
+		g.blit(RenderPipelines.GUI_TEXTURED, tex, lx - swell, ly + sink, f[0], f[1], lw + 2 * swell, lh - sink, f[4], f[5], 64, 64);
+		g.blit(RenderPipelines.GUI_TEXTURED, tex, lx - swell, ly + sink, f[2], f[3], lw + 2 * swell, lh - sink, f[4], f[5], 64, 64);
+		g.fill(lx, ly - 48, lx + lw, ly + lh, 0x30000010);   // grey, cold
+		int[] m = mark();
+		if (breaths < 0) {
+			// the ring closes in on the mark on the beat, counted from the last push
+			float phase = lastPush == 0 ? (now % BEAT) / (float) BEAT : Math.min(1.4f, (now - lastPush) / (float) BEAT);
+			int rad = Math.max(3, Math.round(18 - 14 * Math.min(1, phase)));
+			int col = phase >= 0.85f && phase <= 1.15f ? p.gold() : alpha(p.tan(), 150);
+			circle(g, m[0], m[1], rad, col);
+			g.fill(m[0] - 1, m[1] - 1, m[0] + 2, m[1] + 2, alpha(p.gold(), 200));
+			// thirty pips: the compressions of this cycle
+			int px0 = wx + (W - 30 * 5) / 2, py = wy + H - 34;
+			for (int i = 0; i < 30; i++) g.fill(px0 + i * 5, py, px0 + i * 5 + 3, py + 3, i < pushes ? p.gold() : alpha(p.tan(), 70));
+		} else {
+			int rad = holdAt >= 0 ? Math.max(3, Math.round(4 + 12 * Math.min(1.6f, (now - holdAt) / 1000f))) : 5;
+			int col = holdAt >= 0 && now - holdAt > 1600 ? DollPalette.BAD : holdAt >= 0 && now - holdAt >= 700 ? p.gold() : alpha(p.tan(), 150);
+			circle(g, m[0], m[1], rad, col);
+			int px0 = wx + (W - 2 * 9) / 2, py = wy + H - 34;
+			for (int i = 0; i < 2; i++) g.fill(px0 + i * 9, py, px0 + i * 9 + 6, py + 3, i < breaths ? p.gold() : alpha(p.tan(), 70));
+		}
+		// a trace across the window: a blip for every push, flat between
+		int tx0 = wx + 12, tx1 = wx + W - 12, ty = wy + 14;
+		beats.removeIf(t -> now - t > 3000);
+		for (int x = tx0; x < tx1; x++) {
+			long at = now - (long) ((tx1 - x) / (float) (tx1 - tx0) * 3000);
+			int y = ty;
+			for (long b : beats) {
+				long d = at - b;
+				if (d >= 0 && d < 90) y = ty - (int) Math.round(Math.sin(d / 90.0 * Math.PI) * 7);
+			}
+			g.fill(x, y, x + 1, y + 1, alpha(0xFF6FBF73, x > tx1 - 4 ? 255 : 150));
+		}
+	}
+
+	private static void circle(GuiGraphicsExtractor g, int cx, int cy, int r, int col) {
+		int n = Math.max(12, r * 5);
+		for (int i = 0; i < n; i++) {
+			double a = i * Math.PI * 2 / n;
+			int x = cx + (int) Math.round(Math.cos(a) * r), y = cy + (int) Math.round(Math.sin(a) * r);
+			g.fill(x, y, x + 1, y + 1, col);
+		}
+	}
+
+	private void cprPress() {
+		long now = Util.getMillis();
+		int[] m = mark();
+		double d = Math.hypot(smx - m[0], smy - m[1]);
+		if (breaths >= 0) {
+			if (d <= 12) holdAt = now;
+			return;
+		}
+		if (d > 14) return;
+		float timing = lastPush == 0 || now - lastPush > 1500 ? 0.8f : 1 - Math.min(1, Math.abs(now - lastPush - BEAT) / 300f);
+		float q = timing * (d <= 6 ? 1 : 0.7f);
+		lastPush = now;
+		beats.add(now);
+		pushes++;
+		pushQ += q;
+		player.playSound(net.minecraft.sounds.SoundEvents.WOOL_STEP, 0.6f, 0.55f + q * 0.2f);
+		if (pushes - sentPushes >= 10) sendPushes();
+		if (pushes >= com.yeyito.backrooms.health.Corpses.CYCLE) {
+			sendPushes();
+			breaths = 0;
+			breathQ = 0;
+		}
+	}
+
+	private void sendPushes() {
+		int n = pushes - sentPushes;
+		if (n <= 0) return;
+		HealthCard.send(part, action, tool, (pushQ - sentQ) / n, n);
+		sentPushes = pushes;
+		sentQ = pushQ;
+	}
+
+	private void cprRelease() {
+		if (breaths < 0 || holdAt < 0) return;
+		long held = Util.getMillis() - holdAt;
+		holdAt = -1;
+		int[] m = mark();
+		if (held < 250 || Math.hypot(smx - m[0], smy - m[1]) > 16) return;
+		breathQ += 1 - Math.min(1, Math.abs(held - 1000) / 800f);
+		breaths++;
+		player.playSound(net.minecraft.sounds.SoundEvents.PLAYER_BREATH, 0.5f, 0.8f);
+		if (breaths >= 2) {
+			HealthCard.send(part, action, tool, breathQ / 2, 0);   // the cycle is done: the server rolls for the heart
+			breaths = -1;
+			pushes = sentPushes = 0;
+			pushQ = sentQ = 0;
+			lastPush = 0;
+		}
 	}
 
 	// ---------- input ----------
@@ -695,6 +925,7 @@ public final class Minigame {
 		}
 		held = true;
 		switch (action) {
+			case Treatment.CPR -> cprPress();
 			case Treatment.STITCH -> {
 				int cutY = ly + lh / 2, x = stitchX(stitched);
 				if (Math.abs(smx - x) <= 5 && Math.abs(smy - cutY) <= 5) {
@@ -825,6 +1056,7 @@ public final class Minigame {
 	}
 
 	void mouseReleased() {
+		if (action == Treatment.CPR) cprRelease();
 		held = false;
 		grabbing = false;
 		bending = false;
@@ -853,6 +1085,7 @@ public final class Minigame {
 			case Treatment.SPLINT -> {
 				if (tied() > 0) HealthCard.send(part, action, tool, splintQuality() * tied() / 3f, 0);
 			}
+			case Treatment.CPR -> sendPushes();
 			default -> {}
 		}
 		done = true;

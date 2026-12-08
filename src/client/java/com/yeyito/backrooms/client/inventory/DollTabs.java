@@ -18,6 +18,10 @@ final class DollTabs {
 
 	// ---------- Health ----------
 	static void health(GuiGraphicsExtractor g, Font f, DollPalette p, Player player, int mx, int my) {
+		if (HealthCard.patient != null) {
+			patient(g, f, p, player, HealthCard.patient, mx, my);
+			return;
+		}
 		Vitals v = Vitals.of(player);
 		int ix = INNER_X, iw = INNER_W, oy = INNER_Y + 24;
 		orb(g, ix + 24, oy, 21, v.bloodLitres() / Vitals.BLOOD_MAX, 0xFFC81E1E);
@@ -61,6 +65,46 @@ final class DollTabs {
 		sleepButton(g, f, p, player, mx, my);
 	}
 
+	/**
+	 * Someone else's Health tab (design/health/CARE.md): their blood and readings, how calm they are (a body: nothing),
+	 * their card; no hunger, thirst, fatigue or warmth (you can't read those off someone). A body gets a Search button
+	 * where Sleep would be.
+	 */
+	private static void patient(GuiGraphicsExtractor g, Font f, DollPalette p, Player player, net.minecraft.world.entity.LivingEntity who, int mx, int my) {
+		com.yeyito.backrooms.health.Body b = HealthCard.bodyOf(who);
+		boolean dead = !(who instanceof Player);
+		int ix = INNER_X, iw = INNER_W, oy = INNER_Y + 24;
+		orb(g, ix + 24, oy, 21, b.blood / Vitals.BLOOD_MAX, 0xFFC81E1E);
+		ctext(g, f, "Blood", ix + 24, oy + 26, p.tan());
+		ctext(g, f, String.format("%.1f L", b.blood), ix + 24, oy + 36, p.value());
+		if (who instanceof Player other) {
+			float calm = 1 - com.yeyito.backrooms.health.Care.panic(other);
+			orb(g, ix + iw - 24, oy, 21, calm, DollPalette.SANITY);
+			ctext(g, f, "Calm", ix + iw - 24, oy + 26, p.tan());
+			ctext(g, f, Math.round(calm * 100) + "%", ix + iw - 24, oy + 36, DollPalette.SANITY);
+		}
+		int cx0 = ix + 54, cw = iw - 108;
+		int bpm = dead ? 0 : b.heartRate(), sys = dead ? 0 : b.systolic();
+		float conscious = dead ? 0 : b.conscious;
+		String[][] rows = {
+				{"Heart", dead ? "none" : bpm + " bpm"},
+				{"Pressure", dead ? "none" : sys + "/" + b.diastolic()},
+				{"Breathing", dead ? "no" : b.organs[com.yeyito.backrooms.health.Body.LUNGS] < 35 ? "laboured" : "yes"},
+				{"Conscious", Math.round(conscious * 100) + "%"}};
+		int[] cols = {
+				dead || bpm > 100 || bpm < 50 ? DollPalette.WARN : p.value(),
+				dead || sys < 100 ? DollPalette.WARN : p.value(),
+				dead ? DollPalette.WARN : p.value(),
+				conscious < 0.9f ? DollPalette.WARN : p.value()};
+		for (int j = 0; j < 4; j++) {
+			text(g, f, rows[j][0], cx0, oy - 20 + j * 11, p.tan());
+			rtext(g, f, rows[j][1], cx0 + cw, oy - 20 + j * 11, cols[j]);
+		}
+		divider(g, p, ix, ix + iw, oy + 50);
+		HealthCard.draw(g, f, p, player, mx, my);
+		if (dead) button(g, f, p, "Search", null, mx, my);
+	}
+
 	// the Sleep button, bottom right of the Health tab
 	private static final int SLEEP_W = 50, SLEEP_H = 14, SLEEP_Y = HealthCard.KIT_Y + 22;
 
@@ -74,12 +118,16 @@ final class DollTabs {
 	}
 
 	private static void sleepButton(GuiGraphicsExtractor g, Font f, DollPalette p, Player player, int mx, int my) {
+		button(g, f, p, "Sleep", com.yeyito.backrooms.sleep.Sleep.refusal(player), mx, my);
+	}
+
+	/** The button bottom right of the Health tab (Sleep; Search on a body). */
+	private static void button(GuiGraphicsExtractor g, Font f, DollPalette p, String label, @org.jspecify.annotations.Nullable String why, int mx, int my) {
 		int x1 = INNER_X + INNER_W, x0 = x1 - SLEEP_W;
-		String why = com.yeyito.backrooms.sleep.Sleep.refusal(player);
 		boolean hov = onSleepButton(mx, my);
 		g.fill(x0, SLEEP_Y, x1, SLEEP_Y + SLEEP_H, hov ? 0xFF2A2418 : 0xFF141210);
 		ring(g, x0, SLEEP_Y, SLEEP_W, SLEEP_H, hov ? p.gold() : why == null ? p.goldDark() : p.edge());
-		ctext(g, f, "Sleep", (x0 + x1) / 2, SLEEP_Y + 3, why != null ? p.tanDark() : hov ? p.gold() : p.tan());
+		ctext(g, f, label, (x0 + x1) / 2, SLEEP_Y + 3, why != null ? p.tanDark() : hov ? p.gold() : p.tan());
 	}
 
 	/** Liquid orb: drawn column by column with a slow surface wave, then the glass sprite on top. */

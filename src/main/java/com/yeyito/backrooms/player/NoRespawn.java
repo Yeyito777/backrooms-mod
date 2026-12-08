@@ -9,7 +9,7 @@ public final class NoRespawn {
 
 	public static void init() {
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
-			if (alive) return;
+			if (alive || com.yeyito.backrooms.health.Corpses.reviving(newPlayer.getUUID())) return;
 			newPlayer.setGameMode(GameType.SPECTATOR);
 		});
 	}

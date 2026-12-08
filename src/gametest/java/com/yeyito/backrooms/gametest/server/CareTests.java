@@ -1,0 +1,291 @@
+package com.yeyito.backrooms.gametest.server;
+
+import com.yeyito.backrooms.health.Body;
+import com.yeyito.backrooms.health.BodyPart;
+import com.yeyito.backrooms.health.Care;
+import com.yeyito.backrooms.health.Carry;
+import com.yeyito.backrooms.health.Corpses;
+import com.yeyito.backrooms.health.Health;
+import com.yeyito.backrooms.health.Part;
+import com.yeyito.backrooms.health.Treatment;
+import com.yeyito.backrooms.item.BackroomsItems;
+import com.yeyito.backrooms.player.Vitals;
+import com.yeyito.backrooms.sleep.Sleep;
+import java.util.List;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+
+/**
+ * Looking after each other (health/Care, Carry, Corpses; design/health/CARE.md): treating another player, who can be
+ * treated how, panic, carrying, bodies, CPR and coming back. Two stand-in players on the flat test overworld, far from
+ * anything else, in their own environment (no mobs).
+ */
+public class CareTests {
+	private static final String ENV = "backrooms-gametest:care";
+
+	/** Two players a step apart at (x, z) on the flat overworld. */
+	private static ServerPlayer[] pair(GameTestHelper helper, int x, int z) {
+		ServerLevel level = helper.getLevel();
+		Headless.loadChunks(level, x, z, 24);
+		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+		ServerPlayer a = Headless.player(helper, level, x + 0.5, y, z + 0.5);
+		ServerPlayer b = Headless.player(helper, level, x + 1.7, y, z + 0.5);
+		a.setYRot(-90);
+		return new ServerPlayer[]{a, b};
+	}
+
+	private static Treatment.Treat treat(BodyPart part, int action, Item item, float amount, int count, ServerPlayer target) {
+		return new Treatment.Treat(part.ordinal(), action, BuiltInRegistries.ITEM.getKey(item), amount, count, target.getId());
+	}
+
+	@GameTest(environment = ENV, maxTicks = 200)
+	public void treatOthers(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerPlayer[] p = pair(helper, 3000, 3000);
+		ServerPlayer a = p[0], b = p[1];
+		Part arm = Health.body(b).part(BodyPart.LEFT_ARM);
+		arm.bleed = 0.12f;
+		arm.skin = 40;
+		a.getInventory().add(new ItemStack(BackroomsItems.BANDAGE, 2));
+		a.getInventory().add(new ItemStack(BackroomsItems.PAINKILLERS, 2));
+		a.getInventory().add(new ItemStack(BackroomsItems.ADRENALINE, 1));
+		Treatment.receive(a, treat(BodyPart.LEFT_ARM, Treatment.WRAP, BackroomsItems.BANDAGE, 1, 0, b));
+		c.check(Health.body(b).part(BodyPart.LEFT_ARM).dressing > 0.9f, "care: a bandage wrapped by someone else dresses their arm");
+		c.check(Health.body(a).part(BodyPart.LEFT_ARM).dressing == 0, "care: ... not the one wrapping");
+		c.check(count(a, BackroomsItems.BANDAGE) == 1, "care: the bandage comes out of the one wrapping's bag");
+
+		// out of reach: nothing happens
+		Body bb = Health.body(b);
+		bb.part(BodyPart.RIGHT_ARM).bleed = 0.1f;
+		b.teleportTo(b.getX() + 8, b.getY(), b.getZ());
+		Treatment.receive(a, treat(BodyPart.RIGHT_ARM, Treatment.WRAP, BackroomsItems.BANDAGE, 1, 0, b));
+		c.check(Health.body(b).part(BodyPart.RIGHT_ARM).dressing == 0 && count(a, BackroomsItems.BANDAGE) == 1, "care: out of reach, nothing is done");
+		b.teleportTo(a.getX() + 1.2, a.getY(), a.getZ());
+
+		// someone out cold can't swallow pills; a shot of adrenaline goes in and brings them round
+		bb.unconscious = true;
+		bb.conscious = 0.01f;
+		Treatment.receive(a, treat(BodyPart.TORSO, Treatment.DRUG, BackroomsItems.PAINKILLERS, 1, 0, b));
+		c.check(Health.body(b).painkillers == 0 && count(a, BackroomsItems.PAINKILLERS) == 2, "care: pills refused for someone passed out");
+		Treatment.receive(a, treat(BodyPart.TORSO, Treatment.DRUG, BackroomsItems.ADRENALINE, 1, 0, b));
+		c.check(Health.body(b).adrenaline > 0 && Health.body(b).conscious >= 0.85f, "care: adrenaline into someone passed out brings them round");
+
+		// a dislocation set by someone in pain is refused; the patient's pain doesn't stop the one setting it
+		bb.unconscious = false;
+		bb.part(BodyPart.RIGHT_LEG).bone = Part.DISLOCATED;
+		bb.part(BodyPart.TORSO).acute = 100;
+		c.check(Treatment.refusal(bb, BodyPart.RIGHT_LEG, Treatment.SET, ItemStack.EMPTY, com.yeyito.backrooms.health.Patient.AWAKE, 0) == null,
+				"care: a patient in agony can still have a joint set by someone else");
+		c.check(Treatment.refusal(bb, BodyPart.RIGHT_LEG, Treatment.SET, ItemStack.EMPTY, com.yeyito.backrooms.health.Patient.AWAKE, 90) != null,
+				"care: ... but not by someone in agony themselves");
+		c.check(Treatment.refusal(bb, BodyPart.TORSO, Treatment.CPR, ItemStack.EMPTY, com.yeyito.backrooms.health.Patient.AWAKE, 0) != null,
+				"care: no CPR on a beating heart");
+		Headless.leave(a);
+		Headless.leave(b);
+		c.done();
+	}
+
+	@GameTest(environment = ENV, maxTicks = 200)
+	public void panic(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerPlayer[] p = pair(helper, 3100, 3000);
+		ServerPlayer b = p[1];
+		Body bb = Health.body(b);
+		c.check(Care.panic(b, bb) < 0.1f, "panic: someone fine is calm");
+		bb.part(BodyPart.LEFT_LEG).acute = 80;
+		Vitals.setSanity(b, 0.2f);
+		float panicked = Care.panic(b, bb);
+		c.check(panicked > 0.6f, "panic: pain and a slipping mind make a patient panic (" + panicked + ")");
+		bb.unconscious = true;
+		c.check(Care.panic(b, bb) == 0, "panic: someone out cold lies still");
+		Headless.leave(p[0]);
+		Headless.leave(b);
+		c.done();
+	}
+
+	@GameTest(environment = ENV, maxTicks = 400)
+	public void carry(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerPlayer[] p = pair(helper, 3200, 3000);
+		ServerPlayer a = p[0], b = p[1];
+		c.check(!Carry.lift(a, b), "carry: someone on their feet can't be lifted");
+		Body bb = Health.body(b);
+		bb.unconscious = true;
+		bb.conscious = 0;
+		c.check(Carry.lift(a, b) && b.getVehicle() == a && Carry.carried(a) == b, "carry: someone passed out goes over your shoulder");
+		c.check(!Carry.lift(p[0], b), "carry: ... and can't be lifted twice");
+		Steps steps = new Steps(helper, c);
+		steps.idle(12).then(() -> {
+			c.check(a.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) < 0.1 * 0.8,
+					"carry: carrying someone slows you");
+			c.check(b.getVehicle() == a, "carry: someone out cold stays on (" + b.getVehicle() + ")");
+			b.setShiftKeyDown(true);
+		}).idle(3).then(() -> {
+			c.check(b.getVehicle() == a, "carry: someone out cold can't get themselves down");
+			b.setShiftKeyDown(false);
+			Carry.setDown(a);
+			c.check(b.getVehicle() == null && !Carry.carrying(a), "carry: set down");
+			c.check(b.distanceTo(a) < 2, "carry: set down just in front");
+			// asleep counts too; then the carrier passing out drops them
+			bb.unconscious = false;
+			bb.conscious = 1;
+			Sleep.rest(b).fatigue = 0.8f;
+			Sleep.start(b, null, true);
+			c.check(Carry.lift(a, b), "carry: someone asleep can be lifted");
+			Health.body(a).unconscious = true;
+		}).idle(3).then(() -> {
+			c.check(b.getVehicle() == null, "carry: a carrier who passes out drops them");
+			Health.body(a).unconscious = false;
+			Health.body(a).conscious = 1;
+		});
+		steps.run(() -> {
+			Headless.leave(a);
+			Headless.leave(b);
+		});
+	}
+
+	@GameTest(environment = ENV, maxTicks = 400)
+	public void body(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerPlayer[] p = pair(helper, 3300, 3000);
+		ServerPlayer a = p[0], b = p[1];
+		ServerLevel level = helper.getLevel();
+		b.getInventory().setItem(3, new ItemStack(BackroomsItems.BANDAGE, 4));
+		b.getInventory().setItem(39, new ItemStack(Items.LEATHER_HELMET));
+		Health.body(b).part(BodyPart.TORSO).bleed = 0.3f;
+		Health.kill(b, Health.HEART);
+		Mannequin[] corpse = {null};
+		Steps steps = new Steps(helper, c);
+		steps.waitFor(20, () -> (corpse[0] = find(level, b)) != null, ok -> c.check(ok, "body: a player who dies leaves a body"));
+		steps.then(() -> {
+			Mannequin m = corpse[0];
+			Corpses.Data d = Corpses.data(m);
+			c.check(d != null && d.cause.equals("heart") && !d.beyond(), "body: it knows what killed them, and it can still be undone (" + (d == null ? "" : d.cause) + ")");
+			c.check(d != null && d.body.part(BodyPart.TORSO).bleed > 0.2f, "body: it has their wounds");
+			List<Corpses.Kept> kept = m.getAttachedOrElse(Corpses.ITEMS, List.of());
+			c.check(kept.stream().anyMatch(k -> k.slot() == 3 && k.stack().is(BackroomsItems.BANDAGE)), "body: it holds what they carried");
+			c.check(m.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(Items.LEATHER_HELMET), "body: it wears their armour");
+			c.check(level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(b.blockPosition()).inflate(4)).isEmpty(),
+					"body: nothing is scattered on the floor");
+			// dress the body, carry it, set it down
+			a.getInventory().add(new ItemStack(BackroomsItems.BANDAGE, 1));
+			Treatment.receive(a, new Treatment.Treat(BodyPart.TORSO.ordinal(), Treatment.WRAP, BuiltInRegistries.ITEM.getKey(BackroomsItems.BANDAGE), 1, 0, m.getId()));
+			c.check(Corpses.body(m).part(BodyPart.TORSO).dressing > 0.9f, "body: its wounds can be dressed");
+			c.check(Carry.lift(a, m) && m.getVehicle() == a, "body: it can be carried");
+		}).idle(5).then(() -> {
+			Mannequin m = corpse[0];
+			Carry.setDown(a);
+			c.check(m.getVehicle() == null && m.getPose() == net.minecraft.world.entity.Pose.SLEEPING && m.getBbWidth() > 1, "body: set down, it lies flat again (" + m.getPose() + " " + m.getBbWidth() + " " + m.getVehicle() + ")");
+			// CPR odds: a heart death in the window has a chance; one that bled out has none until it has blood
+			Corpses.Data d = Corpses.data(m);
+			c.check(Corpses.chance(d, 1) > 0.3f, "body: good CPR on a fresh heart death has a fair chance per cycle");
+			Corpses.Data bled = d.copy();
+			bled.cause = "bleed";
+			bled.body.blood = Body.BLOOD_LETHAL;
+			c.check(Corpses.chance(bled, 1) == 0, "body: a body that bled out can't be started without blood");
+			bled.body.blood = Body.BLOOD_LETHAL + 0.75f;
+			c.check(Corpses.chance(bled, 1) > 0.3f, "body: ... after two blood bags it can");
+			Corpses.Data head = d.copy();
+			head.cause = "head";
+			c.check(Corpses.chance(head, 1) == 0, "body: a head that took too much can't be undone");
+			Corpses.Data late = d.copy();
+			late.clock = Corpses.WINDOW;
+			late.gone = true;
+			c.check(Corpses.chance(late, 1) == 0, "body: past the window it is just a body");
+		}).then(() -> {
+			// brought back: in survival where the body lay, out cold, with their things where they were
+			Mannequin m = corpse[0];
+			double x = m.getX(), z = m.getZ();
+			ServerPlayer back = Corpses.revive(m);
+			c.check(back != null, "body: CPR that starts the heart brings the player back");
+			if (back != null) {
+				c.check(back.isAlive() && back.gameMode() == GameType.SURVIVAL, "body: ... alive, in survival");
+				c.check(Math.abs(back.getX() - x) < 0.5 && Math.abs(back.getZ() - z) < 0.5, "body: ... where the body lay");
+				c.check(Health.body(back).unconscious && Health.body(back).organs[Body.HEART] > 0, "body: ... out cold, the heart going");
+				c.check(back.getInventory().getItem(3).is(BackroomsItems.BANDAGE) && back.getInventory().getItem(39).is(Items.LEATHER_HELMET),
+						"body: ... with their things back where they were");
+				c.check(Health.body(back).part(BodyPart.TORSO).dressing > 0.9f, "body: ... with the dressing put on the body");
+				c.check(m.isRemoved(), "body: the body is gone");
+				Headless.leave(back);
+			}
+		});
+		steps.run(() -> {
+			Headless.leave(a);
+			if (!b.isRemoved()) Headless.leave(b);
+		});
+	}
+
+	@GameTest(environment = ENV, maxTicks = 300)
+	public void carriedDies(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerPlayer[] p = pair(helper, 3400, 3000);
+		ServerPlayer a = p[0], b = p[1];
+		ServerLevel level = helper.getLevel();
+		Health.body(b).unconscious = true;
+		Carry.lift(a, b);
+		Health.kill(b, Health.BLED_OUT);
+		Steps steps = new Steps(helper, c);
+		steps.waitFor(20, () -> find(level, b) != null, ok -> c.check(ok, "carried: dying on a shoulder still leaves a body"));
+		steps.then(() -> {
+			Mannequin m = find(level, b);
+			c.check(m != null && m.getVehicle() == a, "carried: ... still on the shoulder");
+		});
+		steps.run(() -> {
+			Carry.setDown(a);
+			Headless.leave(a);
+			Headless.leave(b);
+		});
+	}
+
+	/** CPR through the treatment packets: cycles of thirty good pushes and two breaths start a fresh heart death. */
+	@GameTest(environment = ENV, maxTicks = 300)
+	public void cpr(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerPlayer[] p = pair(helper, 3500, 3000);
+		ServerPlayer a = p[0], b = p[1];
+		ServerLevel level = helper.getLevel();
+		Health.kill(b, Health.HEART);
+		Steps steps = new Steps(helper, c);
+		steps.waitFor(20, () -> find(level, b) != null, ok -> c.check(ok, "cpr: a body"));
+		steps.then(() -> {
+			Mannequin m = find(level, b);
+			float before = Sleep.rest(a).fatigue;
+			int cycles = 0;
+			while (!m.isRemoved() && cycles < 60) {
+				for (int i = 0; i < 3; i++) Treatment.receive(a, new Treatment.Treat(BodyPart.TORSO.ordinal(), Treatment.CPR, BuiltInRegistries.ITEM.getKey(Items.AIR), 1, 10, m.getId()));
+				Treatment.receive(a, new Treatment.Treat(BodyPart.TORSO.ordinal(), Treatment.CPR, BuiltInRegistries.ITEM.getKey(Items.AIR), 1, 0, m.getId()));
+				cycles++;
+			}
+			c.check(m.isRemoved(), "cpr: good cycles start the heart (" + cycles + " cycles)");
+			c.check(Sleep.rest(a).fatigue > before, "cpr: it tires the one doing it");
+			ServerPlayer back = Headless.server(helper).getPlayerList().getPlayer(b.getUUID());
+			c.check(back != null && back.isAlive() && Health.body(back).unconscious, "cpr: they're back, out cold");
+			if (back != null) Headless.leave(back);
+		});
+		steps.run(() -> Headless.leave(a));
+	}
+
+	private static Mannequin find(ServerLevel level, ServerPlayer owner) {
+		for (Mannequin m : level.getEntitiesOfClass(Mannequin.class, new AABB(owner.blockPosition()).inflate(6), Corpses::is)) {
+			Corpses.Data d = Corpses.data(m);
+			if (d != null && d.owner.equals(owner.getUUID())) return m;
+		}
+		return null;
+	}
+
+	private static int count(ServerPlayer p, Item item) {
+		int n = 0;
+		for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(item)) n += p.getInventory().getItem(i).getCount();
+		return n;
+	}
+}

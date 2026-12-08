@@ -37,7 +37,14 @@
 		"StationMenusMixin$Merchant",
 		"StationMenusMixin$Horse",
 		"StationMenusMixin$Nautilus",
-		"StationMenusMixin$Menu"
+		"StationMenusMixin$Menu",
+		"MannequinInvoker",
+		"CareMixin$Body",
+		"CareMixin$BodyBox",
+		"CareMixin$Riding",
+		"CareMixin$Dying",
+		"CareMixin$Leaving",
+		"CareMixin$Saving"
 	],
 	"injectors": {
 		"defaultRequire": 1

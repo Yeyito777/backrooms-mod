@@ -1,0 +1,456 @@
+package com.yeyito.backrooms.health;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.yeyito.backrooms.Backrooms;
+import com.yeyito.backrooms.player.Vitals;
+import com.yeyito.backrooms.sleep.Sleep;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.WeakHashMap;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.level.GameType;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Bodies (design/health/CARE.md). A player who dies leaves a body where they fell: a vanilla mannequin wearing their
+ * skin, lying on its back, with their body (wounds, blood) and everything they carried. Others can carry it, search it,
+ * dress its wounds, give it blood, and try CPR. For a few minutes after death (longer while someone keeps up CPR) the
+ * right death can be undone: the heart starts, and the player comes back in that body, out cold, with what is left on it.
+ * A head that took too much, sepsis, starving, burning and the void are not undone; a body that bled out needs blood
+ * first. The body stays after that window; it is just a body then.
+ */
+public final class Corpses {
+	/** How long after death a body can still be brought back, ticks of the brain's clock (CPR slows it to 1/5). */
+	public static final int WINDOW = 6 * 60 * 20;
+	/** A body that bled out needs at least this much blood back in it before the heart has anything to move. */
+	public static final float BLOOD_TO_START = 2.6f;
+	/** Compressions per cycle, then two breaths. */
+	public static final int CYCLE = 30;
+
+	/** What a body knows: whose it was, their body as it was at death, the brain's clock, and what the run had left in them. */
+	public static final class Data {
+		public UUID owner;
+		public String name;
+		public Body body;
+		public int clock;
+		public String cause;
+		public boolean gone;
+		public int food;
+		public float saturation;
+		public int thirst;
+		public float sanity;
+		public float fatigue;
+
+		public Data(UUID owner, String name, Body body, int clock, String cause, boolean gone, int food, float saturation, int thirst, float sanity, float fatigue) {
+			this.owner = owner;
+			this.name = name;
+			this.body = body;
+			this.clock = clock;
+			this.cause = cause;
+			this.gone = gone;
+			this.food = food;
+			this.saturation = saturation;
+			this.thirst = thirst;
+			this.sanity = sanity;
+			this.fatigue = fatigue;
+		}
+
+		public Data copy() {
+			return new Data(owner, name, body.copy(), clock, cause, gone, food, saturation, thirst, sanity, fatigue);
+		}
+
+		/** Death causes that can't be undone (the damage type's path). */
+		private static final Set<String> FINAL = Set.of("head", "sepsis", "starved", "burned", "thirst", "generic_kill", "out_of_world", "outside_border");
+
+		/** Past bringing back: the window ran out, the death was final, or the brain is gone. */
+		public boolean beyond() {
+			return gone || FINAL.contains(cause) || body.organs[Body.BRAIN] <= 0;
+		}
+
+		public static final Codec<Data> CODEC = RecordCodecBuilder.create(i -> i.group(
+				UUIDUtil.CODEC.fieldOf("owner").forGetter(d -> d.owner),
+				Codec.STRING.fieldOf("name").forGetter(d -> d.name),
+				Body.CODEC.fieldOf("body").forGetter(d -> d.body),
+				Codec.INT.fieldOf("clock").forGetter(d -> d.clock),
+				Codec.STRING.fieldOf("cause").forGetter(d -> d.cause),
+				Codec.BOOL.fieldOf("gone").forGetter(d -> d.gone),
+				Codec.INT.optionalFieldOf("food", 20).forGetter(d -> d.food),
+				Codec.FLOAT.optionalFieldOf("saturation", 5f).forGetter(d -> d.saturation),
+				Codec.INT.optionalFieldOf("thirst", 20).forGetter(d -> d.thirst),
+				Codec.FLOAT.optionalFieldOf("sanity", 1f).forGetter(d -> d.sanity),
+				Codec.FLOAT.optionalFieldOf("fatigue", 0f).forGetter(d -> d.fatigue)
+		).apply(i, Data::new));
+	}
+
+	public static final AttachmentType<Data> CORPSE = AttachmentRegistry.create(Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "corpse"),
+			b -> b.persistent(Data.CODEC).syncWith(ByteBufCodecs.fromCodec(Data.CODEC), AttachmentSyncPredicate.all()));
+
+	/** An item on the body and the inventory slot it came from (so a body brought back gets its things where they were). */
+	public record Kept(int slot, ItemStack stack) {
+		public static final Codec<Kept> CODEC = RecordCodecBuilder.create(i -> i.group(
+				Codec.INT.fieldOf("slot").forGetter(Kept::slot),
+				ItemStack.CODEC.fieldOf("stack").forGetter(Kept::stack)).apply(i, Kept::new));
+	}
+
+	/** Search grid: 9 x 6, one entry per chest slot (slot -1 = put there by someone else). Not synced. */
+	public static final AttachmentType<List<Kept>> ITEMS = AttachmentRegistry.create(Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "corpse_items"),
+			b -> b.persistent(Kept.CODEC.listOf()));
+
+	/** Client asks to search the body with this entity id. */
+	public record Search(int id) implements CustomPacketPayload {
+		public static final Type<Search> TYPE = new Type<>(Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "search_body"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Search> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Search::id, Search::new);
+
+		@Override
+		public Type<Search> type() {
+			return TYPE;
+		}
+	}
+
+	private static final int SLOTS = 54;
+
+	/** Server state per loaded body: its open search grid (shared by everyone searching), CPR going on. */
+	private static final class Live {
+		@Nullable SimpleContainer grid;
+		int[] origin;
+		long cprAt = Long.MIN_VALUE;
+		float pumpQ;
+		int pumps;
+	}
+	private static final WeakHashMap<Entity, Live> LIVE = new WeakHashMap<>();
+	private static final Set<Mannequin> LOADED = java.util.Collections.newSetFromMap(new WeakHashMap<>());
+	/** Players being brought back right now (NoRespawn leaves them in survival). */
+	private static final Set<UUID> REVIVING = new HashSet<>();
+	/** Bodies made during a death, for AFTER_DEATH to give them their cause. */
+	private static final WeakHashMap<ServerPlayer, Mannequin> JUST_DIED = new WeakHashMap<>();
+
+	private Corpses() {}
+
+	static void init() {
+		PayloadTypeRegistry.serverboundPlay().register(Search.TYPE, Search.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Search.TYPE, (m, ctx) -> search(ctx.player(), ctx.player().level().getEntity(m.id())));
+		ServerEntityEvents.ENTITY_LOAD.register((e, level) -> {
+			if (e instanceof Mannequin m && m.hasAttached(CORPSE)) LOADED.add(m);
+		});
+		ServerEntityEvents.ENTITY_UNLOAD.register((e, level) -> {
+			if (e instanceof Mannequin m) LOADED.remove(m);
+		});
+		ServerLivingEntityEvents.AFTER_DEATH.register((e, source) -> {
+			if (!(e instanceof ServerPlayer p)) return;
+			Mannequin m = JUST_DIED.remove(p);
+			if (m == null) return;
+			Data d = data(m);
+			if (d == null) return;
+			d.cause = cause(source);
+			changed(m);
+		});
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			for (Mannequin m : List.copyOf(LOADED)) {
+				if (m.isRemoved()) {
+					LOADED.remove(m);
+					continue;
+				}
+				tick(m);
+			}
+		});
+	}
+
+	public static boolean is(@Nullable Entity e) {
+		return e instanceof Mannequin && e.hasAttached(CORPSE);
+	}
+
+	public static @Nullable Data data(Entity e) {
+		return e.getAttached(CORPSE);
+	}
+
+	public static Body body(Entity e) {
+		Data d = data(e);
+		return d != null ? d.body : new Body();
+	}
+
+	/** Push the body's data to everyone (it is changed in place). */
+	public static void changed(Entity e) {
+		Data d = data(e);
+		if (d != null) e.setAttached(CORPSE, d.copy());
+	}
+
+	public static boolean reviving(UUID id) {
+		return REVIVING.contains(id);
+	}
+
+	private static String cause(DamageSource s) {
+		return s.typeHolder().unwrapKey().map(k -> k.identifier().getPath()).orElse("unknown");
+	}
+
+	// ---------- death ----------
+	/**
+	 * A player died (Player.dropEquipment, survival or adventure): the body lies down where they fell, holding everything
+	 * they carried. Someone carrying them keeps carrying the body. Returns the body (null for creative/spectator).
+	 */
+	public static @Nullable Mannequin create(ServerPlayer p) {
+		if (p.isCreative() || p.isSpectator()) return null;
+		ServerLevel level = p.level();
+		Mannequin m = net.minecraft.world.entity.EntityTypes.MANNEQUIN.create(level, EntitySpawnReason.TRIGGERED);
+		if (m == null) return null;
+		com.yeyito.backrooms.mixin.MannequinInvoker a = (com.yeyito.backrooms.mixin.MannequinInvoker) m;
+		a.backrooms$setProfile(ResolvableProfile.createResolved(p.getGameProfile()));
+		a.backrooms$setImmovable(true);
+		a.backrooms$setHideDescription(true);
+		m.setMainArm(p.getMainArm());
+		m.setPermanentlyInvulnerable(true);
+		m.setPose(Pose.SLEEPING);
+		m.snapTo(p.getX(), p.getY(), p.getZ(), p.getYRot(), 0);
+		m.yBodyRot = p.yBodyRot;
+		m.yHeadRot = p.yBodyRot;
+		Body b = Health.body(p).copy();
+		b.unconscious = true;
+		b.conscious = 0;
+		b.organs[Body.HEART] = 0;
+		Data d = new Data(p.getUUID(), p.getGameProfile().name(), b, 0, "unknown", false, p.getFoodData().getFoodLevel(),
+				p.getFoodData().getSaturationLevel(), Vitals.thirst(p), Vitals.sanity(p), Sleep.rest(p).fatigue);
+		m.setAttached(CORPSE, d);
+		// everything they carried, in inventory order
+		List<Kept> kept = new ArrayList<>();
+		var inv = p.getInventory();
+		List<ItemStack> overflow = new ArrayList<>();
+		for (int i = 0; i < inv.getContainerSize(); i++) {
+			ItemStack s = inv.removeItemNoUpdate(i);
+			if (s.isEmpty()) continue;
+			if (kept.size() < SLOTS) kept.add(new Kept(i, s));
+			else overflow.add(s);
+		}
+		m.setAttached(ITEMS, kept);
+		dressFrom(m, kept);
+		level.addFreshEntity(m);
+		LOADED.add(m);
+		for (ItemStack s : overflow) p.spawnAtLocation(level, s);
+		JUST_DIED.put(p, m);
+		if (p.getVehicle() instanceof ServerPlayer carrier) {
+			p.stopRiding();
+			Carry.mount(carrier, m);
+			m.setPose(Pose.SLEEPING);
+		}
+		return m;
+	}
+
+	/** What the body is seen wearing: the armour still on it (or put back on it in the grid's armour order). */
+	private static void dressFrom(Mannequin m, List<Kept> kept) {
+		EquipmentSlot[] armour = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
+		for (EquipmentSlot s : armour) m.setItemSlot(s, ItemStack.EMPTY);
+		for (Kept k : kept) {
+			if (k.slot() >= 36 && k.slot() < 40) m.setItemSlot(armour[k.slot() - 36], k.stack().copy());
+		}
+	}
+
+	// ---------- the clock ----------
+	private static void tick(Mannequin m) {
+		Data d = data(m);
+		if (d == null || d.gone) return;
+		Live l = LIVE.computeIfAbsent(m, k -> new Live());
+		boolean cpr = m.level().getGameTime() - l.cprAt < 60;
+		// CPR keeps some blood moving through the brain: its clock runs at a fifth of the speed
+		if (!cpr || m.tickCount % 5 == 0) d.clock++;
+		if (d.clock >= WINDOW) {
+			d.gone = true;
+			changed(m);
+		}
+	}
+
+	/** Set down from someone's shoulder: lie back down. */
+	static void laidDown(Entity e) {
+		e.setPose(Pose.SLEEPING);
+		e.refreshDimensions();
+	}
+
+	// ---------- CPR ----------
+	/**
+	 * CPR on a body from Treatment: {@code count} > 0 is that many compressions of average quality {@code amount}; 0 is
+	 * the two breaths that end a cycle, of quality {@code amount}. Each cycle may start the heart.
+	 */
+	static void cpr(ServerPlayer doer, Entity e, float amount, int count) {
+		Data d = data(e);
+		if (d == null) return;
+		Live l = LIVE.computeIfAbsent(e, k -> new Live());
+		float q = Math.max(0, Math.min(1, amount));
+		l.cprAt = e.level().getGameTime();
+		var rest = Sleep.rest(doer);
+		if (count > 0) {
+			int n = Math.min(count, CYCLE);
+			l.pumpQ += q * n;
+			l.pumps += n;
+			rest.fatigue = Math.min(1, rest.fatigue + 0.0015f * n);   // it's hard work
+			e.level().playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.WOOL_STEP, SoundSource.PLAYERS, 0.5f, 0.6f);
+			return;
+		}
+		float cycle = l.pumpQ / Math.max(CYCLE, l.pumps) * (0.5f + 0.5f * q);
+		l.pumpQ = 0;
+		l.pumps = 0;
+		if (d.beyond()) return;
+		Body b = d.body;
+		float blood = b.blood <= Body.BLOOD_LETHAL + 0.001f || b.blood < BLOOD_TO_START ? 0 : Math.min(1, 0.5f + (b.blood - BLOOD_TO_START) / 0.4f);
+		float chance = 0.45f * cycle * (1 - 0.6f * d.clock / (float) WINDOW) * blood * (b.adrenaline > 0 ? 1.6f : 1);
+		if (doer.getRandom().nextFloat() < chance) revive(e);
+	}
+
+	/** Chance of the next cycle starting the heart at this quality, for tests and the guide. */
+	public static float chance(Data d, float cycleQuality) {
+		if (d.beyond()) return 0;
+		Body b = d.body;
+		float blood = b.blood < BLOOD_TO_START ? 0 : Math.min(1, 0.5f + (b.blood - BLOOD_TO_START) / 0.4f);
+		return 0.45f * cycleQuality * (1 - 0.6f * d.clock / (float) WINDOW) * blood * (b.adrenaline > 0 ? 1.6f : 1);
+	}
+
+	/**
+	 * The heart starts: the player comes back in this body, out cold where it lies, with its wounds and whatever is still
+	 * on it. They must be in the game (on the death screen or spectating). Returns the player, or null.
+	 */
+	public static @Nullable ServerPlayer revive(Entity e) {
+		Data d = data(e);
+		if (d == null || !(e.level() instanceof ServerLevel level)) return null;
+		ServerPlayer p = level.getServer().getPlayerList().getPlayer(d.owner);
+		if (p == null) return null;
+		Entity carrier = e.getVehicle();
+		if (carrier != null) e.stopRiding();
+		if (!p.isAlive()) {
+			REVIVING.add(d.owner);
+			try {
+				p = level.getServer().getPlayerList().respawn(p, false, Entity.RemovalReason.KILLED);
+			} finally {
+				REVIVING.remove(d.owner);
+			}
+		}
+		p.setGameMode(GameType.SURVIVAL);
+		p.teleportTo(level, e.getX(), e.getY(), e.getZ(), Set.of(), e.getYRot(), 0, true);
+		Body b = d.body.copy();
+		float lost = d.clock / (float) WINDOW;
+		b.organs[Body.BRAIN] = Math.max(5, Math.min(b.organs[Body.BRAIN], 100 - 70 * lost));
+		b.organs[Body.HEART] = Math.max(b.organs[Body.HEART], 25);
+		b.organs[Body.LUNGS] = Math.max(b.organs[Body.LUNGS], 20);
+		b.conscious = 0;
+		b.unconscious = true;
+		p.setAttached(Health.BODY, b);
+		p.getFoodData().setFoodLevel(d.food);
+		p.getFoodData().setSaturation(d.saturation);
+		Vitals.setThirst(p, d.thirst);
+		Vitals.setSanity(p, Math.max(0, d.sanity - 0.1f));
+		Sleep.rest(p).fatigue = d.fatigue;
+		Health.markDirty(p);
+		// their things back where they were (the slot taken by now, or put there by someone else: anywhere free)
+		List<Kept> kept = takeItems(e);
+		var inv = p.getInventory();
+		for (Kept k : kept) {
+			if (k.slot() >= 0 && k.slot() < inv.getContainerSize() && inv.getItem(k.slot()).isEmpty()) inv.setItem(k.slot(), k.stack());
+			else inv.placeItemBackInInventory(k.stack(), net.minecraft.util.Prediction.SERVER_ONLY);
+		}
+		level.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, 1f, 0.8f);
+		LIVE.remove(e);
+		LOADED.remove(e);
+		e.discard();
+		if (carrier instanceof ServerPlayer c) Carry.mount(c, p);
+		com.yeyito.backrooms.player.RunLog.revived(p);
+		return p;
+	}
+
+	// ---------- searching ----------
+	/** Opens the body's things as a 9 x 6 grid; everyone searching it sees the same grid. */
+	public static void search(ServerPlayer p, @Nullable Entity e) {
+		if (e == null || !is(e) || !Care.inReach(p, e) || !Health.active(p) || Health.body(p).unconscious) return;
+		Container grid = grid(e);
+		Data d = data(e);
+		p.openMenu(new SimpleMenuProvider((id, inv, pl) -> ChestMenu.sixRows(id, inv, grid), Component.literal(d != null ? d.name : "")));
+	}
+
+	private static SimpleContainer grid(Entity e) {
+		Live l = LIVE.computeIfAbsent(e, k -> new Live());
+		if (l.grid != null) return l.grid;
+		List<Kept> kept = e.getAttachedOrElse(ITEMS, List.of());
+		int[] origin = new int[SLOTS];
+		java.util.Arrays.fill(origin, -1);
+		SimpleContainer grid = new SimpleContainer(SLOTS) {
+			@Override
+			public boolean stillValid(Player player) {
+				return !e.isRemoved() && Care.inReach(player, e);
+			}
+
+			@Override
+			public void setChanged() {
+				super.setChanged();
+				store(e, LIVE.computeIfAbsent(e, k -> new Live()));
+			}
+		};
+		for (int i = 0; i < kept.size() && i < SLOTS; i++) {
+			grid.setItem(i, kept.get(i).stack().copy());
+			origin[i] = kept.get(i).slot();
+		}
+		l.origin = origin;
+		l.grid = grid;
+		return grid;
+	}
+
+	/** The grid changed: write it back (an item moved or replaced loses its old slot). */
+	private static void store(Entity e, Live l) {
+		if (l.grid == null) return;
+		List<Kept> kept = new ArrayList<>();
+		List<Kept> before = e.getAttachedOrElse(ITEMS, List.of());
+		for (int i = 0; i < SLOTS; i++) {
+			ItemStack s = l.grid.getItem(i);
+			if (s.isEmpty()) {
+				l.origin[i] = -1;
+				continue;
+			}
+			int slot = l.origin[i];
+			// still the same thing that came off them in that slot?
+			boolean same = false;
+			for (Kept k : before) if (k.slot() == slot && slot >= 0 && ItemStack.isSameItem(k.stack(), s)) same = true;
+			if (!same) l.origin[i] = slot = -1;
+			kept.add(new Kept(slot, s.copy()));
+		}
+		e.setAttached(ITEMS, kept);
+		if (e instanceof Mannequin m) dressFrom(m, kept);
+	}
+
+	private static List<Kept> takeItems(Entity e) {
+		Live l = LIVE.get(e);
+		if (l != null && l.grid != null) store(e, l);
+		List<Kept> kept = e.getAttachedOrElse(ITEMS, List.of());
+		if (l != null && l.grid != null) l.grid.clearContent();
+		e.setAttached(ITEMS, List.of());
+		return kept;
+	}
+}

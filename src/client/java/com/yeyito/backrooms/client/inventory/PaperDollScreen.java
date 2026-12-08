@@ -42,6 +42,8 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 	private static final int MIN_W = W + 8, MIN_H = H + 8;
 
 	private final Player player;
+	/** Someone else's Health tab (design/health/CARE.md): another player or a body; null for your own inventory. */
+	private net.minecraft.world.entity.@org.jspecify.annotations.Nullable LivingEntity patient;
 	private Tab tab = Tab.INVENTORY;
 	private final int[] codexCategory = {0};
 	private boolean rescaled;
@@ -100,6 +102,25 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 	/** The workbench panel when this screen is a crafting table, else null. */
 	public @org.jspecify.annotations.Nullable WorkbenchPanel bench() {
 		return bench;
+	}
+
+	/**
+	 * Looking after someone else: their Health tab (their doll, readings and card; your kit), with {@code stack} (if any)
+	 * started on their worst part it helps.
+	 */
+	public static PaperDollScreen openPatient(Player player, net.minecraft.world.entity.LivingEntity patient, ItemStack stack) {
+		PaperDollScreen s = new PaperDollScreen(player);
+		s.patient = patient;
+		s.tab = Tab.HEALTH;
+		HealthCard.patient = patient;
+		HealthCard.selected = null;
+		net.minecraft.client.Minecraft.getInstance().gui.setScreen(s);
+		if (!stack.isEmpty() && com.yeyito.backrooms.health.Treatment.action(stack) != com.yeyito.backrooms.health.Treatment.NONE) HealthCard.useFromHand(s, player, stack);
+		return s;
+	}
+
+	public net.minecraft.world.entity.@org.jspecify.annotations.Nullable LivingEntity patient() {
+		return patient;
 	}
 
 	/** A medical item used from the hand: the Health tab opens on the worst part it helps, and the treatment starts. */
@@ -224,12 +245,19 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 	@Override
 	protected void containerTick() {
 		super.containerTick();
+		if (patient != null && (patient.isRemoved() || !com.yeyito.backrooms.health.Care.inReach(player, patient)
+				|| patient instanceof Player other && !com.yeyito.backrooms.health.Health.active(other))) {
+			if (game != null) game.stop();
+			onClose();
+			return;
+		}
 		updateLight();
 		if (station != null) station.tick();
 	}
 
 	@Override
 	protected void init() {
+		HealthCard.patient = patient;
 		updateLight();
 		fitScale();
 		super.init();
@@ -253,6 +281,8 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 	@Override
 	public void removed() {
 		super.removed();
+		if (HealthCard.patient == patient) HealthCard.patient = null;
+		if (patient != null) HealthCard.selected = null;
 		if (station != null) station.removed();
 		if (rescaled) {
 			Window win = minecraft.getWindow();
@@ -301,7 +331,7 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 		Draw.glow(g, DOLL_X - 58, DOLL_FEET - 11, 116, 22, 0xC0000000);
 		tabs(g, p);
 		for (Slot s : menu.slots) {
-			if (s.x > HIDDEN && s.isActive() && (tab == Tab.INVENTORY || !isGridSlot(s))) Draw.slot(g, p, s.x, s.y);
+			if (patient == null && s.x > HIDDEN && s.isActive() && (tab == Tab.INVENTORY || !isGridSlot(s))) Draw.slot(g, p, s.x, s.y);
 		}
 		switch (tab) {
 			case INVENTORY -> {
@@ -352,8 +382,10 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 		float headPitch = (float) Math.toDegrees(Math.atan((yMouse - (topPos + DOLL_FEET - DOLL_H + 20)) / 160f)) * 0.4f;
 		Quaternionf camera = new Quaternionf().rotateX((float) Math.toRadians(7));
 		Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI).mul(camera);
-		EntityRenderer<? super Player, ?> renderer = minecraft.getEntityRenderDispatcher().getRenderer(player);
-		EntityRenderState state = renderer.createRenderState(player, 1.0f);
+		net.minecraft.world.entity.LivingEntity shown = patient != null ? patient : player;
+		EntityRenderer<? super net.minecraft.world.entity.LivingEntity, ?> renderer = minecraft.getEntityRenderDispatcher().getRenderer(shown);
+		EntityRenderState state = renderer.createRenderState(shown, 1.0f);
+		com.yeyito.backrooms.client.render.CareRender.standing(state);
 		state.shadowPieces.clear();
 		state.outlineColor = 0;
 		if (state instanceof LivingEntityRenderState living) {
@@ -361,7 +393,7 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 			living.yRot = Math.max(-30, Math.min(30, headYaw + 20)) - 20;
 			living.xRot = Math.max(-20, Math.min(25, headPitch));
 			living.pose = net.minecraft.world.entity.Pose.STANDING;   // the doll stands even while you crawl
-			var standing = player.getDimensions(net.minecraft.world.entity.Pose.STANDING);
+			var standing = net.minecraft.world.entity.EntityDimensions.scalable(0.6f, 1.8f).scale(shown.getScale());
 			living.boundingBoxWidth = standing.width();
 			living.boundingBoxHeight = standing.height();
 			if (living instanceof net.minecraft.client.renderer.entity.state.HumanoidRenderState h) {
@@ -379,6 +411,7 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 	private void tabs(GuiGraphicsExtractor g, DollPalette p) {
 		Tab[] all = Tab.values();
 		for (int i = 0; i < all.length; i++) {
+			if (patient != null && all[i] != Tab.HEALTH) continue;
 			int tx = TAB_X + i * TAB_STEP;
 			boolean sel = all[i] == tab;
 			g.fill(tx, TAB_Y, tx + TAB_W, PANEL_Y + (sel ? 2 : 0), sel ? Draw.alpha(p.panelBg(), 250) : p.tabBg());
@@ -402,6 +435,7 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 
 	@Override
 	protected void extractSlots(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+		if (patient != null) return;
 		for (Slot slot : menu.slots) {
 			if (slot.isActive() && slot.x > HIDDEN && (tab == Tab.INVENTORY || !isGridSlot(slot))) extractSlot(g, slot, mouseX, mouseY);
 		}
@@ -409,6 +443,7 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 
 	@Override
 	protected boolean isHovering(int left, int top, int w, int h, double xm, double ym) {
+		if (patient != null && w == 16) return false;
 		if (tab != Tab.INVENTORY && left >= PANEL_X && w == 16) return false;
 		return super.isHovering(left, top, w, h, xm, ym);
 	}
@@ -427,12 +462,17 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 		}
 		if (tab == Tab.HEALTH && event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT
 				&& DollTabs.onSleepButton(mx, my) && menu.getCarried().isEmpty()) {
-			openSleep();
+			if (patient == null) openSleep();
+			else if (!(patient instanceof Player)) {
+				click();
+				net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.yeyito.backrooms.health.Corpses.Search(patient.getId()));
+			}
 			return true;
 		}
 		if (tab == Tab.HEALTH && HealthCard.click(this, player, mx, my, event.button(), menu.getCarried())) return true;
 		if (bench != null && tab == Tab.INVENTORY && bench.mouseClicked(mx, my, event.button())) return true;
 		if (station != null && tab == Tab.INVENTORY && station.mouseClicked(mx, my, event.button())) return true;
+		if (patient != null) return true;
 		if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && menu.getCarried().isEmpty()) {
 			for (Tab t : Tab.values()) {
 				int tx = TAB_X + t.ordinal() * TAB_STEP;

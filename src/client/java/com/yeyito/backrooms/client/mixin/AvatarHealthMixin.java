@@ -28,6 +28,13 @@ public final class AvatarHealthMixin {
 		private void backrooms$body(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
 			Body b = entity instanceof Player p && Health.active(p) ? p.getAttached(Health.BODY) : null;
 			state.setData(HealthLayer.BODY, b);
+			com.yeyito.backrooms.client.render.CareRender.extract(entity, state, partialTicks);
+		}
+
+		/** Carried over a shoulder, or a body lying on its back (CARE.md). */
+		@Inject(method = "setupRotations(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V", at = @At("HEAD"), cancellable = true)
+		private void backrooms$care(AvatarRenderState state, com.mojang.blaze3d.vertex.PoseStack pose, float bodyRot, float scale, CallbackInfo ci) {
+			if (com.yeyito.backrooms.client.render.CareRender.rotate(state, pose)) ci.cancel();
 		}
 
 		@Inject(method = "renderRightHand", at = @At("HEAD"), cancellable = true)
@@ -68,6 +75,25 @@ public final class AvatarHealthMixin {
 		private void backrooms$limp(HumanoidRenderState state, CallbackInfo ci) {
 			Body b = state.getData(HealthLayer.BODY);
 			if (b != null) Limp.apply((HumanoidModel<?>) (Object) this, state, b);
+			com.yeyito.backrooms.client.render.CareRender.pose((HumanoidModel<?>) (Object) this, state);
+		}
+	}
+
+	/** A player who died isn't drawn falling over: their body lies there instead (and no puff of smoke). */
+	@Mixin(net.minecraft.client.renderer.entity.EntityRenderDispatcher.class)
+	public abstract static class Dying {
+		@Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
+		private void backrooms$hide(net.minecraft.world.entity.Entity e, net.minecraft.client.renderer.culling.Frustum f, double x, double y, double z,
+				float partial, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> cir) {
+			if (e instanceof net.minecraft.world.entity.LivingEntity le && com.yeyito.backrooms.client.render.CareRender.hideDying(le)) cir.setReturnValue(false);
+		}
+	}
+
+	@Mixin(net.minecraft.world.entity.LivingEntity.class)
+	public abstract static class Poof {
+		@Inject(method = "makePoofParticles", at = @At("HEAD"), cancellable = true)
+		private void backrooms$noPoof(CallbackInfo ci) {
+			if ((Object) this instanceof Player p && !p.isCreative()) ci.cancel();
 		}
 	}
 }

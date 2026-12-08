@@ -56,6 +56,7 @@ public final class Health {
 		Treatment.init();
 		Afflictions.init();
 		HandRules.init();
+		Care.init();
 	}
 
 	public static Body body(Player p) {
@@ -90,6 +91,7 @@ public final class Health {
 		st[1]++;
 		if (!active(p)) {
 			if (st[0] != 0) { sync(p); st[0] = 0; }
+			if (st[1] % 10 == 0) Care.tick(p, b);
 			return;
 		}
 		boolean fed = p.getFoodData().getFoodLevel() >= 6 && Vitals.thirst(p) >= 6;
@@ -229,7 +231,10 @@ public final class Health {
 		}
 
 		Afflictions.tick(p, b);
-		if (st[1] % 10 == 0) applyEffects(p, b);
+		if (st[1] % 10 == 0) {
+			applyEffects(p, b);
+			Care.tick(p, b);
+		}
 		if (st[0] != 0 || st[1] % 10 == 0) {
 			sync(p);
 			st[0] = 0;
@@ -303,6 +308,7 @@ public final class Health {
 		if (b.conscious < 0.5f) move *= 0.6f + 0.8f * b.conscious;
 		float[] af = Afflictions.factors(p, b);
 		move *= af[0];
+		if (Carry.carrying(p)) move *= Carry.PACE;
 		if (b.unconscious) move = 0;
 		Part arm = b.part(BodyPart.mainArm(p));
 		float hand = arm.lost() ? 0.1f : (0.4f + 0.6f * arm.muscle / 100f) * (arm.bone == Part.BROKEN ? 0.3f : arm.bone == Part.DISLOCATED ? 0.6f : 1f)
@@ -316,7 +322,7 @@ public final class Health {
 			Part t = b.part(leg);
 			badLeg |= t.lost() || t.bone == Part.BROKEN;
 		}
-		modifier(p, Attributes.JUMP_STRENGTH, JUMP, b.unconscious ? -1 : badLeg ? -0.35f : 0);
+		modifier(p, Attributes.JUMP_STRENGTH, JUMP, b.unconscious ? -1 : badLeg ? -0.35f : Carry.carrying(p) ? -0.25f : 0);
 	}
 
 	private static void modifier(ServerPlayer p, Holder<Attribute> attr, Identifier id, float amount) {
@@ -340,6 +346,11 @@ public final class Health {
 			if (t.lost() || t.bone != Part.OK || t.splint) return false;
 		}
 		return !b.unconscious && b.conscious > 0.4f && b.organs[Body.LUNGS] >= 35;
+	}
+
+	/** No sprinting with someone on your shoulder either (the client asks, it decides sprinting). */
+	public static boolean canSprint(Player p, Body b) {
+		return canSprint(b) && !Carry.carrying(p);
 	}
 
 	/** The hand on this arm can't hold anything: broken or lost. */

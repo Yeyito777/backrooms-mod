@@ -27,6 +27,6 @@ public abstract class HealthSprintMixin {
 	private void backrooms$legs(boolean shallowWater, CallbackInfoReturnable<Boolean> cir) {
 		LocalPlayer self = (LocalPlayer) (Object) this;
 		Body b = self.getAttached(Health.BODY);
-		if (b != null && Health.active(self) && (!Health.canSprint(b) || !com.yeyito.backrooms.health.Afflictions.canSprint(self))) cir.setReturnValue(false);
+		if (b != null && Health.active(self) && (!Health.canSprint(self, b) || !com.yeyito.backrooms.health.Afflictions.canSprint(self))) cir.setReturnValue(false);
 	}
 }
