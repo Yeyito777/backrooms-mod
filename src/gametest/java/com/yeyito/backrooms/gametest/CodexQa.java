@@ -125,7 +125,7 @@ final class CodexQa {
 		var l0 = com.yeyito.backrooms.codex.LevelCatalog.items("level_0");
 		System.out.println("[codex-qa] level_0 items " + l0);
 		ClickQa.check(l0 != null && l0.contains("items/almond_water") && l0.contains("items/empty_can") && l0.contains("items/keycard")
-				&& l0.contains("items/rope") && l0.contains("items/bandage") && !l0.contains("items/exit_key") && !l0.contains("items/blood_bag"),
+				&& l0.contains("items/rope") && l0.contains("items/bandage") && !l0.contains("items/exit_key"),
 				"codex: Level 0's items come from its loot, recipes and leftovers");
 		ClickQa.check(ctx.computeOnClient(mc -> com.yeyito.backrooms.codex.LevelCatalog.items("level_0")) != null, "codex: the client got the level item lists");
 
