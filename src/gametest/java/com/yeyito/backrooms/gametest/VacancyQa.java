@@ -519,7 +519,9 @@ final class VacancyQa {
 		ctx.waitTicks(3);
 		ctx.runOnClient(mc -> ((PaperDollScreen) mc.gui.screen()).setTab(PaperDollScreen.Tab.CODEX));
 		ctx.runOnClient(mc -> ((PaperDollScreen) mc.gui.screen()).setCodexCategory(1));
-		int idx = Codex.CREATURES_BY_LEVEL.get("level_0").indexOf(BackroomsEntities.VACANCY);
+		// The grid lists what this install has found, in the order found: find the Vacancy's slot in that list.
+		var l0 = Codex.catalog(Codex.ENTITIES, "level_0");
+		int idx = ctx.computeOnClient(mc -> com.yeyito.backrooms.client.inventory.ClientCodex.found().stream().filter(l0::contains).toList().indexOf("entities/vacancy"));
 		int[] p = ctx.computeOnClient(mc -> ((PaperDollScreen) mc.gui.screen()).codexSlotCenter(idx));
 		double s = ctx.computeOnClient(mc -> (double) mc.getWindow().getGuiScale());
 		ctx.getInput().setCursorPos(p[0] * s, p[1] * s);

@@ -15,22 +15,34 @@ final class CreaturesQa {
 
 	private CreaturesQa() {}
 
+	/** Each creature's own QA, in order. A new creature adds one line here; its id is then a quick mode. */
+	private static final java.util.Map<String, java.util.function.BiConsumer<ClientGameTestContext, TestSingleplayerContext>> EACH = new java.util.LinkedHashMap<>();
+	static {
+		EACH.put("tenant", TenantQa::run);
+		EACH.put("sop", SopQa::run);
+		EACH.put("dangler", DanglerQa::run);
+		EACH.put("hummer", HummerQa::run);
+		EACH.put("custodian", CustodianQa::run);
+		EACH.put("vacancy", VacancyQa::run);
+		EACH.put("lookalike", LookalikeQa::run);
+	}
+
+	/** The lineup and every creature (mode creatures), or one creature (its id as the mode). */
 	static void run(ClientGameTestContext ctx, TestSingleplayerContext world) {
-		String only = System.getenv("BACKROOMS_QA");
-		if (only == null || only.equals("creatures")) lineup(ctx, world);
-		if (only == null || only.equals("creatures") || only.equals("tenant")) TenantQa.run(ctx, world);
-		if (only == null || only.equals("creatures") || only.equals("sop")) SopQa.run(ctx, world);
-		if (only == null || only.equals("creatures") || only.equals("dangler")) DanglerQa.run(ctx, world);
-		if (only == null || only.equals("creatures") || only.equals("hummer")) HummerQa.run(ctx, world);
-		if (only == null || only.equals("creatures") || only.equals("custodian")) CustodianQa.run(ctx, world);
-		if (only == null || only.equals("creatures") || only.equals("vacancy")) VacancyQa.run(ctx, world);
-		if (only == null || only.equals("creatures") || only.equals("lookalike")) LookalikeQa.run(ctx, world);
+		String only = Qa.mode();
+		boolean all = only == null || only.equals("creatures");
+		if (all) lineup(ctx, world);
+		for (var e : EACH.entrySet()) if (all || only.equals(e.getKey())) e.getValue().accept(ctx, world);
 		world.getServer().runCommand("execute in backrooms:level_0 run kill @e[type=!player]");
 	}
 
+	/** The creature ids, in order (each is a mode of its own in a full run). */
+	static java.util.List<String> ids() {
+		return java.util.List.copyOf(EACH.keySet());
+	}
+
 	static boolean quickMode(String mode) {
-		return mode != null && (mode.equals("creatures") || mode.equals("custodian") || mode.equals("vacancy") || mode.equals("lookalike")
-				|| java.util.Arrays.asList(IDS).contains(mode));
+		return mode != null && (mode.equals("creatures") || EACH.containsKey(mode));
 	}
 
 	/** All four in a row in front of the player at the spawn, AI off, then a check each reached the client. */

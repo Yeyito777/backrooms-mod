@@ -196,7 +196,9 @@ final class HealthQa {
 		ctx.getInput().holdMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
 		move(ctx, sp[0] + 50, sp[1] + 10);
 		move(ctx, sp[0] + 60, sp[1] + 1);
-		move(ctx, sp[0] + 60, sp[1]);
+		// Hands shake (by pain and the clock), so hold it out far along the line and keep nudging until it reads
+		// straight: 100 px out, a 3-4 px shake is under the 2.5 degrees it allows.
+		for (int t = 0; t < 40 && stage(ctx) == 0; t++) move(ctx, sp[0] + 100 + (t & 1), sp[1]);
 		ctx.getInput().releaseMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
 		ctx.waitTicks(2);
 		if (stage(ctx) != 1) throw new AssertionError("pulling it in line did not straighten the arm: stage " + stage(ctx));

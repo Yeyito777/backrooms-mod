@@ -348,7 +348,8 @@ final class LookalikeQa {
 		});
 		boolean compass = world.getServer().computeOnServer(s -> {
 			ServerPlayer p = player(s);
-			for (ItemEntity it : s.getLevel(Level0.LEVEL).getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(8)))
+			// it dies where it stood, often well down the hall (the mirror point), so look as far as the report does
+			for (ItemEntity it : s.getLevel(Level0.LEVEL).getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(32)))
 				if (it.getItem().is(BackroomsItems.NOCLIP_COMPASS)) return true;
 			return p.getInventory().countItem(BackroomsItems.NOCLIP_COMPASS) > compassBefore; // walked over and picked up
 		});

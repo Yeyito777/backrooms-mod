@@ -1,11 +1,91 @@
 #!/usr/bin/env bash
-# QA walkthrough: runs the client game test (src/gametest) on a nested X display and copies its screenshots
-# to build/qa/. Usage: scripts/qa [DISPLAY]   (default: the dwm "backrooms-qa" environment)
-set -euo pipefail
+# In-game QA (docs/TESTING.md). Builds with Gradle (daemon kept warm), then starts the test client(s) directly,
+# each on its own nested X display and game directory, holding one of QA_SLOTS (4) machine-wide slots.
+#
+#   scripts/qa [MODES] [-j N] [:DISPLAY]
+#     MODES     comma list of modes (custodian,codex,drops); default $BACKROOMS_QA, else every mode ("all")
+#     -j N      N clients at once sharing one queue of modes (each takes the next when it finishes one)
+#     :DISPLAY  run the (single) client on this display instead of starting one
+#
+# Output: build/qa/*.png (screenshots), build/qa-log.txt (all logs), a per-mode summary, exit 1 on any problem.
+set -uo pipefail
 cd "$(dirname "$0")/.."
-DISP="${1:-$(dwm start backrooms-qa | tail -1)}"
-rm -rf build/qa && mkdir -p build/qa build
-DISPLAY="$DISP" nice -n 5 ./gradlew runClientGameTest --console=plain -q > build/qa-log.txt 2>&1 || echo "QA run FAILED (see build/qa-log.txt)"
-grep -E "Exception|ERROR|FAILED|failed" build/qa-log.txt | grep -vE "narrator|flite|libflite|Realms|Anisotropic|Native library|^\s+at " | cut -c1-240 | head -20 || true
-find build/run/clientGameTest run -path '*screenshots*' -name '*.png' -newer build.gradle 2>/dev/null -exec cp {} build/qa/ \; || true
-ls build/qa
+ROOT=$PWD
+MODES="${BACKROOMS_QA:-all}" JOBS=1 DISP=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -j) JOBS="$2"; shift 2 ;;
+    -j*) JOBS="${1#-j}"; shift ;;
+    :*) DISP="$1"; shift ;;
+    *) MODES="$1"; shift ;;
+  esac
+done
+[ -z "$MODES" ] && MODES=all
+SLOTS="${QA_SLOTS:-4}"
+TIMES="${BACKROOMS_QA_TIMES:-$HOME/.cache/backrooms-qa-times}"
+WT=$(basename "$ROOT")
+
+./gradlew qaLaunch -q --console=plain > build/qa-build.txt 2>&1 || { grep -v "^Note\|warning:" build/qa-build.txt | head -30; echo "QA build FAILED"; exit 1; }
+L=build/qa-launch
+JAVA=$(cat $L/java) CP=$(cat $L/classpath) MAIN=$(cat $L/main)
+mapfile -t JVM < $L/jvmargs
+
+rm -rf build/qa build/qa-logs && mkdir -p build/qa build/qa-logs
+QUEUE=$ROOT/build/qa-queue
+if [ "$MODES" = all ]; then echo "#all" > "$QUEUE"; else tr ',' '\n' <<< "$MODES" > "$QUEUE"; fi
+
+shard() {
+  local i=$1 disp=$2 started=$3
+  local run=$ROOT/build/run/qa$i log=$ROOT/build/qa-logs/shard$i.txt
+  while true; do
+    for s in $(seq 1 "$SLOTS"); do
+      exec 9>"/tmp/backrooms-qa-slot$s.lock"
+      if flock -n 9; then
+        rm -rf "$run" && mkdir -p "$run"
+        (cd "$run" && DISPLAY="$disp" BACKROOMS_QA_QUEUE="$QUEUE" BACKROOMS_QA_TIMES="$TIMES" \
+          timeout "${QA_TIMEOUT:-3600}" nice -n 5 "$JAVA" "${JVM[@]}" -cp "$CP" "$MAIN" > "$log" 2>&1)
+        echo $? > "$ROOT/build/qa-logs/shard$i.exit"
+        cp "$run"/screenshots/*.png "$ROOT/build/qa/" 2>/dev/null
+        exec 9>&-
+        [ -n "$started" ] && dwm stop "$started" > /dev/null 2>&1
+        return
+      fi
+      exec 9>&-
+    done
+    # Nothing left for this shard to do once the others have emptied the queue.
+    grep -q . "$QUEUE" ||  { echo 0 > "$ROOT/build/qa-logs/shard$i.exit"; [ -n "$started" ] && dwm stop "$started" > /dev/null 2>&1; return; }
+    sleep 5
+  done
+}
+
+T0=$(date +%s)
+# Displays one at a time (dwm can't start two at once), then the clients together.
+declare -a DISPS NAMES
+for i in $(seq 1 "$JOBS"); do
+  if [ -n "$DISP" ] && [ "$JOBS" = 1 ]; then DISPS[$i]=$DISP; NAMES[$i]=""
+  else NAMES[$i]="qa-$WT-$i"; DISPS[$i]=$(dwm start "${NAMES[$i]}" | tail -1)
+    case "${DISPS[$i]}" in :*) ;; *) echo "dwm start ${NAMES[$i]} failed: ${DISPS[$i]}"; exit 1 ;; esac
+  fi
+done
+for i in $(seq 1 "$JOBS"); do shard "$i" "${DISPS[$i]}" "${NAMES[$i]}" & done
+wait
+cat build/qa-logs/shard*.txt > build/qa-log.txt 2>/dev/null
+
+grep -h "\[qa-mode\] END" build/qa-logs/shard*.txt | sed 's/.*\[qa-mode\] END //' | sort -t' ' -k2 -rn > build/qa-modes.txt
+PASS=$(grep -c "PASS" build/qa-log.txt)
+FAILS=$(grep -hE "\] FAIL |FAIL [a-z]" build/qa-log.txt | grep -v "\[qa-mode\]" | sed 's/.*STDOUT\]: //' | cut -c1-200)
+BAD=$(grep -v " ok$" build/qa-modes.txt)
+UNFINISHED=$(comm -23 <(grep -h "\[qa-mode\] START" build/qa-logs/shard*.txt | sed 's/.*START //' | sort) <(cut -d' ' -f1 build/qa-modes.txt | sort))
+EXITS=$(cat build/qa-logs/shard*.exit 2>/dev/null | grep -vc '^0$')
+LEFT=$(grep -c . "$QUEUE" 2>/dev/null)
+
+echo "modes (slowest first):"; sed 's/^/  /' build/qa-modes.txt
+echo "$(ls build/qa | wc -l) screenshots in build/qa, $PASS PASS lines, $(( $(date +%s) - T0 ))s with $JOBS client(s)"
+STATUS=0
+[ -n "$FAILS" ] && { echo "FAILED checks:"; echo "$FAILS" | sed 's/^/  /'; STATUS=1; }
+[ -n "$BAD" ] && { echo "modes not ok:"; echo "$BAD" | sed 's/^/  /'; STATUS=1; }
+[ -n "$UNFINISHED" ] && { echo "modes that never finished (client died or timed out): $UNFINISHED"; STATUS=1; }
+[ "$EXITS" != 0 ] && { echo "$EXITS client(s) exited non-zero (see build/qa-logs/)"; grep -h -m3 -E "Exception|Error" build/qa-logs/shard*.txt | grep -vE "narrator|flite|Realms|Anisotropic|Native library|Connection refused|ConnectException" | head -5; STATUS=1; }
+[ "${LEFT:-0}" != 0 ] && { echo "$LEFT mode(s) never started"; STATUS=1; }
+[ $STATUS = 0 ] && echo "QA OK" || echo "QA FAILED"
+exit $STATUS

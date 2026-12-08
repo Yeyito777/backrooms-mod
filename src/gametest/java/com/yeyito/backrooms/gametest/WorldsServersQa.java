@@ -118,7 +118,6 @@ final class WorldsServersQa {
 			lan(ctx, world);
 		}
 		title(ctx);
-		ClickQa.finish();
 	}
 
 	// ---------- in a world: Open to LAN ----------

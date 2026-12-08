@@ -67,3 +67,20 @@ java {
 	sourceCompatibility = JavaVersion.VERSION_25
 	targetCompatibility = JavaVersion.VERSION_25
 }
+
+// scripts/qa launches the test client itself (no Gradle in the run, one game directory per shard): this writes the
+// exact command runClientGameTest would run to build/qa-launch/ (java path, JVM args, classpath).
+tasks.register('qaLaunch') {
+	dependsOn 'gametestClasses', 'classes', 'clientClasses', 'configureClientLaunch'
+	def out = layout.buildDirectory.dir('qa-launch')
+	doLast {
+		def t = tasks.named('runClientGameTest').get()
+		def dir = out.get().asFile
+		dir.mkdirs()
+		new File(dir, 'java').text = t.javaLauncher.get().executablePath.asFile.absolutePath + '\n'
+		new File(dir, 'classpath').text = t.classpath.asPath + '\n'
+		new File(dir, 'jvmargs').text = t.allJvmArgs.findAll { !it.startsWith('@') }.join('\n') + '\n'
+		new File(dir, 'main').text = t.mainClass.get() + '\n'
+		new File(dir, 'args').text = t.args.join('\n') + '\n'
+	}
+}

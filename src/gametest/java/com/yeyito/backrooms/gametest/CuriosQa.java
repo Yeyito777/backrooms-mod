@@ -631,7 +631,6 @@ final class CuriosQa {
 		ctx.setScreen(() -> null);
 		ClickQa.check(server.computeOnServer(s -> player(s).getCooldowns().isOnCooldown(player(s).getInventory().getItem(7))),
 				"curios: after a relog the stopped clock is still cooling down");
-		ClickQa.finish();
 	}
 
 	private static int packCount(ItemStack backpack) {

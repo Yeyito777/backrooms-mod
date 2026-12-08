@@ -62,7 +62,7 @@ final class VitalsQa {
 			ticks(p, 10);
 			check(Vitals.thirst(p) == 19, "thirst 19 after 3005 idle ticks: " + Vitals.thirst(p));
 			float s1 = Vitals.sanity(p);
-			check(Math.abs(s1 - (1 - 3005f / 144000)) < 0.004f, "lit sanity drain over 3005 ticks: " + s1);
+			check(Math.abs(s1 - (1 - 3005 * Vitals.SANITY_LIT)) < 0.004f, "lit sanity drain over 3005 ticks: " + s1);
 			p.setSprinting(true);
 			ticks(p, 600);
 			p.setSprinting(false);

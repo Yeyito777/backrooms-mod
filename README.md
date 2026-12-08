@@ -6,6 +6,7 @@ A Fabric mod for Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, 
 - `src/client` — client-only code (screens, HUD, rendering); Loom split source sets.
 - `design/` — UI design: approved decisions in `design/README.md`, mockups, and the Python tools that render them.
   `design/research/` holds the earlier block and level modelling rounds.
+- `docs/TESTING.md` — how to test: `scripts/qa` (in-game, `BACKROOMS_QA=` names below are its modes) and the headless tests.
 
 ## Levels
 

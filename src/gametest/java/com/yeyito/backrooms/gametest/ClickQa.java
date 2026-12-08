@@ -46,6 +46,14 @@ final class ClickQa {
 		}
 	}
 
+	static int failures() {
+		return FAILED.size();
+	}
+
+	static List<String> failed() {
+		return List.copyOf(FAILED);
+	}
+
 	static void finish() {
 		if (!FAILED.isEmpty()) throw new AssertionError("mouse checks failed: " + FAILED);
 	}

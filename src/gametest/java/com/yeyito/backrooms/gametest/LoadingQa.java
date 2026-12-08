@@ -102,10 +102,14 @@ final class LoadingQa {
 		ctx.runOnClient(mc -> {
 			ServerList list = new ServerList(mc);
 			list.load();
-			if (list.get("10.255.255.1") == null) {
-				list.add(new ServerData("Silent", "10.255.255.1", ServerData.Type.OTHER), false);
-				list.save();
+			// Its own entries under known names (other modes in this game directory add, rename and delete servers):
+			// one that never answers and a port nothing listens on.
+			for (String ip : new String[]{"10.255.255.1", "127.0.0.1:1"}) {
+				for (ServerData d; (d = list.get(ip)) != null; ) list.remove(d);
 			}
+			list.add(new ServerData("Silent", "10.255.255.1", ServerData.Type.OTHER), false);
+			list.add(new ServerData("Survivors", "127.0.0.1:1", ServerData.Type.OTHER), false);
+			list.save();
 		});
 		ctx.setScreen(BackroomsTitleScreen::new);
 		ctx.waitTicks(3);

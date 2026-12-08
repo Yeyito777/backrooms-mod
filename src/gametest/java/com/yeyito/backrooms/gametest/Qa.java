@@ -11,6 +11,28 @@ final class Qa {
 	private Qa() {}
 
 	/** 1920x1080 at GUI scale 3, like the design mockups (640x360 GUI). */
+	private static @org.jspecify.annotations.Nullable String mode;
+
+	/** The QA mode running now (BackroomsQa sets it), or null in a run of everything. */
+	static @org.jspecify.annotations.Nullable String mode() {
+		return mode;
+	}
+
+	static void mode(@org.jspecify.annotations.Nullable String m) {
+		mode = m;
+	}
+
+	/**
+	 * Once at the start of a run: render and simulation distance 6. Level 0's fog ends at 72 blocks, so nothing past
+	 * 96 shows, and the test machine generates and meshes far fewer chunks (several clients share it).
+	 */
+	static void lightSettings(ClientGameTestContext ctx) {
+		ctx.runOnClient(mc -> {
+			mc.options.renderDistance().set(6);
+			mc.options.simulationDistance().set(6);
+		});
+	}
+
 	static void mockupWindow(ClientGameTestContext ctx) {
 		ctx.getInput().resizeWindow(1920, 1080);
 		ctx.runOnClient(mc -> {
