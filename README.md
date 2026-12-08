@@ -101,6 +101,11 @@ A Fabric mod for Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, 
   through `Warmth.setAmbient`. Map: `tools/level1map` (`stats` for the census). Spawns: `entity/Level1Spawner`.
   QA modes `level1shapes`, `level1regions`; headless `Level1WorldTests` (bounds, water, walking every landing to its
   lift and to every shape's decks).
+  Details and furnishings by tier (`world/Level1Details`, design/levels/level1/THINGS.md): oil stains, drains,
+  chains, cardboard, pallet jacks, dead forklifts, scissor lifts, conveyors, site trailers, security booths, vending
+  machines and generator kits in each cell's bay; tool cages, extinguisher cabinets, first-aid stations on pillars.
+  Items (`item/Level1Items`): wire spool, work gloves, road flare, work light, multimeter, jumper cables, bolt
+  cutters, master fuse; some breakers are faulty and shock. Made by `tools/level1things/`. `BACKROOMS_QA=things`.
   Creature: the Burnout (`entity/Burnout`, design/creatures/burnout/), a cable-wound figure with a dead lamp for a head.
   It walks only where the light is 5 or less, stalks players through the dark, waits at the edge of light, and burns
   out in light of 7 or more, so throwing a breaker kills every one in the district. It spawns only in Level 1's dark.

@@ -67,7 +67,10 @@ final class ThingsQa {
 			server.runOnServer(s -> Level1Power.get(level(s)).set(level(s), dx, dz, true, new BlockPos(p.x0(), 1, p.z0())));
 			// stand off the bay's long side, looking across at it
 			double ax = p.x0() + 0.5 + (p.alongX() ? 1 : 0), az = p.z0() + 0.5 + (p.alongX() ? 0 : 1);
-			double sx = ax + (p.alongX() ? 0 : 5), sz = az + (p.alongX() ? 5 : 0);
+			int back = e.getKey() == Level1Details.Furnishing.TRAILER || e.getKey() == Level1Details.Furnishing.BOOTH ? 9 : 5;
+			if (e.getKey() == Level1Details.Furnishing.TRAILER) ax += p.alongX() ? 2 : 0;
+			if (e.getKey() == Level1Details.Furnishing.TRAILER) az += p.alongX() ? 0 : 2;
+			double sx = ax + (p.alongX() ? 0 : back), sz = az + (p.alongX() ? back : 0);
 			float yaw = p.alongX() ? 180 : 90;
 			tp(ctx, world, l, sx, sz, yaw, 25);
 			ctx.waitTicks(60);
@@ -80,7 +83,7 @@ final class ThingsQa {
 				case CONVEYOR -> Level1Things.CONVEYOR;
 				case GENERATOR -> null;
 				case VENDING -> Level1Things.VENDING_MACHINE;
-				case TRAILER -> Level1Things.TRAILER_SIDING;
+				case TRAILER, BOOTH -> Level1Things.TRAILER_SIDING;
 				case NONE -> null;
 			};
 			if (want != null) {
@@ -108,6 +111,18 @@ final class ThingsQa {
 		BlockPos box = new BlockPos(b[0], l.floorY(b[0], b[2]) + b[1], b[2]);
 		Direction bf = Direction.from2DDataValue(b[3]);
 		BlockPos stand = box.relative(bf, 2);
+		// room in front of the box, whatever the district stood there (a rack run, a cage)
+		server.runOnServer(s -> {
+			Direction side = bf.getClockWise();
+			for (int i = 1; i <= 3; i++) {
+				for (int j = -1; j <= 1; j++) {
+					BlockPos c = box.relative(bf, i).relative(side, j);
+					if (l.pillar(c.getX(), c.getZ()) || l.onWallLine(c.getX(), c.getZ())) continue;
+					int fy = l.floorY(c.getX(), c.getZ());
+					for (int y = fy + 1; y <= fy + 3; y++) level(s).setBlock(new BlockPos(c.getX(), y, c.getZ()), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+				}
+			}
+		});
 
 		// a faulty box, sparking
 		tp(ctx, world, l, stand.getX() + 0.5, stand.getZ() + 0.5, bf.getOpposite().toYRot(), 10);
@@ -163,17 +178,32 @@ final class ThingsQa {
 		ctx.waitTicks(80);
 		tp(ctx, world, l, stand.getX() + 0.5 - bf.getStepX() * 0.8, stand.getZ() + 0.5 - bf.getStepZ() * 0.8, bf.getOpposite().toYRot(), 20);
 		Qa.shot(ctx, "things-jumper-cables");
-		server.runOnServer(s -> {
-			ServerPlayer p = player(s);
-			p.setShiftKeyDown(true);
-			p.gameMode.useItemOn(p, level(s), net.minecraft.world.item.ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(box), bf, box, false));
-			p.setShiftKeyDown(false);
-		});
+		// sneak-use with the gloves still on takes the cables back
+		server.runCommand("item replace entity @p weapon.offhand with backrooms:work_gloves");
+		ctx.waitTicks(3);
+		ctx.runOnClient(mc -> mc.options.keyShift.setDown(true));
+		ctx.waitTicks(3);
+		// what a right click does: the main hand (empty, sneaking: nothing), then the off hand's gloves
+		use(ctx, box, bf);
+		ctx.runOnClient(mc -> mc.gameMode.useItemOn(mc.player, InteractionHand.OFF_HAND,
+				new BlockHitResult(Vec3.atCenterOf(box).add(bf.getStepX() * 0.4, 0, bf.getStepZ() * 0.4), bf, box, false)));
+		ctx.waitTicks(8);
+		ctx.runOnClient(mc -> mc.options.keyShift.setDown(false));
 		check(!server.computeOnServer(s -> Level1Power.get(level(s)).powered(l, ddx, ddz)), "cables off, the district is dark again");
 		ctx.waitTicks(40);
 
 		// in the dark: a road flare held, then thrown; a work light set down and switched on
 		int x0 = ddx * Level1Layout.DISTRICT + 30, z0 = ddz * Level1Layout.DISTRICT + 31;
+		// a clear patch to work in, whatever the district put there (racks, cages); pillars and their boxes stay
+		server.runOnServer(s -> {
+			for (int x = x0 - 8; x <= x0 + 8; x++) {
+				for (int z = z0 - 8; z <= z0 + 8; z++) {
+					if (l.pillar(x, z) || l.onWallLine(x, z)) continue;
+					int fy = l.floorY(x, z);
+					for (int y = fy + 1; y <= fy + 4; y++) level(s).setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+				}
+			}
+		});
 		server.runCommand("gamemode survival @a");
 		server.runCommand("item replace entity @p weapon.offhand with air");
 		server.runCommand("item replace entity @p weapon.mainhand with backrooms:road_flare 2");
@@ -195,7 +225,7 @@ final class ThingsQa {
 		BlockPos lamp = new BlockPos(x0 + 1, l.floorY(x0 + 1, z0 + 4) + 1, z0 + 4);
 		server.runOnServer(s -> level(s).setBlock(lamp, Level1Things.WORK_LIGHT.defaultBlockState().setValue(WorkLightBlock.FACING, Direction.NORTH), Block.UPDATE_ALL));
 		server.runCommand("item replace entity @p weapon.mainhand with air");
-		tp(ctx, world, l, x0 + 0.5, z0 - 1.5, -10, 20);
+		tp(ctx, world, l, x0 + 0.5, z0 + 1.5, -10, 25);
 		use(ctx, lamp, Direction.NORTH);
 		check(server.computeOnServer(s -> level(s).getBlockState(lamp).getValue(WorkLightBlock.LIT)), "a work light switches on from the client");
 		ctx.waitTicks(30);
@@ -227,7 +257,7 @@ final class ThingsQa {
 		ctx.waitTicks(3);
 		use(ctx, cage, Direction.NORTH);
 		ctx.waitTicks(10);
-		boolean open = ctx.computeOnClient(mc -> mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen);
+		boolean open = ctx.computeOnClient(mc -> mc.player.containerMenu != mc.player.inventoryMenu);
 		check(open, "the snipped cage opens");
 		ctx.runOnClient(mc -> mc.gui.setScreen(null));
 		ctx.waitTicks(5);

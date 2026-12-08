@@ -75,6 +75,7 @@ long racked aisles with one way through.
 chains, pallets, floor drains, puddles. Uncommon: dead forklift, pallet jack, fire-extinguisher cabinet, swinging
 lamp, conveyor segment, site trailer, scissor lift, locked tool cage. Rare: vending machine (powered: gives
 drinks), first-aid station, security booth, portable generator, truck trailer at a dock, sorting line.
+Built and measured: `THINGS.md` (the swinging lamp and dock trailers cut, the sorting line went to places).
 
 **Landmarks and places (10+)**:
 

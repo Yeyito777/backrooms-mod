@@ -36,7 +36,7 @@ public final class Level1Items {
 	public static final SoundEvent CUTTERS_SNAP = BackroomsItems.sound("item.bolt_cutters.snap");
 
 	public static final Item WIRE_SPOOL = BackroomsItems.item("wire_spool", LootRarity.COMMON, 64, Item::new);
-	public static final Item WORK_GLOVES = BackroomsItems.item("work_gloves", LootRarity.COMMON, 1, p -> new Item(p.durability(48)));
+	public static final Item WORK_GLOVES = BackroomsItems.item("work_gloves", LootRarity.COMMON, 1, p -> new WorkGlovesItem(p.durability(48)));
 	public static final Item ROAD_FLARE = BackroomsItems.item("road_flare", LootRarity.COMMON, 16, RoadFlareItem::new);
 	public static final Item WORK_LIGHT = BackroomsItems.item("work_light", LootRarity.UNCOMMON, 16,
 			p -> new BlockItem(Level1Things.WORK_LIGHT, p.useBlockDescriptionPrefix()));

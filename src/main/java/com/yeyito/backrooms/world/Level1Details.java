@@ -32,7 +32,7 @@ public final class Level1Details {
 	}
 
 	/** Furnishings a cell's bay can hold. */
-	public enum Furnishing { NONE, CARDBOARD, PALLET_JACK, FORKLIFT, SCISSOR_LIFT, CONVEYOR, GENERATOR, VENDING, TRAILER }
+	public enum Furnishing { NONE, CARDBOARD, PALLET_JACK, FORKLIFT, SCISSOR_LIFT, CONVEYOR, GENERATOR, VENDING, TRAILER, BOOTH }
 
 	private Level1Details() {}
 
@@ -71,7 +71,7 @@ public final class Level1Details {
 			floor(l, out, x, z, dx, dz, true);
 			return;
 		}
-		for (Placed p : plan(l, dx, dz)) {
+		for (Placed p : cachedPlan(l, dx, dz)) {
 			if (p.covers(x, z)) {
 				p.fill(out, x, z);
 				break;
@@ -85,9 +85,9 @@ public final class Level1Details {
 		if (out[0] != null || out[1] != null || l.onWallLine(x, z) || l.pillar(x, z)) return;
 		int lx = Level1Layout.local(x), lz = Level1Layout.local(z);
 		if (lx == 0 || lz == 0 || l.floor(x, z) != Level1Layout.Floor.CONCRETE) return;
-		// floor drains: one spot per 12x12 cell (offset 6, 6, between the lamps), a third of the cells; Drainage most
+		// floor drains: one spot per 12x12 cell (offset 6, 6, between the lamps), about a third of the cells; Drainage most
 		if (lx % 12 == 6 && lz % 12 == 6) {
-			double p = odds(l, dx, dz, 0.3, 0.8, 0.5, 3.0, 1.0, 1.4, 0.6);
+			double p = odds(l, dx, dz, 0.36, 0.8, 0.5, 3.0, 1.0, 1.4, 0.6);
 			if (l.roll(700, x, z) < p) out[0] = prop(Thing.FLOOR_DRAIN, 0, 0);
 			return;
 		}
@@ -98,8 +98,13 @@ public final class Level1Details {
 			out[0] = prop(Thing.OIL_STAIN, 0, 0);
 			return;
 		}
+		// a loose heap of flattened boxes; Loading and Offices most
+		if (l.roll(704, x, z) < odds(l, dx, dz, 1.0 / 450, 1.4, 0.8, 0.3, 1.0, 0.6, 1.6)) {
+			out[1] = prop(Thing.CARDBOARD_HEAP, (int) (l.roll(705, x, z) * 4), 0);
+			return;
+		}
 		// a length of chain hanging from the deck, ending 3-4 above the floor; not over the lamp rows
-		if (lx % 6 != 3 && lz % 6 != 3 && out.length > 7 && l.roll(702, x, z) < odds(l, dx, dz, 1.0 / 300, 1.0, 0.6, 1.0, 2.0, 0.3, 0.5)) {
+		if (lx % 6 != 3 && lz % 6 != 3 && out.length > 7 && l.roll(702, x, z) < odds(l, dx, dz, 1.0 / 240, 1.0, 0.6, 1.0, 2.0, 0.3, 0.5)) {
 			int bottom = 4 + (int) (l.roll(703, x, z) * 2);
 			for (int y = bottom; y < out.length; y++) if (out[y] == null) out[y] = prop(Thing.CHAIN, 0, 0);
 		}
@@ -144,13 +149,14 @@ public final class Level1Details {
 				case FORKLIFT -> 2;
 				case CONVEYOR -> 4 + (int) (seed & 1) + (int) ((seed >> 1) & 1);
 				case TRAILER -> 7;
+				case BOOTH -> 4;
 				case GENERATOR -> 3;
 				default -> 1;
 			};
 		}
 
 		int width() {
-			return what == Furnishing.TRAILER ? 3 : what == Furnishing.GENERATOR ? 2 : 1;
+			return what == Furnishing.TRAILER || what == Furnishing.BOOTH ? 3 : what == Furnishing.GENERATOR ? 2 : 1;
 		}
 
 		/** Bay-relative {along, across} of a world column, or null when outside the footprint. */
@@ -201,6 +207,7 @@ public final class Level1Details {
 					out[2] = prop(Thing.VENDING, facing, 1);
 				}
 				case TRAILER -> trailer(out, a, c, side, top);
+				case BOOTH -> booth(out, a, c, side, top);
 				case NONE -> {}
 			}
 		}
@@ -228,6 +235,42 @@ public final class Level1Details {
 			boolean window = (c == 0 || c == 2) && (a == 1 || a == 5) || (a == 0 || a == 6) && c == 1;
 			for (int y = 1; y <= 3; y++) out[y] = prop(y == 2 && window ? Thing.TRAILER_WINDOW : Thing.TRAILER_WALL, 0, axis);
 		}
+
+		/**
+		 * A security booth, 3 x 4: the trailer's siding with a band of window right round at eye height, a door on the
+		 * +across side, a desk inside facing the door's end.
+		 */
+		private void booth(Prop[] out, int a, int c, int side, int top) {
+			if (top < 5) return;
+			boolean wall = a == 0 || a == 3 || c == 0 || c == 2;
+			boolean corner = (a == 0 || a == 3) && (c == 0 || c == 2);
+			int axis = (a == 0 || a == 3) == alongX ? 1 : 0;
+			out[4] = prop(Thing.TRAILER_ROOF, 0, 0);
+			if (!wall) {
+				if (a == 2) out[1] = prop(Thing.TRAILER_DESK, (forward() + 2) % 4, 0);
+				return;
+			}
+			if (c == 2 && a == 1) {
+				out[1] = prop(Thing.TRAILER_DOOR, side, 0);
+				out[2] = prop(Thing.TRAILER_DOOR, side, 1);
+				out[3] = prop(Thing.TRAILER_WALL, 0, axis);
+				return;
+			}
+			for (int y = 1; y <= 3; y++) out[y] = prop(y == 2 && !corner ? Thing.TRAILER_WINDOW : Thing.TRAILER_WALL, 0, axis);
+		}
+	}
+
+	private record PlanKey(Level1Layout l, int dx, int dz) {}
+	private record CachedPlan(PlanKey key, List<Placed> plan) {}
+	/** Generation asks column by column, a chunk at a time: the last district's plan per thread. */
+	private static final ThreadLocal<CachedPlan> LAST = new ThreadLocal<>();
+
+	static List<Placed> cachedPlan(Level1Layout l, int dx, int dz) {
+		CachedPlan c = LAST.get();
+		if (c != null && c.key().l() == l && c.key().dx() == dx && c.key().dz() == dz) return c.plan();
+		List<Placed> plan = plan(l, dx, dz);
+		LAST.set(new CachedPlan(new PlanKey(l, dx, dz), plan));
+		return plan;
 	}
 
 	/**
@@ -236,7 +279,7 @@ public final class Level1Details {
 	 */
 	public static List<Placed> plan(Level1Layout l, int dx, int dz) {
 		List<Placed> out = new ArrayList<>(4);
-		if (l.landing(dx, dz) || l.lift(dx, dz)) return out;
+		if (l.landing(dx, dz) || l.lift(dx, dz)) return List.of();
 		Level1Layout.Kind kind = l.kind(dx, dz);
 		for (int ci = 0; ci < 4; ci++) {
 			for (int cj = 0; cj < 4; cj++) {
@@ -261,7 +304,7 @@ public final class Level1Details {
 				out.add(new Placed(f, x0, z0, alongX, facing, seed, l));
 			}
 		}
-		return out;
+		return List.copyOf(out);
 	}
 
 	/**
@@ -298,9 +341,10 @@ public final class Level1Details {
 				odds(l, dx, dz, 0.016, 0.8, 0.8, 0.6, 2.2, 1.2, 0.8),       // GENERATOR
 				odds(l, dx, dz, 0.018, 0.8, 1.0, 0.4, 0.8, 1.2, 2.6),       // VENDING
 				open ? odds(l, dx, dz, 0.16, 1.2, 0.6, 0.3, 0.6, 0.8, 3.0) : 0,   // TRAILER (site office)
+				odds(l, dx, dz, 0.02, 1.6, 0.6, 0.4, 1.0, 2.5, 1.4),        // BOOTH (security)
 		};
 		Furnishing[] f = {Furnishing.CARDBOARD, Furnishing.PALLET_JACK, Furnishing.FORKLIFT, Furnishing.SCISSOR_LIFT,
-				Furnishing.CONVEYOR, Furnishing.GENERATOR, Furnishing.VENDING, Furnishing.TRAILER};
+				Furnishing.CONVEYOR, Furnishing.GENERATOR, Furnishing.VENDING, Furnishing.TRAILER, Furnishing.BOOTH};
 		double acc = 0;
 		for (int i = 0; i < p.length; i++) {
 			acc += p[i];

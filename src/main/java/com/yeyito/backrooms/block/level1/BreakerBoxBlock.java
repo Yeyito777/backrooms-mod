@@ -108,21 +108,29 @@ public class BreakerBoxBlock extends MountedBlock {
 		return InteractionResult.SUCCESS;
 	}
 
+	/**
+	 * Sneak-use: take jumper cables back, else throw it off, else pull a fuse. Also reached through work gloves
+	 * (Level1Items: sneaking with something in hand never reaches the block).
+	 */
+	public static void sneak(ServerLevel server, BlockPos pos, BlockState state, Player player) {
+		if (state.getValue(JUMPED)) {
+			unclip(server, pos, state);
+			give(player, new ItemStack(Level1Items.JUMPER_CABLES));
+		} else if (state.getValue(POWERED)) {
+			turn(server, pos, state, false);
+		} else {
+			ItemStack out = pull(server, pos);
+			if (!out.isEmpty()) give(player, out);
+		}
+	}
+
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 		if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
 		boolean on = state.getValue(POWERED);
 		shock(server, pos, state, player, InteractionHand.MAIN_HAND);
 		if (player.isSecondaryUseActive()) {
-			if (state.getValue(JUMPED)) {
-				unclip(server, pos, state);
-				give(player, new ItemStack(Level1Items.JUMPER_CABLES));
-			} else if (on) {
-				turn(server, pos, state, false);
-			} else {
-				ItemStack out = pull(server, pos);
-				if (!out.isEmpty()) give(player, out);
-			}
+			sneak(server, pos, state, player);
 			return InteractionResult.SUCCESS;
 		}
 		if (on) return InteractionResult.SUCCESS;
