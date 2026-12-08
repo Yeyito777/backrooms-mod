@@ -16,6 +16,10 @@ A Fabric mod for Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, 
   the lights out) and `world/Level0ChunkGenerator`; floor at y=0, 4 blocks of room, drop ceiling with fluorescent
   lights at y=5. Its blocks (design/research/agent-4's round-3 set) can't be broken in survival. Ambient loop: a
   synthesized fluorescent hum (`tools/level0hum/hum.py`).
+  Distant sounds over it (client/sound/Level0Ambience, files from `tools/level0ambience/gen.py` with distance baked
+  in): footsteps, a door shutting, a light dying, knocking, drips (likelier near wet carpet), creaks, vent rumble;
+  one at a time, about one a minute, 16-40 blocks off behind walls; low sanity brings them sooner, closer, and more
+  footsteps and knocking. `weights(level, pos)` is the hook for biasing kinds by area. QA: BACKROOMS_QA=ambience.
   Props (world/Level0Props, rare by design; blocks in block/level0, made with cube, scripts in tools/level0props/):
   office corners (filing cabinet, desk, CRT computer, chair, sometimes a mini fridge), break-room corners (office
   fridge, counter), crate piles, cardboard boxes, chain-link fences across
