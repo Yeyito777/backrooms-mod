@@ -398,7 +398,7 @@
   "codex.backrooms.items.fuse": "A fuse from a breaker box. Someone kept a lot of these.",
   "codex.backrooms.items.walkie_talkie": "Static on every channel. Mostly.",
   "codex.backrooms.items.keycard": "A plain white card. Some door, somewhere, takes it.",
-  "codex.backrooms.items.noclip_compass": "The needle drifts toward places where the walls are thin.",
+  "codex.backrooms.items.noclip_compass": "The needle finds the nearest way out, through walls.",
   "codex.backrooms.items.stopped_clock": "It is always 3:33 here.",
   "codex.backrooms.items.exit_key": "It fits a door you have not found yet.",
   "codex.backrooms.items.crowbar": "Pries boards off doorways and opens crates. A poor weapon, better than none.",
