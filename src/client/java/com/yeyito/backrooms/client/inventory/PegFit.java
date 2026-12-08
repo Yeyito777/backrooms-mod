@@ -38,7 +38,9 @@ final class PegFit {
 	static void draw(GuiGraphicsExtractor g, Font f, DollPalette p, BodyPart shown) {
 		if (part == null) return;
 		long now = Util.getMillis();
-		if (now - seen > 250 || shown != part) {
+		// the card stopped being drawn (screen closed, another tab) for a while, or another part is shown: dropped;
+		// a slow frame or a lag spike is not leaving
+		if (now - seen > 1500 || shown != part) {
 			part = null;
 			return;
 		}
