@@ -24,7 +24,12 @@ import net.minecraft.world.item.Items;
  */
 public final class Treatment {
 	public static final int WRAP = 0, STITCH = 1, SPLINT = 2, TOURNIQUET = 3, DISINFECT = 4, DRUG = 5, TRANSFUSE = 6,
-			SET = 7, PULL = 8, SAW = 9, KIT = 10, NONE = -1;
+			SET = 7, PULL = 8, SAW = 9, KIT = 10, UNDRESS = 11, UNSPLINT = 12, NONE = -1;
+
+	/** Bare-handed actions: no item is used. */
+	public static boolean bare(int action) {
+		return action == SET || action == PULL || action == UNDRESS || action == UNSPLINT;
+	}
 
 	/** part, action, item (minecraft:air for bare hands), amount (progress or quality, 0-1), count (hits, shards out). */
 	public record Treat(int part, int action, Identifier item, float amount, int count) implements CustomPacketPayload {
@@ -72,10 +77,12 @@ public final class Treatment {
 	public static String refusal(Body b, BodyPart part, int action, ItemStack stack) {
 		Part t = b.part(part);
 		return switch (action) {
-			case WRAP -> t.dressing >= 0.95f ? "Already dressed." : t.skin >= 95 && t.bleed == 0 && !t.lost() && t.bone != Part.BROKEN ? "Nothing to dress." : null;
+			case WRAP -> t.soiled() ? "Take the old dressing off first." : t.dressed() && t.dressing >= 0.95f ? "Already dressed." : t.skin >= 95 && t.bleed == 0 && !t.lost() && t.bone != Part.BROKEN ? "Nothing to dress." : null;
 			case STITCH -> t.stitched ? "Already stitched." : t.bleed <= 0 && t.skin >= 60 ? "No open cut." : null;
 			case SPLINT -> !part.limb() ? "Only arms and legs." : t.lost() ? "Nothing left to splint." : t.splint ? "Already splinted."
 					: t.bone == Part.OK ? "The bone is fine." : null;
+			case UNDRESS -> t.dressed() ? null : "No dressing on.";
+			case UNSPLINT -> !t.splint ? "No splint on." : t.bone != Part.OK ? "It hasn't knit yet." : null;
 			case TOURNIQUET -> !part.limb() ? "Only arms and legs." : t.tourniquet == 0 && t.bleed <= 0 ? "Not bleeding." : null;
 			case DISINFECT -> t.disinfected > 600 ? "Already clean." : t.lost() && t.bleed == 0 && t.skin >= 60 ? "Nothing to clean." : null;
 			case PULL -> t.shards == 0 ? "No shard." : !stack.is(BackroomsItems.TWEEZERS) && b.pain() > 75 ? "Too much pain to do it by hand." : null;
@@ -113,7 +120,7 @@ public final class Treatment {
 		if (item != Items.AIR && stack.isEmpty()) return;
 		int action = t.action();
 		boolean bare = stack.isEmpty();
-		if (bare ? action != SET && action != PULL : action(stack) != action) return;
+		if (bare ? !bare(action) : action(stack) != action) return;
 		if (refusal(b, part, action, stack) != null && action != TOURNIQUET) return;
 		float amount = Math.max(0, Math.min(1, t.amount()));
 		Part x = b.part(part);
@@ -138,9 +145,27 @@ public final class Treatment {
 				}
 				sound(p, SoundEvents.ARMOR_EQUIP_LEATHER.value());
 			}
+			case UNDRESS -> {
+				use = false;
+				// an old dressing sticks to a raw wound
+				if (x.skin < 60) x.acute += x.soiled() ? 14 : 8;
+				x.dressing = 0;
+				x.dressAge = 0;
+				p.level().playSound(null, p.getX(), p.getY(), p.getZ(), BodySounds.UNROLL, SoundSource.PLAYERS, 0.6f, 0.75f);
+			}
+			case UNSPLINT -> {
+				use = false;
+				x.splint = false;
+				x.splintQ = 0;
+				p.getInventory().placeItemBackInInventory(new ItemStack(BackroomsItems.SPLINT), net.minecraft.util.Prediction.SERVER_ONLY);
+				sound(p, SoundEvents.WOOD_HIT);
+			}
 			case SPLINT -> {
+				if (amount < 0.05f) return;
 				x.splint = true;
-				x.splintQ = 0.6f;
+				// amount: how well it went on (straightened, laid along the bone, tied tight)
+				x.splintQ = Math.max(0.15f, amount);
+				x.acute += x.bone == Part.BROKEN ? 25 : 10;
 				sound(p, SoundEvents.WOOD_PLACE);
 			}
 			case TOURNIQUET -> {

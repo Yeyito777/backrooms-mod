@@ -65,6 +65,15 @@ public final class Minigame {
 	private float pulled, tear;
 	// saw
 	private float saw, sent;
+	// splint: stage 0 pull a break straight, 1 lay the board along the bone, 2 tie it on at three marks
+	private int sStage;
+	private float bend, boardQ;
+	private boolean bending;
+	private int boardX, boardY;
+	private final float[] ties = {-1, -1, -1};
+	private int tieFrom;
+	private double tieU0;
+	private static final float[] TIE_AT = {0.2f, 0.5f, 0.8f};
 
 	Minigame(int action, BodyPart part, ItemStack tool, Player player) {
 		this.action = action;
@@ -73,6 +82,10 @@ public final class Minigame {
 		this.player = player;
 		Body b = HealthCard.body(player);
 		this.saw = sent = b.part(part).saw;
+		if (action == Treatment.SPLINT) {
+			sStage = b.part(part).bone == com.yeyito.backrooms.health.Part.BROKEN ? 0 : 1;
+			bend = (random.nextBoolean() ? 1 : -1) * (18 + random.nextFloat() * 10);
+		}
 	}
 
 	/** Tests: the limb's rectangle {x, y, w, h} and the window's {x, y}, absolute GUI px (valid after the first frame). */
@@ -100,6 +113,7 @@ public final class Minigame {
 			case Treatment.SET -> "Strike it home; each hit hurts.";
 			case Treatment.PULL -> tool.isEmpty() ? "Pull the shard slowly, or it tears." : "Draw the shard out.";
 			case Treatment.SAW -> "Saw through the limb.";
+			case Treatment.SPLINT -> sStage == 0 ? "Pull the limb straight." : sStage == 1 ? "Lay the splint along the bone." : "Tie it on at the marks.";
 			default -> "";
 		};
 	}
@@ -171,10 +185,9 @@ public final class Minigame {
 			if (Float.isNaN(anchorU)) anchorU = woundU()[0] + hw() * 0.2f;
 			if (anchorSide < 0) liveBand(g);   // round the back: the limb hides it
 		}
-		switch (action) {
-			case Treatment.SET -> drawSet(g, p);
-			default -> drawLimb(g, lx, ly, lw, lh, 0, face()[5]);
-		}
+		if (action == Treatment.SET) drawSet(g, p);
+		else if (action == Treatment.SPLINT && sStage == 0) drawBent(g, p, now);
+		else drawLimb(g, lx, ly, lw, lh, 0, face()[5]);
 		Body b = HealthCard.body(player);
 		if (action == Treatment.WRAP || action == Treatment.STITCH || action == Treatment.PULL) {
 			// the wound across the middle
@@ -189,6 +202,7 @@ public final class Minigame {
 		}
 		switch (action) {
 			case Treatment.WRAP -> drawWrap(g, p, b.part(part).bleed, now);
+			case Treatment.SPLINT -> drawSplint(g, p, now);
 			case Treatment.STITCH -> {
 				for (int i = 0; i < STITCHES; i++) {
 					int x = stitchX(i);
@@ -240,8 +254,11 @@ public final class Minigame {
 			default -> {}
 		}
 		ctext(g, font, guide(), wx + W / 2, wy + H - 20, p.tan());
-		// the tool: the held stack, at the shaking hand
-		if (!tool.isEmpty()) g.item(tool, (int) smx - 8, (int) smy - 8);
+		// the tool: the held stack, at the shaking hand (the splint: the board itself while it is being laid)
+		if (action == Treatment.SPLINT) {
+			if (sStage == 1) board(g, (int) smx, (int) smy, false);
+			else if (tieFrom == 0) g.fill((int) smx - 1, (int) smy - 1, (int) smx + 2, (int) smy + 2, alpha(p.gold(), 220));
+		} else if (!tool.isEmpty()) g.item(tool, (int) smx - 8, (int) smy - 8);
 		else g.fill((int) smx - 1, (int) smy - 1, (int) smx + 2, (int) smy + 2, alpha(p.gold(), 220));
 		lastMs = now;
 	}
@@ -471,12 +488,15 @@ public final class Minigame {
 	/** The band from where it is pinned to the roll in the hand; it narrows and pales as it is pulled tight. */
 	private void liveBand(GuiGraphicsExtractor g) {
 		int edge = anchorSide > 0 ? vMax() : vMin();
-		float x0 = sx(anchorU, edge), y0 = sy(anchorU, edge);
-		float x1 = (float) smx, y1 = (float) smy;
+		cloth(g, sx(anchorU, edge), sy(anchorU, edge), (float) smx, (float) smy, hw());
+	}
+
+	/** A strip of cloth pulled from (x0, y0) to (x1, y1). */
+	private void cloth(GuiGraphicsExtractor g, float x0, float y0, float x1, float y1, float width) {
 		float len = (float) Math.hypot(x1 - x0, y1 - y0);
 		if (len < 1) return;
 		float tight = Math.max(0, Math.min(1, (len - 30) / 220f));
-		float half = hw() * (1 - 0.45f * tight);
+		float half = width * (1 - 0.45f * tight);
 		int col = lerp(CLOTH, CLOTH_LIT, tight * 0.6f);
 		float dx = x1 - x0, dy = y1 - y0;
 		boolean alongX = Math.abs(dx) >= Math.abs(dy);
@@ -496,6 +516,124 @@ public final class Minigame {
 				g.fill(hi - 1, m, hi, m + 1, CLOTH_FOLD);
 				if (tight > 0.3f) g.fill(Math.round(c), m, Math.round(c) + 1, m + 1, alpha(CLOTH_SEAM, (int) (tight * 120)));
 			}
+		}
+	}
+
+	// ---------- splint ----------
+	private int splintK() {
+		return lh / face()[4];
+	}
+
+	/** Where the break is: the upper five rows stay, the rest is knocked out of line round this point. */
+	private int pivotX() {
+		return lx + 5 * splintK();
+	}
+
+	private int boardLen() {
+		return lw - 20;
+	}
+
+	private int tieX(int i) {
+		return boardX + Math.round((TIE_AT[i] - 0.5f) * boardLen());
+	}
+
+	/** Tests: {pivot x, y, board ghost centre x, y, tie mark x 0..2 (after the board is laid), limb top, bottom}. */
+	public int[] splintPoints() {
+		return new int[]{pivotX(), ly + lh / 2, lx + lw / 2, ly + lh / 2, tieX(0), tieX(1), tieX(2), ly, ly + lh};
+	}
+
+	public int splintStage() {
+		return sStage;
+	}
+
+	/** The break out of line: the upper part at home, the lower part swung round the break, its place outlined. */
+	private void drawBent(GuiGraphicsExtractor g, DollPalette p, long now) {
+		int[] f = face();
+		int k = splintK(), upper = 5, lower = f[5] - upper, hx = pivotX(), py = ly + lh / 2;
+		int pulse = 120 + (int) (100 * (0.5 + 0.5 * Math.sin(now / 160.0)));
+		for (int x = hx; x < lx + lw; x += 5) {
+			g.fill(x, ly - 1, x + 3, ly, alpha(p.gold(), pulse));
+			g.fill(x, ly + lh, x + 3, ly + lh + 1, alpha(p.gold(), pulse));
+		}
+		for (int y = ly; y < ly + lh; y += 5) g.fill(lx + lw, y, lx + lw + 1, y + 3, alpha(p.gold(), pulse));
+		drawLimb(g, lx, ly, upper * k, lh, 0, upper);
+		g.pose().pushMatrix();
+		g.pose().translate(hx, py);
+		g.pose().rotate((float) Math.toRadians(bend));
+		g.pose().translate(0, -lh / 2f);
+		drawLimbSegment(g, f, k, upper, lower);
+		g.pose().popMatrix();
+		// the break: a swollen, bloody knot
+		RandomSource r = RandomSource.create(5);
+		for (int i = 0; i < 14; i++) {
+			int x = hx - 4 + r.nextInt(9), y = py - lh / 3 + r.nextInt(lh * 2 / 3);
+			g.fill(x, y, x + 2, y + 2, i % 3 == 0 ? 0xC0B01418 : 0x806A2A50);
+		}
+		// which way it goes: arrows at the far end, toward the outline
+		int len = lower * k, tipX = hx + Math.round(len * (float) Math.cos(Math.toRadians(bend)));
+		int tipY = py + Math.round(len * (float) Math.sin(Math.toRadians(bend)));
+		int dir = bend > 0 ? -1 : 1;
+		float phase = (now % 900) / 900f;
+		for (int i = 0; i < 3; i++) {
+			int a = (int) (60 + 150 * Math.max(0, 1 - Math.abs(i / 2f - phase) * 2.2f));
+			chevron(g, tipX - 8, tipY + dir * (lh / 2 + 6 + i * 6), dir, alpha(p.gold(), a));
+		}
+	}
+
+	private void drawSplint(GuiGraphicsExtractor g, DollPalette p, long now) {
+		if (sStage == 0) return;
+		int pulse = 120 + (int) (100 * (0.5 + 0.5 * Math.sin(now / 160.0)));
+		int gx = lx + lw / 2, gy = ly + lh / 2, half = boardLen() / 2;
+		if (sStage == 1) {
+			// where the board goes: along the bone, over the limb
+			for (int x = gx - half; x < gx + half; x += 6) {
+				g.fill(x, gy - 7, x + 3, gy - 6, alpha(p.gold(), pulse));
+				g.fill(x, gy + 6, x + 3, gy + 7, alpha(p.gold(), pulse));
+			}
+			g.fill(gx - half, gy - 7, gx - half + 1, gy + 7, alpha(p.gold(), pulse));
+			g.fill(gx + half - 1, gy - 7, gx + half, gy + 7, alpha(p.gold(), pulse));
+			return;
+		}
+		board(g, boardX, boardY, true);
+		int next = -1;
+		for (int i = 0; i < 3; i++) {
+			int x = tieX(i);
+			if (ties[i] >= 0) {
+				layBand(g, x, x, 4);
+				// the knot on top
+				g.fill(x - 3, ly - 4, x + 4, ly, CLOTH_FOLD);
+				g.fill(x - 2, ly - 5, x + 3, ly - 1, CLOTH);
+				g.fill(x - 1, ly - 4, x + 2, ly - 2, CLOTH_SEAM);
+			} else {
+				if (next < 0) next = i;
+				for (int y = ly - 2; y < ly + lh + 2; y += 4) g.fill(x, y, x + 1, y + 2, alpha(p.gold(), i == next ? pulse : 70));
+			}
+		}
+		if (tieFrom != 0) {
+			int edge = tieFrom < 0 ? ly : ly + lh;
+			cloth(g, (float) tieU0, edge, (float) smx, (float) smy, 4);
+		} else if (next >= 0) {
+			float phase = (now % 900) / 900f;
+			for (int k = 0; k < 3; k++) {
+				int a = (int) (60 + 150 * Math.max(0, 1 - Math.abs(k / 2f - phase) * 2.2f));
+				chevron(g, tieX(next), ly - 5 - k * 6, -1, alpha(p.gold(), a));
+			}
+		}
+	}
+
+	/** A splint board: a length of wood with grain, laid (over the limb) or carried at the cursor. */
+	private void board(GuiGraphicsExtractor g, int cx, int cy, boolean laid) {
+		int half = boardLen() / 2, x0 = cx - half, x1 = cx + half;
+		if (laid) g.fill(x0 + 1, cy + 6, x1 + 1, cy + 8, 0x60000000);
+		g.fill(x0, cy - 6, x1, cy + 6, 0xFFB07C48);
+		g.fill(x0, cy - 6, x1, cy - 5, 0xFFD09A62);
+		g.fill(x0, cy + 5, x1, cy + 6, 0xFF70482A);
+		g.fill(x0, cy - 6, x0 + 1, cy + 6, 0xFF70482A);
+		g.fill(x1 - 1, cy - 6, x1, cy + 6, 0xFF70482A);
+		RandomSource r = RandomSource.create(3);
+		for (int i = 0; i < 7; i++) {
+			int y = cy - 4 + r.nextInt(9), a = x0 + 2 + r.nextInt(boardLen() / 2), len = 10 + r.nextInt(boardLen() / 2);
+			g.fill(a, y, Math.min(x1 - 2, a + len), y + 1, 0xFF8A5E34);
 		}
 	}
 
@@ -538,7 +676,7 @@ public final class Minigame {
 	private void shake(double mx, double my) {
 		float pain = HealthCard.body(player).pain() / 100f;
 		double t = Util.getMillis() / 1000.0;
-		double amp = 0.5 + 6 * pain * pain;
+		double amp = 0.5 + 6 * pain * pain + (bending ? 2.5 : 0);
 		// cold hands and a sick, tired body shake too
 		amp += 1.2 * Math.max(0, com.yeyito.backrooms.client.hud.AfflictionFx.cold());
 		amp += 0.8 * Math.max(0, com.yeyito.backrooms.health.Afflictions.tired(player) - 1);
@@ -586,6 +724,23 @@ public final class Minigame {
 				prevX = smx;
 				prevY = smy;
 			}
+			case Treatment.SPLINT -> {
+				if (sStage == 0) bending = smx > pivotX() - 6;
+				else if (sStage == 1) {
+					int gx = lx + lw / 2, gy = ly + lh / 2;
+					double dx = Math.abs(smx - gx), dy = Math.abs(smy - gy);
+					if (dx <= 30 && dy <= 10) {
+						boardX = (int) Math.round(smx);
+						boardY = (int) Math.round(smy);
+						boardQ = (float) Math.max(0.2, Math.min(1, 1 - dx / 70 - dy / 28));
+						sStage = 2;
+						sound(net.minecraft.sounds.SoundEvents.WOOD_PLACE, 1.1f);
+					}
+				} else {
+					tieFrom = smy < ly - 2 ? -1 : smy > ly + lh + 2 ? 1 : 0;
+					tieU0 = smx;
+				}
+			}
 			case Treatment.PULL -> {
 				int ax = lx + lw / 2, ay = ly + lh / 2 - Math.round(pulled);
 				grabbing = Math.abs(smx - ax) < 12 && smy > ay - 30 && smy < ay + 6;
@@ -621,6 +776,30 @@ public final class Minigame {
 					if (front && (coverage() >= WRAP_DONE && fronts() >= 2 || fronts() >= WRAP_MAX)) finish();
 				}
 			}
+			case Treatment.SPLINT -> {
+				if (sStage == 0 && bending) {
+					int hx = pivotX(), py = ly + lh / 2;
+					bend = (float) Math.max(-40, Math.min(40, Math.toDegrees(Math.atan2(smy - py, Math.max(8, smx - hx)))));
+					if (Math.abs(bend) < 2.5f) {
+						bend = 0;
+						bending = false;
+						sStage = 1;
+						player.playSound(com.yeyito.backrooms.health.BodySounds.CRACK, 0.35f, 0.7f);
+					}
+				} else if (sStage == 2 && tieFrom != 0 && (tieFrom < 0 ? smy > ly + lh + 3 : smy < ly - 3)) {
+					int best = -1;
+					for (int i = 0; i < 3; i++) {
+						if (ties[i] < 0 && Math.abs(smx - tieX(i)) < 16 && (best < 0 || Math.abs(smx - tieX(i)) < Math.abs(smx - tieX(best)))) best = i;
+					}
+					if (best >= 0) {
+						ties[best] = (float) Math.max(0.3, Math.min(1, 1 - Math.abs(smx - tieX(best)) / 36 - Math.abs(smx - tieU0) / 90));
+						player.playSound(com.yeyito.backrooms.health.BodySounds.SNUG, 0.5f, 1.15f);
+						if (tied() == 3) finish();
+					}
+					tieFrom = -tieFrom;
+					tieU0 = smx;
+				}
+			}
 			case Treatment.PULL -> {
 				if (!grabbing || Double.isNaN(lastY)) break;
 				double dy = lastY - smy;
@@ -648,6 +827,8 @@ public final class Minigame {
 	void mouseReleased() {
 		held = false;
 		grabbing = false;
+		bending = false;
+		tieFrom = 0;
 		prevX = Double.NaN;
 		lastY = Double.NaN;
 	}
@@ -669,9 +850,30 @@ public final class Minigame {
 			case Treatment.SAW -> {
 				if (saw > sent) HealthCard.send(part, action, tool, saw - sent, 0);
 			}
+			case Treatment.SPLINT -> {
+				if (tied() > 0) HealthCard.send(part, action, tool, splintQuality() * tied() / 3f, 0);
+			}
 			default -> {}
 		}
 		done = true;
+	}
+
+	private int tied() {
+		int n = 0;
+		for (float t : ties) if (t >= 0) n++;
+		return n;
+	}
+
+	/** How well it went on: laid along the bone, tied tight at the marks (a break is pulled straight to get this far). */
+	private float splintQuality() {
+		float sum = 0;
+		int n = 0;
+		for (float t : ties) {
+			if (t < 0) continue;
+			sum += t;
+			n++;
+		}
+		return n == 0 ? 0 : boardQ * sum / n;
 	}
 
 	private void finish() {
@@ -683,6 +885,7 @@ public final class Minigame {
 			case Treatment.SAW -> {
 				if (saw > sent) HealthCard.send(part, action, tool, 1, 0);
 			}
+			case Treatment.SPLINT -> HealthCard.send(part, action, tool, splintQuality(), 0);
 			default -> {}
 		}
 		done = true;

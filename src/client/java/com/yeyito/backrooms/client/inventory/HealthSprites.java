@@ -31,6 +31,8 @@ final class HealthSprites {
 			Map.entry("internal", new int[]{17, 16}),
 			Map.entry("stump", new int[]{15, 8}),
 			Map.entry("dressed", new int[]{11, 15}),
+			Map.entry("dressed_soiled", new int[]{11, 15}),
+			Map.entry("crooked", new int[]{18, 11}),
 			Map.entry("splinted", new int[]{11, 16}),
 			Map.entry("sutured", new int[]{17, 9}),
 			Map.entry("disinfected", new int[]{11, 10}),
