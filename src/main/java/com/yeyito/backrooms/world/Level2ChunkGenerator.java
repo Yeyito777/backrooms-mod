@@ -16,6 +16,7 @@ import com.yeyito.backrooms.block.level2.PressureDoorBlock;
 import com.yeyito.backrooms.block.level2.SteamPipeBlock;
 import com.yeyito.backrooms.block.level2.ValveWheelBlock;
 import com.yeyito.backrooms.block.level2.WallLampBlock;
+import com.yeyito.backrooms.block.level2.WallPipesBlock;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -185,12 +186,37 @@ public final class Level2ChunkGenerator extends ChunkGenerator {
 		}
 		int gauge = l.gauge(x, z);
 		if (gauge >= 0) c[F + 2] = Level2Blocks.GAUGE_PANEL.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, DIRS[gauge]);
+		for (int y = F + 2; y <= P; y++) {
+			if (c[y] != null) continue;
+			int[] sv = l.service(x, y, z);
+			if (sv != null) c[y] = service(l, x, y, z, sv);
+		}
 		int[] storage = l.storage(x, z);
 		if (storage != null && c[F + 1] == null) {
 			c[F + 1] = storage[0] == 0 ? Level0Storage.WOODEN_CRATE.defaultBlockState()
 					: Level0Storage.FILING_CABINET.defaultBlockState().setValue(StorageBlock.FilingCabinet.FACING, DIRS[storage[1]]);
 		}
 		return c;
+	}
+
+	/** Service pipes: capped where the next cell along the wall doesn't carry the same run; brackets every 4, a dial now and then. */
+	private static BlockState service(Level2Layout l, int x, int y, int z, int[] sv) {
+		Direction f = DIRS[sv[0]];
+		Direction a = f.getCounterClockWise(), b = f.getClockWise();
+		WallPipesBlock.Kind kind = WallPipesBlock.Kind.values()[sv[1]];
+		int along = f.getAxis() == Direction.Axis.Z ? x : z;
+		WallPipesBlock.Decor decor = Math.floorMod(along, 4) == 1 ? WallPipesBlock.Decor.BRACKET
+				: y == Level2Layout.FLOOR_Y + 2 && kind != WallPipesBlock.Kind.BUNDLE && l.roll(97, x, z) < 0.05 ? WallPipesBlock.Decor.GAUGE
+				: WallPipesBlock.Decor.PLAIN;
+		return Level2Blocks.WALL_PIPES.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, f).setValue(WallPipesBlock.KIND, kind)
+				.setValue(WallPipesBlock.END, WallPipesBlock.End.of(!sameRun(l, x + a.getStepX(), y, z + a.getStepZ(), sv),
+						!sameRun(l, x + b.getStepX(), y, z + b.getStepZ(), sv)))
+				.setValue(WallPipesBlock.DECOR, decor);
+	}
+
+	private static boolean sameRun(Level2Layout l, int x, int y, int z, int[] sv) {
+		int[] n = l.service(x, y, z);
+		return n != null && n[0] == sv[0] && n[1] == sv[1];
 	}
 
 	/** A pipe joined to its neighbours of the same paint; a run that ends turns up into the ceiling. */

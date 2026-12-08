@@ -793,4 +793,125 @@ for row in range(3):
         bs["variants"][f"axis={axis},row={row}"] = v
 blockstate("lift_gate", bs)
 item("lift_gate", NS + "lift_gate_0")
+
+# ---------------------------------------------------------------- wall pipes (decorative service runs)
+# Never painted like the three lines: blackened iron, canvas lagging, verdigris copper, rust.
+def service_tex(kind, seed):
+    rng = random.Random(seed)
+    if kind == "iron":
+        img = blotches(rng, ["#26272a", "#2e3033", "#36383b", "#404246"], [2, 5, 3, 1], blob=0.75)
+        for x in range(16):
+            if rng.random() < 0.6:
+                img.putpixel((x, 4), hexc("#4c4f53"))
+        for _ in range(4):
+            img.putpixel((rng.randrange(16), rng.randrange(16)), hexc(rng.choice(RUST)))
+    elif kind == "lagged":
+        img = blotches(rng, ["#8f8776", "#a39a86", "#b3aa94", "#c0b7a0"], [1, 3, 4, 2], blob=0.6)
+        for x in range(16):  # wire straps around the canvas
+            if x % 8 in (0,):
+                for y in range(16):
+                    img.putpixel((x, y), hexc("#5e5b55" if y % 2 else "#6c6962"))
+        for _ in range(7):  # water stains
+            x, y = rng.randrange(16), rng.randrange(16)
+            for dx, dy in ((0, 0), (1, 0), (0, 1)):
+                img.putpixel(((x + dx) % 16, (y + dy) % 16), hexc(rng.choice(["#7b6f58", "#857a62"])))
+    elif kind == "copper":
+        img = blotches(rng, ["#4f7563", "#5f8a76", "#6f9c84", "#7f6046", "#93694a"], [3, 4, 2, 2, 1], blob=0.7)
+    else:  # rust
+        img = blotches(rng, RUST + ["#7c5539", "#3e2c22"], [2, 4, 3, 1, 2], blob=0.7)
+        for _ in range(6):
+            img.putpixel((rng.randrange(16), rng.randrange(16)), hexc("#8f6040"))
+    return img
+
+
+for i, k in enumerate(("iron", "lagged", "copper", "rust")):
+    save(service_tex(k, 140 + i), "service_" + k)
+
+
+def small_dial_tex():
+    img = Image.new("RGBA", (16, 16), hexc("#2e3033"))
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+            if d < 6.2:
+                img.putpixel((x, y), hexc("#cfc8b4" if d < 5.2 else "#5a5c60"))
+    for t in range(5):  # needle, low-left to the middle
+        img.putpixel((5 + t // 2, 10 - t), hexc("#7a1c14"))
+    for x, y in ((4, 4), (11, 4), (12, 8), (3, 8)):
+        img.putpixel((x, y), hexc("#3a3a38"))
+    return img
+
+
+save(small_dial_tex(), "service_dial")
+
+# kind -> pipes [(y0, y1, z0, z1, texture)] in the north-facing model (wall at z 16, runs along x)
+SERVICE = {
+    "pair": [(3, 7, 11, 15, "iron"), (9, 13, 11, 15, "iron")],
+    "lagged": [(3, 12, 6, 15, "lagged")],
+    "bundle": [(3, 5, 13, 15, "copper"), (7, 9, 13, 15, "copper"), (11, 13, 13, 15, "copper")],
+    "main": [(4, 10, 9, 15, "rust"), (12, 14, 13, 15, "copper")],
+}
+
+
+def service_models(kind):
+    pipes = SERVICE[kind]
+    tex = {"particle": NS + "service_" + pipes[0][4], "f": NS + "pipe_collar", "k": NS + "lamp_bracket", "d": NS + "service_dial"}
+    for _, _, _, _, t in pipes:
+        tex[t] = NS + "service_" + t
+
+    def run(x0, x1, cap_at=None):
+        els = []
+        for y0, y1, z0, z1, t in pipes:
+            faces = {"north": {"texture": "#" + t}, "up": {"texture": "#" + t}, "down": {"texture": "#" + t}}
+            if cap_at is not None:
+                faces["west" if cap_at < 8 else "east"] = {"texture": "#" + t}
+            els.append({"from": [x0, y0, z0], "to": [x1, y1, z1], "faces": faces})
+            if cap_at is not None:  # flange, a px proud all round, and the bolt-on plate at the wall
+                fx0, fx1 = (cap_at - 1, cap_at) if cap_at < 8 else (cap_at, cap_at + 1)
+                els.append({"from": [fx0, y0 - 1, z0 - 1], "to": [fx1, y1 + 1, 16],
+                            "faces": {k: {"texture": "#f"} for k in ("north", "up", "down", "east", "west")}})
+        return els
+
+    m = lambda name, els: model(f"service_{kind}_{name}", {"parent": "minecraft:block/block", "textures": tex, "elements": els})
+    m("a", run(0, 8))
+    m("b", run(8, 16))
+    m("cap_a", run(3, 8, 3))
+    m("cap_b", run(8, 13, 13))
+    lo = min(p[0] for p in pipes) - 1
+    hi = max(p[1] for p in pipes) + 1
+    front = min(p[2] for p in pipes) - 1
+    m("bracket", [{"from": [7, lo, front], "to": [9, hi, 16], "faces": {k: {"texture": "#k"} for k in ("north", "up", "down", "east", "west")}}])
+    big = max(pipes, key=lambda p: (p[1] - p[0]))
+    cy, z0 = (big[0] + big[1]) / 2, big[2]
+    m("gauge", [
+        {"from": [7.5, cy - 0.5, z0 - 1.5], "to": [8.5, cy + 0.5, z0], "faces": {k: {"texture": "#k"} for k in ("north", "up", "down", "east", "west")}},
+        {"from": [6, cy - 2, z0 - 2.5], "to": [10, cy + 2, z0 - 1.5],
+         "faces": {"north": {"texture": "#d"}, "south": {"texture": "#k"}, "up": {"texture": "#k"}, "down": {"texture": "#k"},
+                   "east": {"texture": "#k"}, "west": {"texture": "#k"}}},
+    ])
+
+
+parts = []
+for kind in SERVICE:
+    service_models(kind)
+    for facing, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+        def add(when, name):
+            a = {"model": NS + f"service_{kind}_{name}"}
+            if y:
+                a["y"] = y
+            w = {"facing": facing, "kind": kind}
+            w.update(when)
+            parts.append({"when": w, "apply": a})
+        add({"end": "none|b"}, "a")
+        add({"end": "a|both"}, "cap_a")
+        add({"end": "none|a"}, "b")
+        add({"end": "b|both"}, "cap_b")
+        add({"decor": "bracket"}, "bracket")
+        add({"decor": "gauge"}, "gauge")
+blockstate("wall_pipes", {"multipart": parts})
+model("service_item", {"parent": "minecraft:block/block", "textures": {"particle": NS + "service_iron", "i": NS + "service_iron", "k": NS + "lamp_bracket"},
+                       "elements": [{"from": [0, 3, 11], "to": [16, 7, 15], "faces": {k: {"texture": "#i"} for k in SIDES}},
+                                    {"from": [0, 9, 11], "to": [16, 13, 15], "faces": {k: {"texture": "#i"} for k in SIDES}},
+                                    {"from": [7, 2, 10], "to": [9, 14, 16], "faces": {k: {"texture": "#k"} for k in SIDES}}]})
+item("wall_pipes", NS + "service_item")
 print("level 2 blocks written")

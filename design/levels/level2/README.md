@@ -16,6 +16,9 @@ Long, narrow, hot maintenance tunnels. One verb, plumbing; one way out, the boil
 5. Turning the dead lines live means walking back past their now-jetting joints. With all three full, the boiler
    room's door lifts and the key cage's latch blows. Take the key; the iron door with the exit sign in the far wall
    is right there.
+6. Something lives in the live lines: the Knocker, a scalded eel. It knocks along the pipe overhead after you and
+   bites out of open cracked joints (a hiss and its head out first, then the strike). Shut its line and it can't move;
+   patch a joint and it can't get out there (`design/creatures/knocker/NOTES.md`).
 
 ## Pieces
 - Layout: `world/Level2Layout` (sectors, the tree of tunnels, lines carved first so they never share a tunnel,
@@ -23,7 +26,10 @@ Long, narrow, hot maintenance tunnels. One verb, plumbing; one way out, the boil
   to the sector's door side), `world/Level2ChunkGenerator`.
 - Steam: `world/Level2Pressure` (line state per sector saved with the world; pressure steps every 0.5 s; joints, doors,
   gauges, valves and the cage follow near players; the directional rumble).
+- Dressing: service pipes on most tunnel walls, mid wall and under the ceiling (`Level2Layout.service`,
+  `WallPipesBlock`): iron pairs, canvas-lagged mains, copper conduit bundles and rusted mains with brackets, end caps,
+  small dials and a weeping joint here and there. Never painted, so the three coloured lines still stand out.
 - Blocks: `block/level2` (shell, steam pipes in four paints and two sizes joined like chorus plants, cracked joint,
   valve wheel, gauge panel, pressure door cells, caged bulb, red lamp, boiler shell, firebox, key cage, lift gate).
 - Assets by script: `tools/level2blocks/gen.py` (cube-checked), `tools/level2sounds/gen.py`, `tools/level2loot/gen.py`.
-- QA: `BACKROOMS_QA=level2` (gametest `Level2Qa`).
+- QA: `BACKROOMS_QA=level2` (gametest `Level2Qa`, ending with `KnockerQa`); `BACKROOMS_QA=knocker` runs only the Knocker.

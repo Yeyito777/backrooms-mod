@@ -65,6 +65,8 @@ client's Waking entry plays on any dimension change.
   room. An iron door with an exit sign stands in its far wall to use it on.
 - You arrive at the sector's lift landing (a freight lift gate, a crate with a valve key, two patches, water and a
   note), out at the sector's edge on the boiler door's side.
+- The Knocker lives in the live lines: it knocks along the pipe after you and bites out of open cracked joints. A
+  dead line holds it; a patched joint is shut to it.
 
 ### The ending
 The Key to the Exit (mythical) lies in Level 2's boiler room. Use it on any door: everyone within 8 blocks gets out.

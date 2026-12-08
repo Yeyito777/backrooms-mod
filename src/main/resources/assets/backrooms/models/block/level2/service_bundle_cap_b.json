@@ -1,0 +1,177 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "backrooms:block/level2/service_copper",
+  "f": "backrooms:block/level2/pipe_collar",
+  "k": "backrooms:block/level2/lamp_bracket",
+  "d": "backrooms:block/level2/service_dial",
+  "copper": "backrooms:block/level2/service_copper"
+ },
+ "elements": [
+  {
+   "from": [
+    8,
+    3,
+    13
+   ],
+   "to": [
+    13,
+    5,
+    15
+   ],
+   "faces": {
+    "north": {
+     "texture": "#copper"
+    },
+    "up": {
+     "texture": "#copper"
+    },
+    "down": {
+     "texture": "#copper"
+    },
+    "east": {
+     "texture": "#copper"
+    }
+   }
+  },
+  {
+   "from": [
+    13,
+    2,
+    12
+   ],
+   "to": [
+    14,
+    6,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#f"
+    },
+    "up": {
+     "texture": "#f"
+    },
+    "down": {
+     "texture": "#f"
+    },
+    "east": {
+     "texture": "#f"
+    },
+    "west": {
+     "texture": "#f"
+    }
+   }
+  },
+  {
+   "from": [
+    8,
+    7,
+    13
+   ],
+   "to": [
+    13,
+    9,
+    15
+   ],
+   "faces": {
+    "north": {
+     "texture": "#copper"
+    },
+    "up": {
+     "texture": "#copper"
+    },
+    "down": {
+     "texture": "#copper"
+    },
+    "east": {
+     "texture": "#copper"
+    }
+   }
+  },
+  {
+   "from": [
+    13,
+    6,
+    12
+   ],
+   "to": [
+    14,
+    10,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#f"
+    },
+    "up": {
+     "texture": "#f"
+    },
+    "down": {
+     "texture": "#f"
+    },
+    "east": {
+     "texture": "#f"
+    },
+    "west": {
+     "texture": "#f"
+    }
+   }
+  },
+  {
+   "from": [
+    8,
+    11,
+    13
+   ],
+   "to": [
+    13,
+    13,
+    15
+   ],
+   "faces": {
+    "north": {
+     "texture": "#copper"
+    },
+    "up": {
+     "texture": "#copper"
+    },
+    "down": {
+     "texture": "#copper"
+    },
+    "east": {
+     "texture": "#copper"
+    }
+   }
+  },
+  {
+   "from": [
+    13,
+    10,
+    12
+   ],
+   "to": [
+    14,
+    14,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#f"
+    },
+    "up": {
+     "texture": "#f"
+    },
+    "down": {
+     "texture": "#f"
+    },
+    "east": {
+     "texture": "#f"
+    },
+    "west": {
+     "texture": "#f"
+    }
+   }
+  }
+ ]
+}

@@ -3,6 +3,8 @@ package com.yeyito.backrooms.client.entity;
 import com.yeyito.backrooms.client.entity.dangler.DanglerModel;
 import com.yeyito.backrooms.client.entity.dangler.DanglerRenderer;
 import com.yeyito.backrooms.client.entity.hummer.HummerModel;
+import com.yeyito.backrooms.client.entity.knocker.KnockerModel;
+import com.yeyito.backrooms.client.entity.knocker.KnockerRenderer;
 import com.yeyito.backrooms.client.entity.hummer.HummerRenderer;
 import com.yeyito.backrooms.client.entity.sop.SopModel;
 import com.yeyito.backrooms.client.entity.sop.SopRenderer;
@@ -23,10 +25,12 @@ public final class BackroomsEntityRenderers {
 		ModelLayerRegistry.registerModelLayer(HummerModel.LAYER, HummerModel::createBodyLayer);
 		ModelLayerRegistry.registerModelLayer(com.yeyito.backrooms.client.entity.burnout.BurnoutModel.LAYER,
 				com.yeyito.backrooms.client.entity.burnout.BurnoutModel::createBodyLayer);
+		ModelLayerRegistry.registerModelLayer(KnockerModel.LAYER, KnockerModel::createBodyLayer);
 		EntityRendererRegistry.register(BackroomsEntities.TENANT, TenantRenderer::new);
 		EntityRendererRegistry.register(BackroomsEntities.SOP, SopRenderer::new);
 		EntityRendererRegistry.register(BackroomsEntities.DANGLER, DanglerRenderer::new);
 		EntityRendererRegistry.register(BackroomsEntities.HUMMER, HummerRenderer::new);
 		EntityRendererRegistry.register(BackroomsEntities.BURNOUT, com.yeyito.backrooms.client.entity.burnout.BurnoutRenderer::new);
+		EntityRendererRegistry.register(BackroomsEntities.KNOCKER, KnockerRenderer::new);
 	}
 }

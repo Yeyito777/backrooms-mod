@@ -1,0 +1,35 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "backrooms:block/level2/service_lagged",
+  "f": "backrooms:block/level2/pipe_collar",
+  "k": "backrooms:block/level2/lamp_bracket",
+  "d": "backrooms:block/level2/service_dial",
+  "lagged": "backrooms:block/level2/service_lagged"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    3,
+    6
+   ],
+   "to": [
+    8,
+    12,
+    15
+   ],
+   "faces": {
+    "north": {
+     "texture": "#lagged"
+    },
+    "up": {
+     "texture": "#lagged"
+    },
+    "down": {
+     "texture": "#lagged"
+    }
+   }
+  }
+ ]
+}

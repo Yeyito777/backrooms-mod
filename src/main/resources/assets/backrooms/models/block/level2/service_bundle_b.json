@@ -1,0 +1,81 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "backrooms:block/level2/service_copper",
+  "f": "backrooms:block/level2/pipe_collar",
+  "k": "backrooms:block/level2/lamp_bracket",
+  "d": "backrooms:block/level2/service_dial",
+  "copper": "backrooms:block/level2/service_copper"
+ },
+ "elements": [
+  {
+   "from": [
+    8,
+    3,
+    13
+   ],
+   "to": [
+    16,
+    5,
+    15
+   ],
+   "faces": {
+    "north": {
+     "texture": "#copper"
+    },
+    "up": {
+     "texture": "#copper"
+    },
+    "down": {
+     "texture": "#copper"
+    }
+   }
+  },
+  {
+   "from": [
+    8,
+    7,
+    13
+   ],
+   "to": [
+    16,
+    9,
+    15
+   ],
+   "faces": {
+    "north": {
+     "texture": "#copper"
+    },
+    "up": {
+     "texture": "#copper"
+    },
+    "down": {
+     "texture": "#copper"
+    }
+   }
+  },
+  {
+   "from": [
+    8,
+    11,
+    13
+   ],
+   "to": [
+    16,
+    13,
+    15
+   ],
+   "faces": {
+    "north": {
+     "texture": "#copper"
+    },
+    "up": {
+     "texture": "#copper"
+    },
+    "down": {
+     "texture": "#copper"
+    }
+   }
+  }
+ ]
+}

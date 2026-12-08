@@ -545,6 +545,14 @@ public final class Level2Layout {
 		return new int[] {s.originX() + (n % N) * GRID + 4, s.originZ() + (n / N) * GRID + 4};
 	}
 
+	/** A line's ceiling pipe as world {x, z} points: its node centres from the boiler inlet out to the valve. */
+	public static int[][] route(Sector s, int line) {
+		int[] p = s.lines[line].path;
+		int[][] out = new int[p.length][];
+		for (int k = 0; k < p.length; k++) out[k] = new int[] {s.originX() + (p[k] % N) * GRID + 4, s.originZ() + (p[k] / N) * GRID + 4};
+		return out;
+	}
+
 	/** The pressure door with a cell at (x, z), or null. */
 	public Door door(int x, int z) {
 		Sector s = sectorAt(x, z);
@@ -712,6 +720,31 @@ public final class Level2Layout {
 				}
 				return null;
 			}
+		}
+		return null;
+	}
+
+	/**
+	 * Service pipes on a tunnel wall at (x, y, z), y = FLOOR_Y + 2 (mid wall) or PIPE_Y (under the ceiling): {facing
+	 * (W, N, E, S, into the tunnel), kind (WallPipesBlock.Kind)} or null. Each stretch of wall between node lines picks
+	 * its own pattern (mid, upper, both or bare) and finish, so runs change and end along a tunnel; nothing goes where a
+	 * door, gate, joint, valve, gauge, bulb or line pipe is.
+	 */
+	public int[] service(int x, int y, int z) {
+		if (y != FLOOR_Y + 2 && y != PIPE_Y) return null;
+		if (cell(x, z) != Cell.TUNNEL || door(x, z) != null || gate(x, z) != null || leak(x, z) != null || valve(x, z) != null) return null;
+		if (y == PIPE_Y && (pipe(x, z) != null || bulb(x, z) != null)) return null;
+		if (y == FLOOR_Y + 2 && gauge(x, z) >= 0) return null;
+		for (int d = 0; d < 4; d++) {
+			if (cell(x + STEP[d][0], z + STEP[d][1]) != Cell.WALL) continue;
+			boolean alongX = STEP[d][0] == 0;
+			int a = alongX ? x : z, perp = alongX ? z : x;
+			int seg = Math.floorDiv(a - 4, GRID);
+			double r = unit(hash(90 + d, perp, seg));
+			boolean upper = r < 0.36 || r >= 0.62 && r < 0.9, mid = r >= 0.36 && r < 0.9;
+			if (!(y == PIPE_Y ? upper : mid)) return null;
+			int kind = (int) Long.remainderUnsigned(hash(y == PIPE_Y ? 95 : 96, perp * 4 + d, seg), 4);
+			return new int[] {d ^ 2, kind};
 		}
 		return null;
 	}

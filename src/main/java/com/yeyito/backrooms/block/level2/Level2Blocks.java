@@ -59,6 +59,7 @@ public final class Level2Blocks {
 	public static final Block BOILER_SHELL = register("boiler_shell", Block::new, shell(MapColor.COLOR_BLACK, SoundType.IRON));
 	public static final Block FIREBOX = register("firebox", FireboxBlock::new, shell(MapColor.COLOR_RED, SoundType.IRON).lightLevel(s -> 13));
 	public static final Block KEY_CAGE = register("key_cage", KeyCageBlock::new, shell(MapColor.METAL, SoundType.CHAIN).noOcclusion());
+	public static final Block WALL_PIPES = register("wall_pipes", WallPipesBlock::new, shell(MapColor.METAL, SoundType.COPPER).noOcclusion().noCollision());
 	public static final Block LIFT_GATE = register("lift_gate", LiftGateBlock::new, shell(MapColor.METAL, SoundType.CHAIN).noOcclusion());
 
 	public static final CreativeModeTab TAB = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB,
@@ -89,5 +90,10 @@ public final class Level2Blocks {
 		return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
 	}
 
-	public static void init() {}
+	public static void init() {
+		// the Knocker's spawn egg, last in the tab
+		ResourceKey<Item> egg = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "knocker_spawn_egg"));
+		ITEMS.add(Registry.register(BuiltInRegistries.ITEM, egg,
+				new net.minecraft.world.item.SpawnEggItem(new Item.Properties().setId(egg).spawnEgg(com.yeyito.backrooms.entity.BackroomsEntities.KNOCKER))));
+	}
 }

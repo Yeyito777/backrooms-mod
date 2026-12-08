@@ -58,7 +58,8 @@ public final class Codex {
 	/** The creatures each level holds (the Codex's per-level Entities grid). */
 	public static final Map<String, List<EntityType<?>>> CREATURES_BY_LEVEL = Map.of(
 			"level_0", List.of(BackroomsEntities.TENANT, BackroomsEntities.SOP, BackroomsEntities.DANGLER, BackroomsEntities.HUMMER),
-			"level_1", List.of(BackroomsEntities.BURNOUT));
+			"level_1", List.of(BackroomsEntities.BURNOUT),
+			"level_2", List.of(BackroomsEntities.KNOCKER));
 	public static final List<String> LEVEL_IDS = List.of("level_0", "level_1", "level_2");
 	/**
 	 * Notes per level, in the order a player finds them; text in the lang file (codex.backrooms.notes.ID and .title).

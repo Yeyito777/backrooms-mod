@@ -15,6 +15,7 @@ Level 0 blocks are the mod's own (`src/main/resources/assets/backrooms`).
 | Sop | soaked carpet | ambusher: a wet patch that gets up | 1-3 cloth scraps; dirty water 40% |
 | Dangler | the drop ceiling | trap: arms hang through a missing tile | 1-2 fallen ceiling tiles; rope 30%; keycard 12% (player) |
 | Hummer | the fluorescent lights | ambient: harmless, a sign a light is near | moth jelly 30% (player) |
+| Knocker (Level 2) | the live steam lines | ambusher: knocks along the pipe after you, bites out of cracked joints (`knocker/NOTES.md`) | none |
 
 Files per creature: `assets/backrooms/cube/entity/NAME.json`, `textures/entity/NAME/`, renders and notes in
 `design/creatures/NAME/`. Stage for renders: `tools/stage.py` (the lit room, the dim back and an unlit corridor

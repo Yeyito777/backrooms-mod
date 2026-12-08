@@ -1,0 +1,1036 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "facing": "north",
+    "kind": "pair",
+    "end": "none|b"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_pair_a"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "kind": "pair",
+    "end": "a|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_pair_cap_a"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "kind": "pair",
+    "end": "none|a"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_pair_b"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "kind": "pair",
+    "end": "b|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_pair_cap_b"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "kind": "pair",
+    "decor": "bracket"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_pair_bracket"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "kind": "pair",
+    "decor": "gauge"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_pair_gauge"
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "kind": "pair",
+    "end": "none|b"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_pair_a",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "kind": "pair",
+    "end": "a|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_pair_cap_a",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "kind": "pair",
+    "end": "none|a"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_pair_b",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "kind": "pair",
+    "end": "b|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_pair_cap_b",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "kind": "pair",
+    "decor": "bracket"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_pair_bracket",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "kind": "pair",
+    "decor": "gauge"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_pair_gauge",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "kind": "pair",
+    "end": "none|b"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_pair_a",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "kind": "pair",
+    "end": "a|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_pair_cap_a",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "kind": "pair",
+    "end": "none|a"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_pair_b",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "kind": "pair",
+    "end": "b|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_pair_cap_b",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "kind": "pair",
+    "decor": "bracket"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_pair_bracket",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "kind": "pair",
+    "decor": "gauge"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_pair_gauge",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "kind": "pair",
+    "end": "none|b"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_pair_a",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "kind": "pair",
+    "end": "a|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_pair_cap_a",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "kind": "pair",
+    "end": "none|a"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_pair_b",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "kind": "pair",
+    "end": "b|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_pair_cap_b",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "kind": "pair",
+    "decor": "bracket"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_pair_bracket",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "kind": "pair",
+    "decor": "gauge"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_pair_gauge",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "kind": "lagged",
+    "end": "none|b"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_lagged_a"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "kind": "lagged",
+    "end": "a|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_lagged_cap_a"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "kind": "lagged",
+    "end": "none|a"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_lagged_b"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "kind": "lagged",
+    "end": "b|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_lagged_cap_b"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "kind": "lagged",
+    "decor": "bracket"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_lagged_bracket"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "kind": "lagged",
+    "decor": "gauge"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_lagged_gauge"
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "kind": "lagged",
+    "end": "none|b"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_lagged_a",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "kind": "lagged",
+    "end": "a|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_lagged_cap_a",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "kind": "lagged",
+    "end": "none|a"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_lagged_b",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "kind": "lagged",
+    "end": "b|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_lagged_cap_b",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "kind": "lagged",
+    "decor": "bracket"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_lagged_bracket",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "kind": "lagged",
+    "decor": "gauge"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_lagged_gauge",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "kind": "lagged",
+    "end": "none|b"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_lagged_a",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "kind": "lagged",
+    "end": "a|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_lagged_cap_a",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "kind": "lagged",
+    "end": "none|a"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_lagged_b",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "kind": "lagged",
+    "end": "b|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_lagged_cap_b",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "kind": "lagged",
+    "decor": "bracket"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_lagged_bracket",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "kind": "lagged",
+    "decor": "gauge"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_lagged_gauge",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "kind": "lagged",
+    "end": "none|b"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_lagged_a",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "kind": "lagged",
+    "end": "a|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_lagged_cap_a",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "kind": "lagged",
+    "end": "none|a"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_lagged_b",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "kind": "lagged",
+    "end": "b|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_lagged_cap_b",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "kind": "lagged",
+    "decor": "bracket"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_lagged_bracket",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "kind": "lagged",
+    "decor": "gauge"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_lagged_gauge",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "kind": "bundle",
+    "end": "none|b"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_bundle_a"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "kind": "bundle",
+    "end": "a|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_bundle_cap_a"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "kind": "bundle",
+    "end": "none|a"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_bundle_b"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "kind": "bundle",
+    "end": "b|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_bundle_cap_b"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "kind": "bundle",
+    "decor": "bracket"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_bundle_bracket"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "kind": "bundle",
+    "decor": "gauge"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_bundle_gauge"
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "kind": "bundle",
+    "end": "none|b"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_bundle_a",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "kind": "bundle",
+    "end": "a|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_bundle_cap_a",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "kind": "bundle",
+    "end": "none|a"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_bundle_b",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "kind": "bundle",
+    "end": "b|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_bundle_cap_b",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "kind": "bundle",
+    "decor": "bracket"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_bundle_bracket",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "kind": "bundle",
+    "decor": "gauge"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_bundle_gauge",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "kind": "bundle",
+    "end": "none|b"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_bundle_a",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "kind": "bundle",
+    "end": "a|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_bundle_cap_a",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "kind": "bundle",
+    "end": "none|a"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_bundle_b",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "kind": "bundle",
+    "end": "b|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_bundle_cap_b",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "kind": "bundle",
+    "decor": "bracket"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_bundle_bracket",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "kind": "bundle",
+    "decor": "gauge"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_bundle_gauge",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "kind": "bundle",
+    "end": "none|b"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_bundle_a",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "kind": "bundle",
+    "end": "a|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_bundle_cap_a",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "kind": "bundle",
+    "end": "none|a"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_bundle_b",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "kind": "bundle",
+    "end": "b|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_bundle_cap_b",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "kind": "bundle",
+    "decor": "bracket"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_bundle_bracket",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "kind": "bundle",
+    "decor": "gauge"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_bundle_gauge",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "kind": "main",
+    "end": "none|b"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_main_a"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "kind": "main",
+    "end": "a|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_main_cap_a"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "kind": "main",
+    "end": "none|a"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_main_b"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "kind": "main",
+    "end": "b|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_main_cap_b"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "kind": "main",
+    "decor": "bracket"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_main_bracket"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "kind": "main",
+    "decor": "gauge"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_main_gauge"
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "kind": "main",
+    "end": "none|b"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_main_a",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "kind": "main",
+    "end": "a|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_main_cap_a",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "kind": "main",
+    "end": "none|a"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_main_b",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "kind": "main",
+    "end": "b|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_main_cap_b",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "kind": "main",
+    "decor": "bracket"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_main_bracket",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "kind": "main",
+    "decor": "gauge"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_main_gauge",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "kind": "main",
+    "end": "none|b"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_main_a",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "kind": "main",
+    "end": "a|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_main_cap_a",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "kind": "main",
+    "end": "none|a"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_main_b",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "kind": "main",
+    "end": "b|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_main_cap_b",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "kind": "main",
+    "decor": "bracket"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_main_bracket",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "kind": "main",
+    "decor": "gauge"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_main_gauge",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "kind": "main",
+    "end": "none|b"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_main_a",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "kind": "main",
+    "end": "a|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_main_cap_a",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "kind": "main",
+    "end": "none|a"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_main_b",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "kind": "main",
+    "end": "b|both"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_main_cap_b",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "kind": "main",
+    "decor": "bracket"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_main_bracket",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "kind": "main",
+    "decor": "gauge"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/service_main_gauge",
+    "y": 270
+   }
+  }
+ ]
+}

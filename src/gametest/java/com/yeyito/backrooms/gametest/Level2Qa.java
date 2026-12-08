@@ -65,6 +65,7 @@ final class Level2Qa {
 			boilerShut(ctx, world, s);
 			valves(ctx, world, s);
 			boiler(ctx, world, s);
+			KnockerQa.run(ctx, world, l, l.sectorAt(here(world)[0], here(world)[1]));
 		} catch (Throwable t) {
 			ClickQa.check(false, "level2: threw " + t);
 			t.printStackTrace();
@@ -339,6 +340,27 @@ final class Level2Qa {
 		ctx.runOnClient(mc -> mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND,
 				new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)));
 		ctx.waitTicks(10);
+	}
+
+	/** Only the Knocker part, after arriving (BACKROOMS_QA=knocker). */
+	static void runKnocker(ClientGameTestContext ctx, TestSingleplayerContext world) {
+		world.getServer().runCommand("gamemode survival @a");
+		world.getServer().runCommand("gamerule spawn_mobs false");
+		long seed = world.getServer().computeOnServer(s -> s.overworld().getSeed());
+		Level2Layout l = new Level2Layout(seed);
+		try {
+			arrive(ctx, world, l);
+			KnockerQa.run(ctx, world, l, l.sectorAt(here(world)[0], here(world)[1]));
+		} catch (Throwable t) {
+			ClickQa.check(false, "knocker: threw " + t);
+			t.printStackTrace();
+		} finally {
+			ctx.runOnClient(mc -> { if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
+		}
+	}
+
+	static void tpQuick(TestSingleplayerContext world, double x, double z, float yaw, float pitch) {
+		world.getServer().runCommand("execute in backrooms:level_2 run tp @p " + x + " " + (Level2Layout.FLOOR_Y + 1) + " " + z + " " + yaw + " " + pitch);
 	}
 
 	static void tp(ClientGameTestContext ctx, TestSingleplayerContext world, double x, double z, float yaw, float pitch) {

@@ -1008,5 +1008,48 @@
       "backrooms:entity/burnout/death"
     ],
     "subtitle": "subtitles.backrooms.entity.burnout.death"
+  },
+  "entity.knocker.knock": {
+    "sounds": [
+      "backrooms:entity/knocker/knock1",
+      "backrooms:entity/knocker/knock2",
+      "backrooms:entity/knocker/knock3",
+      "backrooms:entity/knocker/knock4"
+    ],
+    "subtitle": "subtitles.backrooms.entity.knocker.knock"
+  },
+  "entity.knocker.emerge": {
+    "sounds": [
+      "backrooms:entity/knocker/emerge1",
+      "backrooms:entity/knocker/emerge2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.knocker.emerge"
+  },
+  "entity.knocker.bite": {
+    "sounds": [
+      "backrooms:entity/knocker/bite1",
+      "backrooms:entity/knocker/bite2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.knocker.bite"
+  },
+  "entity.knocker.retract": {
+    "sounds": [
+      "backrooms:entity/knocker/retract1",
+      "backrooms:entity/knocker/retract2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.knocker.retract"
+  },
+  "entity.knocker.hurt": {
+    "sounds": [
+      "backrooms:entity/knocker/hurt1",
+      "backrooms:entity/knocker/hurt2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.knocker.hurt"
+  },
+  "entity.knocker.death": {
+    "sounds": [
+      "backrooms:entity/knocker/death1"
+    ],
+    "subtitle": "subtitles.backrooms.entity.knocker.death"
   }
 }
