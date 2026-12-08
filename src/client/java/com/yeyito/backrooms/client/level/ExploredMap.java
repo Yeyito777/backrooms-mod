@@ -207,7 +207,8 @@ public final class ExploredMap {
 	private static Object keyOf;
 	private static String keyCache;
 
-	private static String worldKey(Minecraft mc) {
+	/** This world's key: the singleplayer save folder or the server address, file-name safe. */
+	public static String worldKey(Minecraft mc) {
 		Object owner = mc.getSingleplayerServer() != null ? mc.getSingleplayerServer() : mc.getCurrentServer();
 		if (owner == keyOf && keyCache != null) return keyCache;
 		keyOf = owner;

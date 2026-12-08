@@ -43,7 +43,7 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 
 	private final Player player;
 	private Tab tab = Tab.INVENTORY;
-	private int codexCategory = 0;
+	private final int[] codexCategory = {0};
 	private boolean rescaled;
 	private float xMouse, yMouse;
 
@@ -166,12 +166,38 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 
 	/** Tests: the Codex category shown, and the centre of category i's label in screen GUI pixels. */
 	public int codexCategory() {
-		return codexCategory;
+		return codexCategory[0];
+	}
+
+	public void setCodexCategory(int i) {
+		codexCategory[0] = i;
 	}
 
 	public int[] codexCategoryCenter(int i) {
-		int[] b = DollTabs.codexCategoryBox(font, i, codexCategory);
+		int[] b = CodexTab.categoryBox(font, i, codexCategory[0]);
 		return new int[]{leftPos + (b[0] + b[2]) / 2, topPos + (b[1] + b[3]) / 2};
+	}
+
+	/** Tests: the centre of the k-th found entry's slot in the Codex grid, in screen GUI pixels. */
+	public int[] codexSlotCenter(int k) {
+		return toScreen(CodexTab.slotCenter(k));
+	}
+
+	/** Tests: the Codex entry shown (a key such as entities/tenant), or null. */
+	public @org.jspecify.annotations.Nullable String codexSelected() {
+		return CodexTab.selected(player, codexCategory[0]);
+	}
+
+	/** Opens the Codex on an entry (a note used from the hand). */
+	public static void openCodex(Player player, String key) {
+		PaperDollScreen s = new PaperDollScreen(player);
+		net.minecraft.client.Minecraft.getInstance().gui.setScreen(s);
+		s.setTab(Tab.CODEX);
+		int c = com.yeyito.backrooms.codex.Codex.CATEGORIES.indexOf(com.yeyito.backrooms.codex.Codex.category(key));
+		if (c >= 0) {
+			s.codexCategory[0] = c;
+			CodexTab.select(c, key);
+		}
 	}
 
 	/** Tests: a point in the panel relative to the screen (the workbench reports panel-relative points). */
@@ -285,7 +311,7 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 			}
 			case HEALTH -> DollTabs.health(g, font, p, player, mouseX - leftPos, mouseY - topPos);
 			case LEVEL -> DollTabs.level(g, font, p, player, LevelInfo.current());
-			case CODEX -> DollTabs.codex(g, font, p, codexCategory);
+			case CODEX -> CodexTab.draw(g, font, p, player, codexCategory[0], leftPos, topPos, mouseX - leftPos, mouseY - topPos);
 		}
 		g.pose().popMatrix();
 		if (station != null && tab == Tab.INVENTORY) station.drawAbsolute(g, leftPos, topPos, mouseX, mouseY, a);
@@ -418,17 +444,9 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 					return true;
 				}
 			}
-			if (tab == Tab.CODEX) {
-				for (int i = 0; i < DollTabs.CODEX_CATEGORIES.length; i++) {
-					int[] b = DollTabs.codexCategoryBox(font, i, codexCategory);
-					if (mx >= b[0] && mx < b[2] && my >= b[1] && my < b[3]) {
-						if (i != codexCategory) {
-							codexCategory = i;
-							click();
-						}
-						return true;
-					}
-				}
+			if (tab == Tab.CODEX && CodexTab.click(font, player, codexCategory, mx, my)) {
+				click();
+				return true;
 			}
 		}
 		return super.mouseClicked(event, doubleClick);

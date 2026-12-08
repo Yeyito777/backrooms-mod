@@ -69,7 +69,7 @@ final class Level0PropStates {
 			}
 			s = s.setValue(CrossCollisionBlock.PROPERTY_BY_DIRECTION.get(direction(d)), join);
 		}
-		Level0Props.Prop above = y + 1 < Level0Layout.CEILING_Y ? props.column(x, z)[y + 1] : null;
+		Level0Props.Prop above = y + 1 < props.layout().ceilingY(x, z) ? props.column(x, z)[y + 1] : null;
 		return s.setValue(ChainLinkFenceBlock.POST, ChainLinkFenceBlock.post(s, new BlockPos(x, y, z)))
 				.setValue(ChainLinkFenceBlock.TOP, above == null || above.kind() != Level0Props.Kind.CHAIN_FENCE);
 	}

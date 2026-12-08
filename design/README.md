@@ -204,9 +204,11 @@ screenshots as backgrounds.
 
 ## Open
 - Inventory tab free space when no container/workbench is open.
-- Level and Codex tab details (owner has ideas).
+- Level tab details (owner has ideas). Codex is in the game (README "Codex"): found grid in the order found, picked
+  entry with a creature model portrait, danger skulls (creatures, levels) or rarity (items); unlock toasts on the dark
+  toast panel.
 - HUD in low light.
-- Toasts (Codex unlocks); readable notes; what Spectate looks like.
+- What Spectate looks like. (Notes are read in the Codex.)
 
 ## Tools
 `python3 tools/designs.py [A-E]` (rarity sheets), `python3 tools/invdesigns.py [1-4]` (first-round inventory layouts),

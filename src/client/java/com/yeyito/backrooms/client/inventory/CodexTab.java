@@ -1,0 +1,307 @@
+package com.yeyito.backrooms.client.inventory;
+
+import com.yeyito.backrooms.block.BackroomsBlocks;
+import com.yeyito.backrooms.codex.Codex;
+import com.yeyito.backrooms.entity.Dangler;
+import com.yeyito.backrooms.entity.Hummer;
+import com.yeyito.backrooms.entity.Sop;
+import com.yeyito.backrooms.entity.Tenant;
+import com.yeyito.backrooms.item.BackroomsItems;
+import com.yeyito.backrooms.item.LootRarity;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Util;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+import static com.yeyito.backrooms.client.inventory.Draw.*;
+import static com.yeyito.backrooms.inventory.DollLayout.*;
+
+/**
+ * The Codex tab (design/inventory/paper-doll/4-codex.png): Items / Entities / Levels / Notes, a grid of what the
+ * player's install has found in any run (ClientCodex; in the order found, then a "?" per slot left), and the selected entry: portrait, name, danger
+ * (creatures and levels) or rarity (items), description.
+ */
+public final class CodexTab {
+	static final String[] CATEGORIES = {"Items", "Entities", "Levels", "Notes"};
+	static final int COLS = 13, STEP = 18;
+	private static final int DESC = 0xFFB8B0A0, UNKNOWN = 0xFF2C2A28;
+
+	/** Selected entry per category (a key), kept while the game runs. */
+	private static final String[] selected = new String[4];
+
+	/** How dangerous each creature and level is, 0-5 skulls. */
+	private static final Map<String, Integer> DANGER = Map.of(
+			"entities/tenant", 4, "entities/sop", 3, "entities/dangler", 4, "entities/hummer", 0, "levels/level_0", 1, "levels/level_1", 2, "levels/level_2", 3);
+
+	/** Framing per creature: model scale (GUI pixels per block), the height (blocks) put at the box's centre, body yaw. */
+	private record Framing(float scale, float focus, float yaw) {}
+
+	private static final Map<String, Framing> PORTRAIT = Map.of(
+			"tenant", new Framing(30, 2.0f, 200), "sop", new Framing(24, 0.5f, 215),
+			"dangler", new Framing(13.5f, 2.2f, 200), "hummer", new Framing(48, 0.2f, 215));
+	private static final Map<String, Framing> ICON = Map.of(
+			"tenant", new Framing(12, 2.1f, 200), "sop", new Framing(9, 0.45f, 215),
+			"dangler", new Framing(5, 2.0f, 200), "hummer", new Framing(28, 0.2f, 215));
+
+	private CodexTab() {}
+
+	/** An entry as drawn: name, icon (item) or creature, and the lines under the name. */
+	record Entry(String key, Component name, ItemStack icon, @Nullable EntityType<?> creature, int danger,
+			@Nullable LootRarity rarity, @Nullable String subtitle, Component body) {}
+
+	static Entry entry(String key) {
+		String cat = Codex.category(key), id = Codex.id(key);
+		Component body = Component.translatableWithFallback("codex.backrooms." + cat + "." + id, "");
+		int danger = DANGER.getOrDefault(key, -1);
+		switch (cat) {
+			case Codex.ITEMS -> {
+				Item item = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("backrooms", id));
+				ItemStack s = new ItemStack(item);
+				return new Entry(key, s.getHoverName(), s, null, -1, LootRarity.of(s), null, body);
+			}
+			case Codex.ENTITIES -> {
+				EntityType<?> t = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.fromNamespaceAndPath("backrooms", id));
+				return new Entry(key, t.getDescription(), ItemStack.EMPTY, t, danger, null, null, body);
+			}
+			case Codex.LEVELS -> {
+				String n = id.replace("level_", "");
+				String name = Component.translatableWithFallback("level.backrooms." + id, "").getString();
+				return new Entry(key, Component.literal("Level " + n), new ItemStack(BackroomsBlocks.WALLPAPER), null, danger, null, name, body);
+			}
+			default -> {
+				Component title = Component.translatableWithFallback("codex.backrooms.notes." + id + ".title", id);
+				return new Entry(key, title, new ItemStack(BackroomsItems.NOTE), null, -1, null, null, body);
+			}
+		}
+	}
+
+	static List<String> found(Player player, int category) {
+		List<String> catalog = Codex.catalog(Codex.CATEGORIES.get(category));
+		List<String> out = new ArrayList<>();
+		for (String k : ClientCodex.found()) if (catalog.contains(k)) out.add(k);
+		return out;
+	}
+
+	static int rows(int category) {
+		return Math.max(2, (Codex.catalog(Codex.CATEGORIES.get(category)).size() + COLS - 1) / COLS);
+	}
+
+	static int gridX() {
+		return INNER_X + (INNER_W - COLS * STEP) / 2 + 1;
+	}
+
+	static int gridY() {
+		return INNER_Y + 20;
+	}
+
+	/** The selected entry of a category: the one picked, else the first found; null if nothing is found. */
+	static @Nullable String selected(Player player, int category) {
+		List<String> f = found(player, category);
+		String s = selected[category];
+		if (s != null && f.contains(s)) return s;
+		return f.isEmpty() ? null : f.get(0);
+	}
+
+	public static void select(int category, String key) {
+		selected[category] = key;
+	}
+
+	/** Tests: forget the picks. */
+	public static void reset() {
+		java.util.Arrays.fill(selected, null);
+	}
+
+	// ---------- drawing (box-relative; left/top place the creature models, which draw in screen space) ----------
+	static void draw(GuiGraphicsExtractor g, Font f, DollPalette p, Player player, int category, int left, int top, int mx, int my) {
+		int ix = INNER_X, iy = INNER_Y, x = ix;
+		for (int i = 0; i < CATEGORIES.length; i++) {
+			String c = CATEGORIES[i];
+			if (i == category) {
+				g.text(f, bold(c), x, iy, p.gold(), true);
+				g.fill(x, iy + 10, x + f.width(bold(c)), iy + 11, p.gold());
+				x += f.width(bold(c)) + 12;
+			} else {
+				text(g, f, c, x, iy, p.tanDark());
+				x += f.width(c) + 12;
+			}
+		}
+		List<String> found = found(player, category);
+		String sel = selected(player, category);
+		int gx0 = gridX(), gy = gridY(), rows = rows(category);
+		@Nullable Entry hovered = null;
+		for (int k = 0; k < rows * COLS; k++) {
+			int sx = gx0 + (k % COLS) * STEP, sy = gy + (k / COLS) * STEP;
+			Draw.slot(g, p, sx, sy);
+			if (k < found.size()) {
+				Entry e = entry(found.get(k));
+				icon(g, e, sx, sy, left, top);
+				if (found.get(k).equals(sel)) ring(g, sx - 1, sy - 1, 18, 18, p.gold());
+				if (mx >= sx - 1 && mx < sx + 17 && my >= sy - 1 && my < sy + 17) hovered = e;
+			} else {
+				ctext(g, f, "?", sx + 8, sy + 4, UNKNOWN);
+			}
+		}
+		if (sel != null) detail(g, f, p, entry(sel), gy + rows * STEP + 10, left, top);
+		if (hovered != null) g.setTooltipForNextFrame(f, hovered.name(), mx + left, my + top);
+	}
+
+	private static void icon(GuiGraphicsExtractor g, Entry e, int sx, int sy, int left, int top) {
+		if (e.creature() != null) model(g, e.creature(), ICON, left + sx, top + sy, 16, 16);
+		else g.item(e.icon(), sx, sy);
+	}
+
+	private static void detail(GuiGraphicsExtractor g, Font f, DollPalette p, Entry e, int y, int left, int top) {
+		int ix = INNER_X, iw = INNER_W;
+		Draw.frame(g, p, ix, y, 52, 52, 0xFF030303);
+		glow(g, ix + 8, y + 10, 36, 32, 0x28FFFFE6);
+		if (e.creature() != null) {
+			model(g, e.creature(), PORTRAIT, left + ix + 3, top + y + 3, 46, 46);
+		} else {
+			g.pose().pushMatrix();
+			g.pose().translate(ix + 2, y + 2);
+			g.pose().scale(3, 3);
+			g.item(e.icon(), 0, 0);
+			g.pose().popMatrix();
+		}
+		int tx = ix + 60, room = ix + iw - tx;
+		String name = e.name().getString();
+		if (f.width(bold(name)) * 2 <= room) big(g, f, name, tx, y + 6, p.value());
+		else g.text(f, bold(name), tx, y + 10, p.value(), true);
+		int line = y + 28;
+		if (e.subtitle() != null) {
+			text(g, f, e.subtitle(), tx, line, p.tan());
+			line += 12;
+		}
+		if (e.danger() >= 0) {
+			for (int i = 0; i < 5; i++) skull(g, tx + 1 + i * 7, line + 3, i < e.danger());
+		} else if (e.rarity() != null) {
+			text(g, f, e.rarity().label(), tx, line, 0xFF000000 | e.rarity().rgb());
+		}
+		int by = y + 62, bottom = PANEL_Y + PANEL_H - 6;
+		for (FormattedCharSequence l : f.split(e.body(), iw)) {
+			if (by + 9 > bottom) break;
+			g.text(f, l, ix, by, DESC, true);
+			by += 10;
+		}
+	}
+
+	private static void skull(GuiGraphicsExtractor g, int x, int y, boolean on) {
+		int c = on ? DollPalette.BAD : UNKNOWN;
+		String[] rows = {".ooo.", "ooooo", "o.o.o", "ooooo", ".o.o."};
+		for (int j = 0; j < rows.length; j++)
+			for (int i = 0; i < 5; i++) if (rows[j].charAt(i) == 'o') g.fill(x + i, y + j, x + i + 1, y + j + 1, c);
+	}
+
+	// ---------- creature models ----------
+	private static final Map<EntityType<?>, Entity> MODELS = new HashMap<>();
+	private static @Nullable ClientLevel modelsLevel;
+
+	/** A client-only copy of the creature, posed in its looping animation (risen for the Sop, lowered for the Dangler). */
+	private static @Nullable Entity modelOf(EntityType<?> type) {
+		ClientLevel level = Minecraft.getInstance().level;
+		if (level == null) return null;
+		if (level != modelsLevel) {
+			MODELS.clear();
+			modelsLevel = level;
+		}
+		return MODELS.computeIfAbsent(type, t -> {
+			Entity e = t.create(level, EntitySpawnReason.LOAD);
+			if (e == null) return null;
+			e.setId(-1000 - MODELS.size());   // client-only, never in the level
+			switch (e) {
+				case Tenant tn -> tn.idleAnimationState.start(0);
+				case Sop s -> s.crawlAnimationState.start(0);
+				case Dangler d -> d.idleAnimationState.start(0);
+				case Hummer h -> h.hoverAnimationState.start(0);
+				default -> {}
+			}
+			return e;
+		});
+	}
+
+	private static void model(GuiGraphicsExtractor g, EntityType<?> type, Map<String, Framing> framings, int x0, int y0, int w, int h) {
+		Entity e = modelOf(type);
+		if (e == null) return;
+		Framing fr = framings.get(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath());
+		if (fr == null) return;
+		Minecraft mc = Minecraft.getInstance();
+		@SuppressWarnings("unchecked")
+		EntityRenderer<Entity, EntityRenderState> r = (EntityRenderer<Entity, EntityRenderState>) mc.getEntityRenderDispatcher().getRenderer(e);
+		EntityRenderState s = r.createRenderState(e, 1.0f);
+		s.shadowPieces.clear();
+		s.outlineColor = 0;
+		s.ageInTicks = (Util.getMillis() % 1_000_000L) / 50f;
+		if (s instanceof LivingEntityRenderState l) {
+			l.bodyRot = fr.yaw();
+			l.yRot = 0;
+			l.xRot = 0;
+		}
+		Quaternionf camera = new Quaternionf().rotateX((float) Math.toRadians(8));
+		Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI).mul(camera);
+		// g.entity centres the box on (translation) in model space; shift so `focus` blocks up sits at the box centre.
+		Vector3f translation = new Vector3f(0, fr.focus(), 0);
+		g.entity(s, fr.scale(), translation, rotation, camera, x0, y0, x0 + w, y0 + h);
+	}
+
+	// ---------- clicks ----------
+	/** A click in the tab (box-relative): picks a category or a found entry. True when handled. */
+	static boolean click(Font f, Player player, int[] category, double mx, double my) {
+		for (int i = 0; i < CATEGORIES.length; i++) {
+			int[] b = categoryBox(f, i, category[0]);
+			if (mx >= b[0] && mx < b[2] && my >= b[1] && my < b[3]) {
+				if (i != category[0]) {
+					category[0] = i;
+					return true;
+				}
+				return false;
+			}
+		}
+		List<String> found = found(player, category[0]);
+		for (int k = 0; k < found.size(); k++) {
+			int sx = gridX() + (k % COLS) * STEP, sy = gridY() + (k / COLS) * STEP;
+			if (mx >= sx - 1 && mx < sx + 17 && my >= sy - 1 && my < sy + 17) {
+				if (found.get(k).equals(selected(player, category[0]))) return false;
+				selected[category[0]] = found.get(k);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Centre of found entry k's slot (box-relative), for tests. */
+	static int[] slotCenter(int k) {
+		return new int[]{gridX() + (k % COLS) * STEP + 8, gridY() + (k / COLS) * STEP + 8};
+	}
+
+	/** Hit box of category i (box-relative). */
+	static int[] categoryBox(Font f, int i, int selected) {
+		int x = INNER_X;
+		for (int j = 0; j < i; j++) x += width(f, j, selected) + 12;
+		return new int[]{x, INNER_Y - 1, x + width(f, i, selected), INNER_Y + 11};
+	}
+
+	private static int width(Font f, int i, int selected) {
+		return i == selected ? f.width(bold(CATEGORIES[i])) : f.width(CATEGORIES[i]);
+	}
+}

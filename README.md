@@ -33,6 +33,18 @@ A Fabric mod for Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, 
   cutter the same for `backrooms:mineable/box_cutter` (cardboard). Fixture sounds: `tools/fixturesounds/gen.py`.
   `BACKROOMS_QA=fixtures` sits, flickers and pries.
 
+## Codex
+
+The paper doll's book tab. Found entries are keys `category/id` (`items/almond_water`, `entities/tenant`,
+`levels/level_0`, `notes/the_hum`); the server finds them (`codex/Codex`: the mod's items in the inventory, creatures
+seen in view and line of sight, lit or within 6 blocks, or fought — a dormant Sop or a hidden Dangler doesn't count —,
+the level you're in, notes held) and sends each new one to the client, which shows a toast. The Codex is progress
+across runs: the client keeps it per game install in `backrooms/codex.txt` under the game directory
+(`client/inventory/ClientCodex`) and tells the server on joining. Notes from loot get their text when first held, the
+next unread one of the current level's set in story order (`Codex.NOTES_BY_LEVEL`; each level's set hints at its way
+out; a level's loot only needs plain `backrooms:note`); using a note opens it in the Codex. Entry texts are `codex.backrooms.<category>.<id>` in the lang file (notes
+also `.title`); danger skulls and portrait framing are in `client/inventory/CodexTab`. `BACKROOMS_QA=codex` checks it.
+
 Design images and videos are stored with Git LFS (`git lfs install` before cloning).
 
 MIT licensed (see `LICENSE`).
@@ -42,5 +54,5 @@ MIT licensed (see `LICENSE`).
 ```
 ./gradlew build      # jar in build/libs/
 ./gradlew runClient  # dev client in run/client
-scripts/qa :N        # screenshot walkthrough on a nested X display (BACKROOMS_QA=level0 for Level 0 only, =vitals for thirst/sanity/food)
+scripts/qa :N        # screenshot walkthrough on a nested X display (BACKROOMS_QA=level0 for Level 0 only, =vitals for thirst/sanity/food, =codex for the Codex)
 ```

@@ -40,5 +40,9 @@ public final class Level0 {
 
 	public static void init() {
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, ID, Level0ChunkGenerator.CODEC);
+		Levels.register(0, LEVEL, (level, seed, from) -> {
+			int[] xz = spawnColumn(seed);
+			return new Levels.Landing(new net.minecraft.world.phys.Vec3(xz[0] + 0.5, Level0Layout.FLOOR_Y + 1, xz[1] + 0.5), 0);
+		});
 	}
 }

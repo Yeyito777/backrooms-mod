@@ -10,10 +10,9 @@ import net.minecraft.world.entity.player.Player;
 import static com.yeyito.backrooms.client.inventory.Draw.*;
 import static com.yeyito.backrooms.inventory.DollLayout.*;
 
-/** Contents of the Health, Level and Codex tabs (design/inventory/paper-doll/2-4). Coordinates are box-relative. */
+/** Contents of the Health and Level tabs (design/inventory/paper-doll/2-3; the Codex is CodexTab). Coordinates are box-relative. */
 final class DollTabs {
 	private static final Identifier ORB = Identifier.fromNamespaceAndPath("backrooms", "doll/orb");
-	static final String[] CODEX_CATEGORIES = {"Items", "Entities", "Levels", "Notes"};
 
 	private DollTabs() {}
 
@@ -129,39 +128,5 @@ final class DollTabs {
 		}
 		g.fill(ix, y + 2, ix + 4, y + 6, p.tanDark());
 		text(g, f, "? ? ?", ix + 8, y, p.tanDark());
-	}
-
-	// ---------- Codex ----------
-	static void codex(GuiGraphicsExtractor g, Font f, DollPalette p, int category) {
-		int ix = INNER_X, iy = INNER_Y, x = ix;
-		for (int i = 0; i < CODEX_CATEGORIES.length; i++) {
-			String c = CODEX_CATEGORIES[i];
-			boolean sel = i == category;
-			if (sel) {
-				g.text(f, bold(c), x, iy, p.gold(), true);
-				g.fill(x, iy + 10, x + f.width(bold(c)), iy + 11, p.gold());
-				x += f.width(bold(c)) + 12;
-			} else {
-				text(g, f, c, x, iy, p.tanDark());
-				x += f.width(c) + 12;
-			}
-		}
-		int gy = iy + 20, n = 13, gx0 = ix + (INNER_W - n * 18) / 2 + 1;
-		for (int k = 0; k < 26; k++) {
-			int sx = gx0 + (k % n) * 18, sy = gy + (k / n) * 18;
-			Draw.slot(g, p, sx, sy);
-			ctext(g, f, "?", sx + 8, sy + 4, 0xFF2C2A28);
-		}
-	}
-
-	/** Hit box of codex category i (box-relative), for clicks. */
-	static int[] codexCategoryBox(Font f, int i, int selected) {
-		int x = INNER_X;
-		for (int j = 0; j < i; j++) x += width(f, j, selected) + 12;
-		return new int[]{x, INNER_Y - 1, x + width(f, i, selected), INNER_Y + 11};
-	}
-
-	private static int width(Font f, int i, int selected) {
-		return i == selected ? f.width(bold(CODEX_CATEGORIES[i])) : f.width(CODEX_CATEGORIES[i]);
 	}
 }

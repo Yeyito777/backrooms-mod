@@ -7,11 +7,16 @@ public final class BackroomsClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		RarityTooltips.init();
+		com.yeyito.backrooms.client.item.ItemDescriptions.init();
+		com.yeyito.backrooms.client.item.ProvisionTooltips.init();
 		com.yeyito.backrooms.client.level.ExploredMap.init();
+		com.yeyito.backrooms.client.level.KnownExits.init();
+		com.yeyito.backrooms.client.menu.EscapedScreen.register();
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.yeyito.backrooms.entity.BackroomsEntities.SEAT,
 				net.minecraft.client.renderer.entity.NoopRenderer::new);
 		com.yeyito.backrooms.client.entity.BackroomsEntityRenderers.init();
 		com.yeyito.backrooms.client.inventory.WorkbenchPanel.registerReceiver();
+		com.yeyito.backrooms.client.inventory.CodexToast.init();
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			com.yeyito.backrooms.client.sound.MenuAmbience.tick(mc);
 			com.yeyito.backrooms.client.sound.UiSounds.tick(mc);

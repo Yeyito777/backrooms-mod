@@ -1,0 +1,17 @@
+{
+  "variants": {
+    "base=true": {
+      "model": "backrooms:block/wallpaper_baseboard"
+    },
+    "base=false": [
+      {
+        "model": "backrooms:block/peeling_wallpaper_strip",
+        "weight": 2
+      },
+      {
+        "model": "backrooms:block/peeling_wallpaper_heavy",
+        "weight": 3
+      }
+    ]
+  }
+}

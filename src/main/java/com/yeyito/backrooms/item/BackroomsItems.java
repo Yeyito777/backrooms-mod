@@ -75,7 +75,7 @@ public final class BackroomsItems {
 	public static final Item CLOTH_SCRAP = item("cloth_scrap", LootRarity.COMMON, 64);
 	public static final Item WALLPAPER_SCRAP = item("wallpaper_scrap", LootRarity.COMMON, 64);
 	public static final Item SCRAP_METAL = item("scrap_metal", LootRarity.COMMON, 64);
-	public static final Item NOTE = item("note", LootRarity.COMMON, 1);
+	public static final Item NOTE = item("note", LootRarity.COMMON, 1, NoteItem::new);
 	public static final Item BACKPACK = item("backpack", LootRarity.UNCOMMON, 1);
 
 	public static final CreativeModeTab TAB = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB,

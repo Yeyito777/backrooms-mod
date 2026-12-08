@@ -1,0 +1,47 @@
+# Gameplay loop
+
+Owner Dec 8 2026: "wire this in" for the plan below. Choices made without his pick (open to change): one-way descent
+with a real ending, the Codex carries over between worlds, co-op is a bonus (no exit needs two people).
+
+## The run
+
+One life. Getting out is the goal:
+
+**wake → scavenge → work out how this level lets you leave → leave → wake somewhere worse**
+
+- Moment to moment (minutes): push into a few rooms, loot, read or dodge a creature, get back to light.
+- A level (15-25 min): find its way out. Every level has its own verb and its own exit; that is where the variety is.
+- A run (1-2 h): go deeper until you die or reach the Key to the Exit.
+- Across runs: the Codex carries over. Knowledge is the progression: creatures' rules, each level's exit.
+
+Leaving always goes one level deeper (`world/Levels.java`: `register`, `travel`, `descend`). Where you arrive is a
+function of the seed and the column you left from, so people leaving through the same exit arrive together. The
+client's Waking entry plays on any dimension change.
+
+## Levels
+
+| Level | Verb | Pressure | Way out |
+|---|---|---|---|
+| 0 The Lobby | orient: map, listen | sanity, wandering | noclip through a **thin wall**; rarer, a **keycard** opens a locked door with an exit sign over it |
+| 1 Habitable Zone | power: fuses into breaker boxes light districts | the dark holds the danger | a freight lift that runs once its district has power |
+| 2 Pipe Dreams | plumbing: valve keys route steam, pipe patches seal leaks | heat (thirst) | the boiler room, which holds the Key to the Exit |
+| deeper | one new verb each | | the stopped clock and noclip compass pay off here |
+
+### Level 0
+- Thin walls: wall columns in high-decay stretches (`Level0Props.thin`), about one per 100 x 100 blocks, none near the
+  spawn. They look like peeling wallpaper and you can walk into them; doing so drops you into Level 1. A faint
+  warble comes from them; with sanity under half they bleed crimson dust and warble louder (low sanity shows you
+  the way out, and the dark is where sanity goes).
+- Keycard: use one on a locked door with an exit sign over it. The keycard is spent, the door stands open for 30 s,
+  and anyone who steps into the doorway goes down.
+- Sanity drains in 40 min in the light (was 2 h), 10 min in the dark, so a lost player crosses the reveal line on their
+  own around 20 min in.
+
+### The ending
+The Key to the Exit (mythical) lies in Level 2's boiler room. Use it on any door: everyone within 8 blocks gets out.
+The screen goes bright, "You got out.", then Go outside / Title Screen. Going outside wakes you in the overworld,
+which is the outside. (`player/Run.java`; `Run.DEEPEST` keeps the deepest level reached.)
+
+## Level tab
+Exits found in this world show under the map with distance and direction and a marker on it (`client/level/KnownExits`).
+Levels add their exit kinds there.

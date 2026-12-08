@@ -55,7 +55,10 @@ public final class Level0Props {
 	 */
 	public record Prop(Kind kind, Dir facing, double variant) {}
 
-	private static final int TOP = Level0Layout.CEILING_Y - 1;
+	/** The top open y of a column (the block under its ceiling). */
+	private int top(int x, int z) {
+		return l.ceilingY(x, z) - 1;
+	}
 
 	private final Level0Layout l;
 
@@ -67,7 +70,7 @@ public final class Level0Props {
 
 	/** Props in the open column (x, z), indexed by y (index 0 and the ceiling are never used); null = air. */
 	public Prop[] column(int x, int z) {
-		Prop[] out = new Prop[Level0Layout.CEILING_Y];
+		Prop[] out = new Prop[l.ceilingY(x, z)];
 		if (l.wall(x, z)) return out;
 		int[] door = l.doorway(x, z);
 		if (door != null) doorway(out, x, z, door);
@@ -91,9 +94,22 @@ public final class Level0Props {
 	 */
 	public boolean peeling(int x, int z, int y) {
 		if (y <= Level0Layout.FLOOR_Y + 1 || !l.wall(x, z)) return false;
-		if (y < TOP) return peeling(x, z, y + 1) && l.roll(8 + y, x, z) < 0.45;
+		if (y < top(x, z)) return peeling(x, z, y + 1) && l.roll(8 + y, x, z) < 0.45;
 		return l.roll(8 + y, x, z) < (l.decay(x, z) > 0.72 ? 0.2 : 0.012);
 	}
+
+	/**
+	 * Level 0's way out (design/LOOP.md): this wall column is worn thin. A stretch of straight wall (open on both sides,
+	 * wall on both ends) where the decay field is high, about one per 100 x 100 blocks, none within 48 of the spawn.
+	 */
+	public boolean thin(int x, int z) {
+		if (l.decay(x, z) <= THIN_DECAY || l.roll(21, x, z) >= THIN_ODDS || (long) x * x + (long) z * z < 48 * 48 || !l.wall(x, z)) return false;
+		boolean alongZ = !l.wall(x - 1, z) && !l.wall(x + 1, z) && l.wall(x, z - 1) && l.wall(x, z + 1);
+		boolean alongX = !l.wall(x, z - 1) && !l.wall(x, z + 1) && l.wall(x - 1, z) && l.wall(x + 1, z);
+		return alongZ || alongX;
+	}
+
+	static final double THIN_DECAY = 0.8, THIN_ODDS = 0.012;
 
 	/** A ceiling tile (not a light) that is cracked or missing. */
 	public boolean brokenTile(int x, int z) {
@@ -160,15 +176,15 @@ public final class Level0Props {
 		if (locked(door, r)) {
 			out[1] = new Prop(Kind.LOCKED_DOOR_LOWER, through, r * 37 % 1);
 			out[2] = new Prop(Kind.LOCKED_DOOR_UPPER, through, r * 37 % 1);
-			for (int y = 3; y <= TOP; y++) out[y] = new Prop(Kind.LINTEL, through, 0); // wall above the door
+			for (int y = 3; y <= top(x, z); y++) out[y] = new Prop(Kind.LINTEL, through, 0); // wall above the door
 		} else if (r < 0.11) {
-			for (int y = 1; y <= TOP; y++) {
+			for (int y = 1; y <= top(x, z); y++) {
 				double v = l.roll(22 + y, x, z);
-				if (y == TOP && v < 0.4) continue; // the top board is often missing
+				if (y == top(x, z) && v < 0.4) continue; // the top board is often missing
 				out[y] = new Prop(Kind.BARRICADE, through, v);
 			}
 		} else if (r < 0.14 && pos == first + (width - 1) / 2) {
-			out[TOP] = new Prop(Kind.EXIT_SIGN, through, 1);
+			out[top(x, z)] = new Prop(Kind.EXIT_SIGN, through, 1);
 		}
 	}
 
@@ -244,7 +260,7 @@ public final class Level0Props {
 		int gap = alongX ? room[0] + 1 + (int) (l.roll(51, room[0], room[2]) * (room[1] - 1))
 				: room[2] + 1 + (int) (l.roll(51, room[0], room[2]) * (room[3] - 1));
 		if (l.roll(52, room[0], room[2]) < 0.5 && (alongX ? x : z) == gap) return;
-		for (int y = 1; y <= TOP; y++) out[y] = new Prop(Kind.CHAIN_FENCE, alongX ? Dir.SOUTH : Dir.EAST, 0);
+		for (int y = 1; y <= top(x, z); y++) out[y] = new Prop(Kind.CHAIN_FENCE, alongX ? Dir.SOUTH : Dir.EAST, 0);
 	}
 
 	/** One or two sawhorse barricades standing in the room. */
@@ -259,7 +275,7 @@ public final class Level0Props {
 	// ---- small things ----
 
 	private void decorate(Prop[] out, int x, int z) {
-		if (out[TOP] == null && signOverDoor(x, z)) out[TOP] = new Prop(Kind.EXIT_SIGN, signFacing(x, z), 0);
+		if (out[top(x, z)] == null && signOverDoor(x, z)) out[top(x, z)] = new Prop(Kind.EXIT_SIGN, signFacing(x, z), 0);
 		if (out[1] == null) {
 			Dir wall = wallBeside(x, z);
 			if (wall != null && l.roll(3, x, z) < 1.0 / 40) out[1] = new Prop(Kind.OUTLET, wall.opposite(), 0);
@@ -267,11 +283,11 @@ public final class Level0Props {
 				out[1] = new Prop(Kind.WET_SIGN, Dir.HORIZONTAL[(int) (l.roll(5, x, z) * 4)], 0);
 			else if (brokenTile(x, z) && l.roll(6, x, z) < 0.6) out[1] = new Prop(Kind.FALLEN_TILE, Dir.HORIZONTAL[(int) (l.roll(9, x, z) * 4)], 0);
 		}
-		if (out[TOP] == null) {
+		if (out[top(x, z)] == null) {
 			Dir wall = wallBeside(x, z);
-			if (wall != null && l.roll(11, x, z) < 1.0 / 220) out[TOP] = new Prop(Kind.AIR_VENT, wall.opposite(), 0);
+			if (wall != null && l.roll(11, x, z) < 1.0 / 220) out[top(x, z)] = new Prop(Kind.AIR_VENT, wall.opposite(), 0);
 			else if (l.ceiling(x, z) == Level0Layout.Ceiling.TILE && !brokenTile(x, z) && l.roll(12, x, z) < 1.0 / 90)
-				out[TOP] = new Prop(Kind.AIR_VENT, Dir.DOWN, 0);
+				out[top(x, z)] = new Prop(Kind.AIR_VENT, Dir.DOWN, 0);
 		}
 	}
 

@@ -17,15 +17,18 @@ public final class Backrooms implements ModInitializer {
 		com.yeyito.backrooms.block.level0.Level0Storage.init();
 		com.yeyito.backrooms.block.level0.Level0Fixtures.init();
 		com.yeyito.backrooms.block.level0.Level0Barriers.init();
+		com.yeyito.backrooms.block.level0.Level0Exits.init();
 		com.yeyito.backrooms.entity.BackroomsEntities.init();
 		com.yeyito.backrooms.world.Level0.init();
 		com.yeyito.backrooms.player.Vitals.init();
 		com.yeyito.backrooms.item.Provisions.init();
 		com.yeyito.backrooms.effect.BackroomsEffects.init();
 		com.yeyito.backrooms.player.NoRespawn.init();
+		com.yeyito.backrooms.player.Run.init();
 		com.yeyito.backrooms.health.Health.init();
 		com.yeyito.backrooms.sleep.Sleep.init();
 		com.yeyito.backrooms.crafting.WorkbenchRecipes.init();
+		com.yeyito.backrooms.codex.Codex.init();
 		com.yeyito.backrooms.entity.BackroomsEntities.init();
 		LOGGER.info("Backrooms loaded");
 	}

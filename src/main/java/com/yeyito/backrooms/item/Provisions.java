@@ -72,10 +72,63 @@ public final class Provisions {
 	/** Sips in a full thermos. */
 	public static final int THERMOS_SIPS = 3;
 
-	/** A thermos holds a few sips; it stays in hand and the bar shows what's left. Empty, it can't be drunk. */
+	/** Sips one bottle of clean water pours into a thermos. */
+	public static final int SIPS_PER_BOTTLE = 2;
+
+	/**
+	 * A thermos holds a few sips; it stays in hand and the bar shows what's left. Empty, it can't be drunk. Clean water
+	 * (bottled or almond) pours into it in the inventory: click the bottle onto the thermos or the thermos onto the
+	 * bottle; the empty bottle stays with the player.
+	 */
 	public static final class ThermosItem extends Item {
 		public ThermosItem(Item.Properties p) {
 			super(p);
+		}
+
+		public static int sips(ItemStack thermos) {
+			return thermos.getMaxDamage() - thermos.getDamageValue();
+		}
+
+		public static boolean pourable(ItemStack water) {
+			return water.is(BackroomsItems.BOTTLED_WATER) || water.is(BackroomsItems.ALMOND_WATER);
+		}
+
+		/** Pours one bottle from {@code water} into {@code thermos}; returns the empty bottle, or empty if nothing poured. */
+		private static ItemStack pour(ItemStack thermos, ItemStack water, Player player) {
+			if (!pourable(water) || sips(thermos) >= thermos.getMaxDamage()) return ItemStack.EMPTY;
+			thermos.setDamageValue(Math.max(0, thermos.getDamageValue() - SIPS_PER_BOTTLE));
+			water.shrink(1);
+			player.playSound(SoundEvents.BOTTLE_EMPTY, 0.8f, 1.0f);
+			return new ItemStack(BackroomsItems.EMPTY_BOTTLE);
+		}
+
+		/** Water carried on the cursor, clicked onto the thermos in a slot. */
+		@Override
+		public boolean overrideOtherStackedOnMe(ItemStack self, ItemStack other, net.minecraft.world.inventory.Slot slot,
+				net.minecraft.world.inventory.ClickAction action, Player player, net.minecraft.world.entity.SlotAccess carried) {
+			if (!pourable(other) || !slot.allowModification(player)) return false;
+			ItemStack bottle = pour(self, other, player);
+			if (bottle.isEmpty()) return true;   // full: keep the water on the cursor rather than swapping
+			if (other.isEmpty()) carried.set(bottle);
+			else player.getInventory().placeItemBackInInventory(bottle, net.minecraft.util.Prediction.PREDICTED);
+			slot.setChanged();
+			return true;
+		}
+
+		/** The thermos on the cursor, clicked onto water in a slot. */
+		@Override
+		public boolean overrideStackedOnOther(ItemStack self, net.minecraft.world.inventory.Slot slot,
+				net.minecraft.world.inventory.ClickAction action, Player player) {
+			ItemStack water = slot.getItem();
+			if (!pourable(water) || !slot.allowModification(player)) return false;
+			ItemStack bottle = pour(self, water, player);
+			if (bottle.isEmpty()) return true;
+			if (water.isEmpty()) slot.set(bottle);
+			else {
+				slot.setChanged();
+				player.getInventory().placeItemBackInInventory(bottle, net.minecraft.util.Prediction.PREDICTED);
+			}
+			return true;
 		}
 
 		@Override
