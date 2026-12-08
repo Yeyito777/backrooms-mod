@@ -298,6 +298,30 @@ def splinted():
     ]
     return grid(rows)
 
+def peg():
+    """A peg leg: the cup round the stump (cloth-padded mouth, a band of tape), a turned post, a taped foot."""
+    rows = [
+        "ccCCCCcc",
+        "uuuUUUuU",
+        "uhuuuUuU",
+        "qqqqqqqq",
+        "uhuuuuUU",
+        ".uhuuuU.",
+        "..ThhT..",
+        "...hT...",
+        "...hT...",
+        "...hT...",
+        "...hT...",
+        "...hT...",
+        "...mm...",
+    ]
+    return grid(rows, {'c': (228, 224, 212), 'C': (185, 180, 166), 'u': (103, 80, 44), 'U': (73, 54, 21), 'h': (194, 157, 98),
+                       'T': (122, 95, 52), 'q': (138, 138, 138), 'm': (110, 110, 110)})
+
+def pegged():
+    """The peg's icon by the part's name (click it to take the peg off)."""
+    return peg()
+
 
 def tourniquet(left=0.6):
     """A strap cinched round the limb with its windlass rod; the dial beside it drains while it is on."""
@@ -450,6 +474,7 @@ def sprites():
     out['rot'] = rot(); out['bruise'] = bruise(0.6); out['burn'] = burn(0.6); out['frostbite'] = frostbite()
     out['bite'] = bite(); out['concussion'] = concussion(); out['internal'] = internal(); out['stump'] = stump()
     out['dressed'] = dressed(); out['splinted'] = splinted(); out['sutured'] = sutured(); out['disinfected'] = disinfected()
+    out['peg'] = peg(); out['pegged'] = pegged()
     for i in range(5): out[f'tourniquet_{i}'] = tourniquet(i / 4)
     for n in ORGANS:
         for st in ORGAN_STATE: out[f'organ_{n}_{st}'] = organ(n, st)
