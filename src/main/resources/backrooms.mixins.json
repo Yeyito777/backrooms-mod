@@ -14,6 +14,7 @@
 		"PegStepMixin",
 		"SleepSprintMixin",
 		"TotemCharmMixin",
+		"CraftingPackMixin",
 		"TimeStopMixin$Ticks",
 		"TimeStopMixin$Frozen",
 		"HealthRegenMixin$Food",

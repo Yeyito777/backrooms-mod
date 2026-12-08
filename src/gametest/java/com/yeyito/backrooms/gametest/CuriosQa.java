@@ -17,6 +17,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import com.yeyito.backrooms.curio.Charms;
 import com.yeyito.backrooms.curio.TimeStop;
@@ -45,8 +46,9 @@ import net.minecraft.world.item.Items;
  * BACKROOMS_QA=curios: the curios do what they say in the running game. Charm slot (a worn totem saves a lethal
  * hit, Echo Shard slows sanity loss, Heart of the Sea slows breath loss); the Stopped Clock freezes creatures for
  * its duration, then lets them go, with its cooldown on the clock; the Noclip Compass points at the nearest exit in
- * the layout and spins without one; the Walkie-Talkie's static rises as a Sop comes closer; the Backpack's row holds
- * items on the backpack through taking it off, putting it on and a relog.
+ * the layout and spins without one; the Walkie-Talkie's static rises as a Sop comes closer; the Backpack's 13 x 7 grid
+ * holds items on the backpack through taking it off, putting it on and a relog; a Crafting Backpack is made at a
+ * crafting table (not from a backpack with things in it), and worn it opens the inventory as a workbench.
  */
 final class CuriosQa {
 	private CuriosQa() {}
@@ -70,6 +72,7 @@ final class CuriosQa {
 			section("compass levels", () -> compassLevels(ctx, world, spawn));
 			section("walkie", () -> walkie(ctx, world, props, spawn));
 			section("backpack", () -> backpack(ctx, world));
+			section("crafting backpack", () -> craftingPack(ctx, world));
 		} finally {
 			restore(server, body0);
 			server.runCommand("execute in backrooms:level_0 run kill @e[type=!player]");
@@ -446,34 +449,46 @@ final class CuriosQa {
 		ctx.waitTicks(5);
 		ctx.setScreen(() -> new PaperDollScreen(Qa.mc().player));
 		ctx.waitTicks(5);
-		int pack = PlayerStorage.MENU_END;
-		ClickQa.check(ctx.computeOnClient(mc -> Backpack.shown(mc.player.inventoryMenu) && mc.player.inventoryMenu.slots.get(pack).isActive()),
-				"curios: wearing a backpack shows its row in the Inventory tab");
-		// pick up the water and put it in the backpack; shift-click the bandages in
+		int pack = PlayerStorage.MENU_END, last = pack + Backpack.SIZE - 1;
+		ClickQa.check(ctx.computeOnClient(mc -> Backpack.shown(mc.player.inventoryMenu) && mc.player.inventoryMenu.slots.get(pack).isActive()
+						&& mc.player.inventoryMenu.slots.size() == last + 1 && mc.player.inventoryMenu.slots.get(last).isActive()),
+				"curios: wearing a backpack shows its 13 x 7 grid in the Inventory tab");
+		ClickQa.check(ctx.computeOnClient(mc -> {
+			var a = mc.player.inventoryMenu.slots.get(pack);
+			var b = mc.player.inventoryMenu.slots.get(last);
+			return a.y >= com.yeyito.backrooms.inventory.DollLayout.INNER_Y && b.y + 18 == com.yeyito.backrooms.inventory.StorageLayout.CONTAINER_BOTTOM
+					&& b.x == a.x + 12 * 18;
+		}), "curios: the grid fills the free space, bottom row over the divider");
+		// pick up the water and put it in the backpack; shift-click the bandages in; the food into the far corner
 		click(ctx, 9, 0, ContainerInput.PICKUP);
 		click(ctx, pack, 0, ContainerInput.PICKUP);
 		click(ctx, 10, 0, ContainerInput.QUICK_MOVE);
+		click(ctx, 11, 0, ContainerInput.PICKUP);
+		click(ctx, last, 0, ContainerInput.PICKUP);
 		Qa.hoverMenuSlot(ctx, pack + 6);
+		ctx.runOnClient(mc -> mc.gui.toastManager().clear());
+		ctx.waitTicks(2);
 		Qa.shot(ctx, "curios-5-backpack-grid");
 		int stored = server.computeOnServer(s -> packCount(player(s).getInventory().getItem(PlayerStorage.BACKPACK)));
-		ClickQa.check(stored == 8, "curios: the water and bandages are in the backpack, on the item (" + stored + " items)");
-		ClickQa.check(server.computeOnServer(s -> player(s).getInventory().getItem(9).isEmpty() && player(s).getInventory().getItem(10).isEmpty()),
-				"curios: and gone from the grid");
-		// take it off into the grid: the row goes away, the items stay inside
+		ClickQa.check(stored == 10, "curios: the water, bandages and food are in the backpack, on the item (" + stored + " items)");
+		ClickQa.check(server.computeOnServer(s -> player(s).getInventory().getItem(9).isEmpty() && player(s).getInventory().getItem(10).isEmpty()
+						&& player(s).getInventory().getItem(11).isEmpty()), "curios: and gone from the grid");
+		// take it off into the grid: the grid goes away, the items stay inside
 		int gear = PlayerStorage.MENU_GEAR_START + 1;
 		click(ctx, gear, 0, ContainerInput.PICKUP);
 		click(ctx, 12, 0, ContainerInput.PICKUP);
-		ClickQa.check(ctx.computeOnClient(mc -> !Backpack.shown(mc.player.inventoryMenu)), "curios: taken off, its row is gone");
-		ClickQa.check(server.computeOnServer(s -> packCount(player(s).getInventory().getItem(12))) == 8, "curios: the taken-off backpack still holds its 8 items");
+		ClickQa.check(ctx.computeOnClient(mc -> !Backpack.shown(mc.player.inventoryMenu)), "curios: taken off, its grid is gone");
+		ClickQa.check(server.computeOnServer(s -> packCount(player(s).getInventory().getItem(12))) == 10, "curios: the taken-off backpack still holds its 10 items");
 		Qa.shot(ctx, "curios-6-backpack-off");
-		// shift-click it back on: the items are back in the row
+		// shift-click it back on: the items are back in the grid
 		click(ctx, 12, 0, ContainerInput.QUICK_MOVE);
 		ClickQa.check(ctx.computeOnClient(mc -> Backpack.shown(mc.player.inventoryMenu)
-				&& mc.player.inventoryMenu.slots.get(pack).getItem().is(BackroomsItems.BOTTLED_WATER)), "curios: worn again, the row shows the same items");
+				&& mc.player.inventoryMenu.slots.get(pack).getItem().is(BackroomsItems.BOTTLED_WATER)
+				&& mc.player.inventoryMenu.slots.get(last).getItem().is(BackroomsItems.CANNED_FOOD)), "curios: worn again, the grid shows the same items");
 		// out of the backpack by shift-click
 		click(ctx, pack + 1, 0, ContainerInput.QUICK_MOVE);
-		ClickQa.check(server.computeOnServer(s -> packCount(player(s).getInventory().getItem(PlayerStorage.BACKPACK))) == 5,
-				"curios: shift-clicking a stack out of the row moves it to the grid");
+		ClickQa.check(server.computeOnServer(s -> packCount(player(s).getInventory().getItem(PlayerStorage.BACKPACK))) == 7,
+				"curios: shift-clicking a stack out of the grid moves it to your grid");
 		click(ctx, 9, 0, ContainerInput.QUICK_MOVE);
 		ctx.setScreen(() -> null);
 		ctx.waitTicks(5);
@@ -487,16 +502,132 @@ final class CuriosQa {
 		ctx.waitTicks(10);
 	}
 
+	// ---- Crafting Backpack ----
+
+	private static void craftingPack(ClientGameTestContext ctx, TestSingleplayerContext world) {
+		TestServerContext server = world.getServer();
+		java.util.concurrent.atomic.AtomicReference<ItemStack> kept = new java.util.concurrent.atomic.AtomicReference<>();
+		// the worn backpack (with its items) waits aside; a full and an empty backpack, a table and string to craft with
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			Inventory inv = p.getInventory();
+			kept.set(inv.getItem(PlayerStorage.BACKPACK).copy());
+			inv.setItem(PlayerStorage.BACKPACK, ItemStack.EMPTY);
+			for (int i = 9; i < 36; i++) inv.setItem(i, ItemStack.EMPTY);
+			ItemStack full = new ItemStack(BackroomsItems.BACKPACK);
+			full.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(BackroomsItems.DUCT_TAPE))));
+			inv.setItem(9, full);
+			inv.setItem(10, new ItemStack(Items.CRAFTING_TABLE));
+			inv.setItem(11, new ItemStack(BackroomsItems.BACKPACK));
+			inv.setItem(12, new ItemStack(Items.STRING, 3));
+			BlockPos pos = p.blockPosition().relative(p.getDirection().getClockWise(), 2);
+			p.level().setBlockAndUpdate(pos, Blocks.CRAFTING_TABLE.defaultBlockState());
+			p.openMenu(Blocks.CRAFTING_TABLE.defaultBlockState().getMenuProvider(p.level(), pos));
+		});
+		ctx.waitFor(mc -> mc.gui.screen() instanceof PaperDollScreen d && d.bench() != null, 100);
+		// crafting menu: 0 result, 1-9 grid, 10-36 your grid's vanilla rows (inventory 9-35)
+		menuClick(ctx, 10, 0, ContainerInput.PICKUP);
+		menuClick(ctx, 1, 0, ContainerInput.PICKUP);
+		menuClick(ctx, 11, 0, ContainerInput.PICKUP);
+		menuClick(ctx, 2, 0, ContainerInput.PICKUP);
+		ClickQa.check(server.computeOnServer(s -> !player(s).containerMenu.slots.get(0).hasItem() && player(s).containerMenu.slots.get(1).getItem().is(BackroomsItems.BACKPACK)),
+				"curios: a backpack with things in it doesn't make a Crafting Backpack");
+		// swap in the empty backpack, put the full one back
+		menuClick(ctx, 12, 0, ContainerInput.PICKUP);
+		menuClick(ctx, 1, 0, ContainerInput.PICKUP);
+		menuClick(ctx, 10, 0, ContainerInput.PICKUP);
+		ClickQa.check(server.computeOnServer(s -> player(s).containerMenu.slots.get(0).getItem().is(BackroomsItems.CRAFTING_BACKPACK)),
+				"curios: an empty backpack and a crafting table make a Crafting Backpack");
+		ctx.runOnClient(mc -> mc.gameMode.handleInventoryButtonClick(mc.player.containerMenu.containerId, 0));
+		ctx.waitTicks(5);
+		ClickQa.check(server.computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			boolean gridEmpty = true;
+			for (int i = 1; i <= 9; i++) gridEmpty &= !p.containerMenu.slots.get(i).hasItem();
+			return gridEmpty && p.getInventory().countItem(BackroomsItems.CRAFTING_BACKPACK) == 1 && packCount(p.getInventory().getItem(9)) == 1;
+		}), "curios: Craft made it, used the table and the empty backpack, and the full one kept its tape");
+		ctx.runOnClient(mc -> mc.player.closeContainer());
+		ctx.waitTicks(3);
+
+		// put it on by shift-click, then open the inventory: a workbench
+		ctx.setScreen(() -> new PaperDollScreen(Qa.mc().player));
+		ctx.waitTicks(5);
+		int at = ctx.computeOnClient(mc -> {
+			for (var sl : mc.player.inventoryMenu.slots) if (sl.container == mc.player.getInventory() && sl.getItem().is(BackroomsItems.CRAFTING_BACKPACK)) return sl.index;
+			return -1;
+		});
+		click(ctx, at, 0, ContainerInput.QUICK_MOVE);
+		ClickQa.check(server.computeOnServer(s -> com.yeyito.backrooms.curio.CraftingPack.worn(player(s))), "curios: the Crafting Backpack goes on in the Backpack slot");
+		ClickQa.check(ctx.computeOnClient(mc -> !Backpack.shown(mc.player.inventoryMenu)), "curios: and adds no storage grid");
+		ctx.setScreen(() -> null);
+		ctx.waitTicks(3);
+		ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_E);
+		ctx.waitFor(mc -> mc.gui.screen() instanceof PaperDollScreen d && d.bench() != null, 60);
+		ClickQa.check(ctx.computeOnClient(mc -> mc.player.containerMenu instanceof net.minecraft.world.inventory.CraftingMenu
+				&& mc.gui.screen() instanceof PaperDollScreen d && d.tab() == PaperDollScreen.Tab.INVENTORY), "curios: worn, the inventory key opens the workbench in the Inventory tab");
+		List<String> shown = ctx.computeOnClient(mc -> ((PaperDollScreen) mc.gui.screen()).bench().shown());
+		ClickQa.check(shown.contains("[Level 0]") && shown.contains("Rope") && shown.contains("Crafting Backpack"), "curios: it lists General and Level 0 recipes " + shown);
+		// a Level 0 recipe from the inventory: rope from three string, by hand
+		ctx.runOnClient(mc -> ((PaperDollScreen) mc.gui.screen()).bench().pin("Rope"));
+		menuClick(ctx, 13, 0, ContainerInput.PICKUP);
+		menuClick(ctx, 2, 1, ContainerInput.PICKUP);
+		menuClick(ctx, 13, 0, ContainerInput.PICKUP);
+		double[] row = ctx.computeOnClient(mc -> {
+			PaperDollScreen d = (PaperDollScreen) mc.gui.screen();
+			int[] p = d.toScreen(d.bench().recipeCenter("Rope"));
+			double scale = mc.getWindow().getGuiScale();
+			return new double[]{p[0] * scale, p[1] * scale};
+		});
+		ctx.getInput().setCursorPos(row[0], row[1]);
+		ctx.waitTicks(3);
+		ctx.runOnClient(mc -> mc.gui.toastManager().clear());
+		ctx.waitTicks(2);
+		Qa.shot(ctx, "curios-8-crafting-backpack");
+		menuClick(ctx, 13, 0, ContainerInput.PICKUP);
+		menuClick(ctx, 5, 1, ContainerInput.PICKUP);
+		menuClick(ctx, 8, 1, ContainerInput.PICKUP);
+		ClickQa.check(server.computeOnServer(s -> player(s).containerMenu.slots.get(0).getItem().is(BackroomsItems.ROPE)), "curios: three string in the pack's grid make rope");
+		ctx.runOnClient(mc -> mc.gameMode.handleInventoryButtonClick(mc.player.containerMenu.containerId, 0));
+		ctx.waitTicks(5);
+		ClickQa.check(server.computeOnServer(s -> player(s).getInventory().countItem(BackroomsItems.ROPE) == 1 && player(s).getInventory().countItem(Items.STRING) == 0),
+				"curios: Craft puts the rope in your inventory, anywhere");
+		// what's left in the grid comes back on close; taking the pack off closes the workbench
+		server.runOnServer(s -> {
+			player(s).getInventory().setItem(14, new ItemStack(Items.STRING, 2));
+			player(s).containerMenu.broadcastChanges();
+		});
+		ctx.waitTicks(3);
+		menuClick(ctx, 15, 0, ContainerInput.PICKUP);
+		menuClick(ctx, 1, 0, ContainerInput.PICKUP);
+		server.runOnServer(s -> player(s).getInventory().setItem(PlayerStorage.BACKPACK, ItemStack.EMPTY));
+		ctx.waitTicks(5);
+		ClickQa.check(server.computeOnServer(s -> player(s).containerMenu == player(s).inventoryMenu && player(s).getInventory().countItem(Items.STRING) == 2),
+				"curios: taking it off closes the workbench and gives back what was in its grid");
+		ClickQa.check(ctx.computeOnClient(mc -> !(mc.gui.screen() instanceof PaperDollScreen d && d.bench() != null)), "curios: and the screen goes with it");
+		ctx.setScreen(() -> null);
+		server.runOnServer(s -> {
+			Inventory inv = player(s).getInventory();
+			for (int i = 9; i < 36; i++) inv.setItem(i, ItemStack.EMPTY);
+			inv.setItem(PlayerStorage.BACKPACK, kept.get());
+		});
+		ctx.waitTicks(5);
+	}
+
+	private static void menuClick(ClientGameTestContext ctx, int slot, int button, ContainerInput input) {
+		ctx.runOnClient(mc -> mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, slot, button, input, mc.player));
+		ctx.waitTicks(4);
+	}
+
 	/** After saving and loading the world again. */
 	static void relog(ClientGameTestContext ctx, TestSingleplayerContext world) {
 		TestServerContext server = world.getServer();
 		ctx.waitTicks(20);
 		int stored = server.computeOnServer(s -> packCount(player(s).getInventory().getItem(PlayerStorage.BACKPACK)));
-		ClickQa.check(stored == 8, "curios: after a relog the worn backpack still holds its items (" + stored + ")");
+		ClickQa.check(stored == 10, "curios: after a relog the worn backpack still holds its items (" + stored + ")");
 		ctx.setScreen(() -> new PaperDollScreen(Qa.mc().player));
 		ctx.waitTicks(5);
 		ClickQa.check(ctx.computeOnClient(mc -> Backpack.shown(mc.player.inventoryMenu)
-				&& mc.player.inventoryMenu.slots.get(PlayerStorage.MENU_END).getItem().is(BackroomsItems.BOTTLED_WATER)), "curios: and its row shows them");
+				&& mc.player.inventoryMenu.slots.get(PlayerStorage.MENU_END).getItem().is(BackroomsItems.BOTTLED_WATER)), "curios: and its grid shows them");
 		ctx.setScreen(() -> null);
 		ClickQa.check(server.computeOnServer(s -> player(s).getCooldowns().isOnCooldown(player(s).getInventory().getItem(7))),
 				"curios: after a relog the stopped clock is still cooling down");

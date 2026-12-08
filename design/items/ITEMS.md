@@ -1,4 +1,4 @@
-# Backrooms general items (43)
+# Backrooms general items (44)
 
 id | name | suggested default rarity | held preset | notes
 backrooms:almond_water | Almond Water | uncommon | generated | drink: sanity + thirst
@@ -43,7 +43,8 @@ backrooms:cloth_scrap | Cloth Scrap | common | generated | source: Sop drop (1-3
 backrooms:wallpaper_scrap | Wallpaper Scrap | common | generated | source: Level 0 junk/maintenance; Tenant drop (2-5); box cutter or crowbar on peeling wallpaper
 backrooms:scrap_metal | Scrap Metal | common | generated | 
 backrooms:note | Note | common | generated | readable note; source: Tenant killed by a player 35%
-backrooms:backpack | Backpack | uncommon | generated | tag backrooms:gear/backpack; worn: a 13-slot row stored on the item (curio/Backpack); source: supplies 4% / junk 2% per container
+backrooms:backpack | Backpack | uncommon | generated | tag backrooms:gear/backpack; worn: a 13 x 7 grid in the free space, stored on the item (curio/Backpack); source: supplies 4% / junk 2% per container
+backrooms:crafting_backpack | Crafting Backpack | rare | generated | tag backrooms:gear/backpack; worn: the inventory opens as the workbench, anywhere; no storage (curio/CraftingPack); source: recipe empty backpack + #backrooms:workbenches; sprite src/curios/crafting_backpack.py
 
 Sprites: `src/main/resources/assets/backrooms/{items,models/item,textures/item}/`, names in `lang/en_us.json`.
 `items.png`: all 40 at GUI 3x, vanilla items in the bottom row. `src/batch-*/` are the scripts (batch-E: tweezers, blood bag, painted straight into the mod) that painted them

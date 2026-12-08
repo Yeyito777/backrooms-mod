@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "fabric:type": "fabric:components",
+      "base": "backrooms:backpack",
+      "components": { "!minecraft:container": {} }
+    },
+    "#backrooms:workbenches"
+  ],
+  "result": { "id": "backrooms:crafting_backpack", "count": 1 }
+}
