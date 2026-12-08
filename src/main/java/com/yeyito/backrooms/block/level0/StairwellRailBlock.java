@@ -22,9 +22,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class StairwellRailBlock extends HorizontalDirectionalBlock {
 	public static final BooleanProperty SLOPED = BooleanProperty.create("sloped");
-	// facing south: the left edge is the east one
-	private static final Map<Direction, VoxelShape> OUTLINE = Shapes.rotateHorizontal(Block.box(13.5, 0, 0, 15.5, 16, 16));
-	private static final Map<Direction, VoxelShape> COLLISION = Shapes.rotateHorizontal(Block.box(13.5, 0, 0, 16, 24, 16));
+	// rotateHorizontal takes the NORTH shape; facing north the left edge is the west one (the model is authored facing
+	// south, rail on the east edge at x 13.5-15.5, so north is its mirror at 0.5-2.5)
+	private static final Map<Direction, VoxelShape> OUTLINE = Shapes.rotateHorizontal(Block.box(0.5, 0, 0, 2.5, 16, 16));
+	private static final Map<Direction, VoxelShape> COLLISION = Shapes.rotateHorizontal(Block.box(0, 0, 0, 2.5, 24, 16));
 
 	public StairwellRailBlock(Properties properties) {
 		super(properties);
