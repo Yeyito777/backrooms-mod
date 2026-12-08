@@ -67,14 +67,15 @@ public final class Codex {
 			BackroomsEntities.STOWAWAY,
 			BackroomsEntities.HAULER,
 			BackroomsEntities.LINESMAN,
-			BackroomsEntities.SHIPMENT);
+			BackroomsEntities.SHIPMENT,
+			BackroomsEntities.SHELF_CRAWLER);
 	/** The creatures each level holds (the Codex's per-level Entities grid). */
 	public static final Map<String, List<EntityType<?>>> CREATURES_BY_LEVEL = Map.of(
 			"level_0", List.of(BackroomsEntities.TENANT, BackroomsEntities.SOP, BackroomsEntities.DANGLER, BackroomsEntities.HUMMER,
 					BackroomsEntities.CUSTODIAN, BackroomsEntities.VACANCY, BackroomsEntities.LOOKALIKE),
 			"level_1", List.of(BackroomsEntities.BURNOUT, BackroomsEntities.NIGHT_WATCHMAN, BackroomsEntities.STOWAWAY,
 					BackroomsEntities.HAULER,
-					BackroomsEntities.LINESMAN, BackroomsEntities.SHIPMENT),
+					BackroomsEntities.LINESMAN, BackroomsEntities.SHIPMENT, BackroomsEntities.SHELF_CRAWLER),
 			"level_2", List.of(BackroomsEntities.KNOCKER));
 	/**
 	 * How seldom a creature turns up, on the items' tiers (LootRarity): from its spawn rule's try period, chance and
@@ -112,11 +113,15 @@ public final class Codex {
 	 * so it is found by passing within ~20 of it: a sweep 40 blocks wide over a ring of pi (1100^2 - 450^2) = 3.2 million
 	 * square blocks is ~79,000 blocks of walking, ~11 hours at 2 blocks a second, before reaching the ring at all. A
 	 * player who goes looking among the yards (the "sealed" note) finds it sooner; most players 10+ hours in, many never.
+	 * Shelf crawler (uncommon, Level 1): a try every 30 s per player at 35%, one within 64 blocks, only on a dark rack
+	 * top in a racks district without power (racks are 34% of districts), 32+ blocks from the arrival: 30 / 0.35 = one about
+	 * within some 86 s of walking a dark racks district, never two; none in open floors, cages or lit districts.
 	 * A creature not listed is common.
 	 */
 	public static final Map<EntityType<?>, LootRarity> CREATURE_RARITY = Map.ofEntries(
 			Map.entry(BackroomsEntities.HUMMER, LootRarity.COMMON),
 			Map.entry(BackroomsEntities.STOWAWAY, LootRarity.COMMON),
+			Map.entry(BackroomsEntities.SHELF_CRAWLER, LootRarity.UNCOMMON),
 			Map.entry(BackroomsEntities.SOP, LootRarity.UNCOMMON),
 			Map.entry(BackroomsEntities.DANGLER, LootRarity.UNCOMMON),
 			Map.entry(BackroomsEntities.BURNOUT, LootRarity.UNCOMMON),

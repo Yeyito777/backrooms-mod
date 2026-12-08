@@ -30,6 +30,7 @@ final class CreaturesQa {
 		EACH.put("hauler", HaulerQa::run);
 		EACH.put("linesman", LinesmanQa::run);
 		EACH.put("shipment", ShipmentQa::run);
+		EACH.put("shelf_crawler", ShelfCrawlerQa::run);
 	}
 
 	/** The lineup and every creature (mode creatures), or one creature (its id as the mode). */

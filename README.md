@@ -124,6 +124,10 @@ A Fabric mod for Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, 
   strapping tears itself free and comes for whoever opened it, slow, ignoring light; left far behind it is redelivered
   out of sight behind you. Drops the Waybill (delivers you and whoever stands with you to the dispatch bay).
   `scripts/qa shipment`, `scripts/test shipment`.
+  Shelf crawler (uncommon, `entity/ShelfCrawler`, design/creatures/shelf_crawler/): lies flat on the rack tops of dark
+  racks districts, gets ahead of you along them and waits over the aisle; the top shelves rattle 1.5 s before it drops
+  (5 damage, never from full). Stop, go round, run through, or put a light of 7+ on it (it recoils and creeps off).
+  Never in a powered district. `scripts/test shelf_crawler`, `BACKROOMS_QA=shelf_crawler`.
 
 - **Level 2 ("Pipe Dreams")** — dimension `backrooms:level_2`: hot, dim maintenance tunnels 3 wide and 3 tall
   (subfloor y=0, floor y=1, ceiling y=5), concrete over a dark grey painted band, service pipes along most walls, grating over pipes, caged bulbs

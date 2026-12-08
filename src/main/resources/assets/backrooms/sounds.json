@@ -2254,5 +2254,64 @@
       "backrooms:item/waybill/unfold"
     ],
     "subtitle": "subtitles.backrooms.item.waybill.unfold"
+  },
+  "entity.shelf_crawler.creak": {
+    "sounds": [
+      "backrooms:entity/shelf_crawler/creak1",
+      "backrooms:entity/shelf_crawler/creak2",
+      "backrooms:entity/shelf_crawler/creak3"
+    ],
+    "subtitle": "subtitles.backrooms.entity.shelf_crawler.creak"
+  },
+  "entity.shelf_crawler.tap": {
+    "sounds": [
+      "backrooms:entity/shelf_crawler/tap1",
+      "backrooms:entity/shelf_crawler/tap2",
+      "backrooms:entity/shelf_crawler/tap3"
+    ],
+    "subtitle": "subtitles.backrooms.entity.shelf_crawler.tap"
+  },
+  "entity.shelf_crawler.rattle": {
+    "sounds": [
+      "backrooms:entity/shelf_crawler/rattle"
+    ],
+    "subtitle": "subtitles.backrooms.entity.shelf_crawler.rattle"
+  },
+  "entity.shelf_crawler.drop": {
+    "sounds": [
+      "backrooms:entity/shelf_crawler/drop"
+    ],
+    "subtitle": "subtitles.backrooms.entity.shelf_crawler.drop"
+  },
+  "entity.shelf_crawler.land": {
+    "sounds": [
+      "backrooms:entity/shelf_crawler/land"
+    ],
+    "subtitle": "subtitles.backrooms.entity.shelf_crawler.land"
+  },
+  "entity.shelf_crawler.swipe": {
+    "sounds": [
+      "backrooms:entity/shelf_crawler/swipe"
+    ],
+    "subtitle": "subtitles.backrooms.entity.shelf_crawler.swipe"
+  },
+  "entity.shelf_crawler.recoil": {
+    "sounds": [
+      "backrooms:entity/shelf_crawler/recoil"
+    ],
+    "subtitle": "subtitles.backrooms.entity.shelf_crawler.recoil"
+  },
+  "entity.shelf_crawler.hurt": {
+    "sounds": [
+      "backrooms:entity/shelf_crawler/hurt1",
+      "backrooms:entity/shelf_crawler/hurt2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.shelf_crawler.hurt"
+  },
+  "entity.shelf_crawler.death": {
+    "sounds": [
+      "backrooms:entity/shelf_crawler/death"
+    ],
+    "subtitle": "subtitles.backrooms.entity.shelf_crawler.death"
   }
 }

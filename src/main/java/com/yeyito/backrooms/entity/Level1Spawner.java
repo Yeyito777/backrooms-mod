@@ -74,6 +74,7 @@ public final class Level1Spawner {
 		Stowaway.registerSpawns();
 		Hauler.registerSpawns();
 		Linesman.registerSpawns();
+		ShelfCrawler.registerSpawns();
 		ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, from, to) -> {
 			if (to.dimension().equals(Level1.LEVEL)) player.setAttached(ARRIVAL, player.blockPosition());
 		});

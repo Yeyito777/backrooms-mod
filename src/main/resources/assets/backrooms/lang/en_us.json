@@ -951,5 +951,17 @@
   "subtitles.backrooms.entity.shipment.hurt": "Shipment hurts",
   "subtitles.backrooms.entity.shipment.death": "Shipment collapses",
   "subtitles.backrooms.entity.shipment.delivered": "Something heavy set down",
-  "subtitles.backrooms.item.waybill.unfold": "Paper unfolds"
+  "subtitles.backrooms.item.waybill.unfold": "Paper unfolds",
+  "entity.backrooms.shelf_crawler": "Shelf Crawler",
+  "item.backrooms.shelf_crawler_spawn_egg": "Shelf Crawler Spawn Egg",
+  "codex.backrooms.entities.shelf_crawler": "A long, blind thing that lies flat along the tops of the racks. When the shelving ahead of you rattles hard, stop: it is about to drop on that spot. Go round, run through, or put a light on it. It never drops into a lit aisle.",
+  "subtitles.backrooms.entity.shelf_crawler.creak": "Shelving creaks",
+  "subtitles.backrooms.entity.shelf_crawler.tap": "Fingers tap on steel",
+  "subtitles.backrooms.entity.shelf_crawler.rattle": "Shelves rattle",
+  "subtitles.backrooms.entity.shelf_crawler.drop": "Something drops",
+  "subtitles.backrooms.entity.shelf_crawler.land": "Something lands",
+  "subtitles.backrooms.entity.shelf_crawler.swipe": "Shelf crawler rakes",
+  "subtitles.backrooms.entity.shelf_crawler.recoil": "Shelf crawler hisses",
+  "subtitles.backrooms.entity.shelf_crawler.hurt": "Shelf crawler hurts",
+  "subtitles.backrooms.entity.shelf_crawler.death": "Shelf crawler dies"
 }

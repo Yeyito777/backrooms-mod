@@ -28,6 +28,8 @@ public final class BackroomsEntityRenderers {
 		ModelLayerRegistry.registerModelLayer(KnockerModel.LAYER, KnockerModel::createBodyLayer);
 		ModelLayerRegistry.registerModelLayer(com.yeyito.backrooms.client.entity.stowaway.StowawayModel.LAYER,
 				com.yeyito.backrooms.client.entity.stowaway.StowawayModel::createBodyLayer);
+		ModelLayerRegistry.registerModelLayer(com.yeyito.backrooms.client.entity.shelf_crawler.ShelfCrawlerModel.LAYER,
+				com.yeyito.backrooms.client.entity.shelf_crawler.ShelfCrawlerModel::createBodyLayer);
 		ModelLayerRegistry.registerModelLayer(com.yeyito.backrooms.client.entity.custodian.CustodianModel.LAYER,
 				com.yeyito.backrooms.client.entity.custodian.CustodianModel::createBodyLayer);
 		ModelLayerRegistry.registerModelLayer(com.yeyito.backrooms.client.entity.vacancy.VacancyModel.LAYER,
@@ -45,6 +47,7 @@ public final class BackroomsEntityRenderers {
 		EntityRendererRegistry.register(BackroomsEntities.BURNOUT, com.yeyito.backrooms.client.entity.burnout.BurnoutRenderer::new);
 		EntityRendererRegistry.register(BackroomsEntities.KNOCKER, KnockerRenderer::new);
 		EntityRendererRegistry.register(BackroomsEntities.STOWAWAY, com.yeyito.backrooms.client.entity.stowaway.StowawayRenderer::new);
+		EntityRendererRegistry.register(BackroomsEntities.SHELF_CRAWLER, com.yeyito.backrooms.client.entity.shelf_crawler.ShelfCrawlerRenderer::new);
 		EntityRendererRegistry.register(BackroomsEntities.CUSTODIAN, com.yeyito.backrooms.client.entity.custodian.CustodianRenderer::new);
 		EntityRendererRegistry.register(BackroomsEntities.VACANCY, com.yeyito.backrooms.client.entity.vacancy.VacancyRenderer::new);
 		EntityRendererRegistry.register(BackroomsEntities.LOOKALIKE, com.yeyito.backrooms.client.entity.lookalike.LookalikeRenderer::new);

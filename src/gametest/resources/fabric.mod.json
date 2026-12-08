@@ -30,7 +30,8 @@
 			"com.yeyito.backrooms.gametest.server.StowawayTests",
 			"com.yeyito.backrooms.gametest.server.Level1WorldTests",
 			"com.yeyito.backrooms.gametest.server.PlaythroughTests",
-			"com.yeyito.backrooms.gametest.server.ShipmentTests"
+			"com.yeyito.backrooms.gametest.server.ShipmentTests",
+			"com.yeyito.backrooms.gametest.server.ShelfCrawlerTests"
     ]
   },
   "mixins": [
