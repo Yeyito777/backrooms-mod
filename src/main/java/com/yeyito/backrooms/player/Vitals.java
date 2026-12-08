@@ -30,7 +30,7 @@ import net.minecraft.world.phys.Vec3;
  *
  * <p>Thirst drains like hunger but without saturation: one half drop every 2.5 min, one more every 30 s of
  * sprinting; at 0 it hurts like starvation. Not in peaceful, creative or spectator.
- * <p>Sanity drains only in Level 0: across 2 h in the light, 10 min in the dark (light 5 or less at the eyes, as
+ * <p>Sanity drains only in Level 0: across 40 min in the light, 10 min in the dark (light 5 or less at the eyes, as
  * the DARK moodle reads it). Anywhere else it comes back over 10 min. Below 0.12 the hum gets inside: now and then
  * a sound from behind and the edges of sight darken for a moment.
  */
@@ -49,7 +49,7 @@ public final class Vitals {
 	/** Half drops of thirst lost per tick: idle, and on top while sprinting. */
 	public static final float THIRST_IDLE = 1f / 3000, THIRST_SPRINT = 1f / 600;
 	/** Sanity per tick: Level 0 lit, Level 0 dark, recovery outside Level 0. */
-	public static final float SANITY_LIT = 1f / 144000, SANITY_DARK = 1f / 12000, SANITY_RECOVER = 1f / 12000;
+	public static final float SANITY_LIT = 1f / 48000, SANITY_DARK = 1f / 12000, SANITY_RECOVER = 1f / 12000;
 	public static final int DARK_LIGHT = 5;
 	public static final float BREAKING = 0.12f;
 	/** Sanity changes are synced in steps this size, not every tick. */

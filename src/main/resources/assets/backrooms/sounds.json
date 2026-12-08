@@ -380,5 +380,25 @@
       "backrooms:entity/dangler/death1"
     ],
     "subtitle": "subtitles.backrooms.entity.dangler.death"
+  },
+  "block.thin_wall.warble": {
+    "sounds": [
+      "backrooms:block/thin_wall/warble1",
+      "backrooms:block/thin_wall/warble2",
+      "backrooms:block/thin_wall/warble3"
+    ],
+    "subtitle": "subtitles.backrooms.block.thin_wall.warble"
+  },
+  "block.thin_wall.noclip": {
+    "sounds": [
+      "backrooms:block/thin_wall/noclip"
+    ],
+    "subtitle": "subtitles.backrooms.block.thin_wall.noclip"
+  },
+  "block.locked_door.unlock": {
+    "sounds": [
+      "backrooms:block/locked_door/unlock"
+    ],
+    "subtitle": "subtitles.backrooms.block.locked_door.unlock"
   }
 }

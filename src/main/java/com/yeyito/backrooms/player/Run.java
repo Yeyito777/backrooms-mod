@@ -8,7 +8,11 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import com.yeyito.backrooms.item.BackroomsItems;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -67,6 +71,13 @@ public final class Run {
 		PayloadTypeRegistry.clientboundPlay().register(Escaped.TYPE, Escaped.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(GoOutside.TYPE, GoOutside.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(GoOutside.TYPE, (p, ctx) -> goOutside(ctx.player()));
+		// The Key to the Exit opens the Exit from any door.
+		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+			if (!player.getItemInHand(hand).is(BackroomsItems.EXIT_KEY) || player.isSpectator()) return InteractionResult.PASS;
+			if (!(level.getBlockState(hit.getBlockPos()).getBlock() instanceof DoorBlock)) return InteractionResult.PASS;
+			if (level instanceof ServerLevel server && player instanceof ServerPlayer sp && !escaped(sp)) escape(server, hit.getBlockPos());
+			return InteractionResult.SUCCESS;
+		});
 	}
 
 	public static int deepest(ServerPlayer p) {
