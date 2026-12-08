@@ -74,6 +74,7 @@ public final class Level1ChunkGenerator extends ChunkGenerator {
 					oceanFloor.update(x, y, z, state);
 					worldSurface.update(x, y, z, state);
 					if (state.is(Level1Blocks.LIFT_CALL)) controller(chunk, wx, y, wz);
+					else if (state.hasBlockEntity() && props.landmarks().covers(wx, wz)) landmarkEntity(chunk, props, state, wx, y, wz);
 					else if (h >= 0 && h < here.length && here[h] != null && state.hasBlockEntity()) loot(chunk, l, here[h], wx, y, h, wz);
 				}
 			}
@@ -85,6 +86,24 @@ public final class Level1ChunkGenerator extends ChunkGenerator {
 	private static void controller(ChunkAccess chunk, int x, int y, int z) {
 		CompoundTag tag = new CompoundTag();
 		tag.putString("id", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(Level1Blocks.FREIGHT_LIFT).toString());
+		tag.putInt("x", x);
+		tag.putInt("y", y);
+		tag.putInt("z", z);
+		chunk.setBlockEntityNbt(tag);
+	}
+
+	/** A landmark's block entity: the express lift's controller, or a container's loot (Level1LandmarkBlocks.loot). */
+	private static void landmarkEntity(ChunkAccess chunk, Level1Props props, BlockState state, int x, int y, int z) {
+		CompoundTag tag = new CompoundTag();
+		if (state.is(com.yeyito.backrooms.block.level1.Level1PlaceBlocks.EXPRESS_CALL)) {
+			tag.putString("id", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(com.yeyito.backrooms.block.level1.Level1PlaceBlocks.EXPRESS_LIFT).toString());
+		} else {
+			var table = Level1LandmarkBlocks.loot(props, x, y, z);
+			if (table == null) return;
+			tag.putString("id", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(Level0Storage.STORAGE).toString());
+			tag.putString(RandomizableContainer.LOOT_TABLE_TAG, table.identifier().toString());
+			tag.putLong(RandomizableContainer.LOOT_TABLE_SEED_TAG, Level1Loot.seed(props.layout(), x, y, z));
+		}
 		tag.putInt("x", x);
 		tag.putInt("y", y);
 		tag.putInt("z", z);
@@ -126,7 +145,7 @@ public final class Level1ChunkGenerator extends ChunkGenerator {
 			if (here[h] != null) column[floor + h + o] = Level1PropStates.state(props, here[h], x, h, z);
 		}
 		for (int y = ceiling; y <= Level1Layout.HIGHEST_CEILING; y++) column[y + o] = Level1Blocks.WAREHOUSE_CEILING.defaultBlockState();
-		return column;
+		return Level1LandmarkBlocks.column(props, x, z, column);
 	}
 
 	@Override

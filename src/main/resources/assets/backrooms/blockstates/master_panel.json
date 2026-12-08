@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,lit=false,thrown=false": {
+      "model": "backrooms:block/master_panel_dead"
+    },
+    "facing=north,lit=false,thrown=true": {
+      "model": "backrooms:block/master_panel_thrown"
+    },
+    "facing=north,lit=true,thrown=false": {
+      "model": "backrooms:block/master_panel_ready"
+    },
+    "facing=north,lit=true,thrown=true": {
+      "model": "backrooms:block/master_panel_thrown"
+    },
+    "facing=east,lit=false,thrown=false": {
+      "model": "backrooms:block/master_panel_dead",
+      "y": 90
+    },
+    "facing=east,lit=false,thrown=true": {
+      "model": "backrooms:block/master_panel_thrown",
+      "y": 90
+    },
+    "facing=east,lit=true,thrown=false": {
+      "model": "backrooms:block/master_panel_ready",
+      "y": 90
+    },
+    "facing=east,lit=true,thrown=true": {
+      "model": "backrooms:block/master_panel_thrown",
+      "y": 90
+    },
+    "facing=south,lit=false,thrown=false": {
+      "model": "backrooms:block/master_panel_dead",
+      "y": 180
+    },
+    "facing=south,lit=false,thrown=true": {
+      "model": "backrooms:block/master_panel_thrown",
+      "y": 180
+    },
+    "facing=south,lit=true,thrown=false": {
+      "model": "backrooms:block/master_panel_ready",
+      "y": 180
+    },
+    "facing=south,lit=true,thrown=true": {
+      "model": "backrooms:block/master_panel_thrown",
+      "y": 180
+    },
+    "facing=west,lit=false,thrown=false": {
+      "model": "backrooms:block/master_panel_dead",
+      "y": 270
+    },
+    "facing=west,lit=false,thrown=true": {
+      "model": "backrooms:block/master_panel_thrown",
+      "y": 270
+    },
+    "facing=west,lit=true,thrown=false": {
+      "model": "backrooms:block/master_panel_ready",
+      "y": 270
+    },
+    "facing=west,lit=true,thrown=true": {
+      "model": "backrooms:block/master_panel_thrown",
+      "y": 270
+    }
+  }
+}

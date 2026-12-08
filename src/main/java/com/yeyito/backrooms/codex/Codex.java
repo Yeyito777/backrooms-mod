@@ -303,7 +303,13 @@ public final class Codex {
 		}
 
 		Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
-		if (p.level().dimension() == Level0.LEVEL) places(p, eye, look);
+		if (p.level().dimension() == Level0.LEVEL) {
+			Level0Props props0 = props(p.level().getSeed());
+			places(p, eye, look, Level0.ID.getPath(), (x, z) -> Place.at(props0, x, z));
+		} else if (p.level().dimension() == com.yeyito.backrooms.world.Level1.LEVEL) {
+			com.yeyito.backrooms.world.Level1Props props1 = com.yeyito.backrooms.world.Level1.props(p.level().getSeed());
+			places(p, eye, look, com.yeyito.backrooms.world.Level1.ID.getPath(), (x, z) -> Place.at(props1, x, z));
+		}
 		for (Entity e : p.level().getEntities(p, p.getBoundingBox().inflate(SIGHT), e -> CREATURES.contains(e.getType()))) {
 			if (has(p, creatureKey(e))) continue;
 			if (e instanceof Sop sop && !sop.isRisen()) continue;
@@ -329,18 +335,17 @@ public final class Codex {
 	}
 
 	/**
-	 * Level 0's places: the one the player stands in, then each not yet found within {@link #PLACE_SIGHT} blocks, in
+	 * A level's places: the one the player stands in, then each not yet found within {@link #PLACE_SIGHT} blocks, in
 	 * view (the column's middle at eye height inside the sight cone), whose line from the eye is clear or ends on that
 	 * same column (walls, doors, windows are seen by their faces). Layout math per column; rays (up to three a column) only
 	 * for columns of places not found yet, at most {@link #PLACE_RAYS} a pass, none once every place is found.
 	 */
-	private static void places(ServerPlayer p, Vec3 eye, Vec3 look) {
-		List<Place> all = Place.of(Level0.ID.getPath());
+	private static void places(ServerPlayer p, Vec3 eye, Vec3 look, String level, java.util.function.BiFunction<Integer, Integer, Place> placeAt) {
+		List<Place> all = Place.of(level);
 		List<String> f = found(p);
 		if (all.stream().allMatch(pl -> f.contains(placeKey(pl)))) return;
-		Level0Props props = props(p.level().getSeed());
 		int px = net.minecraft.util.Mth.floor(p.getX()), pz = net.minecraft.util.Mth.floor(p.getZ());
-		Place here = Place.at(props, px, pz);
+		Place here = placeAt.apply(px, pz);
 		if (here != null) unlock(p, placeKey(here));
 		int rays = 0;
 		java.util.EnumSet<Place> seen = java.util.EnumSet.noneOf(Place.class);
@@ -351,7 +356,7 @@ public final class Codex {
 				Vec3 target = new Vec3(x + 0.5, eye.y, z + 0.5);
 				Vec3 to = target.subtract(eye);
 				if (to.normalize().dot(look) < VIEW_COS) continue;
-				Place at = Place.at(props, x, z);
+				Place at = placeAt.apply(x, z);
 				if (at == null || seen.contains(at) || has(p, placeKey(at))) continue;
 				// The column's middle, then its two faces toward the player (a wall seen at a slant can hide its middle
 				// behind the next column's corner).

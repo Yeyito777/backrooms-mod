@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "backrooms:block/sump_grate"
+      },
+      {
+        "model": "backrooms:block/sump_grate",
+        "y": 90
+      }
+    ]
+  }
+}

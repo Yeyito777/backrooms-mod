@@ -34,7 +34,8 @@ import org.slf4j.LoggerFactory;
  *
  * <p>Level 0's: a thin wall once one bleeds where you can see it, an exit door once you've tried one's handle, and a
  * stairwell once you've seen the light at its top.
- * Level 1's: a freight lift once one of its amber beacons is near enough to flicker.
+ * Level 1's: a freight lift once one of its amber beacons is near enough to flicker; a sump, the express lift and the
+ * dispatch bay once their grate, call button or dock bumpers are in plain sight close by.
  */
 public final class KnownExits {
 	private static final Logger LOG = LoggerFactory.getLogger("backrooms/exits");
@@ -72,6 +73,20 @@ public final class KnownExits {
 			Minecraft mc = Minecraft.getInstance();
 			if (mc.level != null) found(mc.level.dimension().identifier(), "freight_lift", pos.getX(), pos.getZ());
 		};
+		// Level 1's rarer ways out, once seen close by and in plain sight: a sump's grate, the express lift's button, the
+		// dispatch bay's dock bumpers (the truck's mouth is what goes on the map).
+		com.yeyito.backrooms.block.level1.SumpGrateBlock.seen = pos -> sighted(pos, 10, "sump", pos.getX(), pos.getZ());
+		com.yeyito.backrooms.block.level1.ExpressCallBlock.seen = pos -> sighted(pos, 12, "express_lift", pos.getX(), pos.getZ());
+		com.yeyito.backrooms.block.level1.DockBumperBlock.seen = pos -> {
+			Minecraft mc = Minecraft.getInstance();
+			if (mc.level == null) return;
+			com.yeyito.backrooms.world.Level1Layout l = com.yeyito.backrooms.world.Level1.layout(mc.level);
+			if (l == null) return;
+			var s = com.yeyito.backrooms.world.Level1.props(l.seed()).landmarks().at(pos.getX(), pos.getZ());
+			if (s == null || s.kind() != com.yeyito.backrooms.world.Level1Landmarks.Kind.DISPATCH_BAY) return;
+			int[] t = com.yeyito.backrooms.world.Level1Landmarks.truck(s);
+			sighted(pos, 16, "dispatch_bay", t[0], t[1]);
+		};
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (level.isClientSide()) {
 				BlockState s = level.getBlockState(hit.getBlockPos());
@@ -87,6 +102,17 @@ public final class KnownExits {
 			exits.clear();
 		}));
 		LevelInfo.exitSource = KnownExits::rows;
+	}
+
+	/** Found when the block at {@code pos} is within {@code range} blocks and in plain sight; marks column (x, z). */
+	private static void sighted(BlockPos pos, double range, String kind, int x, int z) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.level == null || mc.player == null) return;
+		net.minecraft.world.phys.Vec3 eye = mc.player.getEyePosition(), at = net.minecraft.world.phys.Vec3.atCenterOf(pos);
+		if (eye.distanceToSqr(at) > range * range) return;
+		var hit = mc.level.clip(new net.minecraft.world.level.ClipContext(eye, at, net.minecraft.world.level.ClipContext.Block.OUTLINE,
+				net.minecraft.world.level.ClipContext.Fluid.NONE, mc.player));
+		if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS || hit.getBlockPos().equals(pos)) found(mc.level.dimension().identifier(), kind, x, z);
 	}
 
 	/** The player found an exit of this kind at column (x, z) in dimension {@code dim}. */

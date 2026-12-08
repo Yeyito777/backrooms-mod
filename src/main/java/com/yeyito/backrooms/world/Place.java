@@ -25,7 +25,17 @@ public enum Place {
 	SUNKEN_OFFICE("level_0", LootRarity.EPIC),
 	WALLED_UP_ROOM("level_0", LootRarity.LEGENDARY),
 	STAIRWELL("level_0", LootRarity.LEGENDARY),
-	RECEPTION("level_0", LootRarity.MYTHICAL);
+	RECEPTION("level_0", LootRarity.MYTHICAL),
+	SUMP("level_1", LootRarity.RARE),
+	LIT_DISTRICT("level_1", LootRarity.RARE),
+	CONTAINER_YARD("level_1", LootRarity.EPIC),
+	BREAK_ROOM("level_1", LootRarity.EPIC),
+	COLLAPSED_AISLE("level_1", LootRarity.EPIC),
+	TRAILER_CAMP("level_1", LootRarity.EPIC),
+	SORTING_LINE("level_1", LootRarity.EPIC),
+	OVERFLOW("level_1", LootRarity.EPIC),
+	CONTROL_ROOM("level_1", LootRarity.LEGENDARY),
+	DISPATCH_BAY("level_1", LootRarity.MYTHICAL);
 
 	public final String level;
 	public final LootRarity tier;
@@ -57,6 +67,34 @@ public enum Place {
 			case STAIRS -> STAIRS;
 			case RECEPTION -> RECEPTION;
 		};
+	}
+
+	/** The place a Level 1 landmark kind is. */
+	public static Place of(Level1Landmarks.Kind kind) {
+		return switch (kind) {
+			case SUMP -> SUMP;
+			case BREAK_ROOM -> BREAK_ROOM;
+			case COLLAPSED_AISLE -> COLLAPSED_AISLE;
+			case TRAILER_CAMP -> TRAILER_CAMP;
+			case SORTING_LINE -> SORTING_LINE;
+			case OVERFLOW -> OVERFLOW;
+			case CONTROL_ROOM -> CONTROL_ROOM;
+			case DISPATCH_BAY -> DISPATCH_BAY;
+		};
+	}
+
+	/**
+	 * The Level 1 place column (x, z) belongs to, or null: a landmark's footprint, the container yard, or a district that
+	 * was left powered (lit when the world was made; not a landing, whose light is where everyone arrives).
+	 */
+	public static @Nullable Place at(Level1Props props, int x, int z) {
+		Level1Landmarks.Site s = props.landmarks().at(x, z);
+		if (s != null) return of(s.kind());
+		Level1Layout l = props.layout();
+		if (l.containerYard(x, z)) return CONTAINER_YARD;
+		int dx = Level1Layout.district(x), dz = Level1Layout.district(z);
+		if (l.litAtStart(dx, dz) && !l.landing(dx, dz) && !l.onWallLine(x, z)) return LIT_DISTRICT;
+		return null;
 	}
 
 	/** The Level 0 place column (x, z) belongs to, or null. Pure layout reads (safe off-thread). */

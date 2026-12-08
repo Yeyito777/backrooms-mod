@@ -1797,5 +1797,95 @@
       "backrooms:entity/hauler/death"
     ],
     "subtitle": "subtitles.backrooms.entity.hauler.death"
+  },
+  "block.sump_grate.pry": {
+    "sounds": [
+      {
+        "name": "backrooms:block/sump_grate/pry",
+        "volume": 1.0,
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.sump_grate.pry"
+  },
+  "block.sump_grate.rattle": {
+    "sounds": [
+      {
+        "name": "backrooms:block/sump_grate/rattle1",
+        "volume": 0.8,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "backrooms:block/sump_grate/rattle2",
+        "volume": 0.8,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "backrooms:block/sump_grate/rattle3",
+        "volume": 0.8,
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.sump_grate.rattle"
+  },
+  "block.sump_grate.gurgle": {
+    "sounds": [
+      {
+        "name": "backrooms:block/sump_grate/gurgle1",
+        "volume": 0.7,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "backrooms:block/sump_grate/gurgle2",
+        "volume": 0.7,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "backrooms:block/sump_grate/gurgle3",
+        "volume": 0.7,
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.sump_grate.gurgle"
+  },
+  "block.radio.play": {
+    "sounds": [
+      {
+        "name": "backrooms:block/radio/play",
+        "volume": 0.8,
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.radio.play"
+  },
+  "block.master_panel.throw": {
+    "sounds": [
+      {
+        "name": "backrooms:block/master_panel/throw",
+        "volume": 1.0,
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.master_panel.throw"
+  },
+  "block.master_panel.dead": {
+    "sounds": [
+      {
+        "name": "backrooms:block/master_panel/dead",
+        "volume": 0.8,
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.master_panel.dead"
+  },
+  "block.truck.idle": {
+    "sounds": [
+      {
+        "name": "backrooms:block/truck/idle",
+        "volume": 1.0,
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.truck.idle"
   }
 }

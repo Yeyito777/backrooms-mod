@@ -41,9 +41,15 @@ public final class Level1Props {
 
 	public Level1Props(Level1Layout layout) {
 		this.l = layout;
+		this.landmarks = new Level1Landmarks(layout);
 	}
 
 	public Level1Layout layout() { return l; }
+
+	private final Level1Landmarks landmarks;
+
+	/** The level's landmarks (world/Level1Landmarks): other props skip columns they cover ({@link Level1Landmarks#covers}). */
+	public Level1Landmarks landmarks() { return landmarks; }
 
 	/**
 	 * Props in column (x, z), indexed by height over the column's floor ({@code out[i]} is at y = floorY + i; 0 only for

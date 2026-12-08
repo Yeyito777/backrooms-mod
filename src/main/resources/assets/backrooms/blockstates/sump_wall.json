@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "backrooms:block/sump_wall",
+        "weight": 2
+      },
+      {
+        "model": "backrooms:block/sump_wall_b"
+      }
+    ]
+  }
+}

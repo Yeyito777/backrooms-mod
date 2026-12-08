@@ -1,0 +1,46 @@
+{
+  "variants": {
+    "facing=north": [
+      {
+        "model": "backrooms:block/fallen_rack",
+        "weight": 2
+      },
+      {
+        "model": "backrooms:block/fallen_rack_post"
+      }
+    ],
+    "facing=east": [
+      {
+        "model": "backrooms:block/fallen_rack",
+        "weight": 2,
+        "y": 90
+      },
+      {
+        "model": "backrooms:block/fallen_rack_post",
+        "y": 90
+      }
+    ],
+    "facing=south": [
+      {
+        "model": "backrooms:block/fallen_rack",
+        "weight": 2,
+        "y": 180
+      },
+      {
+        "model": "backrooms:block/fallen_rack_post",
+        "y": 180
+      }
+    ],
+    "facing=west": [
+      {
+        "model": "backrooms:block/fallen_rack",
+        "weight": 2,
+        "y": 270
+      },
+      {
+        "model": "backrooms:block/fallen_rack_post",
+        "y": 270
+      }
+    ]
+  }
+}

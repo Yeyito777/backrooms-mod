@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "backrooms:block/hazard_floor"
+      },
+      {
+        "model": "backrooms:block/hazard_floor",
+        "y": 180
+      }
+    ]
+  }
+}
