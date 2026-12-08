@@ -43,7 +43,11 @@ across runs: the client keeps it per game install in `backrooms/codex.txt` under
 (`client/inventory/ClientCodex`) and tells the server on joining. Notes from loot get their text when first held, the
 next unread one of the current level's set in story order (`Codex.NOTES_BY_LEVEL`; each level's set hints at its way
 out; a level's loot only needs plain `backrooms:note`); using a note opens it in the Codex. Entry texts are `codex.backrooms.<category>.<id>` in the lang file (notes
-also `.title`); danger skulls and portrait framing are in `client/inventory/CodexTab`. `BACKROOMS_QA=codex` checks it.
+also `.title`); danger skulls and portrait framing are in `client/inventory/CodexTab`. Items, Entities and Notes list
+only what the current level holds, with one "?" per entry not yet found (Levels lists every level): items from its
+`chests/level_N` loot tables, `recipe/level_N` and general recipes, what those leave behind, and `LevelCatalog.EXTRA`
+(worked out on server start/reload by `codex/LevelCatalog`, sent to players); creatures from `Codex.CREATURES_BY_LEVEL`;
+notes from `Codex.NOTES_BY_LEVEL`. A new level adds its id to `Codex.LEVEL_IDS` and its creatures and notes there. `BACKROOMS_QA=codex` checks it.
 
 Design images and videos are stored with Git LFS (`git lfs install` before cloning).
 

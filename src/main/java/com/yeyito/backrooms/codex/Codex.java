@@ -55,6 +55,9 @@ public final class Codex {
 
 	public static final List<EntityType<?>> CREATURES = List.of(BackroomsEntities.TENANT, BackroomsEntities.SOP,
 			BackroomsEntities.DANGLER, BackroomsEntities.HUMMER);
+	/** The creatures each level holds (the Codex's per-level Entities grid). */
+	public static final Map<String, List<EntityType<?>>> CREATURES_BY_LEVEL = Map.of(
+			"level_0", List.of(BackroomsEntities.TENANT, BackroomsEntities.SOP, BackroomsEntities.DANGLER, BackroomsEntities.HUMMER));
 	public static final List<String> LEVEL_IDS = List.of("level_0", "level_1", "level_2");
 	/**
 	 * Notes per level, in the order a player finds them; text in the lang file (codex.backrooms.notes.ID and .title).
@@ -105,6 +108,7 @@ public final class Codex {
 
 	public static void init() {
 		PayloadTypeRegistry.clientboundPlay().register(Unlocked.TYPE, Unlocked.CODEC);
+		LevelCatalog.init();
 		PayloadTypeRegistry.serverboundPlay().register(Known.TYPE, Known.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Known.TYPE, (known, ctx) -> merge(ctx.player(), known.keys()));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -159,6 +163,25 @@ public final class Codex {
 			case LEVELS -> LEVEL_IDS.stream().map(id -> LEVELS + "/" + id).toList();
 			case NOTES -> NOTE_IDS.stream().map(id -> NOTES + "/" + id).toList();
 			default -> List.of();
+		};
+	}
+
+	/**
+	 * What a level holds in a category, for the grid's "?" count: its items (LevelCatalog), creatures
+	 * ({@link #CREATURES_BY_LEVEL}) and notes ({@link #NOTES_BY_LEVEL}). Levels, and any category outside a known
+	 * level, list everything.
+	 */
+	public static List<String> catalog(String category, @org.jspecify.annotations.Nullable String level) {
+		if (level == null || !LEVEL_IDS.contains(level)) return catalog(category);
+		return switch (category) {
+			case ITEMS -> {
+				List<String> l = LevelCatalog.items(level);
+				yield l == null ? catalog(ITEMS) : l;
+			}
+			case ENTITIES -> CREATURES_BY_LEVEL.getOrDefault(level, List.of()).stream()
+					.map(t -> ENTITIES + "/" + BuiltInRegistries.ENTITY_TYPE.getKey(t).getPath()).toList();
+			case NOTES -> NOTES_BY_LEVEL.getOrDefault(level, List.of()).stream().map(id -> NOTES + "/" + id).toList();
+			default -> catalog(category);
 		};
 	}
 

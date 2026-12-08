@@ -39,7 +39,8 @@ import static com.yeyito.backrooms.inventory.DollLayout.*;
 
 /**
  * The Codex tab (design/inventory/paper-doll/4-codex.png): Items / Entities / Levels / Notes, a grid of what the
- * player's install has found in any run (ClientCodex; in the order found, then a "?" per slot left), and the selected entry: portrait, name, danger
+ * player's install has found in any run (ClientCodex; in the order found, then a "?" for each one left; Items, Entities and Notes list what the
+ * current level holds, Levels lists every level), and the selected entry: portrait, name, danger
  * (creatures and levels) or rarity (items), description.
  */
 public final class CodexTab {
@@ -97,14 +98,34 @@ public final class CodexTab {
 	}
 
 	static List<String> found(Player player, int category) {
-		List<String> catalog = Codex.catalog(Codex.CATEGORIES.get(category));
+		List<String> catalog = catalog(category);
 		List<String> out = new ArrayList<>();
 		for (String k : ClientCodex.found()) if (catalog.contains(k)) out.add(k);
 		return out;
 	}
 
+	/** The level the player is in (level_N), or null outside the Backrooms levels. */
+	static @Nullable String level() {
+		ClientLevel l = Minecraft.getInstance().level;
+		if (l == null) return null;
+		Identifier dim = l.dimension().identifier();
+		return dim.getNamespace().equals("backrooms") && Codex.LEVEL_IDS.contains(dim.getPath()) ? dim.getPath() : null;
+	}
+
+	/** What the grid lists: the current level's items, creatures and notes; every level. */
+	static List<String> catalog(int category) {
+		String cat = Codex.CATEGORIES.get(category);
+		return Codex.catalog(cat, cat.equals(Codex.LEVELS) ? null : level());
+	}
+
+	/** Grid slots: one per entry the level holds; Levels keeps two full rows of "?" at least. */
+	static int slots(int category) {
+		int n = catalog(category).size();
+		return Codex.CATEGORIES.get(category).equals(Codex.LEVELS) ? Math.max(2 * COLS, (n + COLS - 1) / COLS * COLS) : n;
+	}
+
 	static int rows(int category) {
-		return Math.max(2, (Codex.catalog(Codex.CATEGORIES.get(category)).size() + COLS - 1) / COLS);
+		return (slots(category) + COLS - 1) / COLS;
 	}
 
 	static int gridX() {
@@ -148,9 +169,9 @@ public final class CodexTab {
 		}
 		List<String> found = found(player, category);
 		String sel = selected(player, category);
-		int gx0 = gridX(), gy = gridY(), rows = rows(category);
+		int gx0 = gridX(), gy = gridY(), rows = rows(category), slots = slots(category);
 		@Nullable Entry hovered = null;
-		for (int k = 0; k < rows * COLS; k++) {
+		for (int k = 0; k < slots; k++) {
 			int sx = gx0 + (k % COLS) * STEP, sy = gy + (k / COLS) * STEP;
 			Draw.slot(g, p, sx, sy);
 			if (k < found.size()) {

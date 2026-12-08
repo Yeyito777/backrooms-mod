@@ -121,6 +121,14 @@ final class CodexQa {
 		ctx.waitTicks(25);
 		ClickQa.check(known(ctx, "notes/doors"), "codex: the next note after a merge is the third (keycards)");
 
+		// Per level: Items, Entities and Notes list what Level 0 holds, worked out from its loot and recipes.
+		var l0 = com.yeyito.backrooms.codex.LevelCatalog.items("level_0");
+		System.out.println("[codex-qa] level_0 items " + l0);
+		ClickQa.check(l0 != null && l0.contains("items/almond_water") && l0.contains("items/empty_can") && l0.contains("items/keycard")
+				&& l0.contains("items/rope") && l0.contains("items/bandage") && !l0.contains("items/exit_key") && !l0.contains("items/blood_bag"),
+				"codex: Level 0's items come from its loot, recipes and leftovers");
+		ClickQa.check(ctx.computeOnClient(mc -> com.yeyito.backrooms.codex.LevelCatalog.items("level_0")) != null, "codex: the client got the level item lists");
+
 		// The tab.
 		ctx.setScreen(() -> new PaperDollScreen(Qa.mc().player));
 		ctx.waitTicks(3);
@@ -132,6 +140,11 @@ final class CodexQa {
 			ctx.runOnClient(mc -> ((PaperDollScreen) mc.gui.screen()).setCodexCategory(cc));
 			Qa.shot(ctx, "codex-" + (c + 1) + "-" + names[c]);
 		}
+		int[] counts = ctx.computeOnClient(mc -> new int[]{
+				com.yeyito.backrooms.codex.Codex.catalog("items", "level_0").size(), com.yeyito.backrooms.codex.Codex.catalog("entities", "level_0").size(),
+				com.yeyito.backrooms.codex.Codex.catalog("levels", null).size(), com.yeyito.backrooms.codex.Codex.catalog("notes", "level_0").size()});
+		ClickQa.check(counts[1] == 4 && counts[3] == com.yeyito.backrooms.codex.Codex.NOTES_BY_LEVEL.get("level_0").size()
+				&& counts[0] < com.yeyito.backrooms.item.BackroomsItems.ALL.size(), "codex: grids sized to Level 0 (" + java.util.Arrays.toString(counts) + ")");
 		// Clicking the second found entity picks it.
 		click(ctx, ctx.computeOnClient(mc -> ((PaperDollScreen) mc.gui.screen()).codexCategoryCenter(1)));
 		String first = ctx.computeOnClient(mc -> ((PaperDollScreen) mc.gui.screen()).codexSelected());
