@@ -62,7 +62,18 @@ public final class Vitals {
 		int episodeIn = 1200;
 	}
 
+	/** Thirst drains this many times faster in a dimension (Level 2 is hot); 1 elsewhere. */
+	private static final java.util.Map<ResourceKey<net.minecraft.world.level.Level>, Float> THIRST_SCALE = new java.util.concurrent.ConcurrentHashMap<>();
+
 	private Vitals() {}
+
+	public static void setThirstScale(ResourceKey<net.minecraft.world.level.Level> dimension, float scale) {
+		THIRST_SCALE.put(dimension, scale);
+	}
+
+	public static float thirstScale(ResourceKey<net.minecraft.world.level.Level> dimension) {
+		return THIRST_SCALE.getOrDefault(dimension, 1f);
+	}
 
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -109,7 +120,7 @@ public final class Vitals {
 
 		int thirst = thirst(p);
 		if (!exempt && difficulty != Difficulty.PEACEFUL) {
-			s.thirstWear += THIRST_IDLE + (p.isSprinting() ? THIRST_SPRINT : 0);
+			s.thirstWear += (THIRST_IDLE + (p.isSprinting() ? THIRST_SPRINT : 0)) * thirstScale(level.dimension());
 			if (s.thirstWear >= 1) {
 				s.thirstWear -= 1;
 				setThirst(p, --thirst);

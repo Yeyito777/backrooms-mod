@@ -1,0 +1,14 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "backrooms:block/level2/tunnel_ceiling",
+    "weight": 5
+   },
+   {
+    "model": "backrooms:block/level2/tunnel_ceiling_stain",
+    "weight": 1
+   }
+  ]
+ }
+}

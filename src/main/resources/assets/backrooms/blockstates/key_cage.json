@@ -1,0 +1,49 @@
+{
+ "variants": {
+  "facing=north,state=locked": {
+   "model": "backrooms:block/level2/key_cage_locked"
+  },
+  "facing=north,state=open": {
+   "model": "backrooms:block/level2/key_cage_open"
+  },
+  "facing=north,state=empty": {
+   "model": "backrooms:block/level2/key_cage_empty"
+  },
+  "facing=east,state=locked": {
+   "model": "backrooms:block/level2/key_cage_locked",
+   "y": 90
+  },
+  "facing=east,state=open": {
+   "model": "backrooms:block/level2/key_cage_open",
+   "y": 90
+  },
+  "facing=east,state=empty": {
+   "model": "backrooms:block/level2/key_cage_empty",
+   "y": 90
+  },
+  "facing=south,state=locked": {
+   "model": "backrooms:block/level2/key_cage_locked",
+   "y": 180
+  },
+  "facing=south,state=open": {
+   "model": "backrooms:block/level2/key_cage_open",
+   "y": 180
+  },
+  "facing=south,state=empty": {
+   "model": "backrooms:block/level2/key_cage_empty",
+   "y": 180
+  },
+  "facing=west,state=locked": {
+   "model": "backrooms:block/level2/key_cage_locked",
+   "y": 270
+  },
+  "facing=west,state=open": {
+   "model": "backrooms:block/level2/key_cage_open",
+   "y": 270
+  },
+  "facing=west,state=empty": {
+   "model": "backrooms:block/level2/key_cage_empty",
+   "y": 270
+  }
+ }
+}

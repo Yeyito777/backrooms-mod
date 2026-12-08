@@ -1,0 +1,88 @@
+{
+ "variants": {
+  "axis=x,colour=red,live=true,patched=true": {
+   "model": "backrooms:block/level2/joint_red_patched"
+  },
+  "axis=x,colour=red,live=true,patched=false": {
+   "model": "backrooms:block/level2/joint_red"
+  },
+  "axis=x,colour=red,live=false,patched=true": {
+   "model": "backrooms:block/level2/joint_red_patched"
+  },
+  "axis=x,colour=red,live=false,patched=false": {
+   "model": "backrooms:block/level2/joint_red"
+  },
+  "axis=z,colour=red,live=true,patched=true": {
+   "model": "backrooms:block/level2/joint_red_patched",
+   "y": 90
+  },
+  "axis=z,colour=red,live=true,patched=false": {
+   "model": "backrooms:block/level2/joint_red",
+   "y": 90
+  },
+  "axis=z,colour=red,live=false,patched=true": {
+   "model": "backrooms:block/level2/joint_red_patched",
+   "y": 90
+  },
+  "axis=z,colour=red,live=false,patched=false": {
+   "model": "backrooms:block/level2/joint_red",
+   "y": 90
+  },
+  "axis=x,colour=yellow,live=true,patched=true": {
+   "model": "backrooms:block/level2/joint_yellow_patched"
+  },
+  "axis=x,colour=yellow,live=true,patched=false": {
+   "model": "backrooms:block/level2/joint_yellow"
+  },
+  "axis=x,colour=yellow,live=false,patched=true": {
+   "model": "backrooms:block/level2/joint_yellow_patched"
+  },
+  "axis=x,colour=yellow,live=false,patched=false": {
+   "model": "backrooms:block/level2/joint_yellow"
+  },
+  "axis=z,colour=yellow,live=true,patched=true": {
+   "model": "backrooms:block/level2/joint_yellow_patched",
+   "y": 90
+  },
+  "axis=z,colour=yellow,live=true,patched=false": {
+   "model": "backrooms:block/level2/joint_yellow",
+   "y": 90
+  },
+  "axis=z,colour=yellow,live=false,patched=true": {
+   "model": "backrooms:block/level2/joint_yellow_patched",
+   "y": 90
+  },
+  "axis=z,colour=yellow,live=false,patched=false": {
+   "model": "backrooms:block/level2/joint_yellow",
+   "y": 90
+  },
+  "axis=x,colour=blue,live=true,patched=true": {
+   "model": "backrooms:block/level2/joint_blue_patched"
+  },
+  "axis=x,colour=blue,live=true,patched=false": {
+   "model": "backrooms:block/level2/joint_blue"
+  },
+  "axis=x,colour=blue,live=false,patched=true": {
+   "model": "backrooms:block/level2/joint_blue_patched"
+  },
+  "axis=x,colour=blue,live=false,patched=false": {
+   "model": "backrooms:block/level2/joint_blue"
+  },
+  "axis=z,colour=blue,live=true,patched=true": {
+   "model": "backrooms:block/level2/joint_blue_patched",
+   "y": 90
+  },
+  "axis=z,colour=blue,live=true,patched=false": {
+   "model": "backrooms:block/level2/joint_blue",
+   "y": 90
+  },
+  "axis=z,colour=blue,live=false,patched=true": {
+   "model": "backrooms:block/level2/joint_blue_patched",
+   "y": 90
+  },
+  "axis=z,colour=blue,live=false,patched=false": {
+   "model": "backrooms:block/level2/joint_blue",
+   "y": 90
+  }
+ }
+}

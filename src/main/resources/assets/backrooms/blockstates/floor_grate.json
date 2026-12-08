@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "backrooms:block/level2/floor_grate"
+   },
+   {
+    "model": "backrooms:block/level2/floor_grate",
+    "y": 90
+   }
+  ]
+ }
+}

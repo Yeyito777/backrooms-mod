@@ -24,5 +24,6 @@ public final class BackroomsClient implements ClientModInitializer {
 		com.yeyito.backrooms.client.menu.DialogStyle.register();
 		com.yeyito.backrooms.client.text.TextScreens.init();
 		com.yeyito.backrooms.client.hud.HealthFx.init();
+		com.yeyito.backrooms.client.level.Level2Client.init();
 	}
 }

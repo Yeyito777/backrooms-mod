@@ -1,0 +1,40 @@
+{
+  "ambient_light": 0.0,
+  "attributes": {
+    "minecraft:audio/ambient_sounds": {
+      "loop": "backrooms:ambient.level_2.rumble",
+      "additions": [
+        {
+          "sound": "backrooms:ambient.level_2.clank",
+          "tick_chance": 0.004
+        }
+      ]
+    },
+    "minecraft:gameplay/bed_rule": {
+      "can_set_spawn": "never",
+      "can_sleep": "never",
+      "error_message": {
+        "translate": "block.backrooms.bed.no_sleep"
+      }
+    },
+    "minecraft:gameplay/can_start_raid": false,
+    "minecraft:gameplay/respawn_anchor_works": false,
+    "minecraft:visual/ambient_light_color": "#0a0806",
+    "minecraft:visual/fog_color": "#2a2622",
+    "minecraft:visual/fog_start_distance": 6.0,
+    "minecraft:visual/fog_end_distance": 44.0,
+    "minecraft:visual/sky_color": "#000000"
+  },
+  "coordinate_scale": 1.0,
+  "has_ceiling": true,
+  "has_ender_dragon_fight": false,
+  "has_fixed_time": true,
+  "has_skylight": false,
+  "height": 16,
+  "infiniburn": "#minecraft:infiniburn_overworld",
+  "logical_height": 16,
+  "min_y": 0,
+  "monster_spawn_block_light_limit": 0,
+  "monster_spawn_light_level": 0,
+  "skybox": "none"
+}

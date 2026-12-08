@@ -1,0 +1,14 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "backrooms:block/level2/tunnel_paint",
+    "weight": 4
+   },
+   {
+    "model": "backrooms:block/level2/tunnel_paint_scuffed",
+    "weight": 1
+   }
+  ]
+ }
+}

@@ -512,5 +512,139 @@
       }
     ],
     "subtitle": "subtitles.backrooms.player.body.flesh"
+  },
+  "ambient.level_2.rumble": {
+    "sounds": [
+      {
+        "name": "backrooms:ambient/level_2_rumble",
+        "volume": 0.45,
+        "stream": true
+      }
+    ]
+  },
+  "ambient.level_2.clank": {
+    "sounds": [
+      {
+        "name": "backrooms:ambient/level_2/clank1",
+        "volume": 0.6,
+        "attenuation_distance": 24
+      },
+      {
+        "name": "backrooms:ambient/level_2/clank2",
+        "volume": 0.6,
+        "attenuation_distance": 24
+      },
+      {
+        "name": "backrooms:ambient/level_2/clank3",
+        "volume": 0.6,
+        "attenuation_distance": 24
+      },
+      {
+        "name": "backrooms:ambient/level_2/clank4",
+        "volume": 0.6,
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.backrooms.ambient.level_2.clank"
+  },
+  "block.cracked_joint.hiss": {
+    "sounds": [
+      {
+        "name": "backrooms:block/cracked_joint/hiss1",
+        "volume": 0.9,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "backrooms:block/cracked_joint/hiss2",
+        "volume": 0.9,
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.cracked_joint.hiss"
+  },
+  "block.cracked_joint.jet": {
+    "sounds": [
+      {
+        "name": "backrooms:block/cracked_joint/jet1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "backrooms:block/cracked_joint/jet2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.cracked_joint.jet"
+  },
+  "block.cracked_joint.patch": {
+    "sounds": [
+      {
+        "name": "backrooms:block/cracked_joint/patch1"
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.cracked_joint.patch"
+  },
+  "block.valve_wheel.turn": {
+    "sounds": [
+      {
+        "name": "backrooms:block/valve_wheel/turn1"
+      },
+      {
+        "name": "backrooms:block/valve_wheel/turn2"
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.valve_wheel.turn"
+  },
+  "block.valve_wheel.stuck": {
+    "sounds": [
+      {
+        "name": "backrooms:block/valve_wheel/stuck1",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.valve_wheel.stuck"
+  },
+  "block.pressure_door.move": {
+    "sounds": [
+      {
+        "name": "backrooms:block/pressure_door/move1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "backrooms:block/pressure_door/move2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.pressure_door.move"
+  },
+  "block.pressure_door.thud": {
+    "sounds": [
+      {
+        "name": "backrooms:block/pressure_door/thud1",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.pressure_door.thud"
+  },
+  "block.boiler.rumble": {
+    "sounds": [
+      {
+        "name": "backrooms:block/boiler/rumble1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "backrooms:block/boiler/rumble2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.boiler.rumble"
+  },
+  "block.boiler.roar": {
+    "sounds": [
+      {
+        "name": "backrooms:block/boiler/roar1",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.boiler.roar"
   }
 }
