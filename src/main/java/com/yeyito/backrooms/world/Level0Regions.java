@@ -15,7 +15,7 @@ import com.yeyito.backrooms.world.Level0Props.Prop;
  * <li>OFFICE: cubicle farms in the big rooms (rows of 2x2 or 3x3 cubicles back to back, a desk, chair and often a
  *     computer in each), filing cabinet rows along walls, office corners; a grey office carpet.</li>
  * <li>STORAGE: crates stacked up to three high along walls, chain-link cages along a wall with crates inside, box
- *     heaps, sawhorses.</li>
+ *     heaps, sawhorses, workshops (a workbench and toolbox).</li>
  * <li>FLOODED: mostly empty rooms over wet carpet and standing water; leaking ceiling tiles drip.</li>
  * <li>DEAD: mostly empty, dark rooms; the odd desk with its computer still glowing.</li>
  * <li>OLD: furnished like plain Level 0; its difference is the shell (worn wallpaper, broken tiles, thin walls).</li>
@@ -124,6 +124,7 @@ public final class Level0Regions {
 			filingRow(out, x, z, room, c.awayX == Dir.EAST ? Dir.WEST : Dir.EAST);
 			p.breakRoom(out, x, z, c.x, c.z, c.awayX, c.awayZ);
 		} else if (r < 0.80) p.pile(out, x, z, c.x, c.z, c.awayX, c.awayZ, Kind.BOX, room[0], room[2]);
+		else if (r < 0.82) p.workshop(out, x, z, c.x, c.z, c.awayX, c.awayZ);
 	}
 
 	private void storage(Prop[] out, int x, int z, int[] room, double r) {
@@ -137,6 +138,7 @@ public final class Level0Regions {
 		else if (r < 0.74) heap(out, x, z, c, Kind.CRATE, 3, 3);
 		else if (r < 0.82) p.sawhorses(out, x, z, room);
 		else if (r < 0.88 && xl >= 5 && zl >= 5) p.fence(out, x, z, room);
+		else if (r < 0.91) p.workshop(out, x, z, c.x, c.z, c.awayX, c.awayZ);
 	}
 
 	/** Mostly empty rooms: an office corner below {@code office}, a box pile below {@code boxes}, sawhorses below {@code saw}. */

@@ -1,6 +1,6 @@
 {
   "values": [
     "minecraft:crafting_table",
-    { "id": "backrooms:workbench", "required": false }
+    "backrooms:workbench"
   ]
 }

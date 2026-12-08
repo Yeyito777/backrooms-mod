@@ -615,5 +615,9 @@
   "subtitles.backrooms.entity.knocker.death": "Knocker dies",
   "entity.backrooms.knocker": "Knocker",
   "item.backrooms.knocker_spawn_egg": "Knocker Spawn Egg",
-  "block.backrooms.loose_note": "Note"
+  "block.backrooms.loose_note": "Note",
+  "block.backrooms.workbench": "Workbench",
+  "block.backrooms.workbench.desc": "A scuffed work table with a vise on one corner.",
+  "block.backrooms.toolbox": "Toolbox",
+  "block.backrooms.toolbox.desc": "Dented, but the latch still works."
 }

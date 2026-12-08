@@ -8,6 +8,7 @@ import com.yeyito.backrooms.block.level0.FridgeBlock;
 import com.yeyito.backrooms.block.level0.Level0Barriers;
 import com.yeyito.backrooms.block.level0.Level0Fixtures;
 import com.yeyito.backrooms.block.level0.Level0Storage;
+import com.yeyito.backrooms.block.level0.Level0Workshop;
 import com.yeyito.backrooms.block.level0.CubiclePartitionBlock;
 import com.yeyito.backrooms.block.level0.Level0RegionBlocks;
 import com.yeyito.backrooms.block.level0.OfficeDeskBlock;
@@ -52,6 +53,8 @@ final class Level0PropStates {
 					p.kind() == Level0Props.Kind.FRIDGE_LOWER ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER);
 			case MINI_FRIDGE -> facing(Level0Storage.MINI_FRIDGE, f);
 			case PARTITION -> partition(props, x, y, z);
+			case WORKBENCH -> facing(Level0Workshop.WORKBENCH, f);
+			case TOOLBOX -> facing(Level0Workshop.TOOLBOX, f);
 		};
 	}
 

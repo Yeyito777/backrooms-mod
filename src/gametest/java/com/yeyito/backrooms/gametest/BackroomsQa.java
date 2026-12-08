@@ -54,6 +54,14 @@ public final class BackroomsQa implements FabricClientGameTest {
 			}
 			return;
 		}
+		if ("crafting0".equals(System.getenv("BACKROOMS_QA"))) {
+			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+				world.getConnection().waitForChunksRender();
+				Level0CraftingQa.run(ctx, world);
+			}
+			ClickQa.finish();
+			return;
+		}
 		if ("curios".equals(System.getenv("BACKROOMS_QA"))) {
 			net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave curiosSave;
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {

@@ -15,7 +15,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Level0Loot {
 	public enum Table {
-		COBWEBS, JUNK, OFFICE, SUPPLIES, MAINTENANCE, MEDICAL, FRIDGE, MINI_FRIDGE;
+		COBWEBS, JUNK, OFFICE, SUPPLIES, MAINTENANCE, MEDICAL, FRIDGE, MINI_FRIDGE, WORKSHOP;
 
 		public final ResourceKey<LootTable> key = ResourceKey.create(Registries.LOOT_TABLE,
 				Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "chests/level_0/" + name().toLowerCase()));
@@ -33,6 +33,7 @@ public final class Level0Loot {
 			case FILING_CABINET -> pick(r, 0.18, Table.COBWEBS, 0.10, Table.OFFICE, 0.62, Table.MEDICAL, 0.10);
 			case FRIDGE_LOWER -> pick(r, 0.20, Table.FRIDGE, 0.80);
 			case MINI_FRIDGE -> pick(r, 0.25, Table.MINI_FRIDGE, 0.75);
+			case TOOLBOX -> Table.WORKSHOP;   // never empty: what you need at the bench
 			default -> null;
 		};
 	}

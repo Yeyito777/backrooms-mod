@@ -44,6 +44,11 @@ TABLES = {
         (B("wallpaper_scrap"), 7, 1, 4), (B("wet_floor_sign"), 3, 1, 1), (B("electrical_outlet"), 3, 1, 2),
         (B("duct_tape"), 4, 1, 2), (B("pipe_patch"), 3, 1, 2), (B("scrap_metal"), 4, 1, 2), (B("valve_key"), 1, 1, 1),
         (M("cobweb"), 3, 1, 1), ("empty", 5)]),
+    # A toolbox on a workbench: what the bench's recipes need (tape, scrap, rope, string, sticks), the odd tool.
+    "workshop": ((3, 6), [
+        (B("duct_tape"), 10, 1, 2), (B("scrap_metal"), 10, 1, 3), (B("rope"), 5, 1, 2), (M("string"), 6, 1, 3),
+        (M("stick"), 6, 2, 4), (B("cloth_scrap"), 5, 1, 2), (B("battery"), 3, 1, 2), (B("fuse"), 3, 1, 2),
+        (B("box_cutter"), 3, 1, 1), (B("crowbar"), 1, 1, 1), (B("empty_can"), 3, 1, 2), ("empty", 4)]),
     # A first-aid box someone left behind.
     "medical": ((2, 4), [
         (B("bandage"), 12, 1, 3), (B("antiseptic"), 5, 1, 1), (B("painkillers"), 5, 1, 2), (B("splint"), 4, 1, 1),

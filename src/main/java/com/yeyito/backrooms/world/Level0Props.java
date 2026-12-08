@@ -9,6 +9,9 @@ package com.yeyito.backrooms.world;
  * <li>Room features (one per room at most): an abandoned office corner (filing cabinet, desk, computer, chair, maybe a
  *     mini fridge), a pile of crates, scattered cardboard boxes, a chain-link fence across the room, sawhorse
  *     barricades, a break-room corner (fridge and a counter).</li>
+ * <li>Workshops: a workbench against a wall, often a toolbox on it and a crate in the corner beside it. Rare in
+ *     plain rooms, likelier in storage and office regions; one always stands {@value #STARTER_MIN}-{@value #STARTER_MAX}
+ *     blocks from the spawn, out of its sight ({@link #starter}).</li>
  * <li>Doorways: boarded up, a locked door (1-wide doorways), or an exit sign hanging in them.</li>
  * <li>Walls and ceiling: outlets at skirting height, air vents, wet floor signs at the edge of soaked carpet, broken
  *     ceiling tiles with the pieces on the floor, peeling wallpaper (bunched where the decay field is high), and the
@@ -20,7 +23,9 @@ public final class Level0Props {
 		CRATE, BOX, FILING_CABINET, DESK, COMPUTER, CHAIR, CHAIN_FENCE, BARRICADE, SAWHORSE, WET_SIGN, OUTLET,
 		AIR_VENT, EXIT_SIGN, LOCKED_DOOR_LOWER, LOCKED_DOOR_UPPER, LINTEL, FALLEN_TILE, FRIDGE_LOWER, FRIDGE_UPPER, MINI_FRIDGE,
 		/** A cubicle partition (one block, 1.5 tall), joining its neighbours like a pane. */
-		PARTITION
+		PARTITION,
+		/** A work table (opens the workbench screen) and the toolbox standing on it. */
+		WORKBENCH, TOOLBOX
 	}
 
 	/** Horizontal directions plus up/down; dx/dz is the step. */
@@ -86,6 +91,18 @@ public final class Level0Props {
 	 * Nothing stands on a carpet step.
 	 */
 	public Prop[] column(int x, int z) {
+		Prop[] out = baseColumn(x, z);
+		int[] s = starter();
+		if (s != null && x == s[0] && z == s[1]) {
+			int floor = l.floorY(x, z);
+			out[floor + 1] = new Prop(Kind.WORKBENCH, Dir.HORIZONTAL[s[2]], 0);
+			out[floor + 2] = new Prop(Kind.TOOLBOX, Dir.HORIZONTAL[s[2]], 0);
+		}
+		return out;
+	}
+
+	/** {@link #column} without the starter workbench (the spawn is found on these). */
+	private Prop[] baseColumn(int x, int z) {
 		Level0Layout.Shape shape = l.shape(x, z);
 		Prop[] out = new Prop[shape.ceiling()];
 		if (shape.wall() || landmarks.claims(x, z)) return out; // a landmark brings its own blocks (Level0LandmarkBlocks)
@@ -100,6 +117,97 @@ public final class Level0Props {
 		decorate(rel, x, z, shape.step());
 		System.arraycopy(rel, 1, out, shape.floor() + 1, rel.length - 1);
 		return out;
+	}
+
+	static final int STARTER_MIN = 40, STARTER_MAX = 75;
+	private static final int[] NO_STARTER = new int[0];
+	private volatile int[] starter;
+	private final ThreadLocal<Boolean> findingStarter = new ThreadLocal<>();
+
+	/**
+	 * The starter workbench {x, z, facing index into Dir.HORIZONTAL}: a careful player finds one in the first few
+	 * minutes. It stands against a wall in a room {@value #STARTER_MIN}-{@value #STARTER_MAX} blocks (straight line)
+	 * from the spawn, reachable from it, with walls between the two, on a column with nothing else on it and no
+	 * doorway beside it. Null if no column qualifies (never seen). Worked out once per layout.
+	 */
+	public int[] starter() {
+		int[] s = starter;
+		if (s == null) {
+			if (findingStarter.get() != null) return null;   // finding the spawn below: columns without it
+			findingStarter.set(Boolean.TRUE);
+			try {
+				starter = s = findStarter();
+			} finally {
+				findingStarter.remove();
+			}
+		}
+		return s.length == 0 ? null : s;
+	}
+
+	private int[] findStarter() {
+		int[] spawn = l.findSpawn((x, z) -> clearBase(x, z));
+		int sx = spawn[0], sz = spawn[1], r = STARTER_MAX + 1, size = 2 * r + 1;
+		// reachable columns around the spawn (by floor, not through walls)
+		boolean[] seen = new boolean[size * size];
+		java.util.ArrayDeque<int[]> queue = new java.util.ArrayDeque<>();
+		queue.add(new int[] {sx, sz});
+		seen[r * size + r] = true;
+		while (!queue.isEmpty()) {
+			int[] q = queue.poll();
+			for (Dir d : Dir.HORIZONTAL) {
+				int nx = q[0] + d.dx, nz = q[1] + d.dz, ix = nx - sx + r, iz = nz - sz + r;
+				if (ix < 0 || iz < 0 || ix >= size || iz >= size || seen[iz * size + ix] || l.wall(nx, nz)) continue;
+				seen[iz * size + ix] = true;
+				queue.add(new int[] {nx, nz});
+			}
+		}
+		// rings outward from a seeded angle, so the direction differs per world
+		double a0 = l.roll(120, 0, 0) * Math.PI * 2;
+		int first = STARTER_MIN + 5 + (int) (l.roll(121, 0, 0) * 16);
+		for (int k = 0; k <= STARTER_MAX - STARTER_MIN; k += 4) {
+			int dist = STARTER_MIN + 5 + Math.floorMod(first - STARTER_MIN - 5 + k, STARTER_MAX - STARTER_MIN - 4);
+			int steps = (int) (dist * Math.PI * 2 / 2);
+			for (int i = 0; i < steps; i++) {
+				double a = a0 + i * Math.PI * 2 / steps;
+				int x = sx + (int) Math.round(Math.cos(a) * dist), z = sz + (int) Math.round(Math.sin(a) * dist);
+				if (!seen[(z - sz + r) * size + (x - sx + r)]) continue;
+				int f = starterSpot(x, z);
+				if (f >= 0 && !inSight(sx, sz, x, z)) return new int[] {x, z, f};
+			}
+		}
+		return NO_STARTER;
+	}
+
+	/** A room column with its back to a wall, nothing on it or in the doorways around it: the facing index, or -1. */
+	private int starterSpot(int x, int z) {
+		if (l.room(x, z) == null || landmarks.at(x, z) != null || l.step(x, z) || top(x, z) < 3) return -1;
+		for (int ox = -1; ox <= 1; ox++) for (int oz = -1; oz <= 1; oz++) {
+			if (l.doorway(x + ox, z + oz) != null || l.step(x + ox, z + oz)) return -1;
+			if (!l.wall(x + ox, z + oz) && l.floorY(x + ox, z + oz) != l.floorY(x, z)) return -1;
+		}
+		if (!clearBase(x, z)) return -1;
+		for (int i = 0; i < 4; i++) {
+			Dir d = Dir.HORIZONTAL[i];
+			// back to a wall, open in front (and to both sides, so it never blocks a corridor)
+			if (l.wall(x - d.dx, z - d.dz) && !l.wall(x + d.dx, z + d.dz) && !l.wall(x + d.dz, z + d.dx) && !l.wall(x - d.dz, z - d.dx)
+					&& !l.wall(x + 2 * d.dx, z + 2 * d.dz)) return i;
+		}
+		return -1;
+	}
+
+	/** A straight line between the two columns crosses no wall. */
+	private boolean inSight(int x0, int z0, int x1, int z1) {
+		int n = Math.max(Math.abs(x1 - x0), Math.abs(z1 - z0)) * 2;
+		for (int i = 1; i < n; i++) {
+			double t = i / (double) n;
+			if (l.wall((int) Math.floor(x0 + 0.5 + (x1 - x0) * t), (int) Math.floor(z0 + 0.5 + (z1 - z0) * t))) return false;
+		}
+		return true;
+	}
+
+	private boolean clearBase(int x, int z) {
+		for (Prop p : baseColumn(x, z)) if (p != null) return false;
+		return true;
 	}
 
 	/** True when nothing but air stands in the open column: for the spawn. */
@@ -280,6 +388,24 @@ public final class Level0Props {
 		else if (r < 0.13 && xl >= 5 && zl >= 5) fence(out, x, z, room);
 		else if (r < 0.142) sawhorses(out, x, z, room);
 		else if (r < 0.157) breakRoom(out, x, z, cx, cz, awayX, awayZ);
+		else if (r < 0.161) workshop(out, x, z, cx, cz, awayX, awayZ);
+	}
+
+	/**
+	 * A workbench along the wall one step from the corner, its back to the wall, a toolbox on it most of the time,
+	 * and a crate in the corner beside it.
+	 */
+	void workshop(Prop[] out, int x, int z, int cx, int cz, Dir awayX, Dir awayZ) {
+		Dir front = awayZ, along = awayX;
+		int dx = cx + along.dx, dz = cz + along.dz;
+		if (!l.wall(cx - front.dx, cz - front.dz) || !l.wall(dx - front.dx, dz - front.dz) || l.step(dx, dz) || l.step(cx, cz)) return;
+		if ((long) dx * dx + (long) dz * dz < 64 * 64) return;   // the spawn's own find is the starter
+		if (x == dx && z == dz) {
+			out[1] = new Prop(Kind.WORKBENCH, front, 0);
+			if (l.roll(34, x, z) < 0.7) out[2] = new Prop(Kind.TOOLBOX, front, 0);
+		} else if (x == cx && z == cz && l.roll(35, x, z) < 0.6) {
+			out[1] = new Prop(Kind.CRATE, Dir.HORIZONTAL[(int) (l.roll(41, x, z) * 4)], l.roll(40, x, z));
+		}
 	}
 
 	/** A fridge in the corner, its back to the wall, and a desk beside it as a counter (sometimes a mini fridge on it). */
