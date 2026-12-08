@@ -379,7 +379,8 @@ final class CuriosQa {
 				for (int[] c : cs) {
 					long d = (long) (c[0] - x) * (c[0] - x) + (long) (c[1] - z) * (c[1] - z);
 					if (d >= bestD || d > (long) radius * radius) continue;
-					if (props.thin(c[0], c[1]) || props.layout().doorway(c[0], c[1]) != null && Level0ExitFinder.exitDoor(props, c[0], c[1])) {
+					if (props.thin(c[0], c[1]) || props.layout().doorway(c[0], c[1]) != null && Level0ExitFinder.exitDoor(props, c[0], c[1])
+							|| Level0ExitFinder.hallExit(props, c[0], c[1])) {
 						best = c;
 						bestD = d;
 					}
