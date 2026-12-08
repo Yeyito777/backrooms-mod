@@ -27,6 +27,7 @@ public final class HealthFx {
 		com.yeyito.backrooms.client.render.HealthLayer.init();
 		ClientTickEvents.END_CLIENT_TICK.register(HealthFx::tick);
 		SleepFx.init();
+		AfflictionFx.init();
 	}
 
 	static @Nullable Body body(Minecraft mc) {
@@ -61,7 +62,7 @@ public final class HealthFx {
 		if (b == null || mc.gui.screen() != null) return 0;
 		float v = b.volume(), k = Math.max(0, (0.55f - v) / 0.55f);
 		k = Math.max(k, Math.max(0, (0.5f - b.conscious) * 1.2f));
-		return Math.round(k * 7 * mc.getWindow().getWidth() / 1920f);
+		return Math.round((k * 7 + AfflictionFx.blur()) * mc.getWindow().getWidth() / 1920f);
 	}
 
 	/** Under the HUD: blur, dimming and closing edges from blood loss; the red edge of a bleeding head. */
@@ -81,6 +82,7 @@ public final class HealthFx {
 			int a = Math.round(Math.min(1, 0.35f + head * 4) * 150);
 			edges(g, w, h, Math.round(h * 0.18f), a, 0x7A0606);
 		}
+		AfflictionFx.under(g);
 		lids(g);
 	}
 

@@ -190,6 +190,7 @@ public final class Damage {
 	/** Lands {@code dmg} (health points, after armour) on the body. */
 	public static void apply(ServerPlayer p, DamageSource s, float dmg, BodyPart where) {
 		Body b = Health.body(p);
+		Body before = b.copy();
 		RandomSource r = p.getRandom();
 		Kind k = kind(p, s);
 		switch (k) {
@@ -236,6 +237,7 @@ public final class Damage {
 		}
 		b.blood = Math.max(0, b.blood);
 		Health.markDirty(p);
+		Afflictions.hit(p, k, dmg, where, before, b);
 	}
 
 	private static void hit(Body b, Part t, BodyPart where, Kind k, float dmg, RandomSource r) {

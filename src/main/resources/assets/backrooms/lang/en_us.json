@@ -431,5 +431,13 @@
   "codex.backrooms.notes.boiler_cage.title": "The Cage",
   "codex.backrooms.notes.boiler_cage": "The boiler keeps something in its cage. It only lets go when the needles are all the way up.",
   "codex.backrooms.notes.hissing_joints.title": "Hissing",
-  "codex.backrooms.notes.hissing_joints": "Patch a hissing joint and it stays shut for good. Scrap and tape."
+  "codex.backrooms.notes.hissing_joints": "Patch a hissing joint and it stays shut for good. Scrap and tape.",
+  "subtitles.backrooms.player.body.crack": "Bone cracks",
+  "subtitles.backrooms.player.body.pop": "Joint pops",
+  "subtitles.backrooms.player.body.gasp": "Gasping",
+  "subtitles.backrooms.player.body.retch": "Retching",
+  "subtitles.backrooms.player.body.growl": "Stomach growls",
+  "subtitles.backrooms.player.body.chatter": "Teeth chatter",
+  "subtitles.backrooms.player.body.drip": "Blood drips",
+  "subtitles.backrooms.player.body.flesh": "Flesh tears"
 }

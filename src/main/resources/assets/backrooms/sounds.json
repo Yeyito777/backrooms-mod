@@ -400,5 +400,117 @@
       "backrooms:block/locked_door/unlock"
     ],
     "subtitle": "subtitles.backrooms.block.locked_door.unlock"
+  },
+  "player.body.crack": {
+    "sounds": [
+      {
+        "name": "backrooms:player/body/crack1",
+        "volume": 1.0
+      },
+      {
+        "name": "backrooms:player/body/crack2",
+        "volume": 1.0
+      },
+      {
+        "name": "backrooms:player/body/crack3",
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.backrooms.player.body.crack"
+  },
+  "player.body.pop": {
+    "sounds": [
+      {
+        "name": "backrooms:player/body/pop",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.backrooms.player.body.pop"
+  },
+  "player.body.ring": {
+    "sounds": [
+      {
+        "name": "backrooms:player/body/ring",
+        "volume": 0.35
+      }
+    ]
+  },
+  "player.body.heartbeat": {
+    "sounds": [
+      {
+        "name": "backrooms:player/body/heartbeat",
+        "volume": 0.9
+      }
+    ]
+  },
+  "player.body.gasp": {
+    "sounds": [
+      {
+        "name": "backrooms:player/body/gasp",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.backrooms.player.body.gasp"
+  },
+  "player.body.retch": {
+    "sounds": [
+      {
+        "name": "backrooms:player/body/retch",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.backrooms.player.body.retch"
+  },
+  "player.body.growl": {
+    "sounds": [
+      {
+        "name": "backrooms:player/body/growl1",
+        "volume": 0.6
+      },
+      {
+        "name": "backrooms:player/body/growl2",
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.backrooms.player.body.growl"
+  },
+  "player.body.chatter": {
+    "sounds": [
+      {
+        "name": "backrooms:player/body/chatter",
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.backrooms.player.body.chatter"
+  },
+  "player.body.drip": {
+    "sounds": [
+      {
+        "name": "backrooms:player/body/drip1",
+        "volume": 0.45
+      },
+      {
+        "name": "backrooms:player/body/drip2",
+        "volume": 0.45
+      },
+      {
+        "name": "backrooms:player/body/drip3",
+        "volume": 0.45
+      }
+    ],
+    "subtitle": "subtitles.backrooms.player.body.drip"
+  },
+  "player.body.flesh": {
+    "sounds": [
+      {
+        "name": "backrooms:player/body/flesh1",
+        "volume": 0.8
+      },
+      {
+        "name": "backrooms:player/body/flesh2",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.backrooms.player.body.flesh"
   }
 }

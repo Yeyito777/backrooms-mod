@@ -52,6 +52,7 @@ public final class Health {
 			for (ServerPlayer p : level.players()) tick(p);
 		});
 		Treatment.init();
+		Afflictions.init();
 		HandRules.init();
 	}
 
@@ -212,6 +213,7 @@ public final class Health {
 			return;
 		}
 
+		Afflictions.tick(p, b);
 		if (st[1] % 10 == 0) applyEffects(p, b);
 		if (st[0] != 0 || st[1] % 10 == 0) {
 			sync(p);
@@ -267,13 +269,15 @@ public final class Health {
 		if (crawling(b)) move = Math.min(move, 0.6f);
 		if (b.pain() > 60) move *= 0.85f;
 		if (b.conscious < 0.5f) move *= 0.6f + 0.8f * b.conscious;
+		float[] af = Afflictions.factors(p, b);
+		move *= af[0];
 		if (b.unconscious) move = 0;
 		Part arm = b.part(BodyPart.mainArm(p));
 		float hand = arm.lost() ? 0.1f : (0.4f + 0.6f * arm.muscle / 100f) * (arm.bone == Part.BROKEN ? 0.3f : arm.bone == Part.DISLOCATED ? 0.6f : 1f);
 		modifier(p, Attributes.MOVEMENT_SPEED, MOVE, move - 1);
-		modifier(p, Attributes.BLOCK_BREAK_SPEED, MINE, hand - 1);
-		modifier(p, Attributes.ATTACK_DAMAGE, ATTACK, hand - 1);
-		modifier(p, Attributes.ATTACK_SPEED, ATTACK_SPEED, Math.max(-0.6f, hand - 1));
+		modifier(p, Attributes.BLOCK_BREAK_SPEED, MINE, hand * af[1] - 1);
+		modifier(p, Attributes.ATTACK_DAMAGE, ATTACK, hand * af[2] - 1);
+		modifier(p, Attributes.ATTACK_SPEED, ATTACK_SPEED, Math.max(-0.6f, hand * af[3] - 1));
 		boolean badLeg = false;
 		for (BodyPart leg : new BodyPart[]{BodyPart.RIGHT_LEG, BodyPart.LEFT_LEG}) {
 			Part t = b.part(leg);

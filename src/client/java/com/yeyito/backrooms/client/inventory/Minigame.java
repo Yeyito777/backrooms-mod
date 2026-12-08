@@ -284,6 +284,10 @@ public final class Minigame {
 		float pain = HealthCard.body(player).pain() / 100f;
 		double t = Util.getMillis() / 1000.0;
 		double amp = 0.5 + 6 * pain * pain;
+		// cold hands and a sick, tired body shake too
+		amp += 1.2 * Math.max(0, com.yeyito.backrooms.client.hud.AfflictionFx.cold());
+		amp += 0.8 * Math.max(0, com.yeyito.backrooms.health.Afflictions.tired(player) - 1);
+		amp += 0.8 * Math.max(0, com.yeyito.backrooms.health.Afflictions.feverish(HealthCard.body(player)) - 1);
 		smx = mx + amp * (Math.sin(t * 7.1) * 0.6 + Math.sin(t * 13.7 + 1) * 0.4);
 		smy = my + amp * (Math.cos(t * 6.3) * 0.6 + Math.sin(t * 11.9 + 2) * 0.4);
 	}

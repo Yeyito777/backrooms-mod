@@ -124,8 +124,8 @@ public final class Moodles {
 		float s = Vitals.sanity(p);
 		int sanity = s < 0.12f ? 3 : s < 0.3f ? 2 : s < 0.5f ? 1 : s < 0.75f ? 0 : -1;
 		if (sanity >= 0) put(kinds, Moodle.PARANOID, sanity, -1);
-		float fatigue = com.yeyito.backrooms.sleep.Sleep.rest(p).fatigue;
-		if (fatigue >= 0.5f) put(kinds, Moodle.TIRED, fatigue >= 0.92f ? 3 : fatigue >= 0.8f ? 2 : fatigue >= 0.65f ? 1 : 0, -1);
+		int tired = com.yeyito.backrooms.health.Afflictions.tired(p);
+		if (tired >= 0) put(kinds, Moodle.TIRED, tired, -1);
 
 		long now = p.level().getGameTime();
 		int wet = p.isUnderWater() ? 3 : p.isInWater() ? 2 : p.isInWaterOrRain() ? 1 : -1;
@@ -133,8 +133,8 @@ public final class Moodles {
 		else if (now - lastWet < 600) wet = 0;   // damp for 30 s after drying off
 		if (wet >= 0) put(kinds, Moodle.WET, wet, -1);
 
-		float frozen = p.getPercentFrozen();
-		if (frozen > 0) put(kinds, Moodle.COLD, p.isFullyFrozen() ? 3 : frozen >= 0.66f ? 2 : frozen >= 0.33f ? 1 : 0, -1);
+		int cold = com.yeyito.backrooms.client.hud.AfflictionFx.cold();
+		if (cold >= 0) put(kinds, Moodle.COLD, cold, -1);
 
 		int light = p.level().getMaxLocalRawBrightness(BlockPos.containing(p.getEyePosition()));
 		if (light <= 5) put(kinds, Moodle.DARK, light <= 1 ? 2 : light <= 3 ? 1 : 0, -1);
@@ -171,10 +171,9 @@ public final class Moodles {
 		if (rot || b.sepsis > 40) put(kinds, Moodle.INFECTED, 3, -1);
 		else if (infection > 0) put(kinds, Moodle.INFECTED, infection < 50 ? 1 : 2, -1);
 		int concussion = b.part(BodyPart.HEAD).concussion;
-		if (concussion > 0) {
-			put(kinds, Moodle.CONCUSSED, concussion > 2400 ? 2 : 1, -1);
-			put(kinds, Moodle.NAUSEOUS, concussion > 2400 ? 1 : 0, -1);
-		}
+		if (concussion > 0) put(kinds, Moodle.CONCUSSED, concussion > 2400 ? 2 : 1, -1);
+		int sick = com.yeyito.backrooms.health.Afflictions.nauseous(b);
+		if (sick >= 0) put(kinds, Moodle.NAUSEOUS, sick, -1);
 		float c = Math.min(b.conscious, 0.3f + b.volume());
 		if (c < 0.9f) put(kinds, Moodle.FAINT, c < 0.3f ? 3 : c < 0.5f ? 2 : c < 0.75f ? 1 : 0, -1);
 		if (tourniquet >= 0) put(kinds, Moodle.TOURNIQUET, overdue ? 3 : tourniquet < 0.33f ? 2 : 1, overdue ? 0 : tourniquet);
