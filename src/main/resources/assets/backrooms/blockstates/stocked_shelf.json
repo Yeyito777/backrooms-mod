@@ -1,0 +1,59 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "x"
+      },
+      "apply": {
+        "model": "backrooms:block/stocked_shelf"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "posts": "low|both"
+      },
+      "apply": {
+        "model": "backrooms:block/metal_shelf_post_low"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "posts": "high|both"
+      },
+      "apply": {
+        "model": "backrooms:block/metal_shelf_post_high"
+      }
+    },
+    {
+      "when": {
+        "axis": "z"
+      },
+      "apply": {
+        "model": "backrooms:block/stocked_shelf",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "posts": "low|both"
+      },
+      "apply": {
+        "model": "backrooms:block/metal_shelf_post_low",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "posts": "high|both"
+      },
+      "apply": {
+        "model": "backrooms:block/metal_shelf_post_high",
+        "y": 90
+      }
+    }
+  ]
+}

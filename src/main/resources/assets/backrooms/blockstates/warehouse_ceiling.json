@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "backrooms:block/warehouse_ceiling"
+      },
+      {
+        "model": "backrooms:block/warehouse_ceiling",
+        "y": 180
+      }
+    ]
+  }
+}

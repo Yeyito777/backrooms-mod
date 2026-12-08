@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "building", "pattern": ["S S", "RRR", "S S"], "key": {"S": "minecraft:stick", "R": "backrooms:rope"}, "result": {"id": "backrooms:wooden_barricade", "count": 4}}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "backrooms:block/concrete_pillar_base",
+    "end": "backrooms:block/concrete_pillar_top"
+  }
+}

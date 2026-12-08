@@ -31,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
  * <p>Thirst drains like hunger but without saturation: one half drop every 2.5 min, one more every 30 s of
  * sprinting; at 0 it hurts like starvation. Not in peaceful, creative or spectator.
  * <p>Sanity drains only in Level 0: across 40 min in the light, 10 min in the dark (light 5 or less at the eyes, as
- * the DARK moodle reads it). Anywhere else it comes back over 10 min. Below 0.12 the hum gets inside: now and then
+ * the DARK moodle reads it), and in {@link #darkOnly} levels (Level 1) in their dark only. Anywhere else it comes back over 10 min. Below 0.12 the hum gets inside: now and then
  * a sound from behind and the edges of sight darken for a moment.
  */
 public final class Vitals {
@@ -73,6 +73,14 @@ public final class Vitals {
 
 	public static float thirstScale(ResourceKey<net.minecraft.world.level.Level> dimension) {
 		return THIRST_SCALE.getOrDefault(dimension, 1f);
+	}
+
+	/** Levels where sanity drains only in the dark and comes back in the light (Level 1: power means safety). */
+	private static final java.util.Set<ResourceKey<net.minecraft.world.level.Level>> DARK_ONLY = new java.util.HashSet<>();
+
+	/** Registers a level whose dark drains sanity like Level 0's dark, while its light gives it back. */
+	public static void darkOnly(ResourceKey<net.minecraft.world.level.Level> level) {
+		DARK_ONLY.add(level);
 	}
 
 	public static void init() {
@@ -138,14 +146,15 @@ public final class Vitals {
 
 		if (exempt) return;
 		boolean level0 = level.dimension() == Level0.LEVEL;
-		s.sanityDelta += level0 ? -(inDark(p) ? SANITY_DARK : SANITY_LIT) : SANITY_RECOVER;
+		boolean darkOnly = DARK_ONLY.contains(level.dimension());
+		s.sanityDelta += level0 ? -(inDark(p) ? SANITY_DARK : SANITY_LIT) : darkOnly && inDark(p) ? -SANITY_DARK : SANITY_RECOVER;
 		float sanity = sanity(p);
 		if (Math.abs(s.sanityDelta) >= SANITY_STEP) {
 			float next = Math.max(0, Math.min(1, sanity + s.sanityDelta));
 			s.sanityDelta = 0;
 			if (next != sanity) setSanity(p, sanity = next);
 		}
-		if (level0 && sanity < BREAKING && --s.episodeIn <= 0) {
+		if ((level0 || darkOnly) && sanity < BREAKING && --s.episodeIn <= 0) {
 			s.episodeIn = 1200 + p.getRandom().nextInt(1200);
 			episode(p);
 		}

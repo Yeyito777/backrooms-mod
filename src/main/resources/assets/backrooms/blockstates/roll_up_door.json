@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "backrooms:block/roll_up_door"
+    },
+    "axis=z": {
+      "model": "backrooms:block/roll_up_door",
+      "y": 90
+    }
+  }
+}

@@ -45,7 +45,7 @@ public final class SleepFx {
 	private static void tick(Minecraft mc) {
 		prevClosed = closed;
 		Rest r = rest(mc);
-		if (r == null || mc.player == null || !Health.active(mc.player)) {
+		if (r == null || mc.player == null || !Health.shown(mc.player)) {
 			closed = 0;
 			jolt = 0;
 			return;

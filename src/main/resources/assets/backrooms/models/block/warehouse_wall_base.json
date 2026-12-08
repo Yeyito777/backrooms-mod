@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "backrooms:block/warehouse_wall_base",
+    "end": "backrooms:block/warehouse_wall"
+  }
+}

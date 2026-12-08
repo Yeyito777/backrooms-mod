@@ -187,6 +187,11 @@
         },
         {
           "type": "minecraft:item",
+          "name": "backrooms:thermos",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
           "name": "minecraft:cobweb",
           "weight": 4
         },
@@ -206,6 +211,32 @@
         {
           "type": "minecraft:empty",
           "weight": 6
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.04
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:backpack"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.015
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:walkie_talkie"
         }
       ]
     }

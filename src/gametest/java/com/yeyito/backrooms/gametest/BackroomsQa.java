@@ -61,6 +61,13 @@ public final class BackroomsQa implements FabricClientGameTest {
 			}
 			return;
 		}
+		if ("healthview".equals(System.getenv("BACKROOMS_QA"))) {
+			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+				world.getConnection().waitForChunksRender();
+				HealthViewQa.run(ctx, world);
+			}
+			return;
+		}
 		if ("afflictions".equals(System.getenv("BACKROOMS_QA"))) {
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 				world.getConnection().waitForChunksRender();
@@ -139,8 +146,18 @@ public final class BackroomsQa implements FabricClientGameTest {
 				RegionsQa.run(ctx, world);
 				return;
 			}
+			if ("drops".equals(System.getenv("BACKROOMS_QA"))) {
+				DropsQa.run(ctx, world);
+				ClickQa.finish();
+				return;
+			}
 			if (CreaturesQa.quickMode(System.getenv("BACKROOMS_QA"))) {
 				CreaturesQa.run(ctx, world);
+				ClickQa.finish();
+				return;
+			}
+			if ("level1".equals(System.getenv("BACKROOMS_QA"))) {
+				Level1Qa.run(ctx, world);
 				ClickQa.finish();
 				return;
 			}
@@ -204,6 +221,7 @@ public final class BackroomsQa implements FabricClientGameTest {
 			WorldsServersQa.lan(ctx, world);
 			LevelQa.run(ctx, world);
 			CreaturesQa.run(ctx, world);
+			DropsQa.run(ctx, world);
 			DeathQa.run(ctx, world);
 		}
 		LoadingQa.run(ctx, save);

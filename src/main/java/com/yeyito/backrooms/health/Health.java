@@ -65,6 +65,11 @@ public final class Health {
 		return !p.isSpectator() && !p.isCreative() && p.isAlive();
 	}
 
+	/** Whether the body shows (view effects, moodles): as {@link #active} but also while dying, so nothing snaps off at death. */
+	public static boolean shown(Player p) {
+		return !p.isSpectator() && !p.isCreative();
+	}
+
 	/** Push the body to clients (it is mutated in place on the server; a fresh copy makes Fabric send it). */
 	public static void sync(ServerPlayer p) {
 		p.setAttached(BODY, body(p).copy());

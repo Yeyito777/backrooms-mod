@@ -34,6 +34,7 @@ import org.slf4j.LoggerFactory;
  *
  * <p>Level 0's: a thin wall once one bleeds where you can see it, an exit door once you've tried one's handle, and a
  * stairwell once you've seen the light at its top.
+ * Level 1's: a freight lift once one of its amber beacons is near enough to flicker.
  */
 public final class KnownExits {
 	private static final Logger LOG = LoggerFactory.getLogger("backrooms/exits");
@@ -66,6 +67,10 @@ public final class KnownExits {
 					net.minecraft.world.level.ClipContext.Fluid.NONE, mc.player));
 			if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS || hit.getBlockPos().equals(pos))
 				found(mc.level.dimension().identifier(), "stairwell", pos.getX(), pos.getZ());
+		};
+		com.yeyito.backrooms.block.level1.WarningBeaconBlock.seen = pos -> {
+			Minecraft mc = Minecraft.getInstance();
+			if (mc.level != null) found(mc.level.dimension().identifier(), "freight_lift", pos.getX(), pos.getZ());
 		};
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (level.isClientSide()) {

@@ -9,41 +9,41 @@ backrooms:empty_can | Empty Can | common | generated | junk found in Level 0 con
 backrooms:canned_food | Canned Food | common | generated | 
 backrooms:energy_bar | Energy Bar | common | generated | 
 backrooms:energy_drink | Energy Drink | uncommon | generated | 
-backrooms:moth_jelly | Moth Jelly | rare | generated | food: sanity; 30% drop from a Hummer killed by a player
-backrooms:thermos | Thermos | uncommon | generated | 
+backrooms:moth_jelly | Moth Jelly | rare | generated | food: sanity; fridge loot; 30% drop from a Hummer killed by a player
+backrooms:thermos | Thermos | uncommon | generated | source: supplies loot
 backrooms:bandage | Bandage | common | generated | 
 backrooms:splint | Splint | common | generated | 
 backrooms:tourniquet | Tourniquet | uncommon | generated | 
 backrooms:antiseptic | Antiseptic | uncommon | generated | 
 backrooms:painkillers | Painkillers | uncommon | generated | 
-backrooms:sedatives | Sedatives | rare | generated | 
-backrooms:adrenaline | Adrenaline | rare | handheld | 
+backrooms:sedatives | Sedatives | rare | generated | source: medical + office loot
+backrooms:adrenaline | Adrenaline | rare | handheld | source: medical loot
 backrooms:suture_kit | Suture Kit | uncommon | generated | 
 backrooms:first_aid_kit | First Aid Kit | rare | generated | 
 backrooms:tweezers | Tweezers | common | generated | health: pull a shard safely
-backrooms:blood_bag | Blood Bag | rare | generated | health: +0.375 L blood, injected
+backrooms:blood_bag | Blood Bag | rare | generated | health: +0.375 L blood, injected; source: medical + fridge loot
 backrooms:flashlight | Flashlight | uncommon | generated | tag backrooms:gear/light
 backrooms:battery | Battery | common | generated | 
 backrooms:glowstick | Glowstick | common | generated | 
 backrooms:lighter | Lighter | common | generated | 
 backrooms:fluorescent_tube | Fluorescent Tube | common | handheld | 
 backrooms:fuse | Fuse | common | generated | 
-backrooms:walkie_talkie | Walkie-Talkie | rare | generated | 
-backrooms:keycard | Keycard | rare | generated | 
-backrooms:noclip_compass | Noclip Compass | epic | generated | 
-backrooms:stopped_clock | Stopped Clock | legendary | generated | 
+backrooms:walkie_talkie | Walkie-Talkie | rare | generated | source: office loot; supplies 1.5% per container
+backrooms:keycard | Keycard | rare | generated | source: office loot; Dangler killed by a player 12%
+backrooms:noclip_compass | Noclip Compass | epic | generated | source: office 2.5% / maintenance 1% per container
+backrooms:stopped_clock | Stopped Clock | legendary | generated | source: office 0.6% per container
 backrooms:exit_key | Key to the Exit | mythical | generated | 
 backrooms:crowbar | Crowbar | uncommon | handheld | 
 backrooms:box_cutter | Box Cutter | common | handheld | 
 backrooms:duct_tape | Duct Tape | common | generated | 
-backrooms:rope | Rope | common | generated | 
+backrooms:rope | Rope | common | generated | use: rope barricade recipe (4 barricades); source: supplies, string recipe, Dangler drop 30%
 backrooms:valve_key | Valve Key | uncommon | generated | 
 backrooms:pipe_patch | Pipe Patch | common | generated | 
-backrooms:cloth_scrap | Cloth Scrap | common | generated | 
-backrooms:wallpaper_scrap | Wallpaper Scrap | common | generated | 
+backrooms:cloth_scrap | Cloth Scrap | common | generated | source: Sop drop (1-3)
+backrooms:wallpaper_scrap | Wallpaper Scrap | common | generated | source: Level 0 junk/maintenance; Tenant drop (2-5); box cutter or crowbar on peeling wallpaper
 backrooms:scrap_metal | Scrap Metal | common | generated | 
-backrooms:note | Note | common | generated | readable note
-backrooms:backpack | Backpack | uncommon | generated | tag backrooms:gear/backpack
+backrooms:note | Note | common | generated | readable note; source: Tenant killed by a player 35%
+backrooms:backpack | Backpack | uncommon | generated | tag backrooms:gear/backpack; source: supplies 4% / junk 2% per container
 
 Sprites: `src/main/resources/assets/backrooms/{items,models/item,textures/item}/`, names in `lang/en_us.json`.
 `items.png`: all 40 at GUI 3x, vanilla items in the bottom row. `src/batch-*/` are the scripts (batch-E: tweezers, blood bag, painted straight into the mod) that painted them

@@ -107,7 +107,7 @@ public final class AfflictionFx {
 
 	private static void tick(Minecraft mc) {
 		LocalPlayer p = mc.player;
-		if (p == null || !Health.active(p)) {
+		if (p == null || !Health.shown(p)) {
 			EDGES.clear();
 			BLOTS.clear();
 			offX = offY = 0;
@@ -120,7 +120,7 @@ public final class AfflictionFx {
 			coldLevel = Afflictions.cold(p);
 		}
 		if (concussBlur > 0) concussBlur--;
-		boolean asleep = Sleep.asleep(p) || b.unconscious;
+		boolean asleep = Sleep.asleep(p) || b.unconscious || !p.isAlive();
 		// the view: a hit's kick, the cold's shiver, nausea's sway (moved by the change, so it never drifts)
 		double t = Util.getMillis() / 1000.0;
 		float nx = 0, ny = 0;

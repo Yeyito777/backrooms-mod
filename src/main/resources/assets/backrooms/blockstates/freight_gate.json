@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=north,open=true,part=left": {
+      "model": "backrooms:block/freight_gate_bunched"
+    },
+    "facing=north,open=false,part=left": {
+      "model": "backrooms:block/freight_gate"
+    },
+    "facing=north,open=true,part=middle": {
+      "model": "backrooms:block/freight_gate_open"
+    },
+    "facing=north,open=false,part=middle": {
+      "model": "backrooms:block/freight_gate"
+    },
+    "facing=north,open=true,part=right": {
+      "model": "backrooms:block/freight_gate_open"
+    },
+    "facing=north,open=false,part=right": {
+      "model": "backrooms:block/freight_gate"
+    },
+    "facing=east,open=true,part=left": {
+      "model": "backrooms:block/freight_gate_bunched",
+      "y": 90
+    },
+    "facing=east,open=false,part=left": {
+      "model": "backrooms:block/freight_gate",
+      "y": 90
+    },
+    "facing=east,open=true,part=middle": {
+      "model": "backrooms:block/freight_gate_open",
+      "y": 90
+    },
+    "facing=east,open=false,part=middle": {
+      "model": "backrooms:block/freight_gate",
+      "y": 90
+    },
+    "facing=east,open=true,part=right": {
+      "model": "backrooms:block/freight_gate_open",
+      "y": 90
+    },
+    "facing=east,open=false,part=right": {
+      "model": "backrooms:block/freight_gate",
+      "y": 90
+    },
+    "facing=south,open=true,part=left": {
+      "model": "backrooms:block/freight_gate_bunched",
+      "y": 180
+    },
+    "facing=south,open=false,part=left": {
+      "model": "backrooms:block/freight_gate",
+      "y": 180
+    },
+    "facing=south,open=true,part=middle": {
+      "model": "backrooms:block/freight_gate_open",
+      "y": 180
+    },
+    "facing=south,open=false,part=middle": {
+      "model": "backrooms:block/freight_gate",
+      "y": 180
+    },
+    "facing=south,open=true,part=right": {
+      "model": "backrooms:block/freight_gate_open",
+      "y": 180
+    },
+    "facing=south,open=false,part=right": {
+      "model": "backrooms:block/freight_gate",
+      "y": 180
+    },
+    "facing=west,open=true,part=left": {
+      "model": "backrooms:block/freight_gate_bunched",
+      "y": 270
+    },
+    "facing=west,open=false,part=left": {
+      "model": "backrooms:block/freight_gate",
+      "y": 270
+    },
+    "facing=west,open=true,part=middle": {
+      "model": "backrooms:block/freight_gate_open",
+      "y": 270
+    },
+    "facing=west,open=false,part=middle": {
+      "model": "backrooms:block/freight_gate",
+      "y": 270
+    },
+    "facing=west,open=true,part=right": {
+      "model": "backrooms:block/freight_gate_open",
+      "y": 270
+    },
+    "facing=west,open=false,part=right": {
+      "model": "backrooms:block/freight_gate",
+      "y": 270
+    }
+  }
+}

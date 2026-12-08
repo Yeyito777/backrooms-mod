@@ -144,7 +144,7 @@ public final class Moodles {
 	/** The health system's states (design/health/HEALTH.md "Moodles this system drives"). */
 	private static void health(Player p, Map<Moodle, Shown> kinds) {
 		Body b = p.getAttached(Health.BODY);
-		if (b == null || !Health.active(p)) return;
+		if (b == null || !Health.shown(p)) return;
 		int bleed = b.bleedStage();
 		if (bleed > 0) put(kinds, Moodle.BLEEDING, bleed - 1, -1);
 		int broken = 0, splinted = 0, dislocated = 0;
