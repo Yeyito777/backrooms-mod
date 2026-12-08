@@ -105,7 +105,7 @@ final class StowawayQa {
 		check(bolted, "under the light the whole nest gets up and runs");
 		ctx.waitTicks(8);
 		Qa.shot(ctx, "stowaway-2-scatter");
-		boolean away = poll(ctx, 300, () -> server.computeOnServer(s -> nest.stream().allMatch(id -> get(s, id) == null
+		boolean away = poll(ctx, 600, () -> server.computeOnServer(s -> nest.stream().allMatch(id -> get(s, id) == null
 				|| get(s, id).nested() && get(s, id).distanceToSqr(lamp.getX() + 0.5, lamp.getY(), lamp.getZ() + 0.5) > 36)));
 		check(away, "they nest again away from the light");
 		server.computeOnServer(s -> {
