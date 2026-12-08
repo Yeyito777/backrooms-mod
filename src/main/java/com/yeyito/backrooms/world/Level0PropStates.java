@@ -68,7 +68,8 @@ final class Level0PropStates {
 			int nx = x + d.dx, nz = z + d.dz;
 			boolean join = props.layout().wall(nx, nz);
 			if (!join) {
-				Level0Props.Prop n = props.column(nx, nz)[y];
+				Level0Props.Prop[] col = props.column(nx, nz);
+				Level0Props.Prop n = y < col.length ? col[y] : null;
 				join = n != null && n.kind() == Level0Props.Kind.CHAIN_FENCE;
 			}
 			s = s.setValue(CrossCollisionBlock.PROPERTY_BY_DIRECTION.get(direction(d)), join);

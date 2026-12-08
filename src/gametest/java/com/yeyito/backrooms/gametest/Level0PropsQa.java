@@ -47,7 +47,7 @@ final class Level0PropsQa {
 				missing.add(kind.name() + "(no view)");
 				continue;
 			}
-			double dx = hit[0] - eye[0], dz = hit[1] - eye[1], dy = hit[2] + 0.5 - (Level0Layout.FLOOR_Y + 1 + 1.62);
+			double dx = hit[0] - eye[0], dz = hit[1] - eye[1], dy = hit[2] + 0.5 - (Level0Qa.standY(world, eye[0] + 0.5, eye[1] + 0.5) + 1.62);
 			float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
 			float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)));
 			Level0Qa.tp(ctx, world, eye[0] + 0.5, eye[1] + 0.5, yaw, pitch);

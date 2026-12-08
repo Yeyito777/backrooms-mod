@@ -1,0 +1,261 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "x"
+      },
+      "apply": [
+        {
+          "model": "backrooms:block/interior_window_pane",
+          "weight": 3
+        },
+        {
+          "model": "backrooms:block/interior_window_pane_a",
+          "weight": 1
+        },
+        {
+          "model": "backrooms:block/interior_window_pane_b",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "when": {
+        "down": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "backrooms:block/interior_window_bottom"
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "backrooms:block/interior_window_top"
+      }
+    },
+    {
+      "when": {
+        "left": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "backrooms:block/interior_window_left"
+      }
+    },
+    {
+      "when": {
+        "right": "false",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "backrooms:block/interior_window_right"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "axis": "x",
+            "down": "false"
+          },
+          {
+            "axis": "x",
+            "left": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "backrooms:block/interior_window_corner_bl"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "axis": "x",
+            "down": "false"
+          },
+          {
+            "axis": "x",
+            "right": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "backrooms:block/interior_window_corner_br"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "axis": "x",
+            "up": "false"
+          },
+          {
+            "axis": "x",
+            "left": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "backrooms:block/interior_window_corner_tl"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "axis": "x",
+            "up": "false"
+          },
+          {
+            "axis": "x",
+            "right": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "backrooms:block/interior_window_corner_tr"
+      }
+    },
+    {
+      "when": {
+        "axis": "z"
+      },
+      "apply": [
+        {
+          "model": "backrooms:block/interior_window_pane",
+          "y": 90,
+          "weight": 3
+        },
+        {
+          "model": "backrooms:block/interior_window_pane_a",
+          "y": 90,
+          "weight": 1
+        },
+        {
+          "model": "backrooms:block/interior_window_pane_b",
+          "y": 90,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "when": {
+        "down": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "backrooms:block/interior_window_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "backrooms:block/interior_window_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "left": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "backrooms:block/interior_window_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "right": "false",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "backrooms:block/interior_window_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "axis": "z",
+            "down": "false"
+          },
+          {
+            "axis": "z",
+            "left": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "backrooms:block/interior_window_corner_bl",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "axis": "z",
+            "down": "false"
+          },
+          {
+            "axis": "z",
+            "right": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "backrooms:block/interior_window_corner_br",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "axis": "z",
+            "up": "false"
+          },
+          {
+            "axis": "z",
+            "left": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "backrooms:block/interior_window_corner_tl",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "axis": "z",
+            "up": "false"
+          },
+          {
+            "axis": "z",
+            "right": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "backrooms:block/interior_window_corner_tr",
+        "y": 90
+      }
+    }
+  ]
+}

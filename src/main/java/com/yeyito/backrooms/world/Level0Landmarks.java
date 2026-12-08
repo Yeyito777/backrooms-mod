@@ -250,7 +250,7 @@ public final class Level0Landmarks {
 	private Site fit(Kind kind, int[] room) {
 		int x0 = room[0], xl = room[1], z0 = room[2], zl = room[3];
 		int w = xl - 1, d = zl - 1;
-		if (openings(room) == 0) return null;
+		if (openings(room) == 0 || !plain(room)) return null;
 		return switch (kind) {
 			case CHAIRS -> w >= 6 && d >= 6 ? new Site(kind, x0, xl, z0, zl, blankestSide(room), 0, 0, 0) : null;
 			case LAMP -> w >= 10 && d >= 10 ? lamp(room) : null;
@@ -258,6 +258,21 @@ public final class Level0Landmarks {
 			case SEALED -> w >= 3 && d >= 3 && w <= 7 && d <= 7 ? sealed(room) : null;
 			case STAIRWELL -> stairwell(room);
 		};
+	}
+
+	/**
+	 * True when the room and its walls keep Level 0's usual heights (floor at FLOOR_Y, ceiling at CEILING_Y, no lintel)
+	 * with no window in its walls and no fake doorway: landmarks are built on that shape, so room shapes stay out of them.
+	 */
+	private boolean plain(int[] room) {
+		for (int x = room[0]; x <= room[0] + room[1]; x++) {
+			for (int z = room[2]; z <= room[2] + room[3]; z++) {
+				Level0Layout.Shape s = l.shape(x, z);
+				if (s.floor() != Level0Layout.FLOOR_Y || s.ceiling() != Level0Layout.CEILING_Y || s.top() != Level0Layout.CEILING_Y
+						|| s.step() || l.fakeDoor(x, z) || (s.wall() && l.window(x, z) != null)) return false;
+			}
+		}
+		return true;
 	}
 
 	/** Open columns (doorways, missing walls) along the room's sides, corners left out. */

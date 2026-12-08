@@ -14,8 +14,10 @@ import javax.imageio.ImageIO;
  * (office blue, storage orange, flooded teal, dead violet, old crimson), as strongly as its weight; region borders are
  * drawn as thin black lines. The spawn is a red square. Landmarks: their rooms outlined and tinted (chairs blue, lamp yellow
  * with its dark circle, stairwell cyan, flooded navy, sealed orange) and listed on stdout.
+ * Shapes: floors shaded by height (raised lighter, level 2 lighter still), tall halls violet, carpet steps tan, the
+ * lintel over an opening into a taller room pink, windows cyan, fake doorways red, walls taller than usual brown.
  *
- * <p>Usage: {@code Level0Map SEED RADIUS SCALE out.png}, or {@code Level0Map stats RADIUS SEED...} to print, per seed,
+ * <p>Usage: {@code Level0Map SEED RADIUS SCALE out.png [CX CZ]}, or {@code Level0Map stats RADIUS SEED...} to print, per seed,
  * the spawn's region, the nearest thin wall (distance and region), and each region's share of the area.
  */
 public final class Level0Map {
@@ -32,15 +34,17 @@ public final class Level0Map {
 		long seed = Long.parseLong(args[0]);
 		int radius = Integer.parseInt(args[1]);
 		int scale = Integer.parseInt(args[2]);
+		int cx = args.length > 5 ? Integer.parseInt(args[4]) : 0, cz = args.length > 5 ? Integer.parseInt(args[5]) : 0;
 		Level0Layout l = new Level0Layout(seed);
 		Level0Props props = new Level0Props(l);
 		int size = radius * 2;
 		BufferedImage img = new BufferedImage(size * scale, size * scale, BufferedImage.TYPE_INT_RGB);
 		int[] spawn = l.findSpawn(props::clear);
 		for (int i = 0; i < size; i++) for (int j = 0; j < size; j++) {
-			int x = i - radius, z = j - radius;
+			int x = cx + i - radius, z = cz + j - radius;
 			int c;
-			if (l.wall(x, z)) c = props.thin(x, z) ? 0xff0000 : 0x3a3420;
+			Level0Layout.Shape sh = l.shape(x, z);
+			if (sh.wall()) c = props.thin(x, z) ? 0xff0000 : l.window(x, z) != null ? 0x30d0e0 : sh.top() > Level0Layout.CEILING_Y + 2 ? 0x5a3a20 : 0x3a3420;
 			else {
 				c = switch (l.floor(x, z)) {
 					case SOAKED -> 0x8a6a3a; case PUDDLE -> 0x9a8a60; case STANDING -> 0x5080a0;
@@ -54,6 +58,11 @@ public final class Level0Map {
 					case EXIT_SIGN -> 0x00ff00; case SAWHORSE, WET_SIGN -> 0xff8000; default -> c;
 				};
 				c = blend(c, TINT.get(l.region(x, z)), 0.45 * l.regionWeight(x, z));
+				if (l.tall(x, z)) c = blend(c, 0x8040c0, 0.45);
+				c = blend(c, sh.floor() > 0 ? 0xffffff : 0x000000, sh.floor() == 0 ? 0.12 : 0.18 * sh.floor());
+				if (sh.step()) c = 0xb08050;
+				if (sh.top() > sh.ceiling()) c = 0xe070a0;
+				if (l.fakeDoor(x, z)) c = 0xff3030;
 				if (l.dark(x, z)) c = (c >> 2) & 0x3f3f3f;
 			}
 			if (l.region(x, z) != l.region(x + 1, z) || l.region(x, z) != l.region(x, z + 1)) c = 0x000000;
@@ -78,6 +87,19 @@ public final class Level0Map {
 			}
 		}
 		ImageIO.write(img, "png", new File(args[3]));
+		int tall = 0, raised = 0, steps = 0, windows = 0, fakes = 0, corridor = 0, open = 0;
+		for (int x = cx - radius; x < cx + radius; x++) for (int z = cz - radius; z < cz + radius; z++) {
+			Level0Layout.Shape sh = l.shape(x, z);
+			if (sh.wall()) { if (l.window(x, z) != null) windows++; continue; }
+			open++;
+			if (l.tall(x, z)) tall++;
+			if (sh.floor() > 0) raised++;
+			if (sh.step()) steps++;
+			if (l.fakeDoor(x, z)) fakes++;
+			if (l.corridor(x, z)) corridor++;
+		}
+		System.out.printf("open %d: tall %.1f%%, raised %.1f%%, steps %d, window columns %d, fake doorway columns %d, corridor %d%n",
+				open, 100.0 * tall / open, 100.0 * raised / open, steps, windows, fakes, corridor);
 		System.out.println("spawn " + spawn[0] + " " + spawn[1]);
 	}
 

@@ -556,11 +556,12 @@ public class Tenant extends Monster {
 
 	/** Places one against a wall 14-26 blocks from the player where they can't see it; null if no spot was found. */
 	public static @Nullable Tenant spawnNear(ServerLevel level, ServerPlayer player, RandomSource random) {
-		int y = Level0Layout.FLOOR_Y + 1;
+		Level0Layout layout = new Level0Layout(level.getSeed());
 		for (int i = 0; i < 48; i++) {
 			double a = random.nextDouble() * Math.PI * 2;
 			double r = 14 + random.nextDouble() * 12;
-			BlockPos c = BlockPos.containing(player.getX() + Math.cos(a) * r, y, player.getZ() + Math.sin(a) * r);
+			int x = Mth.floor(player.getX() + Math.cos(a) * r), z = Mth.floor(player.getZ() + Math.sin(a) * r);
+			BlockPos c = new BlockPos(x, layout.floorY(x, z) + 1, z);
 			if (!level.hasChunkAt(c)) continue;
 			Direction wall = wallBeside(level, c);
 			if (wall == null || !standable(level, c) || seen(player, c)) continue;

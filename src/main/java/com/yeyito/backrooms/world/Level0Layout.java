@@ -9,8 +9,13 @@ import java.util.ArrayDeque;
  * <p>Walls stand on an irregular lattice: every 32 blocks of each axis is cut into strips by one of {@link #PARTS},
  * so rooms run from 3-wide corridors to 15-wide halls. Each lattice edge between two corners is a wall segment that
  * is absent, full, has a doorway, or is a stub; how many are present follows a slow "openness" field, which gives
- * cramped mazes in some places and big pillared halls in others. A room never ends up sealed: if all four of its
- * walls came out full, one of them gets a doorway.
+ * cramped mazes in some places and big pillared halls in others. A room never ends up sealed unless you can see
+ * into it: if all four of its walls came out full, one of them gets a doorway, or else windows.
+ *
+ * <p>Shapes on top of the lattice: raised and sunken floors with carpet steps between them, rare tall halls (8-11
+ * blocks high, pillared when big enough; doorways into them stay 4 high under a lintel), long one-wide corridors
+ * that cut straight through everything, fake doorways with wall right behind them, and windows. Heights are per
+ * column ({@link #shape}); walls rise as high as the tallest open column next to them.
  */
 public final class Level0Layout {
 	/** Carpet. Walls stand on {@code FLOOR_Y + 1 .. CEILING_Y - 1}; the ceiling (tiles and lights) is at CEILING_Y. */
@@ -45,7 +50,25 @@ public final class Level0Layout {
 	};
 	private static final int LIGHT_GRID = 4;
 
+	/**
+	 * Partitions for a 32-block strip that carries a long corridor: the 2 is a strip one block wide between two lattice
+	 * lines. Where a run of the corridor is on, its two sides are solid and it crosses everything in its way.
+	 */
+	private static final int[][] CORRIDOR_PARTS = {{14, 2, 16}, {10, 2, 10, 10}, {16, 2, 14}, {6, 10, 2, 14}, {8, 8, 2, 14}};
+	/** Share of 32-block strips (per axis) with a corridor strip, and of a strip's 32-block stretches where it is a corridor. */
+	private static final double CORRIDOR_STRIP = 0.12, CORRIDOR_RUN = 0.35, CORRIDOR_DOOR = 0.06;
+
+	/** Floors: share of rooms raised (a slow field), pits in raised areas, platforms in level ones, second-tier platforms. */
+	private static final double RAISED = 0.66, PIT_ODDS = 0.3, PLATFORM_ODDS = 0.045, HIGH_ODDS = 0.12;
+	/** FULL walls that are fake doorways (a gap with wall right behind it); rooms with all walls full left sealed, windowed. */
+	private static final double FAKE_ODDS = 0.1, SEALED_ODDS = 0.7, STRAY_WINDOW_ODDS = 0.04;
+
 	static {
+		for (int[] p : CORRIDOR_PARTS) {
+			int sum = 0;
+			for (int len : p) sum += len;
+			if (sum != SPAN) throw new IllegalStateException("partition does not add up to " + SPAN);
+		}
 		for (int[] p : PARTS) {
 			int sum = 0;
 			for (int len : p) sum += len;
@@ -70,7 +93,7 @@ public final class Level0Layout {
 		if (lx == 0 && lz == 0) return corner(x, z);
 		if (lx == 0) return segment(0, x, zs).wallAt(lz);
 		if (lz == 0) return segment(1, z, xs).wallAt(lx);
-		return roomPillar(xs, zs, lx, lz);
+		return roomPillar(xs, zs, lx, lz) || fakeBack(xs, zs, lx, lz);
 	}
 
 	/**
@@ -90,10 +113,16 @@ public final class Level0Layout {
 
 	/** Dead regions keep a lone light burning here and there among the dark ones. */
 	public Ceiling ceiling(int x, int z) {
-		if (Math.floorMod(x, LIGHT_GRID) != 1 || Math.floorMod(z, LIGHT_GRID) != 1) return Ceiling.TILE;
+		Span xs = span(0, x), zs = span(1, z);
+		boolean alongX = zs.length == 2 && z == zs.start + 1, alongZ = xs.length == 2 && x == xs.start + 1;
+		if (alongX || alongZ) {
+			// A one-wide corridor: a light every few blocks down its middle.
+			if (Math.floorMod(alongX ? x : z, LIGHT_GRID) != 1) return Ceiling.TILE;
+		} else if (Math.floorMod(x, LIGHT_GRID) != 1 || Math.floorMod(z, LIGHT_GRID) != 1) return Ceiling.TILE;
 		if (unit(hash(41, x, z)) < 0.05 || wall(x, z)) return Ceiling.TILE;
-		if (dark(x, z)) return loneLight(x, z) ? Ceiling.LIGHT : Ceiling.TILE;
-		return Ceiling.LIGHT;
+		if (dark(x, z) && !loneLight(x, z)) return Ceiling.TILE;
+		int[] o = open(x, z);
+		return o[2] == o[3] ? Ceiling.LIGHT : Ceiling.TILE;
 	}
 
 	/** A light left working deep in a dead region, where everything around it is out. */
@@ -108,14 +137,273 @@ public final class Level0Layout {
 
 	// ---- heights ----
 
-	/** The floor block's y at a column (carpet here; open space starts one above). */
+	/**
+	 * A column's heights. {@code floor}: the floor block's y (open space starts one above); {@code ceiling}: the first
+	 * solid block over the open space (for a wall, the top of the wall); {@code top}: the column's highest block, above
+	 * {@code ceiling} only over an opening between rooms of different heights (wallpaper fills the gap, like a lintel);
+	 * {@code step}: a carpet step (half a block) on the floor, where rooms of different floor heights meet.
+	 */
+	public record Shape(boolean wall, int floor, int ceiling, int top, boolean step) {}
+
+	public Shape shape(int x, int z) {
+		if (wall(x, z)) {
+			int[] w = wallHeights(x, z);
+			return new Shape(true, w[0], w[1], w[1], false);
+		}
+		int[] o = open(x, z);
+		return new Shape(false, o[0], o[2], o[3], o[1] > o[0]);
+	}
+
+	/** The floor block's y at a column (carpet here; open space starts one above); for a wall, where it stands. */
 	public int floorY(int x, int z) {
-		return FLOOR_Y;
+		return wall(x, z) ? wallHeights(x, z)[0] : open(x, z)[0];
 	}
 
 	/** The ceiling block's y at a column (tiles and lights); for a wall column, the top of the wall. */
 	public int ceilingY(int x, int z) {
-		return CEILING_Y;
+		return wall(x, z) ? wallHeights(x, z)[1] : open(x, z)[2];
+	}
+
+	/** The column's highest block: the ceiling, or over an opening into a taller room the top of the wallpaper above it. */
+	public int topY(int x, int z) {
+		return wall(x, z) ? wallHeights(x, z)[1] : open(x, z)[3];
+	}
+
+	/** A carpet step (a half block) on the floor of this open column. */
+	public boolean step(int x, int z) {
+		if (wall(x, z)) return false;
+		int[] o = open(x, z);
+		return o[1] > o[0];
+	}
+
+	/** In a room 8 or more blocks high. */
+	public boolean tall(int x, int z) {
+		int[] r = room(x, z);
+		return r != null && cell(span(0, x), span(1, z)).tall;
+	}
+
+	/**
+	 * {minFloor, maxFloor, minCeiling, maxCeiling} over the rooms an open column belongs to: its own room, or for a
+	 * column on the lattice (a doorway, a gap where a wall is missing) the two or four rooms it joins.
+	 */
+	private int[] open(int x, int z) {
+		Span xs = span(0, x), zs = span(1, z);
+		Span xb = x == xs.start ? span(0, x - 1) : xs, zb = z == zs.start ? span(1, z - 1) : zs;
+		int f0 = Integer.MAX_VALUE, f1 = Integer.MIN_VALUE, c0 = Integer.MAX_VALUE, c1 = Integer.MIN_VALUE;
+		for (Span a : xb == xs ? new Span[] {xs} : new Span[] {xb, xs}) {
+			for (Span b : zb == zs ? new Span[] {zs} : new Span[] {zb, zs}) {
+				Cell c = cell(a, b);
+				f0 = Math.min(f0, c.floor);
+				f1 = Math.max(f1, c.floor);
+				c0 = Math.min(c0, c.ceil);
+				c1 = Math.max(c1, c.ceil);
+			}
+		}
+		return new int[] {f0, f1, c0, c1};
+	}
+
+	/** {floor, top} of a wall column: down to the lowest floor beside it and up to the highest top beside it (diagonals too). */
+	private int[] wallHeights(int x, int z) {
+		int floor = Integer.MAX_VALUE, top = CEILING_Y;
+		for (int ox = -1; ox <= 1; ox++) {
+			for (int oz = -1; oz <= 1; oz++) {
+				if ((ox == 0 && oz == 0) || wall(x + ox, z + oz)) continue;
+				int[] o = open(x + ox, z + oz);
+				floor = Math.min(floor, o[0]);
+				top = Math.max(top, o[3]);
+			}
+		}
+		return new int[] {floor == Integer.MAX_VALUE ? FLOOR_Y : floor, top};
+	}
+
+	/** A lattice cell's floor and ceiling, and whether it is a tall hall. */
+	private record Cell(int floor, int ceil, boolean tall) {}
+
+	/**
+	 * Floors come in levels 0-2. A slow field raises whole groups of rooms to 1 (rooms take it at their centre), and
+	 * some of their bigger rooms are pits back at 0; in level parts, the odd big room is a platform at 1, and in raised
+	 * parts at 2 when every room around it is raised. Neighbouring rooms so never differ by more than one, which a
+	 * carpet step takes. Ceilings keep four open blocks over the level around (a pit keeps its surroundings' ceiling),
+	 * except tall halls: rare big rooms 8-11 blocks high.
+	 */
+	private Cell cell(Span xs, Span zs) {
+		Caches c = caches.get();
+		long key = ((long) xs.start << 32) ^ (zs.start & 0xFFFFFFFFL);
+		int i = (int) (mix(key) & (Caches.CELLS - 1));
+		if (c.cellKeys[i] == key && c.cells[i] != null) return c.cells[i];
+		Cell cell = computeCell(xs, zs);
+		c.cellKeys[i] = key;
+		c.cells[i] = cell;
+		return cell;
+	}
+
+	/** Per-thread memo of cells and strip partitions: the same few are asked for many times per chunk. */
+	private static final class Caches {
+		static final int CELLS = 1024, STRIPS = 256, SEGMENTS = 2048;
+		final long[] segmentKeys = new long[SEGMENTS];
+		final Segment[] segments = new Segment[SEGMENTS];
+		final long[] cellKeys = new long[CELLS];
+		final Cell[] cells = new Cell[CELLS];
+		final int[] stripKeys = new int[STRIPS * 2];
+		final int[][] strips = new int[STRIPS * 2][];
+	}
+
+	private final ThreadLocal<Caches> caches = ThreadLocal.withInitial(Caches::new);
+
+	private Cell computeCell(Span xs, Span zs) {
+		int base = raised(xs, zs) ? 1 : 0;
+		int level = base;
+		if (xs.length >= 6 && zs.length >= 6) {
+			if (base == 1 && pit(xs, zs)) level = 0;
+			else if (base == 0 && unit(hash(82, xs.start, zs.start)) < PLATFORM_ODDS) level = 1;
+			else if (base == 1 && unit(hash(83, xs.start, zs.start)) < HIGH_ODDS && highOk(xs, zs)) level = 2;
+		}
+		if (level == base && tallHall(xs, zs)) {
+			int ceil = Math.min(MAX_CEILING_Y, level + 9 + (int) (unit(hash(85, xs.start, zs.start)) * 3));
+			return new Cell(level, ceil, true);
+		}
+		return new Cell(level, CEILING_Y + Math.max(level, base), false);
+	}
+
+	private boolean raised(Span xs, Span zs) {
+		return noise(80, xs.start + xs.length / 2, zs.start + zs.length / 2, 72) > RAISED;
+	}
+
+	private boolean pit(Span xs, Span zs) {
+		return xs.length >= 6 && zs.length >= 6 && raised(xs, zs) && unit(hash(81, xs.start, zs.start)) < PIT_ODDS;
+	}
+
+	/** A second-tier platform needs raised, non-pit rooms on all four sides. */
+	private boolean highOk(Span xs, Span zs) {
+		Span[][] around = {
+				{span(0, xs.start - 1), zs}, {span(0, xs.start + xs.length), zs}, {xs, span(1, zs.start - 1)}, {xs, span(1, zs.start + zs.length)},
+		};
+		for (Span[] n : around) if (!raised(n[0], n[1]) || pit(n[0], n[1])) return false;
+		return true;
+	}
+
+	/** Odds of a tall hall by region: commonest in storage (warehouse), rare among offices. */
+	private boolean tallHall(Span xs, Span zs) {
+		if (xs.length < 8 || zs.length < 8) return false;
+		double r = unit(hash(84, xs.start, zs.start));
+		if (r >= 0.06) return false;
+		double odds = switch (region(xs.start + xs.length / 2, zs.start + zs.length / 2)) {
+			case STORAGE -> 0.06;
+			case OFFICE -> 0.008;
+			case DEAD, OLD -> 0.03;
+			default -> 0.022;
+		};
+		return r < odds;
+	}
+
+	// ---- windows, fake doorways, corridors ----
+
+	/**
+	 * A window in this wall column: {lowest y (two blocks high), orient, sealed side} where orient 0 means the wall
+	 * runs along z, and the sealed side is the side of the line the room you can't enter is on (0: the low
+	 * coordinate side, 1: the high, -1: neither); null for none. Rooms left sealed (all four walls full) get windows in one or two walls, so you can look into a
+	 * room you can't reach; once in a while an ordinary wall gets one too.
+	 */
+	public int[] window(int x, int z) {
+		Span xs = span(0, x), zs = span(1, z);
+		int lx = x - xs.start, lz = z - zs.start;
+		if ((lx == 0) == (lz == 0)) return null;
+		int orient = lx == 0 ? 0 : 1, perp = orient == 0 ? 0 : 1;
+		Span along = orient == 0 ? zs : xs;
+		int line = orient == 0 ? x : z, pos = orient == 0 ? lz : lx;
+		if (along.length < 5 || segment(orient, line, along).kind != FULL) return null;
+		int w = Math.min(3, along.length - 4), a = 1 + (along.length - 1 - w) / 2;
+		if (pos < a || pos >= a + w) return null;
+		Span before = span(perp, line - 1), after = span(perp, line);
+		Span[] beforeCell = orient == 0 ? new Span[] {before, along} : new Span[] {along, before};
+		Span[] afterCell = orient == 0 ? new Span[] {after, along} : new Span[] {along, after};
+		int sealed = windowWall(beforeCell[0], beforeCell[1], orient * 2 + 1) ? 0 : windowWall(afterCell[0], afterCell[1], orient * 2) ? 1 : -1;
+		if (sealed < 0 && (before.length < 5 || after.length < 5 || unit(hash(34, line, along.start)) >= STRAY_WINDOW_ODDS)) return null;
+		int floor = Math.max(cell(beforeCell[0], beforeCell[1]).floor, cell(afterCell[0], afterCell[1]).floor);
+		return new int[] {floor + 2, orient, sealed};
+	}
+
+	/** Whether the room xs x zs is sealed and has a window in its wall {@code which} (0/1: low/high x line, 2/3: z). */
+	private boolean windowWall(Span xs, Span zs, int which) {
+		if (!sealed(xs, zs)) return false;
+		int pick = (int) Long.remainderUnsigned(hash(32, xs.start, zs.start), 4);
+		return which == pick || (which == (pick + 2) % 4 && unit(hash(35, xs.start, zs.start)) < 0.5);
+	}
+
+	/** A room whose walls all came out full, left sealed instead of given a doorway: it gets windows. */
+	private boolean sealed(Span xs, Span zs) {
+		if (xs.length < 5 || zs.length < 5 || unit(hash(33, xs.start, zs.start)) >= SEALED_ODDS) return false;
+		Segment[] walls = {
+				baseSegment(0, xs.start, zs), baseSegment(0, xs.start + xs.length, zs),
+				baseSegment(1, zs.start, xs), baseSegment(1, zs.start + zs.length, xs),
+		};
+		for (Segment w : walls) if (w.kind != FULL && w.kind != FAKE) return false;
+		return true;
+	}
+
+	/** An open column that is a fake doorway: a gap in a wall with wall right behind it. */
+	public boolean fakeDoor(int x, int z) {
+		Span xs = span(0, x), zs = span(1, z);
+		int lx = x - xs.start, lz = z - zs.start;
+		if ((lx == 0) == (lz == 0)) return false;
+		Segment seg = lx == 0 ? segment(0, x, zs) : segment(1, z, xs);
+		int pos = lx == 0 ? lz : lx;
+		return seg.kind == FAKE && pos >= seg.a && pos <= seg.b;
+	}
+
+	/** In the middle of a one-wide corridor run (not where it opens out). */
+	public boolean corridor(int x, int z) {
+		Span xs = span(0, x), zs = span(1, z);
+		if (zs.length == 2 && z == zs.start + 1) return corridorRun(1, Math.floorDiv(zs.start, SPAN), Math.floorDiv(x, SPAN));
+		if (xs.length == 2 && x == xs.start + 1) return corridorRun(0, Math.floorDiv(xs.start, SPAN), Math.floorDiv(z, SPAN));
+		return false;
+	}
+
+	/** The wall that closes a fake doorway, on the room side behind the gap. */
+	private boolean fakeBack(Span xs, Span zs, int lx, int lz) {
+		if (lx == 1 && behind(segment(0, xs.start, zs), 1, lz)) return true;
+		if (lx == xs.length - 1 && behind(segment(0, xs.start + xs.length, zs), 0, lz)) return true;
+		if (lz == 1 && behind(segment(1, zs.start, xs), 1, lx)) return true;
+		return lz == zs.length - 1 && behind(segment(1, zs.start + zs.length, xs), 0, lx);
+	}
+
+	private static boolean behind(Segment s, int side, int pos) {
+		return s.kind == FAKE && s.back == side && pos >= s.a && pos <= s.b;
+	}
+
+	private boolean corridorStrip(int axis, int s) {
+		return unit(hash(12 + axis, s, 0)) < CORRIDOR_STRIP;
+	}
+
+	/** Whether the corridor strip {@code s} on {@code axis} is a corridor through the 32-block stretch {@code block} of the other axis. */
+	private boolean corridorRun(int axis, int s, int block) {
+		return corridorStrip(axis, s) && unit(hash(14 + axis, s, block)) < CORRIDOR_RUN;
+	}
+
+	/**
+	 * Long corridors override the lattice: across a corridor run nothing stands (it crosses rooms and other
+	 * corridors); its two sides are solid but for the odd doorway; where a run ends, the corridor opens out on both
+	 * sides into the rooms around. Null where no corridor has a say.
+	 */
+	private Segment corridorSegment(int orient, int line, Span along) {
+		if (along.length == 2) {
+			int axis = orient == 0 ? 1 : 0, s = Math.floorDiv(along.start, SPAN);
+			if (corridorRun(axis, s, Math.floorDiv(line - 1, SPAN)) || corridorRun(axis, s, Math.floorDiv(line, SPAN))) return Segment.NONE;
+		}
+		int perp = orient == 0 ? 0 : 1;
+		Span before = span(perp, line - 1), after = span(perp, line);
+		Span strip = before.length == 2 ? before : after.length == 2 ? after : null;
+		if (strip == null) return null;
+		int s = Math.floorDiv(strip.start, SPAN), b = Math.floorDiv(along.start, SPAN);
+		if (corridorRun(perp, s, b)) {
+			long h = hash(17, line, along.start);
+			if (unit(h) >= CORRIDOR_DOOR) return new Segment(FULL, 0, 0);
+			int a = 1 + (int) (unit(mix(h + 1)) * (along.length - 1));
+			return new Segment(DOOR, a, a);
+		}
+		boolean first = along.start == b * SPAN, last = along.start + along.length == (b + 1) * SPAN;
+		if ((first && corridorRun(perp, s, b - 1)) || (last && corridorRun(perp, s, b + 1))) return Segment.NONE;
+		return null;
 	}
 
 	// ---- regions ----
@@ -303,8 +591,12 @@ public final class Level0Layout {
 	}
 
 	private boolean goodSpawn(int x, int z) {
-		for (int ox = -1; ox <= 1; ox++) for (int oz = -1; oz <= 1; oz++) if (wall(x + ox, z + oz)) return false;
-		if (dark(x, z) || floor(x, z) != Floor.CARPET || region(x, z) != Region.PLAIN) return false;
+		for (int ox = -1; ox <= 1; ox++) for (int oz = -1; oz <= 1; oz++) {
+			if (wall(x + ox, z + oz)) return false;
+			int[] o = open(x + ox, z + oz);
+			if (o[0] != FLOOR_Y || o[1] != FLOOR_Y || o[2] != CEILING_Y || o[3] != CEILING_Y) return false;
+		}
+		if (corridor(x, z) || dark(x, z) || floor(x, z) != Floor.CARPET || region(x, z) != Region.PLAIN) return false;
 		return reachable(x, z, 24) >= 600;
 	}
 
@@ -339,13 +631,26 @@ public final class Level0Layout {
 	private Span span(int axis, int c) {
 		int s = Math.floorDiv(c, SPAN);
 		int off = c - s * SPAN;
-		int[] parts = PARTS[(int) Long.remainderUnsigned(hash(10 + axis, s, 0), PARTS.length)];
+		int[] parts = parts(axis, s);
 		int start = 0;
 		for (int len : parts) {
 			if (off < start + len) return new Span(s * SPAN + start, len);
 			start += len;
 		}
 		throw new IllegalStateException();
+	}
+
+	private int[] parts(int axis, int s) {
+		Caches c = caches.get();
+		int i = axis * Caches.STRIPS + (s & (Caches.STRIPS - 1));
+		int[] parts = c.strips[i];
+		if (parts != null && c.stripKeys[i] == s) return parts;
+		parts = corridorStrip(axis, s)
+				? CORRIDOR_PARTS[(int) Long.remainderUnsigned(hash(16 + axis, s, 0), CORRIDOR_PARTS.length)]
+				: PARTS[(int) Long.remainderUnsigned(hash(10 + axis, s, 0), PARTS.length)];
+		c.stripKeys[i] = s;
+		c.strips[i] = parts;
+		return parts;
 	}
 
 	/** How open the maze is around (x, z): 0 = cramped rooms, 1 = open halls. */
@@ -362,7 +667,7 @@ public final class Level0Layout {
 
 	private boolean roomPillar(Span xs, Span zs, int lx, int lz) {
 		if (xs.length < 10 || zs.length < 10) return false;
-		if (unit(hash(30, xs.start, zs.start)) >= 0.6) return false;
+		if (unit(hash(30, xs.start, zs.start)) >= 0.6 && !cell(xs, zs).tall) return false;
 		return pillarAt(xs.length, lx) && pillarAt(zs.length, lz);
 	}
 
@@ -373,16 +678,23 @@ public final class Level0Layout {
 
 	// ---- wall segments ----
 
-	private static final int ABSENT = 0, FULL = 1, DOOR = 2, STUB = 3;
+	private static final int ABSENT = 0, FULL = 1, DOOR = 2, STUB = 3, FAKE = 4;
 
-	/** A lattice edge; positions 1..length-1 run between its two corners. DOOR: gap at [a, b]; STUB: wall at [a, b]. */
-	private record Segment(int kind, int a, int b) {
+	/**
+	 * A lattice edge; positions 1..length-1 run between its two corners. DOOR: gap at [a, b]; STUB: wall at [a, b];
+	 * FAKE: a gap at [a, b] with wall right behind it, in the room on side {@code back} (0: before the line, 1: after).
+	 */
+	private record Segment(int kind, int a, int b, int back) {
 		static final Segment NONE = new Segment(ABSENT, 0, 0);
+
+		Segment(int kind, int a, int b) {
+			this(kind, a, b, 0);
+		}
 
 		boolean wallAt(int pos) {
 			return switch (kind) {
 				case FULL -> true;
-				case DOOR -> pos < a || pos > b;
+				case DOOR, FAKE -> pos < a || pos > b;
 				case STUB -> pos >= a && pos <= b;
 				default -> false;
 			};
@@ -394,8 +706,19 @@ public final class Level0Layout {
 	 * z; 1: z = line, along x), over the strip {@code along}.
 	 */
 	private Segment segment(int orient, int line, Span along) {
+		Caches c = caches.get();
+		long key = ((long) line << 33) ^ ((long) orient << 32) ^ (along.start & 0xFFFFFFFFL);
+		int i = (int) (mix(key) & (Caches.SEGMENTS - 1));
+		if (c.segments[i] != null && c.segmentKeys[i] == key) return c.segments[i];
+		Segment seg = computeSegment(orient, line, along);
+		c.segmentKeys[i] = key;
+		c.segments[i] = seg;
+		return seg;
+	}
+
+	private Segment computeSegment(int orient, int line, Span along) {
 		Segment base = baseSegment(orient, line, along);
-		if (base.kind != FULL) return base;
+		if (base.kind != FULL && base.kind != FAKE) return base;
 		int perp = orient == 0 ? 0 : 1;
 		Span before = span(perp, line - 1), after = span(perp, line);
 		if (opens(orient, before, along, 1) || opens(orient, after, along, 0)) {
@@ -417,19 +740,32 @@ public final class Level0Layout {
 				baseSegment(0, xs.start, zs), baseSegment(0, xs.start + xs.length, zs),
 				baseSegment(1, zs.start, xs), baseSegment(1, zs.start + zs.length, xs),
 		};
-		for (Segment w : walls) if (w.kind != FULL) return false;
+		for (Segment w : walls) if (w.kind != FULL && w.kind != FAKE) return false;
+		if (sealed(xs, zs)) return false;
 		int pick = (int) Long.remainderUnsigned(hash(32, xs.start, zs.start), 4);
 		return pick == orient * 2 + side;
 	}
 
 	private Segment baseSegment(int orient, int line, Span along) {
+		Segment corridor = corridorSegment(orient, line, along);
+		if (corridor != null) return corridor;
 		long h = hash(20 + orient, line, along.start);
 		int mid = along.start + along.length / 2;
 		double open = orient == 0 ? openness(line, mid) : openness(mid, line);
 		if (unit(h) >= 0.93 - 0.7 * open) return Segment.NONE;
 		int len = along.length;
 		double kind = unit(mix(h + 1));
-		if (kind < 0.3) return new Segment(FULL, 0, 0);
+		if (kind < 0.3) {
+			if (len >= 6 && unit(mix(h + 6)) < FAKE_ODDS) {
+				int back = unit(mix(h + 7)) < 0.5 ? 0 : 1, perp = orient == 0 ? 0 : 1;
+				if ((back == 0 ? span(perp, line - 1) : span(perp, line)).length >= 5) {
+					int w = 1 + (int) (unit(mix(h + 8)) * 2);
+					int a = 2 + (int) (unit(mix(h + 9)) * (len - 3 - w));
+					return new Segment(FAKE, a, a + w - 1, back);
+				}
+			}
+			return new Segment(FULL, 0, 0);
+		}
 		if (kind < 0.85 || len < 4) {
 			int w = 1 + (int) (unit(mix(h + 2)) * Math.min(3, len - 2));
 			int a = 1 + (int) (unit(mix(h + 3)) * (len - w));

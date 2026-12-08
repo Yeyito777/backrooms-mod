@@ -87,7 +87,7 @@ final class LevelMapQa {
 	}
 
 	private static void step(ClientGameTestContext ctx, TestSingleplayerContext world, double x, double z, float yaw) {
-		world.getServer().runCommand("execute in backrooms:level_0 run tp @p " + x + " " + (Level0Layout.FLOOR_Y + 1) + " " + z + " " + yaw + " 0");
+		world.getServer().runCommand("execute in backrooms:level_0 run tp @p " + x + " " + Level0Qa.standY(world, x, z) + " " + z + " " + yaw + " 0");
 		ctx.waitTicks(2);
 	}
 

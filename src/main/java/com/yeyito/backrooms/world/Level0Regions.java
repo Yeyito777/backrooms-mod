@@ -268,7 +268,7 @@ public final class Level0Regions {
 		if (dist == 3) {
 			int gap = 1 + (int) (l.roll(110, x0, z0) * (len - 1));
 			if (along == gap || !hugsWalls(x, z)) return true;
-			for (int y = 1; y <= p.top(x, z); y++) out[y] = new Prop(Kind.CHAIN_FENCE, alongZ ? Dir.EAST : Dir.SOUTH, 0);
+			for (int y = 1; y <= Math.min(p.top(x, z), 4); y++) out[y] = new Prop(Kind.CHAIN_FENCE, alongZ ? Dir.EAST : Dir.SOUTH, 0);
 		} else if (dist == 1) stack(out, x, z);
 		return true;
 	}

@@ -87,8 +87,16 @@ final class Level0Qa {
 		return null;
 	}
 
+	/** Where feet rest in the column under (x, z): on its floor, or on a carpet step half a block up. */
+	static double standY(TestSingleplayerContext world, double x, double z) {
+		long seed = world.getServer().computeOnServer(s -> s.overworld().getSeed());
+		Level0Layout l = new Level0Layout(seed);
+		int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
+		return l.floorY(bx, bz) + 1 + (l.step(bx, bz) ? 0.5 : 0);
+	}
+
 	static void tp(ClientGameTestContext ctx, TestSingleplayerContext world, double x, double z, float yaw, float pitch) {
-		world.getServer().runCommand("execute in backrooms:level_0 run tp @p " + x + " " + (Level0Layout.FLOOR_Y + 1) + " " + z + " " + yaw + " " + pitch);
+		world.getServer().runCommand("execute in backrooms:level_0 run tp @p " + x + " " + standY(world, x, z) + " " + z + " " + yaw + " " + pitch);
 		ctx.waitTicks(10);
 		world.getConnection().waitForChunksRender();
 		ctx.waitTicks(10);

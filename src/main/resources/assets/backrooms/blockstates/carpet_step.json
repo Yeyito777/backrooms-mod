@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "type=bottom": [
+      {"model": "backrooms:block/carpet_step"},
+      {"model": "backrooms:block/carpet_step", "y": 90},
+      {"model": "backrooms:block/carpet_step", "y": 180},
+      {"model": "backrooms:block/carpet_step", "y": 270}
+    ],
+    "type=top": {"model": "backrooms:block/carpet_step_top"},
+    "type=double": {"model": "backrooms:block/moist_carpet_plain"}
+  }
+}

@@ -39,7 +39,7 @@ final class CreaturesQa {
 		Level0Qa.tp(ctx, world, spawn[0] + 0.5, spawn[1] - 1.5, 0, 8);
 		// nearest first, so the tall ones stand behind: hummer, sop, dangler, tenant
 		String[] order = {"hummer", "sop", "dangler", "tenant"};
-		for (int i = 0; i < order.length; i++) summon(world, order[i], spawn[0] + 0.5 + (i % 2 == 0 ? -0.7 : 0.7), y, spawn[1] + 2.5 + i * 1.8, 180);
+		for (int i = 0; i < order.length; i++) summon(world, order[i], spawn[0] + 0.5 + (i % 2 == 0 ? -0.7 : 0.7), Level0Qa.standY(world, spawn[0] + 0.5 + (i % 2 == 0 ? -0.7 : 0.7), spawn[1] + 2.5 + i * 1.8), spawn[1] + 2.5 + i * 1.8, 180);
 		ctx.waitTicks(20);
 		for (String id : IDS) {
 			boolean seen = ctx.computeOnClient(mc -> {

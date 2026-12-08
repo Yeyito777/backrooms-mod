@@ -137,7 +137,7 @@ final class FixturesQa {
 			if (p.isPassenger()) return "still riding " + p.getVehicle();
 			List<SeatEntity> left = s.getLevel(Level0.LEVEL).getEntitiesOfClass(SeatEntity.class, new AABB(pos).inflate(2));
 			if (!left.isEmpty()) return left.size() + " seat entities left behind";
-			if (p.getY() < Level0Layout.FLOOR_Y + 1 - 0.01) return "stood up into the floor at y " + p.getY();
+			if (p.getY() < pos.getY() - 0.01) return "stood up into the floor at y " + p.getY();
 			return null;
 		});
 	}
@@ -150,7 +150,8 @@ final class FixturesQa {
 		for (int r = 0; r < 80 && at == null; r++) {
 			for (int x = spawn[0] - r; x <= spawn[0] + r && at == null; x++) {
 				for (int z = spawn[1] - r; z <= spawn[1] + r && at == null; z++) {
-					if (l.ceiling(x, z) == Level0Layout.Ceiling.LIGHT && open(props, x, z)) at = new int[] {x, z};
+					if (l.ceiling(x, z) == Level0Layout.Ceiling.LIGHT && l.floorY(x, z) == Level0Layout.FLOOR_Y
+							&& l.ceilingY(x, z) == Level0Layout.CEILING_Y && open(props, x, z)) at = new int[] {x, z};
 				}
 			}
 		}
@@ -292,7 +293,7 @@ final class FixturesQa {
 	/** Stands at the column {x, z} looking at pos. */
 	private static void face(ClientGameTestContext ctx, TestSingleplayerContext world, int[] stand, BlockPos pos) {
 		double dx = pos.getX() + 0.5 - (stand[0] + 0.5), dz = pos.getZ() + 0.5 - (stand[1] + 0.5);
-		double dy = pos.getY() + 0.5 - (Level0Layout.FLOOR_Y + 1 + 1.62);
+		double dy = pos.getY() + 0.5 - (Level0Qa.standY(world, stand[0] + 0.5, stand[1] + 0.5) + 1.62);
 		float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
 		float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)));
 		Level0Qa.tp(ctx, world, stand[0] + 0.5, stand[1] + 0.5, yaw, pitch);
