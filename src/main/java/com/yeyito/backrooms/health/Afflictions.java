@@ -96,6 +96,10 @@ public final class Afflictions {
 		for (Part t : b.parts) rot |= t.rotting() && !t.lost();
 		if (rot || b.sepsis > 40) lv = Math.max(lv, 2);
 		if (b.volume() < 0.3f) lv = Math.max(lv, 1);
+		// a hurt stomach turns
+		float gut = b.organs[Body.STOMACH];
+		if (gut < 35) lv = Math.max(lv, 1);
+		else if (gut < 70) lv = Math.max(lv, 0);
 		return lv;
 	}
 

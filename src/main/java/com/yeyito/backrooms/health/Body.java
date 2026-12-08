@@ -89,7 +89,9 @@ public final class Body {
 
 	public int systolic() {
 		if (organs[HEART] <= 0) return 0;
-		return Math.round(62 + 58 * volume() + (adrenaline > 0 ? 12 : 0) + pain() * 0.08f);
+		// a failing heart can't keep the pressure up
+		float weak = organs[HEART] < 35 ? (35 - organs[HEART]) * 0.9f : 0;
+		return Math.max(30, Math.round(62 + 58 * volume() + (adrenaline > 0 ? 12 : 0) + pain() * 0.08f - weak));
 	}
 
 	public int diastolic() {
@@ -111,6 +113,7 @@ public final class Body {
 		if (part(BodyPart.HEAD).concussion > 0) c -= 0.25f;
 		if (oxygen < 0.7f) c -= (0.7f - oxygen) * 2;
 		if (organs[BRAIN] < 70) c -= (70 - organs[BRAIN]) / 70f;
+		if (organs[HEART] < 35) c -= (35 - organs[HEART]) / 35f * 0.5f;
 		if (sedatives > 0) c -= 0.25f;
 		if (crash > 0) c -= 0.1f;
 		c = Math.max(0, Math.min(1, c));

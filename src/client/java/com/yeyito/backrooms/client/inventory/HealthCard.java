@@ -95,7 +95,12 @@ final class HealthCard {
 		String line = switch (st) {
 			case "ok" -> "Fine.";
 			case "strained" -> "Strained. It recovers with rest.";
-			case "failing" -> "Failing.";
+			case "failing" -> switch (i) {
+				case Body.HEART -> "Failing. It stumbles and skips.";
+				case Body.LUNGS -> "Failing. You can't get your breath.";
+				case Body.STOMACH -> "Failing. Nothing sits right.";
+				default -> "Failing. Thoughts slip.";
+			};
 			default -> "Stopped.";
 		};
 		out.add(new Tile("organ_" + Body.ORGAN_NAMES[i] + "_" + st, name, line, Treatment.NONE));

@@ -147,15 +147,19 @@ public final class AfflictionFx {
 		}
 		offX = nx;
 		offY = ny;
-		// the heart, heard when blood runs low or it races
+		// the heart, heard when blood runs low, it races, or it is failing (then it stumbles: early beats, skipped ones)
 		int bpm = b.heartRate();
-		float v = b.volume();
-		if (!asleep && (v < 0.5f || bpm >= 125) && bpm > 0) {
+		float v = b.volume(), heart = b.organs[com.yeyito.backrooms.health.Body.HEART];
+		if (!asleep && (v < 0.5f || bpm >= 125 || heart < 70) && bpm > 0) {
 			long now = Util.getMillis();
 			if (now >= nextBeat) {
-				nextBeat = now + 60000L / Math.max(40, bpm);
-				float vol = Math.max(0.25f, Math.min(1, (0.5f - v) * 2.2f + (bpm - 115) / 70f));
-				mc.getSoundManager().play(SimpleSoundInstance.forUI(BodySounds.HEARTBEAT, 1.0f, vol));
+				long gap = 60000L / Math.max(40, bpm);
+				float uneven = heart < 35 ? 0.45f : heart < 70 ? 0.2f : 0;
+				if (uneven > 0 && RANDOM.nextFloat() < uneven) gap = (long) (gap * (RANDOM.nextBoolean() ? 0.55f : 1.7f));
+				nextBeat = now + gap;
+				boolean skip = heart < 35 && RANDOM.nextFloat() < 0.2f;
+				float vol = Math.max(heart < 70 ? 0.45f : 0.25f, Math.min(1, (0.5f - v) * 2.2f + (bpm - 115) / 70f));
+				if (!skip) mc.getSoundManager().play(SimpleSoundInstance.forUI(BodySounds.HEARTBEAT, 1.0f, vol));
 			}
 		}
 	}
