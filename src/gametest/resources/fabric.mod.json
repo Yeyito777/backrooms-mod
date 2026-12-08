@@ -14,7 +14,11 @@
       "com.yeyito.backrooms.gametest.server.NaturalTests",
       "com.yeyito.backrooms.gametest.server.CodexTests",
       "com.yeyito.backrooms.gametest.server.ShapesTests",
-      "com.yeyito.backrooms.gametest.server.Level0Tests"
+      "com.yeyito.backrooms.gametest.server.Level0Tests",
+			"com.yeyito.backrooms.gametest.server.RecipeTests",
+			"com.yeyito.backrooms.gametest.server.LevelsTests",
+			"com.yeyito.backrooms.gametest.server.TenantTests",
+			"com.yeyito.backrooms.gametest.server.VacancyTests"
     ]
   },
   "mixins": [

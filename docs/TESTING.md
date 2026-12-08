@@ -54,7 +54,7 @@ never hang. Hide the HUD for clean screenshots and look at them.
 ## Headless tests (scripts/test)
 
 Server game tests in `src/gametest/java/com/yeyito/backrooms/gametest/server`: a dedicated test server with the mod
-and its dimensions, no client, no display, no QA slot. The whole suite takes about 30 s (build included) and can run
+and its dimensions, no client, no display, no QA slot. The whole suite takes about 40 s (build included) and can run
 alongside anything, any number of worktrees at once.
 
 ```
@@ -70,6 +70,12 @@ scripts/test --seed 12345    # another world seed (default 0); --random-seed pic
   them.
 - The test server is a flat overworld plus Level 0, 1 and 2 (`server/mixin/GameTestServerMixin` gives it the mod's
   dimensions); the tests work in the levels directly. One run per worktree at a time (they share `build/run/gameTest`).
+- `Headless` makes the test server behave like a real one where the vanilla test server doesn't: it runs the levels'
+  queued chunk tasks after every tick (the test server runs ticks back to back and would never run them, so chunks
+  never finished becoming entity-ticking), and a stand-in player says it has loaded (else it can't be hurt) and takes
+  its chunk tickets along wherever it goes (a client's movement packets would). `SpawnTests.freshChunks` guards the
+  harness itself.
+- Seeds: run `scripts/test --seed N` for a few seeds after changing generation or spawning; seeds 0-7 pass.
 
 ### What belongs where
 
@@ -78,6 +84,8 @@ censuses), spawn rules and their gates, natural spawning left to run, drop rates
 sources, the Codex's lists and logic, block behaviour a server can see (a keycard opens a door, the door shuts
 again), creature behaviour read off server state. Screenshots, screens, HUD, sounds heard, client sync, input: the
 in-game QA. Long waits (natural spawns, timers) are the best things to move: the test server runs ticks flat out.
+When a check sits between two screenshots, move the check and keep in the client only the steps the pictures need
+(TenantQa keeps two pictures; TenantTests checks the behaviour).
 
 ### Adding a test
 
@@ -95,6 +103,8 @@ in-game QA. Long waits (natural spawns, timers) are the best things to move: the
    `then(...)`, `run(cleanup)`). Tests in one environment run side by side; one that changes game rules or needs
    the world to itself gets its own environment (`@GameTest(environment = "backrooms-gametest:foo")` with
    `src/gametest/resources/data/backrooms-gametest/test_environment/foo.json`, like `hummer_spawning.json`), and
-   environments run one after another.
+   environments run one after another. Creature behaviour (a creature that reacts to whoever looks at it or is near)
+   goes in `creature_behaviour`, so no other test's player wanders into it. Chunks you spawn into must be
+   entity-ticking first: `waitFor` `level.isPositionEntityTicking(pos)` (TenantTests does).
 5. Moving a check from the in-game QA: keep the assertion and its text, delete it from the client file with a one-line
    comment saying where it went, and run both.

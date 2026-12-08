@@ -52,32 +52,28 @@ final class Level1Qa {
 			BlockPos from = p.blockPosition();
 			return Levels.descend(p) ? new int[] {from.getX(), from.getZ()} : null;
 		});
-		check(spawn != null, "Levels.descend from Level 0 goes somewhere");
-		if (spawn == null) return;
+		// where it lands (the sector's landing, lit, the camp by the middle pillar) is checked headless
+		// (LevelsTests.level1Arrival); here only that it got there, then what it looks and sounds like
+		if (spawn == null) {
+			check(false, "Levels.descend from Level 0 goes somewhere");
+			return;
+		}
 		ctx.waitTicks(20);
 		world.getConnection().waitForChunksRender();
 		ctx.waitTicks(80);
 		String dim = server.computeOnServer(s -> player(s).level().dimension().identifier().toString());
-		check(dim.equals(Level1.ID.toString()), "arrived in " + dim);
-		if (!dim.equals(Level1.ID.toString())) return;
+		if (!dim.equals(Level1.ID.toString())) {
+			check(false, "arrived in " + dim);
+			return;
+		}
 		Vec3 at = server.computeOnServer(s -> player(s).position());
 		Levels.Landing want = Level1.arrival(seed, spawn[0], spawn[1]);
-		check(at.distanceTo(want.feet()) < 1.5, "landed at the sector's landing " + fmt(at) + " (want " + fmt(want.feet()) + ")");
 		int dx = Level1Layout.district((int) Math.floor(at.x)), dz = Level1Layout.district((int) Math.floor(at.z));
-		check(l.landing(dx, dz), "the landing district is the sector's landing");
-		int light = server.computeOnServer(s -> level(s).getMaxLocalRawBrightness(BlockPos.containing(player(s).getEyePosition())));
-		check(light > Vitals.DARK_LIGHT, "the landing is lit (light " + light + " at the eyes)");
 		String hum = ctx.computeOnClient(mc -> {
 			var loop = mc.level.environmentAttributes().getValue(EnvironmentAttributes.AMBIENT_SOUNDS, mc.player.position()).loop();
 			return loop.isPresent() ? loop.get().value().location().toString() : "none";
 		});
 		check(hum.equals("backrooms:ambient.level_1.hum"), "the ambient loop is Level 1's drone (" + hum + ")");
-		boolean campFuse = server.computeOnServer(s -> {
-			int[] c = Level1Layout.CAMP[0];
-			BlockPos p = new BlockPos(dx * Level1Layout.DISTRICT + c[0], 1, dz * Level1Layout.DISTRICT + c[1]);
-			return level(s).getBlockState(p).is(Level1Blocks.PALLET_CRATE);
-		});
-		check(campFuse, "the camp's first pallet crate stands by the middle pillar");
 
 		ctx.runOnClient(mc -> { if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
 		tp(ctx, world, at.x, at.z, want.yaw(), 5);

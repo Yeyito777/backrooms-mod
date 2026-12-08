@@ -47,7 +47,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public class DropsTests {
 	/** Items handed out by code rather than data: the Level 2 boiler cage's key. */
-	private static final Set<Item> BY_CODE = Set.of(BackroomsItems.EXIT_KEY);
+	static final Set<Item> BY_CODE = Set.of(BackroomsItems.EXIT_KEY);
 
 	private static <T> T compute(MinecraftServer server, Function<MinecraftServer, T> f) {
 		return f.apply(server);

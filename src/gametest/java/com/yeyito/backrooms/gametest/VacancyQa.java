@@ -44,8 +44,8 @@ import net.minecraft.world.phys.Vec3;
  * doorways grow shut, the heart shows. The first wall slides in and shoves whoever stands there; a blow to the heart
  * stops a slide; the lights go out as the walls come in. Killing the heart drops the Vacancy Heart and puts the room
  * back exactly as it was. Left alone it closes to two by two, squeezes three times (hurts, doesn't kill from full),
- * swallows what you carry (not what you wear) and lets you go. The heart opens a wall and it grows shut behind you.
- * The Codex shows it.
+ * swallows what you carry (not what you wear) and lets you go. The heart opens a wall (that it rests, and the
+ * doorway waiting and growing shut behind you: VacancyTests.heartDoor). The Codex shows it.
  */
 final class VacancyQa {
 	private VacancyQa() {}
@@ -445,27 +445,15 @@ final class VacancyQa {
 			return new Object[] {res.consumesAction(), open, door, was, p.getCooldowns().isOnCooldown(p.getMainHandItem())};
 		});
 		if (used == null) {
-			ClickQa.check(false, "vacancy: the heart opens the north wall of a room (no doorway fits)");
+			ClickQa.check(false, "vacancy: the heart opens the north wall of a room (no doorway fits, for the picture)");
 			return;
 		}
-		@SuppressWarnings("unchecked") List<BlockPos> door = (List<BlockPos>) used[2];
-		@SuppressWarnings("unchecked") List<BlockState> was = (List<BlockState>) used[3];
-		ClickQa.check((boolean) used[0] && (boolean) used[1] && (boolean) used[4], "vacancy: the heart held to a wall opens a doorway two high through it (" + door.size() / 2 + " thick) and rests");
+		// that it opens and rests, and that the doorway waits while stood in and grows shut, are checked headless
+		// (VacancyTests.heartDoor); here the picture of the open wall
+		if (!((boolean) used[0] && (boolean) used[1])) ClickQa.check(false, "vacancy: the heart held to a wall opens a doorway (for the picture)");
 		hud(ctx, false);
 		Qa.shot(ctx, "vacancy-8-heart-door");
 		hud(ctx, true);
-		// Stand in the doorway past its time: it waits; step out and it grows shut.
-		BlockPos d0 = door.getFirst();
-		cmd(world, "tp @p " + (d0.getX() + 0.5) + " " + d0.getY() + " " + (d0.getZ() + 0.5));
-		ctx.waitTicks(VacancyHeartItem.OPEN + 20);
-		boolean waited = server.computeOnServer(s -> l0(s).getBlockState(d0).isAir());
-		cmd(world, "tp @p " + cx + " " + (r[4] + 1) + " " + (r[1] + 2.5));
-		ctx.waitTicks(25);
-		boolean closed = server.computeOnServer(s -> {
-			for (int i = 0; i < door.size(); i++) if (l0(s).getBlockState(door.get(i)) != was.get(i)) return false;
-			return true;
-		});
-		ClickQa.check(waited && closed, "vacancy: the doorway waits while someone stands in it, then grows shut as it was (" + waited + ", " + closed + ")");
 	}
 
 	private static void codex(ClientGameTestContext ctx, TestSingleplayerContext world) {

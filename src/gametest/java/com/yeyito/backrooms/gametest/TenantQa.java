@@ -3,12 +3,9 @@ package com.yeyito.backrooms.gametest;
 import com.yeyito.backrooms.entity.BackroomsEntities;
 import com.yeyito.backrooms.entity.Level0Spawner;
 import com.yeyito.backrooms.entity.Tenant;
-import com.yeyito.backrooms.health.BodyPart;
 import com.yeyito.backrooms.health.Health;
 import com.yeyito.backrooms.world.Level0;
 import com.yeyito.backrooms.world.Level0Layout;
-import java.util.ArrayList;
-import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
@@ -19,11 +16,10 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The Tenant in the game (BACKROOMS_QA=tenant). In a walled test corridor built off the spawn: it doesn't move
- * while looked at and does when the player turns away; it freezes again on the next look; it comes on at about
- * 5 blocks a second and, adjacent and unseen, winds up and strikes for less than a full health bar; a look during
- * the wind-up cancels the strike. Then the look back over the shoulder on the watcher's side, its two eyes in an
- * unlit patch, and natural spawns: against a wall, face to it, 14-26 blocks off and out of the player's sight.
+ * The Tenant in the game (BACKROOMS_QA=tenant). In a walled test corridor built off the spawn: pictures of it caught
+ * after moving and turned on in time during its wind-up (the behaviour itself, frozen while watched, closing in,
+ * the wind-up and strike, is checked headless: TenantTests). Then the look back over the shoulder on the watcher's
+ * side, its two eyes in an unlit patch, and the spawn rule placing one (its gates and placements: SpawnTests.tenant).
  */
 final class TenantQa {
 	private TenantQa() {}
@@ -51,86 +47,29 @@ final class TenantQa {
 		cmd(world, "kill @e[type=item]");
 		int y = Level0Layout.FLOOR_Y + 1;
 
-		// ---- 1. frozen while watched ----
+		// Frozen while watched, moving once unwatched, frozen again on the next look, closing in, the wind-up and
+		// strike, and a look during the wind-up stopping it are checked headless (TenantTests.behaviour); here the
+		// pictures of two of those moments.
+		// ---- 1. caught: it moved while the player looked away, then froze on the next look ----
 		cmd(world, "gamemode survival @p");
-		summon(world, x0 + 19.5, y, z0 + 4.5, 90, false);
-		look(ctx, world, x0 + 19.5, 1.5, z0 + 4.5);
-		ctx.waitTicks(10);
-		S a = state(world);
-		ctx.waitTicks(60);
-		S b = state(world);
-		ClickQa.check(a != null && b != null && b.watched() && dist(a, b) < 0.02,
-				"tenant: doesn't move while watched (3 s, moved " + fmt(a, b) + ")");
-
-		// ---- 2. moves while unwatched ----
 		face(ctx, world, 90);
+		summon(world, x0 + 19.5, y, z0 + 4.5, 90, false);
 		S moved = null;
 		for (int t = 0; t < 100 && moved == null; t++) {
 			ctx.waitTicks(1);
 			S c = state(world);
-			if (c != null && dist(b, c) > 1.5) moved = c;
+			if (c != null && Math.abs(c.x() - (x0 + 19.5)) > 1.5) moved = c;
 		}
-		ClickQa.check(moved != null && !moved.watched(), "tenant: moves once the player looks away (moved " + fmt(b, moved) + ")");
-
-		// ---- 3. frozen again on the next look ----
-		S c0 = state(world);
-		look(ctx, world, c0.x(), 1.5, c0.z());
+		if (moved == null) ClickQa.check(false, "tenant: moves once the player looks away (for the caught picture)");
+		else look(ctx, world, moved.x(), 1.5, moved.z());
 		ctx.waitTicks(2);
-		S c1 = state(world);
-		ctx.waitTicks(40);
-		S c2 = state(world);
-		ClickQa.check(c2.watched() && dist(c1, c2) < 0.02, "tenant: freezes again the moment it's looked at (moved " + fmt(c1, c2) + " in 2 s)");
 		hud(ctx, false);
 		Qa.shot(ctx, "tenant-1-caught");
 		hud(ctx, true);
 
-		// ---- 4. closes in at about 5 blocks/s, winds up, strikes, doesn't kill ----
+		// ---- 5. turned in time: a look during its wind-up stops the strike ----
 		clear(ctx, world);
-		heal(ctx, world);
 		Level0Qa.tp(ctx, world, x0 + 4.5, z0 + 4.5, 90, 0);
-		float hp0 = state0Hp(world);
-		float[] body0 = body(world);
-		summon(world, x0 + 11.5, y, z0 + 4.5, 90, false);
-		List<double[]> track = new ArrayList<>();
-		int tWind = -1, tHit = -1;
-		S last = null;
-		for (int t = 0; t < 160 && tHit < 0; t++) {
-			ctx.waitTicks(1);
-			S s = state(world);
-			if (s == null) continue;
-			track.add(new double[] {t, s.x(), s.z()});
-			if (tWind < 0 && s.windups() > 0) tWind = t;
-			if (s.strikes() > 0) tHit = t;
-			last = s;
-		}
-		double speed = 0;
-		for (int i = 5; i < track.size(); i++) {
-			double[] p = track.get(i), q = track.get(i - 5);
-			speed = Math.max(speed, Math.hypot(p[1] - q[1], p[2] - q[2]) / ((p[0] - q[0]) / 20.0));
-		}
-		ClickQa.check(speed > 3.5 && speed < 5.6, "tenant: closes in faster than a walk, slower than a sprint (" + String.format("%.1f", speed) + " blocks/s)");
-		ClickQa.check(tWind >= 0, "tenant: winds up when adjacent and unwatched");
-		ClickQa.check(tWind >= 0 && tHit >= 0 && tHit - tWind >= Tenant.WINDUP - 1,
-				"tenant: strikes after its wind-up (" + (tHit - tWind) + " ticks between the sound and the hit)");
-		ctx.waitTicks(5);
-		float[] body1 = body(world);
-		String hurt = "";
-		boolean elsewhere = false;
-		for (BodyPart bp : BodyPart.values()) {
-			if (body1[bp.ordinal()] >= body0[bp.ordinal()]) continue;
-			hurt += (hurt.isEmpty() ? "" : ", ") + bp + " " + String.format("%.0f", body0[bp.ordinal()] - body1[bp.ordinal()]);
-			if (bp != BodyPart.TORSO && bp != BodyPart.RIGHT_ARM && bp != BodyPart.LEFT_ARM) elsewhere = true;
-		}
-		ClickQa.check(!hurt.isEmpty() && !elsewhere, "tenant: the strike wounds the torso or an arm (" + (hurt.isEmpty() ? "no wound" : hurt) + ")");
-		float hpAfter = state0Hp(world);
-		boolean alive = world.getServer().computeOnServer(s -> s.getPlayerList().getPlayers().get(0).isAlive());
-		ClickQa.check(alive && hpAfter > 0, "tenant: one strike doesn't kill from full (hearts " + hpAfter + " of " + hp0 + ")");
-
-		// ---- 5. a look during the wind-up cancels the strike ----
-		clear(ctx, world);
-		heal(ctx, world);
-		Level0Qa.tp(ctx, world, x0 + 4.5, z0 + 4.5, 90, 0);
-		float[] body2 = body(world);
 		summon(world, x0 + 6.8, y, z0 + 4.5, 90, false);
 		S w = null;
 		for (int t = 0; t < 80 && w == null; t++) {
@@ -138,15 +77,9 @@ final class TenantQa {
 			S s = state(world);
 			if (s != null && s.windups() > 0) w = s;
 		}
-		if (w != null) look(ctx, world, w.x(), 1.5, w.z());
+		if (w == null) ClickQa.check(false, "tenant: winds up when adjacent and unwatched (for the turned-in-time picture)");
+		else look(ctx, world, w.x(), 1.5, w.z());
 		ctx.waitTicks(30);
-		S after = state(world);
-		// the earlier strike's wound keeps changing as it heals: a new hit would show as a part losing skin or muscle
-		float[] body3 = body(world);
-		boolean unhurt = true;
-		for (int i = 0; i < body3.length; i++) if (body3[i] < body2[i] - 0.5f) unhurt = false;
-		ClickQa.check(w != null && after.strikes() == 0 && unhurt && after.watched(),
-				"tenant: turning round during its wind-up stops the strike (strikes " + (after == null ? "?" : after.strikes()) + ", new wounds " + !unhurt + ")");
 		hud(ctx, false);
 		Qa.shot(ctx, "tenant-5-turned-in-time");
 		hud(ctx, true);
@@ -327,20 +260,6 @@ final class TenantQa {
 		ctx.runOnClient(mc -> { if (mc.gui.hud.isHidden() == show) mc.gui.hud.toggle(); });
 	}
 
-	/** Skin + muscle of each body part (BodyPart order), to see where a hit landed. */
-	private static float[] body(TestSingleplayerContext world) {
-		return world.getServer().computeOnServer(s -> {
-			var b = Health.body(s.getPlayerList().getPlayers().get(0));
-			float[] out = new float[BodyPart.values().length];
-			for (BodyPart bp : BodyPart.values()) out[bp.ordinal()] = b.part(bp).skin + b.part(bp).muscle;
-			return out;
-		});
-	}
-
-	private static float state0Hp(TestSingleplayerContext world) {
-		return world.getServer().computeOnServer(s -> s.getPlayerList().getPlayers().get(0).getHealth());
-	}
-
 	private static S state(TestSingleplayerContext world) {
 		return world.getServer().computeOnServer(s -> {
 			var list = s.getLevel(Level0.LEVEL).getEntities(BackroomsEntities.TENANT, e -> e.isAlive());
@@ -349,13 +268,5 @@ final class TenantQa {
 			Tenant t = list.get(0);
 			return new S(t.getX(), t.getZ(), t.isWatched(), t.turn(), t.windups, t.strikes, hp, t.getYRot());
 		});
-	}
-
-	private static double dist(S a, S b) {
-		return a == null || b == null ? Double.NaN : Math.hypot(a.x() - b.x(), a.z() - b.z());
-	}
-
-	private static String fmt(S a, S b) {
-		return String.format("%.2f blocks", dist(a, b));
 	}
 }

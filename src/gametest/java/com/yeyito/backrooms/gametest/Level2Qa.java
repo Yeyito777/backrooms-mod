@@ -1,6 +1,5 @@
 package com.yeyito.backrooms.gametest;
 
-import com.yeyito.backrooms.block.level0.StorageBlockEntity;
 import com.yeyito.backrooms.block.level2.CrackedJointBlock;
 import com.yeyito.backrooms.block.level2.GaugePanelBlock;
 import com.yeyito.backrooms.block.level2.KeyCageBlock;
@@ -10,11 +9,9 @@ import com.yeyito.backrooms.client.level.KnownExits;
 import com.yeyito.backrooms.client.level.WakingScreen;
 import com.yeyito.backrooms.item.BackroomsItems;
 import com.yeyito.backrooms.player.Run;
-import com.yeyito.backrooms.player.Vitals;
 import com.yeyito.backrooms.world.Level2;
 import com.yeyito.backrooms.world.Level2Boiler;
 import com.yeyito.backrooms.world.Level2Layout;
-import com.yeyito.backrooms.world.Level2Loot;
 import com.yeyito.backrooms.world.Level2Pressure;
 import com.yeyito.backrooms.world.Levels;
 import java.util.function.BooleanSupplier;
@@ -23,7 +20,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.attribute.EnvironmentAttributes;
@@ -78,60 +74,25 @@ final class Level2Qa {
 
 	private static void arrive(ClientGameTestContext ctx, TestSingleplayerContext world, Level2Layout l) {
 		int[] from = here(world);
+		// where it lands (the sector's landing, open, a floor underfoot), the run's record, thirst and the landing
+		// crate are checked headless (LevelsTests.level2Arrival); here only that it got there, then the sound and pictures
 		boolean went = world.getServer().computeOnServer(s -> Levels.travel(player(s), 2));
-		ClickQa.check(went, "level2: Levels.travel(2) takes a player down into Level 2");
-		boolean in = poll(ctx, 200, () -> world.getServer().computeOnServer(s -> player(s).level().dimension() == Level2.LEVEL));
-		ClickQa.check(in, "level2: the player is in backrooms:level_2");
+		boolean in = went && poll(ctx, 200, () -> world.getServer().computeOnServer(s -> player(s).level().dimension() == Level2.LEVEL));
+		if (!in) ClickQa.check(false, "level2: Levels.travel(2) takes a player down into Level 2 (went " + went + ")");
 		poll(ctx, 400, () -> ctx.computeOnClient(mc -> mc.gui.screen() == null || !(mc.gui.screen() instanceof WakingScreen)));
 		world.getConnection().waitForChunksRender();
 		ctx.waitTicks(120);
 		int[] spot = l.sectorAt(from[0], from[1]).landingSpot();
-		int[] at = here(world);
-		ClickQa.check(at[0] == spot[0] && at[1] == spot[1], "level2: arrival at the landing of the sector under the column left (" + at[0] + "," + at[1] + " vs " + spot[0] + "," + spot[1] + ")");
-		boolean footing = world.getServer().computeOnServer(s -> {
-			ServerPlayer p = player(s);
-			BlockPos feet = p.blockPosition();
-			return p.level().getBlockState(feet).isAir() && p.level().getBlockState(feet.above()).isAir() && !p.level().getBlockState(feet.below()).isAir();
-		});
-		ClickQa.check(footing, "level2: the landing is open with a floor underfoot");
-		ClickQa.check(world.getServer().computeOnServer(s -> Run.deepest(player(s))) >= 2, "level2: the run records level 2 reached");
 		String loop = ctx.computeOnClient(mc -> {
 			var sound = mc.level.environmentAttributes().getValue(EnvironmentAttributes.AMBIENT_SOUNDS, mc.player.position()).loop();
 			return sound.isPresent() ? sound.get().value().location().toString() : "none";
 		});
 		ClickQa.check(loop.equals(Level2.RUMBLE_ID.toString()), "level2: the ambient loop is the rumble (" + loop + ")");
-		ClickQa.check(Vitals.thirstScale(Level2.LEVEL) == Level2.THIRST_SCALE, "level2: thirst drains " + Level2.THIRST_SCALE + "x here");
 		ctx.runOnClient(mc -> { if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
 		Qa.shot(ctx, "level2-0-landing");
 		tp(ctx, world, spot[0] + 0.5, spot[1] + 0.5, spot[2] + 180, 5);
 		Qa.shot(ctx, "level2-1-lift-gate");
 		ctx.runOnClient(mc -> { if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
-
-		// the landing's crate: a valve key and patches, always
-		Level2Layout.Sector sec = l.sectorAt(spot[0], spot[1]);
-		BlockPos crate = null;
-		for (int dx = -4; dx <= 4 && crate == null; dx++) for (int dz = -4; dz <= 4 && crate == null; dz++) {
-			int[] st = l.storage(spot[0] + dx, spot[1] + dz);
-			if (st != null && st[2] == Level2Loot.LANDING) crate = new BlockPos(spot[0] + dx, Level2Layout.FLOOR_Y + 1, spot[1] + dz);
-		}
-		ClickQa.check(crate != null, "level2: a crate stands at the landing (sector " + sec.sx + "," + sec.sz + ")");
-		if (crate != null) {
-			BlockPos c = crate;
-			String held = world.getServer().computeOnServer(s -> {
-				ServerLevel lv = s.getLevel(Level2.LEVEL);
-				if (!(lv.getBlockEntity(c) instanceof StorageBlockEntity box)) return "no container at " + c;
-				box.unpackLootTable(player(s));
-				boolean key = false;
-				int patches = 0;
-				for (int i = 0; i < box.getContainerSize(); i++) {
-					ItemStack it = box.getItem(i);
-					if (it.is(BackroomsItems.VALVE_KEY)) key = true;
-					if (it.is(BackroomsItems.PIPE_PATCH)) patches += it.getCount();
-				}
-				return key && patches >= 2 ? null : "key " + key + ", patches " + patches;
-			});
-			ClickQa.check(held == null, "level2: the landing crate holds a valve key and 2+ pipe patches" + (held == null ? "" : " (" + held + ")"));
-		}
 	}
 
 	// ---- looking around ----
