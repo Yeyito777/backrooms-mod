@@ -66,3 +66,49 @@ exit door (locked, signed) 91, tall hall 92, workshop 123, thin wall 130, long c
 - Pillar fields: one per 384-block cell (60%), well inside it, none within 220 of the origin (`Level0Layout.pillarField`).
 - Tests: `WorldRarityTests` (headless); pictures: `scripts/qa landmarks`. Map: `tools/level0map` (new kinds outlined,
   fields mint).
+
+## Level 1 (Dec 8 2026 census)
+
+Measured by `tools/level1census` (8 seeds, 8192 x 8192 each; every prop kind as connected patches, plus places).
+The warehouse's own fabric (lamps, racks, pallets, cages, doorways, breakers) is common to uncommon; each sector's
+landing and freight lift are guaranteed (one per 192). Rates will move a little once the space shapes (mezzanines,
+pits, ramps, the container yard) make some districts not plain: landmarks only go in plain districts.
+
+**Rare**
+- Sump 145 (Drainage districts): a 3x3 steel grate in a hazard-painted floor, puddles round it, water gurgling far
+  down. A crowbar pries the grate off; drop in and the water takes you to Level 2. An exit.
+- Lit district 149: a district whose lamps were on when the world was made (not a landing).
+
+**Epic**
+- Break room 449: a concrete room in a corner of a district with its own light on, windows glowing in the dark.
+  Fridge (Level 0's), a table with a radio playing to nobody and a note, chairs, a box of empties. Clear floor before
+  its door; it never faces the district's edge.
+- Collapsed aisle 453: three pairs of rack rows gone over like dominoes against the next pair, goods spilled at their
+  feet; the way through is underneath, two high.
+- Overflow 543: a whole district stacked to near the ceiling with goods in a maze of two-wide paths (a few loops),
+  a plaza round the breaker pillar.
+- Trailer camp 448, sorting line 477: placed (their districts are kept for them) but not built yet: the things lane
+  owns their blocks (site trailer, conveyor).
+- Container yard: the world lane's sub-biome; not placed yet.
+
+**Legendary**
+- Control room 1051 (one in a sector, about one sector in five): an office up on steel legs with a band of windows,
+  steel stairs to its door. Inside, the master panel: with the district powered, one throw lights all sixteen
+  districts of the sector. Under the deck, between the legs, the express lift: it runs once the panel is thrown, and
+  only goes down (to Level 2). An exit.
+
+**Mythical**
+- Dispatch bay, once per world, 1000-1400 blocks from the origin: a loading dock with one door rolled up and a truck
+  backed up to it, engine idling, daylight coming in at its side; the other doors shut. Climb deep into the trailer
+  and you get out: the same ending as the Key to the Exit.
+
+### How they generate (`world/Level1Landmarks`, blocks in `Level1LandmarkBlocks`)
+
+- At most one landmark per district, only in plain districts, never in a landing or lift district or the four
+  districts beside a landing. Each district rolls once against the kinds' chances; neighbours that both roll one
+  keep the higher priority (the control room wins). Control rooms: one candidate district per sector.
+- Sumps are their own layer: Drainage districts, 80%, in one flat 7x7 pillar cell.
+- Dispatch bay: placed once, searching a ring 1000-1400 out for a plain district.
+- Landmarks own their footprint from the floor to the ceiling (`landmarks().covers(x, z)`: other generators skip it).
+- Exits: `world/LevelExits`, the compass (`Level1ExitFinder`), the Level tab (`KnownExits`: seen within 10-16 blocks).
+- Tests: `Level1PlacesTests` (headless); pictures and the three exits walked: `scripts/qa level1places`.
