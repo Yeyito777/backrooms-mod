@@ -7,6 +7,7 @@ public final class BackroomsClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		RarityTooltips.init();
+		com.yeyito.backrooms.client.item.ItemDescriptions.init();
 		com.yeyito.backrooms.client.item.ProvisionTooltips.init();
 		com.yeyito.backrooms.client.level.ExploredMap.init();
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.yeyito.backrooms.entity.BackroomsEntities.SEAT,
