@@ -143,7 +143,7 @@ final class CodexQa {
 		int[] counts = ctx.computeOnClient(mc -> new int[]{
 				com.yeyito.backrooms.codex.Codex.catalog("items", "level_0").size(), com.yeyito.backrooms.codex.Codex.catalog("entities", "level_0").size(),
 				com.yeyito.backrooms.codex.Codex.catalog("levels", null).size(), com.yeyito.backrooms.codex.Codex.catalog("notes", "level_0").size()});
-		ClickQa.check(counts[1] == 4 && counts[3] == com.yeyito.backrooms.codex.Codex.NOTES_BY_LEVEL.get("level_0").size()
+		ClickQa.check(counts[1] == Codex.CREATURES_BY_LEVEL.get("level_0").size() && counts[3] == com.yeyito.backrooms.codex.Codex.NOTES_BY_LEVEL.get("level_0").size()
 				&& counts[0] < com.yeyito.backrooms.item.BackroomsItems.ALL.size(), "codex: grids sized to Level 0 (" + java.util.Arrays.toString(counts) + ")");
 		ClickQa.check(Codex.CREATURES.stream().allMatch(Codex.CREATURE_RARITY::containsKey)
 				&& Codex.rarity(com.yeyito.backrooms.entity.BackroomsEntities.TENANT) == com.yeyito.backrooms.item.LootRarity.RARE,

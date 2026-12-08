@@ -56,17 +56,23 @@ public final class Codex {
 	public static final List<String> CATEGORIES = List.of(ITEMS, ENTITIES, LEVELS, NOTES);
 
 	public static final List<EntityType<?>> CREATURES = List.of(BackroomsEntities.TENANT, BackroomsEntities.SOP,
-			BackroomsEntities.DANGLER, BackroomsEntities.HUMMER, BackroomsEntities.BURNOUT, BackroomsEntities.KNOCKER);
+			BackroomsEntities.DANGLER, BackroomsEntities.HUMMER, BackroomsEntities.BURNOUT, BackroomsEntities.KNOCKER,
+			BackroomsEntities.CUSTODIAN);
 	/** The creatures each level holds (the Codex's per-level Entities grid). */
 	public static final Map<String, List<EntityType<?>>> CREATURES_BY_LEVEL = Map.of(
-			"level_0", List.of(BackroomsEntities.TENANT, BackroomsEntities.SOP, BackroomsEntities.DANGLER, BackroomsEntities.HUMMER),
+			"level_0", List.of(BackroomsEntities.TENANT, BackroomsEntities.SOP, BackroomsEntities.DANGLER, BackroomsEntities.HUMMER,
+					BackroomsEntities.CUSTODIAN),
 			"level_1", List.of(BackroomsEntities.BURNOUT),
 			"level_2", List.of(BackroomsEntities.KNOCKER));
 	/**
 	 * How seldom a creature turns up, on the items' tiers (LootRarity): from its spawn rule's try period, chance and
 	 * cap. Hummer: a try every 4 s, up to 6 at the lights. Sop: a coin flip every 20 s, 2. Dangler: only under the
 	 * rare missing ceiling tiles. Burnout: a coin flip every 20 s, 2. Knocker: one per stretch of Level 2 tunnel.
-	 * Tenant: 35% a minute, one at a time. A creature not listed is common.
+	 * Tenant: 35% a minute, one at a time.
+	 * Custodian (legendary): a try a minute per player at 1 in 200 (Custodian.PERIOD, CHANCE), only beyond 200 blocks
+	 * of the spawn and only while none is in the level, so one per 200 minutes out there; placement (open floor 26-40
+	 * blocks off, out of sight, a run of hall to push along) succeeds about 9 tries in 10: one per 3.5-4 hours of play
+	 * away from the spawn, none near it. A creature not listed is common.
 	 */
 	public static final Map<EntityType<?>, LootRarity> CREATURE_RARITY = Map.of(
 			BackroomsEntities.HUMMER, LootRarity.COMMON,
@@ -74,7 +80,8 @@ public final class Codex {
 			BackroomsEntities.DANGLER, LootRarity.UNCOMMON,
 			BackroomsEntities.BURNOUT, LootRarity.UNCOMMON,
 			BackroomsEntities.KNOCKER, LootRarity.UNCOMMON,
-			BackroomsEntities.TENANT, LootRarity.RARE);
+			BackroomsEntities.TENANT, LootRarity.RARE,
+			BackroomsEntities.CUSTODIAN, LootRarity.LEGENDARY);
 
 	public static LootRarity rarity(EntityType<?> type) {
 		return CREATURE_RARITY.getOrDefault(type, LootRarity.COMMON);

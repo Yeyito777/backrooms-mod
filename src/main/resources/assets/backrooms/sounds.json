@@ -1214,5 +1214,68 @@
       }
     ],
     "subtitle": "subtitles.backrooms.player.body.snug"
+  },
+  "entity.custodian.squeak": {
+    "sounds": [
+      "backrooms:entity/custodian/squeak1",
+      "backrooms:entity/custodian/squeak2",
+      "backrooms:entity/custodian/squeak3",
+      "backrooms:entity/custodian/squeak4"
+    ],
+    "subtitle": "subtitles.backrooms.entity.custodian.squeak"
+  },
+  "entity.custodian.slosh": {
+    "sounds": [
+      "backrooms:entity/custodian/slosh1",
+      "backrooms:entity/custodian/slosh2",
+      "backrooms:entity/custodian/slosh3"
+    ],
+    "subtitle": "subtitles.backrooms.entity.custodian.slosh"
+  },
+  "entity.custodian.notice": {
+    "sounds": [
+      "backrooms:entity/custodian/notice"
+    ],
+    "subtitle": "subtitles.backrooms.entity.custodian.notice"
+  },
+  "entity.custodian.swab": {
+    "sounds": [
+      "backrooms:entity/custodian/swab1",
+      "backrooms:entity/custodian/swab2",
+      "backrooms:entity/custodian/swab3"
+    ],
+    "subtitle": "subtitles.backrooms.entity.custodian.swab"
+  },
+  "entity.custodian.gulp": {
+    "sounds": [
+      "backrooms:entity/custodian/gulp"
+    ],
+    "subtitle": "subtitles.backrooms.entity.custodian.gulp"
+  },
+  "entity.custodian.windup": {
+    "sounds": [
+      "backrooms:entity/custodian/windup"
+    ],
+    "subtitle": "subtitles.backrooms.entity.custodian.windup"
+  },
+  "entity.custodian.strike": {
+    "sounds": [
+      "backrooms:entity/custodian/strike"
+    ],
+    "subtitle": "subtitles.backrooms.entity.custodian.strike"
+  },
+  "entity.custodian.hurt": {
+    "sounds": [
+      "backrooms:entity/custodian/hurt1",
+      "backrooms:entity/custodian/hurt2",
+      "backrooms:entity/custodian/hurt3"
+    ],
+    "subtitle": "subtitles.backrooms.entity.custodian.hurt"
+  },
+  "entity.custodian.death": {
+    "sounds": [
+      "backrooms:entity/custodian/death"
+    ],
+    "subtitle": "subtitles.backrooms.entity.custodian.death"
   }
 }

@@ -65,6 +65,8 @@ public final class BackroomsItems {
 	public static final Item NOCLIP_COMPASS = item("noclip_compass", LootRarity.EPIC, 1, com.yeyito.backrooms.curio.NoclipCompass.CompassItem::new);
 	public static final Item STOPPED_CLOCK = item("stopped_clock", LootRarity.LEGENDARY, 1, com.yeyito.backrooms.curio.TimeStop.ClockItem::new);
 	public static final Item EXIT_KEY = item("exit_key", LootRarity.MYTHICAL, 1);
+	/** The Custodian's: opens any of Level 0's locked doors (exit sign or not) like a keycard, and is never used up (LockedDoorBlock). */
+	public static final Item KEY_RING = item("key_ring", LootRarity.LEGENDARY, 1);
 	public static final Item CROWBAR = tool("crowbar", LootRarity.UNCOMMON, CROWBAR_MINEABLE, sound("item.crowbar.pry"),
 			new ToolMaterial(BlockTags.INCORRECT_FOR_IRON_TOOL, 250, 8.0F, 1.0F, 10, ItemTags.IRON_TOOL_MATERIALS), 2.0F, -3.0F);
 	public static final Item BOX_CUTTER = tool("box_cutter", LootRarity.COMMON, BOX_CUTTER_MINEABLE, sound("item.box_cutter.slice"),

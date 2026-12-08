@@ -26,11 +26,14 @@ public final class BackroomsEntityRenderers {
 		ModelLayerRegistry.registerModelLayer(com.yeyito.backrooms.client.entity.burnout.BurnoutModel.LAYER,
 				com.yeyito.backrooms.client.entity.burnout.BurnoutModel::createBodyLayer);
 		ModelLayerRegistry.registerModelLayer(KnockerModel.LAYER, KnockerModel::createBodyLayer);
+		ModelLayerRegistry.registerModelLayer(com.yeyito.backrooms.client.entity.custodian.CustodianModel.LAYER,
+				com.yeyito.backrooms.client.entity.custodian.CustodianModel::createBodyLayer);
 		EntityRendererRegistry.register(BackroomsEntities.TENANT, TenantRenderer::new);
 		EntityRendererRegistry.register(BackroomsEntities.SOP, SopRenderer::new);
 		EntityRendererRegistry.register(BackroomsEntities.DANGLER, DanglerRenderer::new);
 		EntityRendererRegistry.register(BackroomsEntities.HUMMER, HummerRenderer::new);
 		EntityRendererRegistry.register(BackroomsEntities.BURNOUT, com.yeyito.backrooms.client.entity.burnout.BurnoutRenderer::new);
 		EntityRendererRegistry.register(BackroomsEntities.KNOCKER, KnockerRenderer::new);
+		EntityRendererRegistry.register(BackroomsEntities.CUSTODIAN, com.yeyito.backrooms.client.entity.custodian.CustodianRenderer::new);
 	}
 }

@@ -34,6 +34,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Except a keycard, on a door with an exit sign over it (design/LOOP.md): the card is spent, the door swings open
  * for {@link #OPEN_TICKS}, and anyone who steps into the doorway goes down a level. Then it shuts and locks again.
+ * The Custodian's key ring (legendary) opens any locked door the same way, exit sign or not, and is never used up.
  */
 public class LockedDoorBlock extends DoorBlock {
 	public static final BlockSetType LOCKED = new BlockSetType("backrooms_locked", false, false, false,
@@ -68,11 +69,12 @@ public class LockedDoorBlock extends DoorBlock {
 
 	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-		if (!stack.is(BackroomsItems.KEYCARD) || state.getValue(OPEN)) return InteractionResult.TRY_WITH_EMPTY_HAND;
+		boolean ring = stack.is(BackroomsItems.KEY_RING);   // the Custodian's key ring: opens it the same, and stays
+		if (!stack.is(BackroomsItems.KEYCARD) && !ring || state.getValue(OPEN)) return InteractionResult.TRY_WITH_EMPTY_HAND;
 		BlockPos lower = state.getValue(HALF) == DoubleBlockHalf.LOWER ? pos : pos.below();
-		if (!signedExit(level, lower)) return InteractionResult.TRY_WITH_EMPTY_HAND;
+		if (!ring && !signedExit(level, lower)) return InteractionResult.TRY_WITH_EMPTY_HAND;
 		if (!level.isClientSide()) {
-			stack.consume(1, player);
+			if (!ring) stack.consume(1, player);
 			unlock((ServerLevel) level, lower);
 		}
 		return InteractionResult.SUCCESS;

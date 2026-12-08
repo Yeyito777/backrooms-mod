@@ -91,7 +91,8 @@ final class DropsQa {
 				new Drop(BackroomsEntities.DANGLER, BackroomsItems.ROPE, 12, 50),
 				new Drop(BackroomsEntities.DANGLER, BackroomsItems.KEYCARD, 3, 25),
 				new Drop(BackroomsEntities.DANGLER, Level0Barriers.FALLEN_CEILING_TILE.asItem(), 100, 200),
-				new Drop(BackroomsEntities.HUMMER, BackroomsItems.MOTH_JELLY, 15, 50));
+				new Drop(BackroomsEntities.HUMMER, BackroomsItems.MOTH_JELLY, 15, 50),
+				new Drop(BackroomsEntities.CUSTODIAN, BackroomsItems.KEY_RING, 100, 100));
 		Map<EntityType<?>, Map<Item, Integer>> counts = new HashMap<>();
 		for (Drop d : drops) counts.putIfAbsent(d.type(), null);
 		for (EntityType<?> type : counts.keySet()) {

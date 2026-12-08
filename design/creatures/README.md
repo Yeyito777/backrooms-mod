@@ -15,10 +15,12 @@ Level 0 blocks are the mod's own (`src/main/resources/assets/backrooms`).
 | Sop | soaked carpet | ambusher: a wet patch that gets up | 1-3 cloth scraps; dirty water 40% |
 | Dangler | the drop ceiling | trap: arms hang through a missing tile | 1-2 fallen ceiling tiles; rope 30%; keycard 12% (player) |
 | Hummer | the fluorescent lights | ambient: harmless, a sign a light is near | moth jelly 30% (player) |
+| Custodian (legendary) | the night shift: a janitor pushing a squeaking mop bucket on its own route | cleaner: ignores the clean, follows a bleeder's blood trail (`custodian/NOTES.md`) | its key ring (legendary: opens any locked door, never used up) and 2-4 cloth scraps (player); whatever it swept into its bucket |
 | Knocker (Level 2) | the live steam lines | ambusher: knocks along the pipe after you, bites out of cracked joints (`knocker/NOTES.md`) | none |
 
 Rarity (Dec 8): creatures use the items' tiers (Loot Tint colours), set in `Codex.CREATURE_RARITY` from how
-often each turns up: Hummer common; Sop, Dangler, Burnout, Knocker uncommon; Tenant rare. The Codex shows the tier
+often each turns up: Hummer common; Sop, Dangler, Burnout, Knocker uncommon; Tenant rare; Custodian legendary
+(one per 3.5-4 hours of play out past 200 blocks of the spawn, none nearer). The Codex shows the tier
 under the name (above the danger skulls) and tints the creature's grid slot like an item's.
 
 Files per creature: `assets/backrooms/cube/entity/NAME.json`, `textures/entity/NAME/`, renders and notes in

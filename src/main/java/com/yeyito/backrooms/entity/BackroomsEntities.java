@@ -35,6 +35,10 @@ public final class BackroomsEntities {
 	public static final EntityType<Knocker> KNOCKER = register("knocker",
 			EntityType.Builder.of(Knocker::new, MobCategory.MONSTER).sized(0.9F, 2.4F).eyeHeight(1.8F).clientTrackingRange(8).notInPeaceful());
 
+	/** Level 0's legendary: a night janitor pushing a mop bucket, 2.9 tall (bent under the ceiling). */
+	public static final EntityType<Custodian> CUSTODIAN = register("custodian",
+			EntityType.Builder.of(Custodian::new, MobCategory.MONSTER).sized(0.9F, 2.9F).eyeHeight(2.5F).clientTrackingRange(10).notInPeaceful());
+
 	private static final ResourceKey<EntityType<?>> SEAT_KEY = ResourceKey.create(Registries.ENTITY_TYPE,
 			Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "seat"));
 	/** What a player sits on in an office chair; no size, no model. */
@@ -46,6 +50,7 @@ public final class BackroomsEntities {
 	public static final Item SOP_SPAWN_EGG = egg("sop", SOP);
 	public static final Item DANGLER_SPAWN_EGG = egg("dangler", DANGLER);
 	public static final Item HUMMER_SPAWN_EGG = egg("hummer", HUMMER);
+	public static final Item CUSTODIAN_SPAWN_EGG = egg("custodian", CUSTODIAN);
 
 	private BackroomsEntities() {}
 
@@ -71,6 +76,7 @@ public final class BackroomsEntities {
 		FabricDefaultAttributeRegistry.register(BURNOUT, Burnout.createAttributes());
 		Burnout.registerSpawns();
 		FabricDefaultAttributeRegistry.register(KNOCKER, Knocker.createAttributes());
+		FabricDefaultAttributeRegistry.register(CUSTODIAN, Custodian.createAttributes());
 		Level0Spawner.init();
 		Knocker.init();
 	}
