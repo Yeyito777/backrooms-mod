@@ -415,7 +415,7 @@
   "codex.backrooms.entities.knocker": "A scalded eel that lives in the live steam lines. It knocks along the pipe after you and bites out of cracked joints. Shut its valve and it can't move; patch a joint and it can't get out there.",
   "codex.backrooms.levels.level_0": "Yellow wallpaper, damp carpet and the hum of fluorescent lights, room after room. Safe, mostly. The longer you stay, the more it wears on you, and faster in the dark.",
   "codex.backrooms.notes.first_day.title": "First Day",
-  "codex.backrooms.notes.first_day": "I was leaning on a wall and then I wasn't. Yellow rooms in every direction. No windows. I walked for an hour and the rooms never stopped. Nobody answers when I shout. The lights hum the same note everywhere.",
+  "codex.backrooms.notes.first_day": "I was leaning on a wall and then I wasn't. Yellow rooms in every direction. No windows. I walked for an hour and the rooms never stopped. Nobody answers when I shout. The lights hum the same note everywhere. Somebody pencilled on the wallpaper by the corner: THERE IS A WAY OUT. THE WALLS GO SOFT.",
   "codex.backrooms.notes.the_hum.title": "The Hum",
   "codex.backrooms.notes.the_hum": "You stop hearing the hum after a while. That is when it gets inside: sounds behind you, the edges going dark. But when the hum gets in your head you'll see the soft walls. I saw one. I was too scared to walk into it.",
   "codex.backrooms.notes.almond_water.title": "Almond Water",
@@ -607,5 +607,6 @@
   "subtitles.backrooms.entity.knocker.hurt": "Knocker hurts",
   "subtitles.backrooms.entity.knocker.death": "Knocker dies",
   "entity.backrooms.knocker": "Knocker",
-  "item.backrooms.knocker_spawn_egg": "Knocker Spawn Egg"
+  "item.backrooms.knocker_spawn_egg": "Knocker Spawn Egg",
+  "block.backrooms.loose_note": "Note"
 }

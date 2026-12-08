@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "backrooms:block/loose_note",
+      "y": 180
+    },
+    "facing=south": {
+      "model": "backrooms:block/loose_note",
+      "y": 0
+    },
+    "facing=west": {
+      "model": "backrooms:block/loose_note",
+      "y": 90
+    },
+    "facing=east": {
+      "model": "backrooms:block/loose_note",
+      "y": 270
+    }
+  }
+}

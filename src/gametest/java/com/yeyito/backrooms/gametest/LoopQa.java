@@ -56,12 +56,36 @@ final class LoopQa {
 		world.getServer().runCommand("difficulty peaceful");
 		ctx.runOnClient(mc -> { if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
 		try {
+			spawnNote(ctx, world, props, seed);
 			thinWall(ctx, world, props, seed);
 			keycardDoor(ctx, world, props, seed);
 			exitKey(ctx, world, props, seed);
 		} finally {
 			ctx.runOnClient(mc -> { if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
 		}
+	}
+
+	// ---- the note by the spawn ----
+
+	private static void spawnNote(ClientGameTestContext ctx, TestSingleplayerContext world, Level0Props props, long seed) {
+		int[] spawn = Level0.spawnColumn(seed);
+		int[] at = null;
+		for (int dx = -3; dx <= 3 && at == null; dx++) for (int dz = -3; dz <= 3; dz++) if (props.looseNote(spawn[0] + dx, spawn[1] + dz) >= 0) { at = new int[] {spawn[0] + dx, spawn[1] + dz}; break; }
+		ClickQa.check(at != null, "loop: a note lies within 3 blocks of the spawn");
+		if (at == null) return;
+		BlockPos pos = new BlockPos(at[0], props.layout().floorY(at[0], at[1]) + 1, at[1]);
+		boolean placed = world.getServer().computeOnServer(s -> s.getLevel(Level0.LEVEL).getBlockState(pos).is(Level0Exits.LOOSE_NOTE));
+		ClickQa.check(placed, "loop: the generator put the note on the carpet at " + at[0] + "," + at[1]);
+		double dx = at[0] - spawn[0], dz = at[1] - spawn[1];
+		float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+		Level0Qa.tp(ctx, world, spawn[0] + 0.5, spawn[1] + 0.5, yaw, 45);
+		Qa.shot(ctx, "loop-0-spawn-note");
+		world.getServer().runCommand("clear @p backrooms:note");
+		ctx.runOnClient(mc -> mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)));
+		boolean got = poll(ctx, 40, () -> world.getServer().computeOnServer(s -> player(s).getInventory().countItem(BackroomsItems.NOTE) == 1
+				&& s.getLevel(Level0.LEVEL).getBlockState(pos).isAir()));
+		ClickQa.check(got, "loop: using the note picks it up as a Note");
+		world.getServer().runCommand("clear @p backrooms:note");
 	}
 
 	// ---- thin wall ----

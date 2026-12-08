@@ -119,6 +119,41 @@ public final class Level0Props {
 	}
 
 	/**
+	 * A note lying on the carpet in this open column, as the direction it lies, or -1 (design/LOOP.md). One always
+	 * lies 2-3 blocks from the spawn, so a run starts with something to read; elsewhere about two per 100 x 100 blocks,
+	 * on dry carpet in rooms. Not a Prop, so it never changes what counts as clear (or where the spawn is).
+	 */
+	public int looseNote(int x, int z) {
+		if (l.wall(x, z) || l.floor(x, z) != Level0Layout.Floor.CARPET || l.doorway(x, z) != null || !clear(x, z)) return -1;
+		int[] near = spawnNote();
+		boolean here = near != null && near[0] == x && near[1] == z;
+		if (!here && (l.room(x, z) == null || l.roll(23, x, z) >= 1.0 / 4000 || (long) x * x + (long) z * z < 24 * 24)) return -1;
+		return (int) (l.roll(24, x, z) * 4);
+	}
+
+	private volatile int @org.jspecify.annotations.Nullable [] spawnNote;
+	private volatile boolean spawnNoteDone;
+
+	/** The column of the note by the spawn: the first good spot 2-3 blocks out, on the spawn's floor level. */
+	private int @org.jspecify.annotations.Nullable [] spawnNote() {
+		if (spawnNoteDone) return spawnNote;
+		int[] s = l.findSpawn(this::clear);
+		int fy = l.floorY(s[0], s[1]);
+		int[][] offsets = {{2, 1}, {1, 2}, {-2, 1}, {1, -2}, {2, -1}, {-1, 2}, {-2, -1}, {-1, -2}, {3, 0}, {0, 3}, {-3, 0}, {0, -3}};
+		int[] found = null;
+		for (int[] o : offsets) {
+			int x = s[0] + o[0], z = s[1] + o[1];
+			if (!l.wall(x, z) && l.floor(x, z) == Level0Layout.Floor.CARPET && l.doorway(x, z) == null && clear(x, z) && l.floorY(x, z) == fy) {
+				found = new int[] {x, z};
+				break;
+			}
+		}
+		spawnNote = found;
+		spawnNoteDone = true;
+		return found;
+	}
+
+	/**
 	 * Level 0's way out (design/LOOP.md): this wall column is worn thin. A stretch of straight wall (open on both sides,
 	 * wall on both ends) where the decay field is high, about one per 100 x 100 blocks, none within 48 of the spawn.
 	 * Both sides have their floor level with the wall's and at least two open blocks over it, and no window.

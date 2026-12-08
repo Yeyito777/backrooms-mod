@@ -39,6 +39,9 @@ client's Waking entry plays on any dimension change.
   y -32 for it). Reaching the bottom landing (or falling down the well) goes down a level. Rare (about one per
   800-1000 blocks), never within 400 of the spawn, and one is always 400-700 blocks out. It shows on the Level tab once
   you've seen the light at its top.
+- A note lies on the carpet 2-3 blocks from where you wake (`Level0Props.looseNote`, block `loose_note`; using it
+  picks it up). The first note a player reads ends on the pencilled line THERE IS A WAY OUT. THE WALLS GO SOFT, so a
+  run starts with a goal. Loose notes also lie about elsewhere, about two per 100 x 100 blocks.
 - Sanity drains in 40 min in the light (was 2 h), 10 min in the dark, so a lost player crosses the reveal line on their
   own around 20 min in.
 
