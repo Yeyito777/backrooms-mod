@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=south,sloped=true": {
+      "model": "backrooms:block/stairwell_rail_slope"
+    },
+    "facing=south,sloped=false": {
+      "model": "backrooms:block/stairwell_rail_flat"
+    },
+    "facing=west,sloped=true": {
+      "model": "backrooms:block/stairwell_rail_slope",
+      "y": 90
+    },
+    "facing=west,sloped=false": {
+      "model": "backrooms:block/stairwell_rail_flat",
+      "y": 90
+    },
+    "facing=north,sloped=true": {
+      "model": "backrooms:block/stairwell_rail_slope",
+      "y": 180
+    },
+    "facing=north,sloped=false": {
+      "model": "backrooms:block/stairwell_rail_flat",
+      "y": 180
+    },
+    "facing=east,sloped=true": {
+      "model": "backrooms:block/stairwell_rail_slope",
+      "y": 270
+    },
+    "facing=east,sloped=false": {
+      "model": "backrooms:block/stairwell_rail_flat",
+      "y": 270
+    }
+  }
+}

@@ -39,7 +39,8 @@ public final class Level0ChunkGenerator extends ChunkGenerator {
 	public static final MapCodec<Level0ChunkGenerator> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 			Biome.CODEC.fieldOf("biome").forGetter(g -> g.biome)).apply(i, i.stable(Level0ChunkGenerator::new)));
 
-	private static final int HEIGHT = 16;
+	/** The dimension is 48 high from y -32: Level 0's floor is at y 0 and nothing generates below it but a stairwell landmark. */
+	private static final int MIN_Y = -32, HEIGHT = 48;
 
 	private final Holder<Biome> biome;
 	private volatile @Nullable Level0Props props;
@@ -82,6 +83,8 @@ public final class Level0ChunkGenerator extends ChunkGenerator {
 					worldSurface.update(x, y, z, state);
 					if (here != null && y < here.length && here[y] != null && state.hasBlockEntity()) loot(chunk, l.layout(), here[y], wx, y, wz);
 				}
+				BlockState[] below = Level0LandmarkBlocks.below(l, wx, wz); // a landmark that goes under the floor
+				if (below != null) for (int i = 0; i < below.length; i++) if (below[i] != null) chunk.setBlockState(pos.set(x, MIN_Y + i, z), below[i]);
 			}
 		}
 		return CompletableFuture.completedFuture(chunk);
@@ -134,7 +137,7 @@ public final class Level0ChunkGenerator extends ChunkGenerator {
 				: props.missingTile(x, z) ? Level0Barriers.MISSING_CEILING_TILE.defaultBlockState()
 				: props.brokenTile(x, z) ? Level0Barriers.BROKEN_CEILING_TILE.defaultBlockState()
 				: BackroomsBlocks.CEILING_TILE.defaultBlockState();
-		return column;
+		return Level0LandmarkBlocks.column(props, x, z, column);
 	}
 
 	@Override
@@ -152,8 +155,11 @@ public final class Level0ChunkGenerator extends ChunkGenerator {
 		BlockState[] states = new BlockState[HEIGHT];
 		Level0Props p = props(randomState);
 		BlockState[] column = column(p, p.layout().wall(x, z) ? null : p.column(x, z), x, z);
-		for (int y = 0; y < HEIGHT; y++) states[y] = y < column.length ? column[y] : Blocks.AIR.defaultBlockState();
-		return new NoiseColumn(0, states);
+		for (int i = 0; i < HEIGHT; i++) {
+			int y = MIN_Y + i;
+			states[i] = y >= 0 && y < column.length ? column[y] : Blocks.AIR.defaultBlockState();
+		}
+		return new NoiseColumn(MIN_Y, states);
 	}
 
 	@Override
@@ -166,7 +172,7 @@ public final class Level0ChunkGenerator extends ChunkGenerator {
 
 	@Override
 	public int getMinY() {
-		return 0;
+		return MIN_Y;
 	}
 
 	@Override

@@ -1,0 +1,24 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "backrooms:block/stairwell_concrete",
+        "weight": 3
+      },
+      {
+        "model": "backrooms:block/stairwell_concrete",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "backrooms:block/stairwell_concrete_alt",
+        "weight": 2
+      },
+      {
+        "model": "backrooms:block/stairwell_concrete_alt",
+        "y": 180,
+        "weight": 2
+      }
+    ]
+  }
+}

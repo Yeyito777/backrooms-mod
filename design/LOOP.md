@@ -22,7 +22,7 @@ client's Waking entry plays on any dimension change.
 
 | Level | Verb | Pressure | Way out |
 |---|---|---|---|
-| 0 The Lobby | orient: map, listen | sanity, wandering | noclip through a **thin wall**; rarer, a **keycard** opens a locked door with an exit sign over it |
+| 0 The Lobby | orient: map, listen | sanity, wandering | noclip through a **thin wall**; rarer, a **keycard** opens a locked door with an exit sign over it; rarest, a **stairwell** that only goes down |
 | 1 Habitable Zone | power: fuses into breaker boxes light districts | the dark holds the danger | a freight lift that runs once its district has power |
 | 2 Pipe Dreams | plumbing: valve keys route steam, pipe patches seal leaks | heat (thirst) | the boiler room, which holds the Key to the Exit |
 | deeper | one new verb each | | the stopped clock and noclip compass pay off here |
@@ -34,6 +34,11 @@ client's Waking entry plays on any dimension change.
   the way out, and the dark is where sanity goes).
 - Keycard: use one on a locked door with an exit sign over it. The keycard is spent, the door stands open for 30 s,
   and anyone who steps into the doorway goes down.
+- Stairwell (a landmark, `world/Level0Landmarks`): a concrete stair core standing in a room, an exit sign over its
+  door. Its stairs only go down: six flights, 30 blocks below the floor into the dark (the dimension goes down to
+  y -32 for it). Reaching the bottom landing (or falling down the well) goes down a level. Rare (about one per
+  800-1000 blocks), never within 400 of the spawn, and one is always 400-700 blocks out. It shows on the Level tab once
+  you've seen the light at its top.
 - Sanity drains in 40 min in the light (was 2 h), 10 min in the dark, so a lost player crosses the reveal line on their
   own around 20 min in.
 

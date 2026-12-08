@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "backrooms:block/stairwell_wall",
+        "weight": 3
+      },
+      {
+        "model": "backrooms:block/stairwell_wall_alt",
+        "weight": 2
+      }
+    ]
+  }
+}

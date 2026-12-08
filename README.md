@@ -28,8 +28,16 @@ A Fabric mod for Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, 
   under it (bunched where a decay field is high). Containers get a themed loot table or none (world/Level0Loot: cobwebs,
   junk, office, supplies, maintenance spares, medical, fridge, mini fridge); tables are written by
   `tools/level0loot/gen.py` and unpack on first open. The Level 0 QA prints a loot census around the spawn.
+  Landmarks (world/Level0Landmarks + Level0LandmarkBlocks; blocks in block/level0/Landmarks, art by
+  `design/landmarks/src/art.py`): at most one per 256-block cell, none within 160 of the spawn. A room of office chairs
+  all facing one wall; a dark hall (every light within 20 dead) with a table lamp on a desk; a stairwell that only goes
+  down (the dimension reaches y -32 for it; six flights into the dark, the bottom takes you a level deeper; one is
+  always 450-600 blocks out, others never nearer than 400); a flooded office sunk two blocks (murky water, drowned
+  desks, floating papers); a walled-up room seen through a crack (a made bed, or a chair facing the crack, under the one
+  light). `BACKROOMS_QA=landmarks` finds and shoots each and walks the stairwell down.
   Top-down map of a seed without the game: `javac -d /tmp/l0 src/main/java/com/yeyito/backrooms/world/Level0Layout.java
-  tools/level0map/Level0Map.java && java -cp /tmp/l0 Level0Map SEED RADIUS SCALE out.png`.
+  src/main/java/com/yeyito/backrooms/world/Level0Props.java src/main/java/com/yeyito/backrooms/world/Level0Landmarks.java
+  tools/level0map/Level0Map.java && java -cp /tmp/l0 Level0Map SEED RADIUS SCALE out.png` (landmarks outlined).
   Fixtures: office chairs seat you (an invisible `backrooms:seat` entity, sneak to stand); fluorescent lights flicker
   now and then (random tick starts a 1-in-80 flicker, 1-in-14 where the decay field is high or a dark patch is near;
   the sequence runs on scheduled ticks and sometimes stays dark 1-4 s); outlets spark and vents breathe on rare client

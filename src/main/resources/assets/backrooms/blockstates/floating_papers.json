@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "backrooms:block/floating_papers"
+      },
+      {
+        "model": "backrooms:block/floating_papers",
+        "y": 90
+      },
+      {
+        "model": "backrooms:block/floating_papers",
+        "y": 180
+      },
+      {
+        "model": "backrooms:block/floating_papers",
+        "y": 270
+      }
+    ]
+  }
+}

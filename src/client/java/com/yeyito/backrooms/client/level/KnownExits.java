@@ -2,6 +2,7 @@ package com.yeyito.backrooms.client.level;
 
 import com.yeyito.backrooms.block.level0.Level0Fixtures;
 import com.yeyito.backrooms.block.level0.LockedDoorBlock;
+import com.yeyito.backrooms.block.level0.StairwellLampBlock;
 import com.yeyito.backrooms.block.level0.ThinWallBlock;
 import com.yeyito.backrooms.client.inventory.LevelInfo;
 import com.yeyito.backrooms.player.Vitals;
@@ -31,7 +32,8 @@ import org.slf4j.LoggerFactory;
  * reports one with {@link #found}; the tab shows the nearest of each kind with its distance and direction and puts a
  * marker on the map. Kept in game dir backrooms/exits/WORLD.txt as lines "dimension kind x z".
  *
- * <p>Level 0's: a thin wall once one bleeds where you can see it, and an exit door once you've tried one's handle.
+ * <p>Level 0's: a thin wall once one bleeds where you can see it, an exit door once you've tried one's handle, and a
+ * stairwell once you've seen the light at its top.
  */
 public final class KnownExits {
 	private static final Logger LOG = LoggerFactory.getLogger("backrooms/exits");
@@ -53,6 +55,17 @@ public final class KnownExits {
 		ThinWallBlock.seen = pos -> {
 			Minecraft mc = Minecraft.getInstance();
 			if (mc.level != null) found(mc.level.dimension().identifier(), "thin_wall", pos.getX(), pos.getZ());
+		};
+		StairwellLampBlock.seen = pos -> {
+			// The light at the top of a stairwell that only goes down, in plain sight close by.
+			Minecraft mc = Minecraft.getInstance();
+			if (mc.level == null || mc.player == null) return;
+			net.minecraft.world.phys.Vec3 eye = mc.player.getEyePosition(), lamp = net.minecraft.world.phys.Vec3.atCenterOf(pos);
+			if (eye.distanceToSqr(lamp) > 14 * 14) return;
+			var hit = mc.level.clip(new net.minecraft.world.level.ClipContext(eye, lamp, net.minecraft.world.level.ClipContext.Block.OUTLINE,
+					net.minecraft.world.level.ClipContext.Fluid.NONE, mc.player));
+			if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS || hit.getBlockPos().equals(pos))
+				found(mc.level.dimension().identifier(), "stairwell", pos.getX(), pos.getZ());
 		};
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (level.isClientSide()) {
