@@ -450,7 +450,17 @@ final class LookalikeQa {
 			}
 		}
 
+		// ---- 12. the Codex entry: met by now, its portrait and grid icon in the player's own skin ----
 		clear(ctx, world);
+		boolean met = ctx.computeOnClient(mc -> com.yeyito.backrooms.client.inventory.ClientCodex.found().contains("entities/lookalike"));
+		ClickQa.check(met, "lookalike: meeting it adds it to the Codex");
+		ctx.runOnClient(mc -> com.yeyito.backrooms.client.inventory.PaperDollScreen.openCodex(mc.player, "entities/lookalike"));
+		ctx.waitTicks(5);
+		String sel = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.yeyito.backrooms.client.inventory.PaperDollScreen d ? d.codexSelected() : null);
+		ClickQa.check("entities/lookalike".equals(sel), "lookalike: its Codex entry opens (" + sel + ")");
+		Qa.shot(ctx, "lookalike-8-codex");
+		ctx.setScreen(() -> null);
+
 		cmd(world, "gamemode " + (wasCreative ? "creative" : "survival") + " @p");
 		cmd(world, "difficulty " + difficulty);
 		world.getServer().computeOnServer(s -> {
