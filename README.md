@@ -24,10 +24,25 @@ A Fabric mod for Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, 
   under it (bunched where a decay field is high). Containers get a themed loot table or none (world/Level0Loot: cobwebs,
   junk, office, supplies, maintenance spares, medical, fridge, mini fridge); tables are written by
   `tools/level0loot/gen.py` and unpack on first open. The Level 0 QA prints a loot census around the spawn.
-  Top-down map of a seed without the game: `javac -d /tmp/l0 src/main/java/com/yeyito/backrooms/world/Level0Layout.java
-  tools/level0map/Level0Map.java && java -cp /tmp/l0 Level0Map SEED RADIUS SCALE out.png`.
+  Regions (`Level0Layout.region`, rules in world/Level0Regions, blocks in block/level0/Level0RegionBlocks, art by
+  `tools/level0regions/gen.py`): jittered ~192-block cells, each PLAIN, OFFICE, STORAGE, FLOODED, DEAD or OLD; biases
+  scale with `regionWeight` (0 on a border, 1 from ~18 blocks in), so regions meet through a strip of ordinary Level 0.
+  The spawn's cell is PLAIN with its centre held near the origin; one of its four side neighbours is OLD, so the nearest
+  thin wall is ~50-150 blocks out (checked over 22 seeds). OFFICE: grey office carpet, cubicle farms in big rooms
+  (fabric `cubicle_partition`, 1.5 blocks tall, joins like a pane; desk, chair, often a computer per cubicle), filing
+  cabinet rows, office corners. STORAGE: crates stacked 1-3 high along walls, chain-link cages with crates inside, box
+  and crate heaps, crate stacks along corridors. FLOODED: nearly all floor soaked, ~40% under a film of standing water
+  (`wet_carpet[standing=true]`), leaking ceiling tiles dripping, more wet floor signs, few props. DEAD: ~94% of lights
+  out, the odd lone light (stutters constantly), more lit CRTs, few props. OLD: decay field lifted (peeling, one tile in
+  seven broken, fallen pieces), `worn_wallpaper` with a rising-damp band above the baseboard, and most thin walls
+  (elsewhere they are a quarter as likely). `BACKROOMS_QA=regions` shoots each region's nearest deep room and corridor
+  plus close-ups.
+  Top-down map of a seed without the game (regions tinted, thin walls red): `javac -d /tmp/l0 src/main/java/com/yeyito/backrooms/world/{Level0Layout,Level0Props,Level0Regions}.java
+  tools/level0map/Level0Map.java && java -cp /tmp/l0 Level0Map SEED RADIUS SCALE out.png`; `Level0Map stats RADIUS
+  SEED...` prints each seed's nearest thin wall and region shares.
   Fixtures: office chairs seat you (an invisible `backrooms:seat` entity, sneak to stand); fluorescent lights flicker
-  now and then (random tick starts a 1-in-80 flicker, 1-in-14 where the decay field is high or a dark patch is near;
+  now and then (random tick starts a 1-in-80 flicker, 1-in-14 where the decay field is high or a dark patch is near, 1-in-4 in a
+  dead region;
   the sequence runs on scheduled ticks and sometimes stays dark 1-4 s); outlets spark and vents breathe on rare client
   animate ticks. The crowbar is a tool for `backrooms:mineable/crowbar` (barricades, crates) and a weak weapon; the box
   cutter the same for `backrooms:mineable/box_cutter` (cardboard). Fixture sounds: `tools/fixturesounds/gen.py`.

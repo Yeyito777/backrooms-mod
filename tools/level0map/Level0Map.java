@@ -2,11 +2,31 @@ import com.yeyito.backrooms.world.Level0Layout;
 import com.yeyito.backrooms.world.Level0Props;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.util.EnumMap;
+import java.util.Map;
 import javax.imageio.ImageIO;
 
-/** Top-down map of Level 0 for a seed: walls dark, carpet yellow, soaked brown, lights white, dark zones dimmed; props: crates/boxes brown, office blue, fence grey, barricades dark brown, doors magenta, exit signs green, signs orange. */
+/**
+ * Top-down map of Level 0 for a seed: walls dark, carpet yellow, soaked brown, standing water blue, office carpet grey,
+ * lights white, dark zones dimmed; props: crates/boxes brown, office furniture blue, partitions navy, fence grey,
+ * barricades dark brown, doors magenta, exit signs green, signs orange; thin walls red. Each region tints its floor
+ * (office blue, storage orange, flooded teal, dead violet, old crimson), as strongly as its weight; region borders are
+ * drawn as thin black lines. The spawn is a red square.
+ *
+ * <p>Usage: {@code Level0Map SEED RADIUS SCALE out.png}, or {@code Level0Map stats RADIUS SEED...} to print, per seed,
+ * the spawn's region, the nearest thin wall (distance and region), and each region's share of the area.
+ */
 public final class Level0Map {
+	private static final Map<Level0Layout.Region, Integer> TINT = new EnumMap<>(Map.of(
+			Level0Layout.Region.PLAIN, 0xd8c070, Level0Layout.Region.OFFICE, 0x6080d0, Level0Layout.Region.STORAGE, 0xe08030,
+			Level0Layout.Region.FLOODED, 0x30a0a0, Level0Layout.Region.DEAD, 0x7040a0, Level0Layout.Region.OLD, 0x902050));
+
 	public static void main(String[] args) throws Exception {
+		if (args[0].equals("stats")) {
+			int radius = Integer.parseInt(args[1]);
+			for (int i = 2; i < args.length; i++) stats(Long.parseLong(args[i]), radius);
+			return;
+		}
 		long seed = Long.parseLong(args[0]);
 		int radius = Integer.parseInt(args[1]);
 		int scale = Integer.parseInt(args[2]);
@@ -18,21 +38,59 @@ public final class Level0Map {
 		for (int i = 0; i < size; i++) for (int j = 0; j < size; j++) {
 			int x = i - radius, z = j - radius;
 			int c;
-			if (l.wall(x, z)) c = 0x3a3420;
+			if (l.wall(x, z)) c = props.thin(x, z) ? 0xff0000 : 0x3a3420;
 			else {
-				c = switch (l.floor(x, z)) { case SOAKED -> 0x8a6a3a; case PUDDLE -> 0x9a8a60; default -> 0xd8c070; };
+				c = switch (l.floor(x, z)) {
+					case SOAKED -> 0x8a6a3a; case PUDDLE -> 0x9a8a60; case STANDING -> 0x5080a0;
+					default -> props.regions().officeCarpet(x, z) ? 0xb0b0a8 : 0xd8c070;
+				};
 				if (l.ceiling(x, z) == Level0Layout.Ceiling.LIGHT) c = 0xffffff;
 				for (Level0Props.Prop p : props.column(x, z)) if (p != null) c = switch (p.kind()) {
 					case CRATE -> 0xa05a10; case BOX -> 0xc08a50; case FILING_CABINET, DESK, COMPUTER, CHAIR -> 0x2060ff;
+					case PARTITION -> 0x102060;
 					case CHAIN_FENCE -> 0x808080; case BARRICADE -> 0x703000; case LOCKED_DOOR_LOWER, LOCKED_DOOR_UPPER, LINTEL -> 0xff00ff;
 					case EXIT_SIGN -> 0x00ff00; case SAWHORSE, WET_SIGN -> 0xff8000; default -> c;
 				};
+				c = blend(c, TINT.get(l.region(x, z)), 0.45 * l.regionWeight(x, z));
 				if (l.dark(x, z)) c = (c >> 2) & 0x3f3f3f;
 			}
-			if (Math.abs(x - spawn[0]) <= 1 && Math.abs(z - spawn[1]) <= 1) c = 0xff2020;
+			if (l.region(x, z) != l.region(x + 1, z) || l.region(x, z) != l.region(x, z + 1)) c = 0x000000;
+			if (Math.abs(x - spawn[0]) <= 2 && Math.abs(z - spawn[1]) <= 2) c = 0xff2020;
 			for (int a = 0; a < scale; a++) for (int b = 0; b < scale; b++) img.setRGB(i * scale + a, j * scale + b, c);
 		}
 		ImageIO.write(img, "png", new File(args[3]));
 		System.out.println("spawn " + spawn[0] + " " + spawn[1]);
+	}
+
+	private static void stats(long seed, int radius) {
+		Level0Layout l = new Level0Layout(seed);
+		Level0Props props = new Level0Props(l);
+		int[] spawn = l.findSpawn(props::clear);
+		double best = Double.MAX_VALUE;
+		int[] thin = null;
+		int thinCount = 0;
+		Map<Level0Layout.Region, Integer> area = new EnumMap<>(Level0Layout.Region.class);
+		Map<Level0Layout.Region, Integer> thins = new EnumMap<>(Level0Layout.Region.class);
+		for (int x = -radius; x <= radius; x++) for (int z = -radius; z <= radius; z++) {
+			Level0Layout.Region r = l.region(x, z);
+			area.merge(r, 1, Integer::sum);
+			if (!props.thin(x, z)) continue;
+			thinCount++;
+			thins.merge(r, 1, Integer::sum);
+			double d = Math.hypot(x - spawn[0], z - spawn[1]);
+			if (d < best) { best = d; thin = new int[] {x, z}; }
+		}
+		StringBuilder s = new StringBuilder(String.format("seed %-6d spawn %4d %4d %-7s nearest thin %5.0f (%s)  thin walls %d %s  area",
+				seed, spawn[0], spawn[1], l.region(spawn[0], spawn[1]), best, thin == null ? "-" : l.region(thin[0], thin[1]), thinCount, thins));
+		double total = (2.0 * radius + 1) * (2.0 * radius + 1);
+		area.forEach((r, n) -> s.append(String.format(" %s %.0f%%", r.name().toLowerCase(), 100 * n / total)));
+		System.out.println(s);
+	}
+
+	private static int blend(int a, int b, double t) {
+		int r = (int) (((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
+		int g = (int) (((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t);
+		int bl = (int) ((a & 255) * (1 - t) + (b & 255) * t);
+		return (r << 16) | (g << 8) | bl;
 	}
 }

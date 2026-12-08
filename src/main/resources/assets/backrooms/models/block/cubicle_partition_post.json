@@ -1,0 +1,168 @@
+{
+  "textures": {
+    "particle": "backrooms:block/cubicle_partition_fabric",
+    "fabric": "backrooms:block/cubicle_partition_fabric",
+    "trim": "backrooms:block/cubicle_partition_trim"
+  },
+  "elements": [
+    {
+      "from": [
+        6.5,
+        0,
+        6.5
+      ],
+      "to": [
+        9.5,
+        8,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            8,
+            3,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "east": {
+          "uv": [
+            4,
+            8,
+            7,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "south": {
+          "uv": [
+            8,
+            8,
+            11,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "west": {
+          "uv": [
+            12,
+            8,
+            15,
+            16
+          ],
+          "texture": "#trim"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        8,
+        6.5
+      ],
+      "to": [
+        9.5,
+        16,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            8,
+            3,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "east": {
+          "uv": [
+            4,
+            8,
+            7,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "south": {
+          "uv": [
+            8,
+            8,
+            11,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "west": {
+          "uv": [
+            12,
+            8,
+            15,
+            16
+          ],
+          "texture": "#trim"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        16,
+        6.5
+      ],
+      "to": [
+        9.5,
+        24,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            8,
+            3,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "east": {
+          "uv": [
+            4,
+            8,
+            7,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "south": {
+          "uv": [
+            8,
+            8,
+            11,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "west": {
+          "uv": [
+            12,
+            8,
+            15,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            3,
+            3
+          ],
+          "texture": "#trim"
+        }
+      }
+    }
+  ]
+}

@@ -18,7 +18,9 @@ package com.yeyito.backrooms.world;
 public final class Level0Props {
 	public enum Kind {
 		CRATE, BOX, FILING_CABINET, DESK, COMPUTER, CHAIR, CHAIN_FENCE, BARRICADE, SAWHORSE, WET_SIGN, OUTLET,
-		AIR_VENT, EXIT_SIGN, LOCKED_DOOR_LOWER, LOCKED_DOOR_UPPER, LINTEL, FALLEN_TILE, FRIDGE_LOWER, FRIDGE_UPPER, MINI_FRIDGE
+		AIR_VENT, EXIT_SIGN, LOCKED_DOOR_LOWER, LOCKED_DOOR_UPPER, LINTEL, FALLEN_TILE, FRIDGE_LOWER, FRIDGE_UPPER, MINI_FRIDGE,
+		/** A cubicle partition (one block, 1.5 tall), joining its neighbours like a pane. */
+		PARTITION
 	}
 
 	/** Horizontal directions plus up/down; dx/dz is the step. */
@@ -56,17 +58,22 @@ public final class Level0Props {
 	public record Prop(Kind kind, Dir facing, double variant) {}
 
 	/** The top open y of a column (the block under its ceiling). */
-	private int top(int x, int z) {
+	int top(int x, int z) {
 		return l.ceilingY(x, z) - 1;
 	}
 
 	private final Level0Layout l;
+	private final Level0Regions regions;
 
 	public Level0Props(Level0Layout layout) {
 		this.l = layout;
+		this.regions = new Level0Regions(this);
 	}
 
 	public Level0Layout layout() { return l; }
+
+	/** The region rules: room features, worn walls, office carpet, leaking tiles. */
+	public Level0Regions regions() { return regions; }
 
 	/** Props in the open column (x, z), indexed by y (index 0 and the ceiling are never used); null = air. */
 	public Prop[] column(int x, int z) {
@@ -95,7 +102,7 @@ public final class Level0Props {
 	public boolean peeling(int x, int z, int y) {
 		if (y <= Level0Layout.FLOOR_Y + 1 || !l.wall(x, z)) return false;
 		if (y < top(x, z)) return peeling(x, z, y + 1) && l.roll(8 + y, x, z) < 0.45;
-		return l.roll(8 + y, x, z) < (l.decay(x, z) > 0.72 ? 0.2 : 0.012);
+		return l.roll(8 + y, x, z) < (l.decay(x, z) > 0.72 ? 0.2 + 0.15 * l.weight(Level0Layout.Region.OLD, x, z) : 0.012);
 	}
 
 	/**
@@ -103,7 +110,7 @@ public final class Level0Props {
 	 * wall on both ends) where the decay field is high, about one per 100 x 100 blocks, none within 48 of the spawn.
 	 */
 	public boolean thin(int x, int z) {
-		if (l.decay(x, z) <= THIN_DECAY || l.roll(21, x, z) >= THIN_ODDS || (long) x * x + (long) z * z < 48 * 48 || !l.wall(x, z)) return false;
+		if (l.decay(x, z) <= THIN_DECAY || l.roll(21, x, z) >= thinOdds(x, z) || (long) x * x + (long) z * z < 48 * 48 || !l.wall(x, z)) return false;
 		boolean alongZ = !l.wall(x - 1, z) && !l.wall(x + 1, z) && l.wall(x, z - 1) && l.wall(x, z + 1);
 		boolean alongX = !l.wall(x, z - 1) && !l.wall(x, z + 1) && l.wall(x - 1, z) && l.wall(x + 1, z);
 		return alongZ || alongX;
@@ -111,10 +118,16 @@ public final class Level0Props {
 
 	static final double THIN_DECAY = 0.8, THIN_ODDS = 0.012;
 
+	/** Thin walls cluster in old regions: elsewhere a high-decay wall is worn through a quarter as often. */
+	private double thinOdds(int x, int z) {
+		return THIN_ODDS * (0.25 + 0.75 * l.weight(Level0Layout.Region.OLD, x, z));
+	}
+
 	/** A ceiling tile (not a light) that is cracked or missing. */
 	public boolean brokenTile(int x, int z) {
 		if (l.ceiling(x, z) != Level0Layout.Ceiling.TILE) return false;
 		double p = l.dark(x, z) ? 1.0 / 12 : l.decay(x, z) > 0.7 ? 1.0 / 20 : 1.0 / 150;
+		p = Math.max(p, l.weight(Level0Layout.Region.OLD, x, z) / 7);   // old regions: one tile in seven
 		return l.roll(7, x, z) < p;
 	}
 
@@ -126,7 +139,9 @@ public final class Level0Props {
 	public boolean missingTile(int x, int z) {
 		double r = l.roll(14, x, z);
 		if (r >= 1.0 / 40 || l.ceiling(x, z) != Level0Layout.Ceiling.TILE) return false;
-		if (r >= (l.dark(x, z) ? 1.0 / 150 : unlit(x, z) ? 1.0 / 40 : 0) || l.room(x, z) == null || brokenTile(x, z)) return false;
+		// dead regions are nearly all dark: half the usual odds there, so they are not twice as full of holes per dark block
+		double dark = 1.0 / 150 * (1 - 0.5 * l.weight(Level0Layout.Region.DEAD, x, z));
+		if (r >= (l.dark(x, z) ? dark : unlit(x, z) ? 1.0 / 40 : 0) || l.room(x, z) == null || brokenTile(x, z)) return false;
 		for (int ox = -1; ox <= 1; ox++) for (int oz = -1; oz <= 1; oz++) if (l.wall(x + ox, z + oz) || l.doorway(x + ox, z + oz) != null) return false;
 		return clear(x, z);
 	}
@@ -191,6 +206,7 @@ public final class Level0Props {
 	// ---- room features ----
 
 	private void roomFeature(Prop[] out, int x, int z, int[] room) {
+		if (regions.roomFeature(out, x, z, room)) return;
 		int x0 = room[0], xl = room[1], z0 = room[2], zl = room[3];
 		double r = l.roll(1, x0, z0);
 		if (xl < 4 || zl < 4) return;
@@ -207,7 +223,7 @@ public final class Level0Props {
 	}
 
 	/** A fridge in the corner, its back to the wall, and a desk beside it as a counter (sometimes a mini fridge on it). */
-	private void breakRoom(Prop[] out, int x, int z, int cx, int cz, Dir awayX, Dir awayZ) {
+	void breakRoom(Prop[] out, int x, int z, int cx, int cz, Dir awayX, Dir awayZ) {
 		Dir front = awayZ, along = awayX;
 		int dx = cx + along.dx, dz = cz + along.dz;
 		if (!l.wall(cx - front.dx, cz - front.dz) || !l.wall(dx - front.dx, dz - front.dz)) return;
@@ -221,7 +237,7 @@ public final class Level0Props {
 	}
 
 	/** Filing cabinet in the corner, desk beside it along the wall with a computer on it, chair in front of the desk. */
-	private void office(Prop[] out, int x, int z, int cx, int cz, Dir awayX, Dir awayZ) {
+	void office(Prop[] out, int x, int z, int cx, int cz, Dir awayX, Dir awayZ) {
 		// The desk runs along the wall behind awayZ (its back to that wall), one step from the corner.
 		Dir front = awayZ, along = awayX;
 		int dx = cx + along.dx, dz = cz + along.dz;
@@ -239,7 +255,7 @@ public final class Level0Props {
 	}
 
 	/** A 2x3 heap in the corner: some cells empty, some stacked two high. */
-	private void pile(Prop[] out, int x, int z, int cx, int cz, Dir awayX, Dir awayZ, Kind kind, int x0, int z0) {
+	void pile(Prop[] out, int x, int z, int cx, int cz, Dir awayX, Dir awayZ, Kind kind, int x0, int z0) {
 		int i = (x - cx) * awayX.dx, j = (z - cz) * awayZ.dz;
 		if (i < 0 || j < 0 || i > 2 || j > 1) return;
 		double v = l.roll(40, x, z);
@@ -253,7 +269,7 @@ public final class Level0Props {
 	}
 
 	/** Chain-link from wall to wall across the room's middle, sometimes with one panel missing. */
-	private void fence(Prop[] out, int x, int z, int[] room) {
+	void fence(Prop[] out, int x, int z, int[] room) {
 		boolean alongX = l.roll(50, room[0], room[2]) < 0.5;
 		int mid = alongX ? room[2] + room[3] / 2 : room[0] + room[1] / 2;
 		if ((alongX ? z : x) != mid) return;
@@ -264,7 +280,7 @@ public final class Level0Props {
 	}
 
 	/** One or two sawhorse barricades standing in the room. */
-	private void sawhorses(Prop[] out, int x, int z, int[] room) {
+	void sawhorses(Prop[] out, int x, int z, int[] room) {
 		int sx = room[0] + room[1] / 2, sz = room[2] + room[3] / 2;
 		boolean alongX = l.roll(55, room[0], room[2]) < 0.5;
 		Dir facing = alongX ? Dir.SOUTH : Dir.EAST;
@@ -279,7 +295,7 @@ public final class Level0Props {
 		if (out[1] == null) {
 			Dir wall = wallBeside(x, z);
 			if (wall != null && l.roll(3, x, z) < 1.0 / 40) out[1] = new Prop(Kind.OUTLET, wall.opposite(), 0);
-			else if (l.floor(x, z) == Level0Layout.Floor.CARPET && soakedBeside(x, z) && l.roll(4, x, z) < 0.03)
+			else if (l.floor(x, z) == Level0Layout.Floor.CARPET && soakedBeside(x, z) && l.roll(4, x, z) < 0.03 + 0.05 * l.weight(Level0Layout.Region.FLOODED, x, z))
 				out[1] = new Prop(Kind.WET_SIGN, Dir.HORIZONTAL[(int) (l.roll(5, x, z) * 4)], 0);
 			else if (brokenTile(x, z) && l.roll(6, x, z) < 0.6) out[1] = new Prop(Kind.FALLEN_TILE, Dir.HORIZONTAL[(int) (l.roll(9, x, z) * 4)], 0);
 		}
@@ -301,7 +317,10 @@ public final class Level0Props {
 	}
 
 	private boolean soakedBeside(int x, int z) {
-		for (Dir d : Dir.HORIZONTAL) if (l.floor(x + d.dx, z + d.dz) == Level0Layout.Floor.SOAKED) return true;
+		for (Dir d : Dir.HORIZONTAL) {
+			Level0Layout.Floor f = l.floor(x + d.dx, z + d.dz);
+			if (f == Level0Layout.Floor.SOAKED || f == Level0Layout.Floor.STANDING) return true;
+		}
 		return false;
 	}
 }

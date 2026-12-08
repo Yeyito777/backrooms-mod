@@ -1,0 +1,37 @@
+{
+  "variants": {
+    "damp=false": [
+      {
+        "model": "backrooms:block/worn_wallpaper",
+        "weight": 6
+      },
+      {
+        "model": "backrooms:block/worn_wallpaper_alt",
+        "weight": 4
+      },
+      {
+        "model": "backrooms:block/worn_wallpaper_streaked",
+        "weight": 2
+      },
+      {
+        "model": "backrooms:block/worn_wallpaper_blotched",
+        "weight": 1
+      },
+      {
+        "model": "backrooms:block/worn_wallpaper_mildew",
+        "weight": 2
+      }
+    ],
+    "damp=true": [
+      {
+        "model": "backrooms:block/worn_wallpaper_damp"
+      },
+      {
+        "model": "backrooms:block/worn_wallpaper_damp_b"
+      },
+      {
+        "model": "backrooms:block/worn_wallpaper_damp_c"
+      }
+    ]
+  }
+}

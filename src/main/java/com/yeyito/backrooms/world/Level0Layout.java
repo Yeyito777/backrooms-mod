@@ -19,7 +19,8 @@ public final class Level0Layout {
 	/** The highest any ceiling goes (tall halls); the dimension is 16 high. */
 	public static final int MAX_CEILING_Y = 13;
 
-	public enum Floor { CARPET, PUDDLE, SOAKED }
+	/** STANDING: soaked carpet under a film of standing water (the wettest parts of flooded regions). */
+	public enum Floor { CARPET, PUDDLE, SOAKED, STANDING }
 	public enum Ceiling { TILE, LIGHT }
 
 	/**
@@ -72,23 +73,37 @@ public final class Level0Layout {
 		return roomPillar(xs, zs, lx, lz);
 	}
 
+	/**
+	 * The carpet at a column. Flooded regions lift the wetness field and lower the bar for soaked carpet until nearly
+	 * all the floor is wet, with standing water over about half of it and puddles in what is left.
+	 */
 	public Floor floor(int x, int z) {
-		double wet = noise(50, x, z, 20);
-		if (wet > 0.83) return Floor.SOAKED;
+		double f = weight(Region.FLOODED, x, z);
+		double wet = noise(50, x, z, 20) * (1 - 0.6 * f) + 0.6 * f;   // flooded: the field is lifted, so no dry stretches
+		double soaked = 0.83 - 0.2 * f;
+		if (f > 0.4 && wet > 0.82 + 0.25 * (1 - f)) return Floor.STANDING;
+		if (wet > soaked) return Floor.SOAKED;
 		double r = unit(hash(51, x, z));
-		if (wet > 0.77) return r < 0.15 ? Floor.PUDDLE : Floor.CARPET;
-		return r < 1.0 / 110 ? Floor.PUDDLE : Floor.CARPET;
+		if (wet > soaked - 0.06) return r < 0.15 + 0.25 * f ? Floor.PUDDLE : Floor.CARPET;
+		return r < 1.0 / 110 + 0.09 * f ? Floor.PUDDLE : Floor.CARPET;
 	}
 
+	/** Dead regions keep a lone light burning here and there among the dark ones. */
 	public Ceiling ceiling(int x, int z) {
 		if (Math.floorMod(x, LIGHT_GRID) != 1 || Math.floorMod(z, LIGHT_GRID) != 1) return Ceiling.TILE;
-		if (dark(x, z) || unit(hash(41, x, z)) < 0.05 || wall(x, z)) return Ceiling.TILE;
+		if (unit(hash(41, x, z)) < 0.05 || wall(x, z)) return Ceiling.TILE;
+		if (dark(x, z)) return loneLight(x, z) ? Ceiling.LIGHT : Ceiling.TILE;
 		return Ceiling.LIGHT;
 	}
 
-	/** Patches where the lights are out. */
+	/** A light left working deep in a dead region, where everything around it is out. */
+	public boolean loneLight(int x, int z) {
+		return unit(hash(42, x, z)) < 0.035 * weight(Region.DEAD, x, z);
+	}
+
+	/** Patches where the lights are out; in dead regions, nearly everywhere. */
 	public boolean dark(int x, int z) {
-		return noise(40, x, z, 36) > 0.8;
+		return noise(40, x, z, 36) > 0.8 - 0.66 * weight(Region.DEAD, x, z);
 	}
 
 	// ---- heights ----
@@ -111,18 +126,79 @@ public final class Level0Layout {
 	 * Level 0's exit, is near a newcomer).
 	 */
 	public Region region(int x, int z) {
-		double wx = x + (noise(70, x, z, 24) - 0.5) * 40, wz = z + (noise(71, x, z, 24) - 0.5) * 40;
+		return regionAt(x, z).region;
+	}
+
+	/**
+	 * How far inside its region a column is: 0 on the border, rising to 1 about {@link #REGION_BLEND} blocks in. A
+	 * region's biases scale with it, so two regions meet through a stretch of ordinary Level 0 rather than at a line.
+	 */
+	public double regionWeight(int x, int z) {
+		return regionAt(x, z).weight;
+	}
+
+	/** {@link #regionWeight} if the column is in region {@code r}, else 0. */
+	public double weight(Region r, int x, int z) {
+		RegionAt at = regionAt(x, z);
+		return at.region == r ? at.weight : 0;
+	}
+
+	/** The region of the room holding (x, z) (lattice columns take the room on their high side), and its weight there. */
+	public Region roomRegion(int x, int z, double[] weightOut) {
+		int[] r = room(x, z);
+		if (r == null) r = room(x + 1, z + 1);
+		RegionAt at = r == null ? regionAt(x, z) : regionAt(r[0] + r[1] / 2, r[2] + r[3] / 2);
+		weightOut[0] = at.weight;
+		return at.region;
+	}
+
+	/** Border blend width, in blocks. */
+	private static final double REGION_BLEND = 16;
+
+	private record RegionAt(Region region, double weight) {}
+
+	/** Last few region lookups per thread: every column asks for its region several times (floor, dark, decay...). */
+	private final ThreadLocal<long[]> regionKeys = ThreadLocal.withInitial(() -> {
+		long[] k = new long[64];
+		java.util.Arrays.fill(k, Long.MIN_VALUE);
+		return k;
+	});
+	private final ThreadLocal<RegionAt[]> regionVals = ThreadLocal.withInitial(() -> new RegionAt[64]);
+
+	private RegionAt regionAt(int x, int z) {
+		long key = ((long) x << 32) ^ (z & 0xFFFFFFFFL);
+		int slot = (int) (mix(key) & 63);
+		long[] keys = regionKeys.get();
+		RegionAt[] vals = regionVals.get();
+		if (keys[slot] == key) return vals[slot];
+		RegionAt at = computeRegion(x, z);
+		keys[slot] = key;
+		vals[slot] = at;
+		return at;
+	}
+
+	/**
+	 * The grid is shifted half a cell so the spawn sits in the middle of cell (0, 0), whose centre is held near the
+	 * origin: the spawn is always well inside its plain region.
+	 */
+	private RegionAt computeRegion(int x, int z) {
+		double wx = x + REGION_CELL / 2.0 + (noise(70, x, z, 24) - 0.5) * 40, wz = z + REGION_CELL / 2.0 + (noise(71, x, z, 24) - 0.5) * 40;
 		int gx = Math.floorDiv((int) Math.floor(wx), REGION_CELL), gz = Math.floorDiv((int) Math.floor(wz), REGION_CELL);
 		int bx = 0, bz = 0;
-		double best = Double.MAX_VALUE;
+		double best = Double.MAX_VALUE, second = Double.MAX_VALUE;
 		for (int i = gx - 1; i <= gx + 1; i++) {
 			for (int j = gz - 1; j <= gz + 1; j++) {
-				double cx = (i + 0.15 + 0.7 * unit(hash(72, i, j))) * REGION_CELL, cz = (j + 0.15 + 0.7 * unit(hash(73, i, j))) * REGION_CELL;
-				double d = (wx - cx) * (wx - cx) + (wz - cz) * (wz - cz);
-				if (d < best) { best = d; bx = i; bz = j; }
+				double jitter = (i == 0 && j == 0) || isOldNeighbour(i, j) ? 0.1 : 0.35;
+				double cx = (i + 0.5 + jitter * (2 * unit(hash(72, i, j)) - 1)) * REGION_CELL;
+				double cz = (j + 0.5 + jitter * (2 * unit(hash(73, i, j)) - 1)) * REGION_CELL;
+				double d = Math.sqrt((wx - cx) * (wx - cx) + (wz - cz) * (wz - cz));
+				if (d < best) { second = best; best = d; bx = i; bz = j; }
+				else if (d < second) second = d;
 			}
 		}
-		return regionOfCell(bx, bz);
+		double depth = (second - best) / 2;   // about the distance to the border with the nearest other cell
+		double w = clamp((depth - 2) / REGION_BLEND);
+		return new RegionAt(regionOfCell(bx, bz), smooth(w));
 	}
 
 	/** The region of a room, taken at its centre so a room is all one region; for a lattice column, its own region. */
@@ -132,12 +208,21 @@ public final class Level0Layout {
 	}
 
 	private Region regionOfCell(int i, int j) {
-		int si = Math.floorDiv(0, REGION_CELL), sj = si;   // the spawn is near the origin
+		int si = 0, sj = 0;   // the spawn's cell (the grid is shifted so the origin is its middle)
 		if (i == si && j == sj) return Region.PLAIN;
-		int oldNeighbour = (int) (unit(hash(74, 0, 0)) * 8);
-		int[][] ring = {{-1, -1}, {0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}};
-		if (i == si + ring[oldNeighbour][0] && j == sj + ring[oldNeighbour][1]) return Region.OLD;
+		if (isOldNeighbour(i, j)) return Region.OLD;
 		return REGION_ODDS[(int) (unit(hash(75, i, j)) * REGION_ODDS.length)];
+	}
+
+	/**
+	 * The spawn cell's old neighbour: one of the four beside it (not a diagonal), its centre held near the middle of
+	 * its cell like the spawn's, so the border between them is about 96 blocks out and the nearest thin wall a little
+	 * past it.
+	 */
+	private boolean isOldNeighbour(int i, int j) {
+		int[][] side = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
+		int[] o = side[(int) (unit(hash(74, 0, 0)) * 4)];
+		return i == o[0] && j == o[1];
 	}
 
 	/** The room whose interior holds (x, z): {xStart, xLength, zStart, zLength} (walls on the lattice lines at the starts and ends), or null on a lattice line. */
@@ -169,9 +254,14 @@ public final class Level0Layout {
 		return closedLow && closedHigh ? new int[] {orient, first, seg.b - seg.a + 1} : null;
 	}
 
-	/** Slow field for wall decay: peeling wallpaper and broken ceiling tiles bunch up where it is high. */
+	/**
+	 * Slow field for wall decay: peeling wallpaper and broken ceiling tiles bunch up where it is high, and thin walls
+	 * (Level 0's way out) only stand where it is over 0.8. Old regions lift it: their floor is 0.5, so they are worn
+	 * throughout and hold most thin walls.
+	 */
 	public double decay(int x, int z) {
-		return noise(60, x, z, 44);
+		double o = weight(Region.OLD, x, z);
+		return noise(60, x, z, 44) * (1 - 0.5 * o) + 0.5 * o;
 	}
 
 	/** A per-position random number in [0, 1) for decoration rolls, independent per salt. */
@@ -214,7 +304,7 @@ public final class Level0Layout {
 
 	private boolean goodSpawn(int x, int z) {
 		for (int ox = -1; ox <= 1; ox++) for (int oz = -1; oz <= 1; oz++) if (wall(x + ox, z + oz)) return false;
-		if (dark(x, z) || floor(x, z) != Floor.CARPET) return false;
+		if (dark(x, z) || floor(x, z) != Floor.CARPET || region(x, z) != Region.PLAIN) return false;
 		return reachable(x, z, 24) >= 600;
 	}
 
