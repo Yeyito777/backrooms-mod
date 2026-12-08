@@ -959,5 +959,54 @@
       }
     ],
     "subtitle": "subtitles.backrooms.block.freight_lift.stall"
+  },
+  "entity.burnout.crackle": {
+    "sounds": [
+      "backrooms:entity/burnout/crackle1",
+      "backrooms:entity/burnout/crackle2",
+      "backrooms:entity/burnout/crackle3"
+    ],
+    "subtitle": "subtitles.backrooms.entity.burnout.crackle"
+  },
+  "entity.burnout.step": {
+    "sounds": [
+      "backrooms:entity/burnout/step1",
+      "backrooms:entity/burnout/step2",
+      "backrooms:entity/burnout/step3",
+      "backrooms:entity/burnout/step4"
+    ],
+    "subtitle": "subtitles.backrooms.entity.burnout.step"
+  },
+  "entity.burnout.windup": {
+    "sounds": [
+      "backrooms:entity/burnout/windup"
+    ],
+    "subtitle": "subtitles.backrooms.entity.burnout.windup"
+  },
+  "entity.burnout.strike": {
+    "sounds": [
+      "backrooms:entity/burnout/strike"
+    ],
+    "subtitle": "subtitles.backrooms.entity.burnout.strike"
+  },
+  "entity.burnout.hurt": {
+    "sounds": [
+      "backrooms:entity/burnout/hurt1",
+      "backrooms:entity/burnout/hurt2",
+      "backrooms:entity/burnout/hurt3"
+    ],
+    "subtitle": "subtitles.backrooms.entity.burnout.hurt"
+  },
+  "entity.burnout.burn": {
+    "sounds": [
+      "backrooms:entity/burnout/burn"
+    ],
+    "subtitle": "subtitles.backrooms.entity.burnout.burn"
+  },
+  "entity.burnout.death": {
+    "sounds": [
+      "backrooms:entity/burnout/death"
+    ],
+    "subtitle": "subtitles.backrooms.entity.burnout.death"
   }
 }

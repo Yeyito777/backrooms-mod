@@ -47,3 +47,9 @@ with Level 0 lighting and fog).
 - `cube entity export` writes a model, its animations and a render state with one AnimationState per
   animation. The entity starts and stops them, and the renderer copies them over, as vanilla's warden does.
 - Nothing here has been checked in the game. Brightness was matched against cube's lighting.
+
+## Level 1
+
+| Creature | Hides in | Role |
+| --- | --- | --- |
+| Burnout | the dark between lit districts | stalker beaten by light: walks only the dark, burns out in light (`burnout/NOTES.md`) |

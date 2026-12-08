@@ -81,6 +81,10 @@ A Fabric mod for Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, 
   district's breaker; the call button opens the gate, riders step in, the gate closes and it goes down
   (`Levels.descend`); with no level below it stalls and reopens. Its beacons put it in the Level tab's exits.
   `BACKROOMS_QA=level1` descends, checks the landing, powers the lift's district and rides it.
+  Creature: the Burnout (`entity/Burnout`, design/creatures/burnout/), a cable-wound figure with a dead lamp for a head.
+  It walks only where the light is 5 or less, stalks players through the dark, waits at the edge of light, and burns
+  out in light of 7 or more, so throwing a breaker kills every one in the district. It spawns only in Level 1's dark.
+  `BACKROOMS_QA=burnout`.
 
 - **Level 2 ("Pipe Dreams")** — dimension `backrooms:level_2`: hot, dim maintenance tunnels 3 wide and 3 tall
   (subfloor y=0, floor y=1, ceiling y=5), concrete over a dark grey painted band, grating over pipes, caged bulbs

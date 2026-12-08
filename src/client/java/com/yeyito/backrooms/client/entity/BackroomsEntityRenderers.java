@@ -21,9 +21,12 @@ public final class BackroomsEntityRenderers {
 		ModelLayerRegistry.registerModelLayer(SopModel.LAYER, SopModel::createBodyLayer);
 		ModelLayerRegistry.registerModelLayer(DanglerModel.LAYER, DanglerModel::createBodyLayer);
 		ModelLayerRegistry.registerModelLayer(HummerModel.LAYER, HummerModel::createBodyLayer);
+		ModelLayerRegistry.registerModelLayer(com.yeyito.backrooms.client.entity.burnout.BurnoutModel.LAYER,
+				com.yeyito.backrooms.client.entity.burnout.BurnoutModel::createBodyLayer);
 		EntityRendererRegistry.register(BackroomsEntities.TENANT, TenantRenderer::new);
 		EntityRendererRegistry.register(BackroomsEntities.SOP, SopRenderer::new);
 		EntityRendererRegistry.register(BackroomsEntities.DANGLER, DanglerRenderer::new);
 		EntityRendererRegistry.register(BackroomsEntities.HUMMER, HummerRenderer::new);
+		EntityRendererRegistry.register(BackroomsEntities.BURNOUT, com.yeyito.backrooms.client.entity.burnout.BurnoutRenderer::new);
 	}
 }

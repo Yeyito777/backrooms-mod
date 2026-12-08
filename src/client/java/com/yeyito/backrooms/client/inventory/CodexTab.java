@@ -53,17 +53,19 @@ public final class CodexTab {
 
 	/** How dangerous each creature and level is, 0-5 skulls. */
 	private static final Map<String, Integer> DANGER = Map.of(
-			"entities/tenant", 4, "entities/sop", 3, "entities/dangler", 4, "entities/hummer", 0, "levels/level_0", 1, "levels/level_1", 2, "levels/level_2", 3);
+			"entities/tenant", 4, "entities/sop", 3, "entities/dangler", 4, "entities/hummer", 0, "entities/burnout", 3, "levels/level_0", 1, "levels/level_1", 2, "levels/level_2", 3);
 
 	/** Framing per creature: model scale (GUI pixels per block), the height (blocks) put at the box's centre, body yaw. */
 	private record Framing(float scale, float focus, float yaw) {}
 
 	private static final Map<String, Framing> PORTRAIT = Map.of(
 			"tenant", new Framing(30, 2.0f, 200), "sop", new Framing(24, 0.5f, 215),
-			"dangler", new Framing(13.5f, 2.2f, 200), "hummer", new Framing(48, 0.2f, 215));
+			"dangler", new Framing(13.5f, 2.2f, 200), "hummer", new Framing(48, 0.2f, 215),
+			"burnout", new Framing(30, 1.9f, 200));
 	private static final Map<String, Framing> ICON = Map.of(
 			"tenant", new Framing(12, 2.1f, 200), "sop", new Framing(9, 0.45f, 215),
-			"dangler", new Framing(5, 2.0f, 200), "hummer", new Framing(28, 0.2f, 215));
+			"dangler", new Framing(5, 2.0f, 200), "hummer", new Framing(28, 0.2f, 215),
+			"burnout", new Framing(12, 2.0f, 200));
 
 	private CodexTab() {}
 

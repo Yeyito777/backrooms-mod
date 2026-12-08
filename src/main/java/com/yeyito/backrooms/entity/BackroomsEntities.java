@@ -28,6 +28,9 @@ public final class BackroomsEntities {
 			EntityType.Builder.of(Dangler::new, MobCategory.MONSTER).sized(0.75F, 3.9F).eyeHeight(2.45F).clientTrackingRange(8).notInPeaceful());
 	public static final EntityType<Hummer> HUMMER = register("hummer",
 			EntityType.Builder.of(Hummer::new, MobCategory.AMBIENT).sized(0.5F, 0.3125F).eyeHeight(0.15F).clientTrackingRange(6));
+	/** Level 1's: lives in the warehouse dark, burns out in the light (its egg is in the Level 1 tab). */
+	public static final EntityType<Burnout> BURNOUT = register("burnout",
+			EntityType.Builder.of(Burnout::new, MobCategory.MONSTER).sized(0.7F, 2.55F).eyeHeight(2.1F).clientTrackingRange(10).notInPeaceful());
 
 	private static final ResourceKey<EntityType<?>> SEAT_KEY = ResourceKey.create(Registries.ENTITY_TYPE,
 			Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "seat"));
@@ -62,6 +65,8 @@ public final class BackroomsEntities {
 		FabricDefaultAttributeRegistry.register(SOP, Sop.createAttributes());
 		FabricDefaultAttributeRegistry.register(DANGLER, Dangler.createAttributes());
 		FabricDefaultAttributeRegistry.register(HUMMER, Hummer.createAttributes());
+		FabricDefaultAttributeRegistry.register(BURNOUT, Burnout.createAttributes());
+		Burnout.registerSpawns();
 		Level0Spawner.init();
 	}
 }

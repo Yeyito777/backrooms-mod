@@ -6,7 +6,9 @@
   "entity.backrooms.dangler": "Dangler",
   "item.backrooms.dangler_spawn_egg": "Dangler Spawn Egg",
   "entity.backrooms.hummer": "Hummer",
+  "entity.backrooms.burnout": "Burnout",
   "item.backrooms.hummer_spawn_egg": "Hummer Spawn Egg",
+  "item.backrooms.burnout_spawn_egg": "Burnout Spawn Egg",
   "options.backrooms.more": "More...",
   "menu.backrooms.new_world": "New World",
   "menu.backrooms.add_server": "Add Server",
@@ -394,6 +396,7 @@
   "codex.backrooms.entities.sop": "A patch of soaked carpet that gets up on six pale legs when you come close, and bites. Step around wet carpet.",
   "codex.backrooms.entities.dangler": "Two pale arms hang through a missing ceiling tile in the dim rooms. Walk under them and they take you up.",
   "codex.backrooms.entities.hummer": "A moth the size of a hand that circles the fluorescent lights. Harmless. Where they gather, the lights work.",
+  "codex.backrooms.entities.burnout": "A thin shape wound in black cable, with a dead warehouse lamp for a head. It walks only in the dark and stops at the edge of any light. When its bulb whines and flares, back away. Light burns it out: throw the breaker.",
   "codex.backrooms.levels.level_0": "Yellow wallpaper, damp carpet and the hum of fluorescent lights, room after room. Safe, mostly. The longer you stay, the more it wears on you, and faster in the dark.",
   "codex.backrooms.notes.first_day.title": "First Day",
   "codex.backrooms.notes.first_day": "I was leaning on a wall and then I wasn't. Yellow rooms in every direction. No windows. I walked for an hour and the rooms never stopped. Nobody answers when I shout. The lights hum the same note everywhere.",
@@ -569,5 +572,12 @@
   "subtitles.backrooms.block.freight_lift.denied": "Lift buzzes",
   "subtitles.backrooms.block.freight_lift.gate": "Lift gate rattles",
   "subtitles.backrooms.block.freight_lift.descend": "Lift descends",
-  "subtitles.backrooms.block.freight_lift.stall": "Lift stalls"
+  "subtitles.backrooms.block.freight_lift.stall": "Lift stalls",
+  "subtitles.backrooms.entity.burnout.crackle": "Dead bulb crackles",
+  "subtitles.backrooms.entity.burnout.step": "Cable drags",
+  "subtitles.backrooms.entity.burnout.windup": "Bulb whines",
+  "subtitles.backrooms.entity.burnout.strike": "Burnout strikes",
+  "subtitles.backrooms.entity.burnout.hurt": "Burnout hurts",
+  "subtitles.backrooms.entity.burnout.burn": "Burnout burns",
+  "subtitles.backrooms.entity.burnout.death": "Bulb pops"
 }

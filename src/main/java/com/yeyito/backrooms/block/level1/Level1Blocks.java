@@ -121,6 +121,10 @@ public final class Level1Blocks {
 	}
 
 	public static void init() {
+		// the Burnout's spawn egg, last in the tab
+		ResourceKey<Item> egg = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "burnout_spawn_egg"));
+		ITEMS.add(Registry.register(BuiltInRegistries.ITEM, egg,
+				new net.minecraft.world.item.SpawnEggItem(new Item.Properties().setId(egg).spawnEgg(com.yeyito.backrooms.entity.BackroomsEntities.BURNOUT))));
 		Level0Storage.STORAGE.addValidBlock(PALLET_CRATE);
 		Level0Storage.STORAGE.addValidBlock(STOCKED_SHELF);
 	}

@@ -36,7 +36,6 @@ public final class Backrooms implements ModInitializer {
 		com.yeyito.backrooms.sleep.Sleep.init();
 		com.yeyito.backrooms.crafting.WorkbenchRecipes.init();
 		com.yeyito.backrooms.codex.Codex.init();
-		com.yeyito.backrooms.entity.BackroomsEntities.init();
 		LOGGER.info("Backrooms loaded");
 	}
 }
