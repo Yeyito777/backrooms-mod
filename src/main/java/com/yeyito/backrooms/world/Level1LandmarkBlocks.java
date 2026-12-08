@@ -54,7 +54,7 @@ public final class Level1LandmarkBlocks {
 		int floor = l.floorY(x, z), ceil = l.ceilingY(x, z);
 		switch (s.kind()) {
 			case SUMP -> sump(s, x, z, col, floor);
-			case BREAK_ROOM -> breakRoom(s, x, z, col, floor, ceil);
+			case BREAK_ROOM -> breakRoom(props, s, x, z, col, floor, ceil);
 			case CONTROL_ROOM -> controlRoom(props, s, x, z, col, floor, ceil);
 			case DISPATCH_BAY -> dispatch(s, x, z, col, floor, ceil);
 			case OVERFLOW -> overflow(props, s, x, z, col, floor, ceil);
@@ -115,20 +115,36 @@ public final class Level1LandmarkBlocks {
 		set(col, y, Level1PlaceBlocks.SUMP_DRAIN.defaultBlockState());
 	}
 
+	/** A window block (two high, at h 2 and 3) in a wall along {@code along}, joined to the windows beside it. */
+	private static BlockState window(Direction.Axis along, int x, int z, int h, java.util.function.BiPredicate<Integer, Integer> isWindow) {
+		int sx = along == Direction.Axis.X ? 1 : 0, sz = 1 - sx;
+		return ((InteriorWindowBlock) Level0Shapes.INTERIOR_WINDOW).joined(along, h == 2, h == 3,
+				isWindow.test(x - sx, z - sz), isWindow.test(x + sx, z + sz));
+	}
+
 	// ---- the break room ----
 
-	private static final int[][] ROOM_CELLS = {{0, 0}, {3, 0}, {0, 3}, {3, 3}, {1, 0}, {2, 3}};
+	/** The break room's windows: the front either side of the door, and the middle of both side walls. */
+	private static boolean roomWindow(Site s, int x, int z) {
+		int[] ab = room(s, x, z);
+		int a = ab[0], b = ab[1], n = ROOM_HI - ROOM_LO;
+		return b == n && (a == 2 || a == 6) || (a == 0 || a == n) && b >= 3 && b <= 5;
+	}
 
 	/** Room-frame {a, b} (0..8 across the ring, door in the middle of b = 8) of a column. */
 	private static int[] room(Site s, int x, int z) {
-		int[] cell = ROOM_CELLS[s.variant() % ROOM_CELLS.length];
-		int[] uv = s.uv(x, z);
-		return new int[] {uv[0] - (cell[0] * 12 + ROOM_LO), uv[1] - (cell[1] * 12 + ROOM_LO)};
+		int[] o = Level1Landmarks.roomOrigin(s), uv = s.uv(x, z);
+		return new int[] {uv[0] - o[0], uv[1] - o[1]};
 	}
 
-	private static void breakRoom(Site s, int x, int z, BlockState[] col, int floor, int ceil) {
+	private static void breakRoom(Level1Props props, Site s, int x, int z, BlockState[] col, int floor, int ceil) {
 		int[] ab = room(s, x, z);
 		int a = ab[0], b = ab[1], n = ROOM_HI - ROOM_LO;
+		if (b > n) {
+			// the apron: whatever the warehouse stacked before the door is moved off
+			clearGoods(props, x, z, col, floor, Level1Layout.RACK_TOP);
+			return;
+		}
 		for (int h = 1; floor + h < ceil; h++) col[floor + h + O] = AIR;
 		set(col, floor, Level1Blocks.CONCRETE_FLOOR.defaultBlockState());
 		set(col, floor + ROOM_TOP + 1, Level1Blocks.WAREHOUSE_WALL.defaultBlockState());
@@ -137,13 +153,13 @@ public final class Level1LandmarkBlocks {
 		if (ring) {
 			boolean door = b == n && a == n / 2;
 			// windows: the front either side of the door, and the middle of both side walls
-			boolean window = b == n && (a == 2 || a == 6) || (a == 0 || a == n) && b >= 3 && b <= 5;
+			boolean window = roomWindow(s, x, z);
 			for (int h = 1; h <= ROOM_TOP; h++) {
 				BlockState w = h == 1 ? Level1Blocks.WAREHOUSE_WALL_BASE.defaultBlockState() : Level1Blocks.WAREHOUSE_WALL.defaultBlockState();
 				if (door && h <= 2) w = AIR;
 				else if (window && (h == 2 || h == 3)) {
 					Direction.Axis along = (b == 0 || b == n) == (front % 2 == 0) ? Direction.Axis.X : Direction.Axis.Z;
-					w = ((InteriorWindowBlock) Level0Shapes.INTERIOR_WINDOW).joined(along, h == 2, h == 3, false, false);
+					w = window(along, x, z, h, (wx, wz) -> roomWindow(s, wx, wz));
 				}
 				set(col, floor + h, w);
 			}
@@ -174,6 +190,17 @@ public final class Level1LandmarkBlocks {
 
 	// ---- the control room ----
 
+	/** The office's windows: all round its ring but the back wall, the corners and the door. */
+	private static boolean officeWindow(Site s, int x, int z) {
+		int[] uv = s.uv(x, z);
+		int u = uv[0], v = uv[1];
+		if (u < OFFICE_U0 || u > OFFICE_U1 || v < OFFICE_V0 || v > OFFICE_V1) return false;
+		boolean ring = u == OFFICE_U0 || u == OFFICE_U1 || v == OFFICE_V0 || v == OFFICE_V1;
+		boolean door = u == OFFICE_U0 && v >= STAIR_V0 && v <= STAIR_V0 + 1;
+		boolean corner = (u == OFFICE_U0 || u == OFFICE_U1) && (v == OFFICE_V0 || v == OFFICE_V1);
+		return ring && !corner && v != OFFICE_V1 && !door;
+	}
+
 	private static void controlRoom(Level1Props props, Site s, int x, int z, BlockState[] col, int floor, int ceil) {
 		int[] uv = s.uv(x, z);
 		int u = uv[0], v = uv[1];
@@ -199,15 +226,14 @@ public final class Level1LandmarkBlocks {
 		boolean ring = u == OFFICE_U0 || u == OFFICE_U1 || v == OFFICE_V0 || v == OFFICE_V1;
 		if (ring) {
 			boolean door = u == OFFICE_U0 && v >= STAIR_V0 && v <= STAIR_V0 + 1;
-			boolean corner = (u == OFFICE_U0 || u == OFFICE_U1) && (v == OFFICE_V0 || v == OFFICE_V1);
-			boolean window = !corner && v != OFFICE_V1 && !door;
+			boolean window = officeWindow(s, x, z);
 			for (int y = floor + DECK_Y + 1; y <= top; y++) {
 				int h = y - floor - DECK_Y;
 				BlockState w = Level1PlaceBlocks.CONTROL_WALL.defaultBlockState();
 				if (door && h <= 2) w = AIR;
 				else if (window && (h == 2 || h == 3)) {
 					Direction.Axis along = (v == OFFICE_V0) == (s.f() % 2 == 0) ? Direction.Axis.X : Direction.Axis.Z;
-					w = ((InteriorWindowBlock) Level0Shapes.INTERIOR_WINDOW).joined(along, h == 2, h == 3, false, false);
+					w = window(along, x, z, h, (wx, wz) -> officeWindow(s, wx, wz));
 				}
 				set(col, y, w);
 			}
@@ -259,7 +285,9 @@ public final class Level1LandmarkBlocks {
 		int u = uv[0], v = uv[1];
 		int out = s.facing(2);
 		int top = ceil - 1;
-		for (int h = 1; floor + h <= top; h++) col[floor + h + O] = AIR;
+		// the apron keeps the warehouse's lamps (and their chains); the dock and the truck are built to the ceiling
+		int clearTo = v < DOCK_V ? ceil - Level1Layout.LAMP_DROP - 1 : top;
+		for (int h = 1; floor + h <= clearTo; h++) col[floor + h + O] = AIR;
 		boolean truckDoor = u >= TRUCK_U0 && u <= TRUCK_U0 + 3;
 		boolean shutDoor = u >= TRUCK_U0 - 7 && u <= TRUCK_U0 - 4 || u >= TRUCK_U0 + 7 && u <= TRUCK_U0 + 10;
 		if (v < DOCK_V) {

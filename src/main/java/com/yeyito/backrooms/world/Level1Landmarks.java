@@ -94,6 +94,16 @@ public final class Level1Landmarks {
 	public static final int SUMP_AIR = 3, SUMP_WATER = 2;
 	/** Break room: walls on cell offsets 2 and 10, the door in the middle of the side facing f. */
 	public static final int ROOM_LO = 2, ROOM_HI = 10, ROOM_TOP = 4;
+	/** Its pillar cell: never the last row, so the door (+v) opens into the district rather than onto its edge. */
+	private static final int[][] ROOM_CELLS = {{0, 0}, {3, 0}, {0, 2}, {3, 2}, {1, 0}, {2, 0}};
+	/** Clear floor kept in front of the break room's door (rows of the footprint past the ring). */
+	public static final int ROOM_APRON = 2;
+
+	/** A BREAK_ROOM site's room corner {u, v} (the ring runs to + {@code ROOM_HI - ROOM_LO}; the door mid +v side). */
+	public static int[] roomOrigin(Site s) {
+		int[] cell = ROOM_CELLS[s.variant() % ROOM_CELLS.length];
+		return new int[] {cell[0] * 12 + ROOM_LO, cell[1] * 12 + ROOM_LO};
+	}
 	/** Control room: platform deck at y {@value #DECK_Y}; office ring u {@value #OFFICE_U0}..{@value #OFFICE_U1}, v {@value #OFFICE_V0}..{@value #OFFICE_V1}. */
 	public static final int DECK_Y = 4, OFFICE_U0 = 28, OFFICE_U1 = 46, OFFICE_V0 = 39, OFFICE_V1 = 46;
 	/** Control room stairs: two wide at v 41..42, rising from u {@value #STAIR_U0} to the door at OFFICE_U0. */
@@ -104,6 +114,8 @@ public final class Level1Landmarks {
 	public static final int PANEL_U = 36;
 	/** Dispatch bay: dock face on v {@value #DOCK_V}; the solid dock mass u {@value #DOCK_U0}..{@value #DOCK_U1}, v DOCK_V..47. */
 	public static final int DOCK_V = 38, DOCK_U0 = 13, DOCK_U1 = 36;
+	/** Floor cleared before the dock face for the trucks to back in (rows of the footprint short of DOCK_V). */
+	public static final int DOCK_APRON = 8;
 	/** The truck's trailer: inside u {@value #TRUCK_U0}..+3, v DOCK_V..{@value #TRUCK_V1}; walls round it, roof at y 4. */
 	public static final int TRUCK_U0 = 22, TRUCK_V1 = 46;
 	/** Inside the trailer this deep (v at least this) you are gone. */
@@ -321,10 +333,11 @@ public final class Level1Landmarks {
 				yield box(kind, dx, dz, 0, c[0] + c[1] * 4, cx - SUMP_R, cz - SUMP_R, cx + SUMP_R, cz + SUMP_R);
 			}
 			case BREAK_ROOM -> {
-				// a corner cell, so the room stands well clear of the breaker pillar
-				int[][] cells = {{0, 0}, {3, 0}, {0, 3}, {3, 3}, {1, 0}, {2, 3}};
-				int[] c = cells[variant % cells.length];
-				yield boxLocal(kind, dx, dz, f, variant, c[0] * 12 + ROOM_LO, c[1] * 12 + ROOM_LO, c[0] * 12 + ROOM_HI, c[1] * 12 + ROOM_HI);
+				// an outer cell, so the room stands well clear of the breaker pillar; the apron before its door
+				Site at = new Site(kind, dx, dz, f, variant, 0, 0, 0, 0);
+				int[] o = roomOrigin(at);
+				int n = ROOM_HI - ROOM_LO;
+				yield boxLocal(kind, dx, dz, f, variant, o[0], o[1], o[0] + n, o[1] + n + ROOM_APRON);
 			}
 			case TRAILER_CAMP -> {
 				int[][] cells = {{0, 0}, {3, 0}, {0, 3}, {3, 3}, {1, 3}, {2, 0}};
@@ -345,7 +358,7 @@ public final class Level1Landmarks {
 				yield alongX ? box(kind, dx, dz, fw, variant, 8, lo, 40, hi) : box(kind, dx, dz, fw, variant, lo, 8, hi, 40);
 			}
 			case CONTROL_ROOM -> boxLocal(kind, dx, dz, f, variant, STAIR_U0, OFFICE_V0 - 1, OFFICE_U1, 47);
-			case DISPATCH_BAY -> boxLocal(kind, dx, dz, f, variant, DOCK_U0, DOCK_V - 2, DOCK_U1, 47);
+			case DISPATCH_BAY -> boxLocal(kind, dx, dz, f, variant, DOCK_U0, DOCK_V - DOCK_APRON, DOCK_U1, 47);
 		};
 	}
 
@@ -382,7 +395,7 @@ public final class Level1Landmarks {
 			int dx = Level1Layout.district((int) Math.round(Math.cos(a) * dist)), dz = Level1Layout.district((int) Math.round(Math.sin(a) * dist));
 			if (l.landing(dx, dz) || l.lift(dx, dz) || nearLanding(dx, dz) || !plain(dx, dz)) continue;
 			int f = (int) (l.roll(332, k, 0) * 4);
-			return boxLocal(Kind.DISPATCH_BAY, dx, dz, f, k, DOCK_U0, DOCK_V - 2, DOCK_U1, 47);
+			return boxLocal(Kind.DISPATCH_BAY, dx, dz, f, k, DOCK_U0, DOCK_V - DOCK_APRON, DOCK_U1, 47);
 		}
 		return null;
 	}
