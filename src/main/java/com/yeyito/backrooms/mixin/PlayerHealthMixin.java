@@ -67,13 +67,13 @@ public abstract class PlayerHealthMixin {
 		Player self = (Player) (Object) this;
 		if (self.isSleeping() || !Health.active(self)) return;
 		Body b = self.getAttached(Health.BODY);
-		if (b != null && (b.unconscious || Health.crawling(b))) cir.setReturnValue(Pose.SWIMMING);
+		if (b != null && (b.unconscious || Health.crawling(b)) || com.yeyito.backrooms.sleep.Sleep.asleep(self)) cir.setReturnValue(Pose.SWIMMING);
 	}
 
 	@Inject(method = "isImmobile", at = @At("HEAD"), cancellable = true)
 	private void backrooms$immobile(CallbackInfoReturnable<Boolean> cir) {
 		Player self = (Player) (Object) this;
 		Body b = self.getAttached(Health.BODY);
-		if (b != null && b.unconscious && Health.active(self)) cir.setReturnValue(true);
+		if (b != null && b.unconscious && Health.active(self) || com.yeyito.backrooms.sleep.Sleep.asleep(self)) cir.setReturnValue(true);
 	}
 }

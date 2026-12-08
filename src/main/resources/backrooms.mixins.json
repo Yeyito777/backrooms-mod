@@ -11,6 +11,7 @@
 		"PlayerListMixin",
 		"PlayerMixin",
 		"PlayerHealthMixin",
+		"SleepSprintMixin",
 		"HealthRegenMixin$Food",
 		"HealthRegenMixin$Heal",
 		"SlotAccessor",

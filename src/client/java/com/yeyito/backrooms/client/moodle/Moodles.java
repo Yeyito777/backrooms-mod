@@ -124,6 +124,8 @@ public final class Moodles {
 		float s = Vitals.sanity(p);
 		int sanity = s < 0.12f ? 3 : s < 0.3f ? 2 : s < 0.5f ? 1 : s < 0.75f ? 0 : -1;
 		if (sanity >= 0) put(kinds, Moodle.PARANOID, sanity, -1);
+		float fatigue = com.yeyito.backrooms.sleep.Sleep.rest(p).fatigue;
+		if (fatigue >= 0.5f) put(kinds, Moodle.TIRED, fatigue >= 0.92f ? 3 : fatigue >= 0.8f ? 2 : fatigue >= 0.65f ? 1 : 0, -1);
 
 		long now = p.level().getGameTime();
 		int wet = p.isUnderWater() ? 3 : p.isInWater() ? 2 : p.isInWaterOrRain() ? 1 : -1;

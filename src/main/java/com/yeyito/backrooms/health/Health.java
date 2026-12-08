@@ -85,7 +85,7 @@ public final class Health {
 			return;
 		}
 		boolean fed = p.getFoodData().getFoodLevel() >= 6 && Vitals.thirst(p) >= 6;
-		boolean asleep = p.isSleeping() || b.unconscious;
+		boolean asleep = p.isSleeping() || b.unconscious || com.yeyito.backrooms.sleep.Sleep.asleep(p);
 		float heal = (fed ? 1 : 0.25f) * (asleep ? 4 : 1);
 		boolean warm = !p.isInPowderSnow && p.getTicksFrozen() == 0;
 
