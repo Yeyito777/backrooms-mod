@@ -1320,5 +1320,61 @@
       }
     ],
     "subtitle": "subtitles.backrooms.block.can_alarm.rattle"
+  },
+  "entity.vacancy.seal": {
+    "sounds": [
+      "backrooms:entity/vacancy/seal"
+    ],
+    "subtitle": "subtitles.backrooms.entity.vacancy.seal"
+  },
+  "entity.vacancy.beat": {
+    "sounds": [
+      "backrooms:entity/vacancy/beat"
+    ],
+    "subtitle": "subtitles.backrooms.entity.vacancy.beat"
+  },
+  "entity.vacancy.inhale": {
+    "sounds": [
+      "backrooms:entity/vacancy/inhale"
+    ],
+    "subtitle": "subtitles.backrooms.entity.vacancy.inhale"
+  },
+  "entity.vacancy.exhale": {
+    "sounds": [
+      "backrooms:entity/vacancy/exhale"
+    ],
+    "subtitle": "subtitles.backrooms.entity.vacancy.exhale"
+  },
+  "entity.vacancy.close": {
+    "sounds": [
+      "backrooms:entity/vacancy/close"
+    ],
+    "subtitle": "subtitles.backrooms.entity.vacancy.close"
+  },
+  "entity.vacancy.squeeze": {
+    "sounds": [
+      "backrooms:entity/vacancy/squeeze"
+    ],
+    "subtitle": "subtitles.backrooms.entity.vacancy.squeeze"
+  },
+  "entity.vacancy.swallow": {
+    "sounds": [
+      "backrooms:entity/vacancy/swallow"
+    ],
+    "subtitle": "subtitles.backrooms.entity.vacancy.swallow"
+  },
+  "entity.vacancy.hurt": {
+    "sounds": [
+      "backrooms:entity/vacancy/hurt1",
+      "backrooms:entity/vacancy/hurt2",
+      "backrooms:entity/vacancy/hurt3"
+    ],
+    "subtitle": "subtitles.backrooms.entity.vacancy.hurt"
+  },
+  "entity.vacancy.death": {
+    "sounds": [
+      "backrooms:entity/vacancy/death"
+    ],
+    "subtitle": "subtitles.backrooms.entity.vacancy.death"
   }
 }

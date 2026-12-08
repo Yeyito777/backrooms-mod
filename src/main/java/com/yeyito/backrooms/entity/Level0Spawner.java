@@ -53,6 +53,7 @@ public final class Level0Spawner {
 		Dangler.registerSpawns();
 		Hummer.registerSpawns();
 		Custodian.registerSpawns();
+		Vacancy.registerSpawns();
 		ServerTickEvents.END_LEVEL_TICK.register(Level0Spawner::tick);
 	}
 

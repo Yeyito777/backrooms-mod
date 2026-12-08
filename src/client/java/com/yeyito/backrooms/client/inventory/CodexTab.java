@@ -54,8 +54,18 @@ public final class CodexTab {
 	private static final String[] selected = new String[4];
 
 	/** How dangerous each creature and level is, 0-5 skulls. */
-	private static final Map<String, Integer> DANGER = Map.of(
-			"entities/tenant", 4, "entities/sop", 3, "entities/dangler", 4, "entities/hummer", 0, "entities/burnout", 3, "entities/knocker", 3, "entities/custodian", 4, "levels/level_0", 1, "levels/level_1", 2, "levels/level_2", 3);
+	private static final Map<String, Integer> DANGER = Map.ofEntries(
+			Map.entry("entities/tenant", 4),
+			Map.entry("entities/sop", 3),
+			Map.entry("entities/dangler", 4),
+			Map.entry("entities/hummer", 0),
+			Map.entry("entities/burnout", 3),
+			Map.entry("entities/knocker", 3),
+			Map.entry("entities/custodian", 4),
+			Map.entry("entities/vacancy", 5),
+			Map.entry("levels/level_0", 1),
+			Map.entry("levels/level_1", 2),
+			Map.entry("levels/level_2", 3));
 
 	/** Framing per creature: model scale (GUI pixels per block), the height (blocks) put at the box's centre, body yaw. */
 	private record Framing(float scale, float focus, float yaw) {}
@@ -64,12 +74,14 @@ public final class CodexTab {
 			"tenant", new Framing(30, 2.0f, 200), "sop", new Framing(24, 0.5f, 215),
 			"dangler", new Framing(13.5f, 2.2f, 200), "hummer", new Framing(48, 0.2f, 215),
 			"burnout", new Framing(30, 1.9f, 200), "knocker", new Framing(15, 2.0f, 250),
-			"custodian", new Framing(14, 1.55f, 215));
+			"custodian", new Framing(14, 1.55f, 215),
+			"vacancy", new Framing(30, 1.0f, 200));
 	private static final Map<String, Framing> ICON = Map.of(
 			"tenant", new Framing(12, 2.1f, 200), "sop", new Framing(9, 0.45f, 215),
 			"dangler", new Framing(5, 2.0f, 200), "hummer", new Framing(28, 0.2f, 215),
 			"burnout", new Framing(12, 2.0f, 200), "knocker", new Framing(5.5f, 2.0f, 250),
-			"custodian", new Framing(5.5f, 1.5f, 215));
+			"custodian", new Framing(5.5f, 1.5f, 215),
+			"vacancy", new Framing(11, 1.0f, 200));
 
 	private CodexTab() {}
 
@@ -266,6 +278,7 @@ public final class CodexTab {
 				case Hummer h -> h.hoverAnimationState.start(0);
 				case Knocker k -> k.showInCodex();
 				case com.yeyito.backrooms.entity.Custodian cu -> cu.showInCodex();
+				case com.yeyito.backrooms.entity.Vacancy v -> v.showInCodex();
 				default -> {}
 			}
 			return e;

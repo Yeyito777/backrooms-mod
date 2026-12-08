@@ -23,11 +23,12 @@ final class CreaturesQa {
 		if (only == null || only.equals("creatures") || only.equals("dangler")) DanglerQa.run(ctx, world);
 		if (only == null || only.equals("creatures") || only.equals("hummer")) HummerQa.run(ctx, world);
 		if (only == null || only.equals("creatures") || only.equals("custodian")) CustodianQa.run(ctx, world);
+		if (only == null || only.equals("creatures") || only.equals("vacancy")) VacancyQa.run(ctx, world);
 		world.getServer().runCommand("execute in backrooms:level_0 run kill @e[type=!player]");
 	}
 
 	static boolean quickMode(String mode) {
-		return mode != null && (mode.equals("creatures") || mode.equals("custodian") || java.util.Arrays.asList(IDS).contains(mode));
+		return mode != null && (mode.equals("creatures") || mode.equals("custodian") || mode.equals("vacancy") || java.util.Arrays.asList(IDS).contains(mode));
 	}
 
 	/** All four in a row in front of the player at the spawn, AI off, then a check each reached the client. */

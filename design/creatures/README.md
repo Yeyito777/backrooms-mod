@@ -16,11 +16,13 @@ Level 0 blocks are the mod's own (`src/main/resources/assets/backrooms`).
 | Dangler | the drop ceiling | trap: arms hang through a missing tile | 1-2 fallen ceiling tiles; rope 30%; keycard 12% (player) |
 | Hummer | the fluorescent lights | ambient: harmless, a sign a light is near | moth jelly 30% (player) |
 | Custodian (legendary) | the night shift: a janitor pushing a squeaking mop bucket on its own route | cleaner: ignores the clean, follows a bleeder's blood trail (`custodian/NOTES.md`) | its key ring (legendary: opens any locked door, never used up) and 2-4 cloth scraps (player); whatever it swept into its bucket |
+| Vacancy (mythical) | a whole room | a room that is alive: seals you in, breathes, closes in a wall at a time; kill the heart in its wallpaper (`vacancy/NOTES.md`) | Vacancy Heart (player): opens a doorway through a Level 0 wall |
 | Knocker (Level 2) | the live steam lines | ambusher: knocks along the pipe after you, bites out of cracked joints (`knocker/NOTES.md`) | none |
 
 Rarity (Dec 8): creatures use the items' tiers (Loot Tint colours), set in `Codex.CREATURE_RARITY` from how
 often each turns up: Hummer common; Sop, Dangler, Burnout, Knocker uncommon; Tenant rare; Custodian legendary
-(one per 3.5-4 hours of play out past 200 blocks of the spawn, none nearer). The Codex shows the tier
+(one per 3.5-4 hours of play out past 200 blocks of the spawn, none nearer); Vacancy mythical (past 400 blocks
+from the spawn, about one per 11 hours of play out there, once per world per player). The Codex shows the tier
 under the name (above the danger skulls) and tints the creature's grid slot like an item's.
 
 Files per creature: `assets/backrooms/cube/entity/NAME.json`, `textures/entity/NAME/`, renders and notes in

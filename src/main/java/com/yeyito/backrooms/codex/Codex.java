@@ -57,11 +57,11 @@ public final class Codex {
 
 	public static final List<EntityType<?>> CREATURES = List.of(BackroomsEntities.TENANT, BackroomsEntities.SOP,
 			BackroomsEntities.DANGLER, BackroomsEntities.HUMMER, BackroomsEntities.BURNOUT, BackroomsEntities.KNOCKER,
-			BackroomsEntities.CUSTODIAN);
+			BackroomsEntities.CUSTODIAN, BackroomsEntities.VACANCY);
 	/** The creatures each level holds (the Codex's per-level Entities grid). */
 	public static final Map<String, List<EntityType<?>>> CREATURES_BY_LEVEL = Map.of(
 			"level_0", List.of(BackroomsEntities.TENANT, BackroomsEntities.SOP, BackroomsEntities.DANGLER, BackroomsEntities.HUMMER,
-					BackroomsEntities.CUSTODIAN),
+					BackroomsEntities.CUSTODIAN, BackroomsEntities.VACANCY),
 			"level_1", List.of(BackroomsEntities.BURNOUT),
 			"level_2", List.of(BackroomsEntities.KNOCKER));
 	/**
@@ -72,7 +72,11 @@ public final class Codex {
 	 * Custodian (legendary): a try a minute per player at 1 in 200 (Custodian.PERIOD, CHANCE), only beyond 200 blocks
 	 * of the spawn and only while none is in the level, so one per 200 minutes out there; placement (open floor 26-40
 	 * blocks off, out of sight, a run of hall to push along) succeeds about 9 tries in 10: one per 3.5-4 hours of play
-	 * away from the spawn, none near it. A creature not listed is common.
+	 * away from the spawn, none near it.
+	 * Vacancy (mythical): only beyond 400 blocks of the spawn, once per world per player. A try a minute, 1 in 200
+	 * goes on, then it needs a plain room 16-40 blocks ahead and out of sight (about 3 tries in 10 find one, measured
+	 * in VacancyQa): 200 / 0.3 = ~670 minutes, one per ~11 hours of play out there, and never again once met.
+	 * A creature not listed is common.
 	 */
 	public static final Map<EntityType<?>, LootRarity> CREATURE_RARITY = Map.of(
 			BackroomsEntities.HUMMER, LootRarity.COMMON,
@@ -81,7 +85,8 @@ public final class Codex {
 			BackroomsEntities.BURNOUT, LootRarity.UNCOMMON,
 			BackroomsEntities.KNOCKER, LootRarity.UNCOMMON,
 			BackroomsEntities.TENANT, LootRarity.RARE,
-			BackroomsEntities.CUSTODIAN, LootRarity.LEGENDARY);
+			BackroomsEntities.CUSTODIAN, LootRarity.LEGENDARY,
+			BackroomsEntities.VACANCY, LootRarity.MYTHICAL);
 
 	public static LootRarity rarity(EntityType<?> type) {
 		return CREATURE_RARITY.getOrDefault(type, LootRarity.COMMON);
@@ -247,6 +252,7 @@ public final class Codex {
 			if (e instanceof Sop sop && !sop.isRisen()) continue;
 			if (e instanceof Dangler d && d.hidden()) continue;
 			if (e instanceof Knocker k && k.inPipe()) continue;
+			if (e instanceof com.yeyito.backrooms.entity.Vacancy v && v.lurking()) continue;
 			Vec3 to = e.getBoundingBox().getCenter().subtract(eye);
 			double dist = to.length();
 			if (dist > SIGHT || to.normalize().dot(look) < VIEW_COS) continue;
