@@ -8,9 +8,9 @@ import net.minecraft.core.BlockPos;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Level 0's ways out, read off the layout (no world access, safe off-thread): thin walls ({@link Level0Props#thin})
- * and locked doors with an exit sign hanging within 3 blocks (what a keycard opens, LockedDoorBlock.signedExit).
- * Each 16 x 16 cell's exits are worked out once and kept. When the stairwell lands, add it to {@link #cell}.
+ * Level 0's ways out, read off the layout (no world access, safe off-thread): thin walls ({@link Level0Props#thin}),
+ * locked doors with an exit sign hanging within 3 blocks (what a keycard opens, LockedDoorBlock.signedExit), and the
+ * stairwell landmark's well. Each 16 x 16 cell's walls and doors are worked out once and kept.
  */
 public final class Level0ExitFinder implements LevelExits.Finder {
 	private static final int CELL = 16, MAX_CELLS = 40_000;
@@ -42,6 +42,11 @@ public final class Level0ExitFinder implements LevelExits.Finder {
 					}
 				}
 			}
+		}
+		int[] well = stairwell(p, fx, fz, radius);
+		if (well != null) {
+			long dx = well[0] - fx, dz = well[1] - fz;
+			if (dx * dx + dz * dz < best) return new BlockPos(well[0], Level0Landmarks.STAIRWELL_BOTTOM + 1, well[1]);
 		}
 		if (best > (long) radius * radius) return null;
 		return new BlockPos(bx, p.layout().floorY(bx, bz) + 1, bz);
@@ -77,6 +82,15 @@ public final class Level0ExitFinder implements LevelExits.Finder {
 		if (cells.size() > MAX_CELLS) cells.clear();
 		cells.put(key, out);
 		return out;
+	}
+
+	/** The nearest stairwell's well (the way down its middle) within {@code radius}, as {x, z}, or null. */
+	public static int[] stairwell(Level0Props p, int x, int z, int radius) {
+		Level0Landmarks.Site s = p.landmarks().find(Level0Landmarks.Kind.STAIRWELL, x, z, radius / Level0Landmarks.CELL + 1);
+		if (s == null) return null;
+		int[] w = s.world(Level0Landmarks.CORE_U / 2, Level0Landmarks.CORE_V / 2);
+		long dx = w[0] - x, dz = w[1] - z;
+		return dx * dx + dz * dz <= (long) radius * radius ? w : null;
 	}
 
 	/** A locked door in this doorway column with an exit sign within 3 blocks of it. */

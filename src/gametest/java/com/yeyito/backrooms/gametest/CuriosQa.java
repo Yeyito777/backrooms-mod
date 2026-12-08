@@ -7,6 +7,7 @@ import com.yeyito.backrooms.curio.Backpack;
 import com.yeyito.backrooms.curio.NoclipCompass;
 import com.yeyito.backrooms.curio.Walkie;
 import com.yeyito.backrooms.world.Level0ExitFinder;
+import com.yeyito.backrooms.world.Level0Landmarks;
 import com.yeyito.backrooms.world.Level1Layout;
 import com.yeyito.backrooms.world.Level2Layout;
 import com.yeyito.backrooms.world.Levels;
@@ -273,6 +274,23 @@ final class CuriosQa {
 			return t != null && expect2 != null && t.target().orElseThrow().pos().getX() == expect2[0] && t.target().orElseThrow().pos().getZ() == expect2[1];
 		}));
 		ClickQa.check(moved, "curios: 170 blocks away the compass retargets to the nearest exit from there");
+		// at a stairwell: the needle points down its well
+		Level0Landmarks.Site site = props.landmarks().find(Level0Landmarks.Kind.STAIRWELL, spawn[0], spawn[1], 6);
+		ClickQa.check(site != null, "curios: a stairwell within 1500 blocks");
+		if (site != null) {
+			int[] view = site.view(), well = site.world(Level0Landmarks.CORE_U / 2, Level0Landmarks.CORE_V / 2);
+			int[] want = nearestExit(props, view[0], view[1], NoclipCompass.RADIUS);
+			server.runCommand("execute in backrooms:level_0 run tp @p " + (view[0] + 0.5) + " " + (props.layout().floorY(view[0], view[1]) + 1) + " " + (view[1] + 0.5)
+					+ " " + (float) Math.toDegrees(Math.atan2(-Level0Landmarks.DIRS[view[2]][0], Level0Landmarks.DIRS[view[2]][1])) + " 25");
+			boolean down = poll(ctx, 100, () -> server.computeOnServer(s -> {
+				var t = player(s).getMainHandItem().get(DataComponents.LODESTONE_TRACKER);
+				return t != null && t.target().orElseThrow().pos().getX() == well[0] && t.target().orElseThrow().pos().getZ() == well[1];
+			}));
+			ClickQa.check(down && want != null && want[0] == well[0] && want[1] == well[1], "curios: at the stairwell the needle points down its well (" + well[0] + "," + well[1] + ")");
+			world.getConnection().waitForChunksRender();
+			ctx.waitTicks(20);
+			Qa.shot(ctx, "curios-4b-compass-stairwell");
+		}
 		// a level with no known exit: no target, the needle spins
 		server.runCommand("execute in minecraft:overworld run tp @p 0 200 0");
 		server.runCommand("effect give @p minecraft:slow_falling 30 0 true");
@@ -365,6 +383,8 @@ final class CuriosQa {
 				}
 			}
 		}
+		int[] well = Level0ExitFinder.stairwell(props, x, z, radius);
+		if (well != null && (long) (well[0] - x) * (well[0] - x) + (long) (well[1] - z) * (well[1] - z) < bestD) best = well;
 		return best;
 	}
 
