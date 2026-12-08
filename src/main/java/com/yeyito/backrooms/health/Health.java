@@ -339,7 +339,7 @@ public final class Health {
 			Part t = b.part(leg);
 			if (t.lost() || t.bone != Part.OK || t.splint) return false;
 		}
-		return !b.unconscious && b.conscious > 0.4f;
+		return !b.unconscious && b.conscious > 0.4f && b.organs[Body.LUNGS] >= 35;
 	}
 
 	/** The hand on this arm can't hold anything: broken or lost. */

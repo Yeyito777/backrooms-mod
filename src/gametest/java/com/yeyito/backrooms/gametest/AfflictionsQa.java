@@ -134,6 +134,25 @@ final class AfflictionsQa {
 		ctx.waitTicks(20);
 		Qa.shot(ctx, "afflict-7-fever");
 		reset(ctx, world);
+
+		// failing organs: the heart drops the pressure and fogs you, the stomach turns, the lungs stop a sprint
+		int sys0 = world.getServer().computeOnServer(server -> Health.body(player(server)).systolic());
+		body(world, b -> {
+			b.organs[Body.HEART] = 15;
+			b.organs[Body.STOMACH] = 25;
+			b.organs[Body.LUNGS] = 25;
+		});
+		ctx.waitTicks(10);
+		String organs = world.getServer().computeOnServer(server -> {
+			Body b = Health.body(player(server));
+			if (b.systolic() > sys0 - 12) return "failing heart kept pressure " + b.systolic() + " (was " + sys0 + ")";
+			if (b.consciousTarget(1) > 0.8f) return "failing heart left consciousness target " + b.consciousTarget(1);
+			if (Afflictions.nauseous(b) < 1) return "failing stomach but nausea " + Afflictions.nauseous(b);
+			if (Health.canSprint(b)) return "failing lungs but can sprint";
+			return null;
+		});
+		if (organs != null) throw new AssertionError(organs);
+		reset(ctx, world);
 		world.getServer().runCommand("difficulty peaceful");
 	}
 }
