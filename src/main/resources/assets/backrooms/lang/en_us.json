@@ -684,5 +684,11 @@
   "subtitles.backrooms.entity.lookalike.breath": "Breathing at your ear",
   "subtitles.backrooms.entity.lookalike.grab": "Hands close over your eyes",
   "subtitles.backrooms.entity.lookalike.hurt": "Lookalike hurts",
-  "subtitles.backrooms.entity.lookalike.death": "Lookalike shatters"
+  "subtitles.backrooms.entity.lookalike.death": "Lookalike shatters",
+  "codex.backrooms.sightings.common": "Often seen",
+  "codex.backrooms.sightings.uncommon": "Sometimes seen",
+  "codex.backrooms.sightings.rare": "Seldom seen",
+  "codex.backrooms.sightings.epic": "Few accounts",
+  "codex.backrooms.sightings.legendary": "Fewer still",
+  "codex.backrooms.sightings.mythical": "One account"
 }

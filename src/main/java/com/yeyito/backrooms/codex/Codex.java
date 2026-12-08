@@ -96,6 +96,15 @@ public final class Codex {
 		return CREATURE_RARITY.getOrDefault(type, LootRarity.COMMON);
 	}
 
+	/**
+	 * What the Codex says of how often a creature is seen (lang codex.backrooms.sightings.TIER): a field guide's words,
+	 * not the items' loot names and colours, which read as "a good find". Often seen, Sometimes seen, Seldom seen,
+	 * Few accounts, Fewer still, One account.
+	 */
+	public static String sightingsKey(EntityType<?> type) {
+		return "codex.backrooms.sightings." + rarity(type).id();
+	}
+
 	public static final List<String> LEVEL_IDS = List.of("level_0", "level_1", "level_2");
 	/**
 	 * Notes per level, in the order a player finds them; text in the lang file (codex.backrooms.notes.ID and .title).

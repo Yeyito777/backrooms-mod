@@ -25,6 +25,7 @@ SLOTS="${QA_SLOTS:-4}"
 TIMES="${BACKROOMS_QA_TIMES:-$HOME/.cache/backrooms-qa-times}"
 WT=$(basename "$ROOT")
 
+mkdir -p build
 ./gradlew qaLaunch -q --console=plain > build/qa-build.txt 2>&1 || { grep -v "^Note\|warning:" build/qa-build.txt | head -30; echo "QA build FAILED"; exit 1; }
 L=build/qa-launch
 JAVA=$(cat $L/java) CP=$(cat $L/classpath) MAIN=$(cat $L/main)
