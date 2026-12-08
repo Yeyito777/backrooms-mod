@@ -30,9 +30,33 @@ public final class Part {
 	public float acute;
 	/** How far a saw has gone through (0-1); kept if the player stops. */
 	public float saw;
+	/** Ticks the dressing has been on (0 = none). A dressing stays until taken off; an old one goes bad (soiled). */
+	public int dressAge;
+	/** How well the splint was put on, 0-1 (straight, along the bone, tied tight). */
+	public float splintQ;
+	/** A fracture that knit without a splint: weaker for good. */
+	public boolean crooked;
+	/** A peg leg fitted to this lost leg. */
+	public boolean peg;
 
 	public boolean lost() {
 		return bone == LOST;
+	}
+
+	public boolean dressed() {
+		return dressAge > 0;
+	}
+
+	/** Soaked through, on too long, or left on a closed wound: it festers instead of helping. */
+	public boolean soiled() {
+		if (dressAge <= 0) return false;
+		boolean closed = bleed == 0 && skin >= 90 && burn < 8;
+		return dressing < 0.3f || dressAge > Health.DRESSING_FRESH || closed && dressAge > Health.DRESSING_CLOSED;
+	}
+
+	/** Splint left on a knit bone: the limb is stiff until it comes off. */
+	public boolean splintStiff() {
+		return splint && bone == OK;
 	}
 
 	public boolean revealedInfection() {
@@ -51,7 +75,7 @@ public final class Part {
 	/** Bleeding that actually leaves the body now. */
 	public float effectiveBleed() {
 		if (tourniquet > 0) return 0;
-		float b = stitched ? 0 : bleed * (1 - 0.85f * dressing);
+		float b = stitched ? 0 : bleed * (1 - 0.85f * (dressed() ? dressing : 0));
 		return b + shards * 0.01f;
 	}
 
@@ -65,6 +89,7 @@ public final class Part {
 			default -> 0;
 		};
 		if (tourniquet > 0) p += 25;
+		if (crooked) p += 6;
 		if (infection >= 25) p += (infection - 25) * 0.3f;
 		return Math.max(0, Math.min(100, p));
 	}
@@ -77,6 +102,16 @@ public final class Part {
 	}
 
 	static final int FIELDS = 20;
+	/** Fields added after the first save layout, kept in a block after all the parts so old saves still load. */
+	static final int EXT = 4;
+
+	void writeExt(float[] a, int o) {
+		a[o] = dressAge; a[o + 1] = splintQ; a[o + 2] = crooked ? 1 : 0; a[o + 3] = peg ? 1 : 0;
+	}
+
+	void readExt(float[] a, int o) {
+		dressAge = (int) a[o]; splintQ = a[o + 1]; crooked = a[o + 2] != 0; peg = a[o + 3] != 0;
+	}
 
 	void write(float[] a, int o) {
 		a[o] = skin; a[o + 1] = muscle; a[o + 2] = bone; a[o + 3] = boneHeal; a[o + 4] = bleed; a[o + 5] = infection;
@@ -90,5 +125,8 @@ public final class Part {
 		disinfected = (int) a[o + 6]; burn = a[o + 7]; frost = a[o + 8]; shards = (int) a[o + 9]; bitten = (int) a[o + 10];
 		concussion = (int) a[o + 11]; internal = a[o + 12]; dressing = a[o + 13]; splint = a[o + 14] != 0;
 		stitched = a[o + 15] != 0; tourniquet = (int) a[o + 16]; acute = a[o + 17]; saw = a[o + 18];
+		// saves from before the extension block: a dressing on counts as fresh, a splint as a fair one
+		dressAge = dressing > 0.05f ? 1 : 0;
+		splintQ = splint ? 0.6f : 0;
 	}
 }

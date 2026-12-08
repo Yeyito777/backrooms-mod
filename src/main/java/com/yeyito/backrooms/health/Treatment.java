@@ -123,6 +123,7 @@ public final class Treatment {
 				if (amount < 0.1f) return;
 				float quality = item == BackroomsItems.BANDAGE ? 1 : item == BackroomsItems.CLOTH_SCRAP ? 0.7f : 0.5f;
 				x.dressing = Math.max(x.dressing, quality * amount);
+				x.dressAge = 1;
 				if (!x.lost()) x.skin = Math.min(100, x.skin + 4 * amount);
 				if (item == BackroomsItems.CLOTH_SCRAP && x.disinfected == 0 && x.skin < 60) x.infection = Math.min(100, x.infection + 6);
 				sound(p, SoundEvents.WOOL_PLACE);
@@ -139,6 +140,7 @@ public final class Treatment {
 			}
 			case SPLINT -> {
 				x.splint = true;
+				x.splintQ = 0.6f;
 				sound(p, SoundEvents.WOOD_PLACE);
 			}
 			case TOURNIQUET -> {
@@ -178,8 +180,12 @@ public final class Treatment {
 			case KIT -> {
 				x.disinfected = Math.max(x.disinfected, 6000);
 				x.dressing = 1;
+				x.dressAge = 1;
 				x.bleed *= 0.5f;
-				if (part.limb() && !x.lost() && x.bone != Part.OK) x.splint = true;
+				if (part.limb() && !x.lost() && x.bone != Part.OK && !x.splint) {
+					x.splint = true;
+					x.splintQ = 0.8f;
+				}
 				x.acute += 10;
 				sound(p, SoundEvents.WOOL_PLACE);
 			}
@@ -241,7 +247,10 @@ public final class Treatment {
 		x.shards = 0;
 		x.bitten = 0;
 		x.dressing = 0;
+		x.dressAge = 0;
 		x.splint = false;
+		x.splintQ = 0;
+		x.crooked = false;
 		x.stitched = false;
 		x.disinfected = 0;
 		x.saw = 0;

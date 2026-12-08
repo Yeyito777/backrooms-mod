@@ -29,6 +29,8 @@ public final class Health {
 			.initializer(Body::new).persistent(Body.CODEC).syncWith(Body.STREAM, AttachmentSyncPredicate.all()));
 
 	public static final int TOURNIQUET_SAFE = 9 * 60 * 20;
+	/** A dressing is good for 20 minutes, or 4 once the wound under it has closed; after that it festers (Part.soiled). */
+	public static final int DRESSING_FRESH = 20 * 60 * 20, DRESSING_CLOSED = 4 * 60 * 20;
 	private static final float MIN = 1 / 1200f;   // one tick, in minutes
 
 	/** Death causes: backrooms:&lt;id&gt; damage types (data/backrooms/damage_type). */
@@ -113,34 +115,40 @@ public final class Health {
 				t.internal *= 1 - 0.08f * MIN;
 				if (t.internal < 0.002f) t.internal = 0;
 			}
+			soak(t);
 			if (t.lost()) {
 				t.acute = Math.max(0, Math.min(100, t.acute) - 0.04f);
-				if (t.dressing > 0) t.dressing = Math.max(0, t.dressing - MIN / 10);
 				if (t.tourniquet > 0) t.tourniquet++;
 				continue;
 			}
 			// healing
 			boolean infected = t.infection >= 25;
 			if (!infected && t.shards == 0 && t.skin < 100) {
-				float r = 1.2f * heal * (t.dressing > 0 ? 1.5f : 1) * (t.stitched ? 2 : 1) * (t.skin < 10 ? 0.3f : 1) * (t.burn > 40 ? 0.5f : 1);
+				float r = 1.2f * heal * (t.dressed() && !t.soiled() ? 1.5f : 1) * (t.stitched ? 2 : 1) * (t.skin < 10 ? 0.3f : 1) * (t.burn > 40 ? 0.5f : 1);
 				t.skin = Math.min(100, t.skin + r * MIN);
 			}
 			if (t.stitched && t.skin >= 90) t.stitched = false;
 			if (t.tourniquetOverdue()) t.muscle = Math.max(0, t.muscle - 6 * MIN);
-			else if (t.muscle < 100 && !infected) t.muscle = Math.min(100, t.muscle + 0.8f * heal * (t.muscle < 10 ? 0.3f : 1) * MIN);
+			else if (t.muscle < muscleCap(t) && !infected) t.muscle = Math.min(muscleCap(t), t.muscle + 0.8f * heal * (t.muscle < 10 ? 0.3f : 1) * MIN);
 			if (t.bone == Part.DISLOCATED || t.bone == Part.BROKEN) {
 				float minutes = t.bone == Part.DISLOCATED ? 6 : 20;
-				t.boneHeal += heal * (t.splint ? 3 : 1) * (t.dressing > 0 ? 1.3f : 1) * MIN / minutes;
+				t.boneHeal += heal * (t.splint ? 1 + 2 * t.splintQ : 1) * (t.dressed() ? 1.3f : 1) * MIN / minutes;
 				if (t.boneHeal >= 1) {
+					// a break that knit with no splint, or a poor one, sets crooked; the splint stays on until taken off
+					if (t.bone == Part.BROKEN && (!t.splint || t.splintQ < 0.35f)) t.crooked = true;
 					t.bone = Part.OK;
 					t.boneHeal = 0;
-					t.splint = false;
 					st[0] = 1;
 				}
 			}
-			t.burn = Math.max(0, t.burn - heal * MIN);
+			if (t.crooked && t.muscle > muscleCap(t)) t.muscle = muscleCap(t);
+			t.burn = Math.max(0, t.burn - heal * (t.dressed() && !t.soiled() ? 2 : 1) * MIN);
 			if (warm) t.frost = Math.max(0, t.frost - 2 * MIN);
-			if (t.dressing > 0) t.dressing = Math.max(0, t.dressing - MIN / 10 * (1 + t.bleed * 4));
+			// deep frostbite kills the skin and lets rot in
+			if (t.frost > 60) {
+				t.skin = Math.max(0, t.skin - (t.frost - 60) / 40f * 2 * MIN);
+				if (t.disinfected == 0) t.infection += 0.5f * MIN;
+			}
 			if (t.disinfected > 0) t.disinfected--;
 			if (t.bitten > 0) t.bitten--;
 			if (t.concussion > 0) t.concussion--;
@@ -150,6 +158,8 @@ public final class Health {
 			if (t.disinfected > 0) t.infection = Math.max(0, t.infection - 3 * MIN);
 			else {
 				if (t.skin < 60 && t.dressing < 0.3f && !t.stitched) t.infection += (60 - t.skin) / 60f * 0.8f * MIN;
+				// an old dressing left on breeds it, worse over an open wound
+				if (t.soiled()) t.infection += (t.skin < 60 ? 1.2f : 0.6f) * MIN;
 				if (t.infection > 0) t.infection += (t.infection >= 10 ? 1.6f : 0.6f) * MIN;
 			}
 			t.infection = Math.min(100, t.infection);
@@ -226,6 +236,21 @@ public final class Health {
 		}
 	}
 
+	/** A dressing soaks through with what bleeds into it and ages while it is on. */
+	private static void soak(Part t) {
+		if (!t.dressed()) {
+			t.dressing = 0;
+			return;
+		}
+		t.dressAge++;
+		t.dressing = Math.max(0, t.dressing - (0.02f + t.bleed * 1.2f) * MIN);
+	}
+
+	/** Muscle a crooked bone never gets back. */
+	public static float muscleCap(Part t) {
+		return t.crooked ? 75 : 100;
+	}
+
 	@SuppressWarnings("unchecked")
 	private static ResourceKey<DamageType> organCause(int organ) {
 		ResourceKey<?> k = ORGAN_CAUSE[organ];
@@ -266,9 +291,11 @@ public final class Health {
 		float move = 1;
 		for (BodyPart leg : new BodyPart[]{BodyPart.RIGHT_LEG, BodyPart.LEFT_LEG}) {
 			Part t = b.part(leg);
-			float f = t.lost() ? 0.5f : 0.6f + 0.4f * t.muscle / 100f;
-			if (t.bone == Part.BROKEN) f *= t.splint ? 0.75f : 0.55f;
+			float f = t.lost() ? (t.peg ? 0.7f : 0.5f) : 0.6f + 0.4f * t.muscle / 100f;
+			if (t.bone == Part.BROKEN) f *= t.splint ? 0.65f + 0.15f * t.splintQ : 0.55f;
 			if (t.bone == Part.DISLOCATED) f *= 0.75f;
+			if (t.splintStiff()) f *= 0.85f;
+			if (t.crooked) f *= 0.9f;
 			move *= f;
 		}
 		if (crawling(b)) move = Math.min(move, 0.6f);
@@ -278,7 +305,8 @@ public final class Health {
 		move *= af[0];
 		if (b.unconscious) move = 0;
 		Part arm = b.part(BodyPart.mainArm(p));
-		float hand = arm.lost() ? 0.1f : (0.4f + 0.6f * arm.muscle / 100f) * (arm.bone == Part.BROKEN ? 0.3f : arm.bone == Part.DISLOCATED ? 0.6f : 1f);
+		float hand = arm.lost() ? 0.1f : (0.4f + 0.6f * arm.muscle / 100f) * (arm.bone == Part.BROKEN ? 0.3f : arm.bone == Part.DISLOCATED ? 0.6f : 1f)
+				* (arm.splintStiff() ? 0.8f : 1) * (arm.crooked ? 0.85f : 1);
 		modifier(p, Attributes.MOVEMENT_SPEED, MOVE, move - 1);
 		modifier(p, Attributes.BLOCK_BREAK_SPEED, MINE, hand * af[1] - 1);
 		modifier(p, Attributes.ATTACK_DAMAGE, ATTACK, hand * af[2] - 1);
@@ -298,18 +326,18 @@ public final class Health {
 		else inst.addOrUpdateTransientModifier(new AttributeModifier(id, amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 	}
 
-	/** Both legs out (broken or lost), or one leg lost: down on the floor, crawling. */
+	/** Both legs out (broken or lost), or one leg lost with no peg: down on the floor, crawling. */
 	public static boolean crawling(Body b) {
 		Part r = b.part(BodyPart.RIGHT_LEG), l = b.part(BodyPart.LEFT_LEG);
-		boolean ro = r.lost() || r.bone == Part.BROKEN && !r.splint, lo = l.lost() || l.bone == Part.BROKEN && !l.splint;
-		return r.lost() || l.lost() || ro && lo;
+		boolean ro = r.lost() && !r.peg || r.bone == Part.BROKEN && !r.splint, lo = l.lost() && !l.peg || l.bone == Part.BROKEN && !l.splint;
+		return r.lost() && !r.peg || l.lost() && !l.peg || ro && lo;
 	}
 
 	/** No sprinting on a broken, dislocated or lost leg (checked on the client, which decides sprinting). */
 	public static boolean canSprint(Body b) {
 		for (BodyPart leg : new BodyPart[]{BodyPart.RIGHT_LEG, BodyPart.LEFT_LEG}) {
 			Part t = b.part(leg);
-			if (t.lost() || t.bone != Part.OK) return false;
+			if (t.lost() || t.bone != Part.OK || t.splint) return false;
 		}
 		return !b.unconscious && b.conscious > 0.4f;
 	}

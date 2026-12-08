@@ -145,11 +145,13 @@ public final class Body {
 	private static final int HEAD = 13;
 
 	public List<Float> toList() {
-		float[] a = new float[HEAD + parts.length * Part.FIELDS];
+		int ext = HEAD + parts.length * Part.FIELDS;
+		float[] a = new float[ext + parts.length * Part.EXT];
 		a[0] = blood; a[1] = transfusing; a[2] = sepsis; a[3] = conscious; a[4] = unconscious ? 1 : 0;
 		a[5] = painkillers; a[6] = sedatives; a[7] = adrenaline; a[8] = crash;
 		for (int i = 0; i < 4; i++) a[9 + i] = organs[i];
 		for (int i = 0; i < parts.length; i++) parts[i].write(a, HEAD + i * Part.FIELDS);
+		for (int i = 0; i < parts.length; i++) parts[i].writeExt(a, ext + i * Part.EXT);
 		List<Float> out = new ArrayList<>(a.length);
 		for (float f : a) out.add(f);
 		return out;
@@ -164,6 +166,10 @@ public final class Body {
 		b.painkillers = (int) a[5]; b.sedatives = (int) a[6]; b.adrenaline = (int) a[7]; b.crash = (int) a[8];
 		for (int i = 0; i < 4; i++) b.organs[i] = a[9 + i];
 		for (int i = 0; i < b.parts.length; i++) b.parts[i].read(a, HEAD + i * Part.FIELDS);
+		int ext = HEAD + b.parts.length * Part.FIELDS;
+		if (a.length >= ext + b.parts.length * Part.EXT) {
+			for (int i = 0; i < b.parts.length; i++) b.parts[i].readExt(a, ext + i * Part.EXT);
+		}
 		return b;
 	}
 
