@@ -22,11 +22,11 @@ backrooms:suture_kit | Suture Kit | uncommon | generated |
 backrooms:first_aid_kit | First Aid Kit | rare | generated | 
 backrooms:tweezers | Tweezers | common | generated | health: pull a shard safely
 backrooms:blood_bag | Blood Bag | rare | generated | health: +0.375 L blood, injected; source: medical + fridge loot
-backrooms:flashlight | Flashlight | uncommon | generated | tag backrooms:gear/light
-backrooms:battery | Battery | common | generated | 
-backrooms:glowstick | Glowstick | common | generated | 
-backrooms:lighter | Lighter | common | generated | 
-backrooms:fluorescent_tube | Fluorescent Tube | common | handheld | 
+backrooms:flashlight | Flashlight | uncommon | generated | tag backrooms:gear/light; right click on/off, beam = real block light 14 where the look ray lands (18 blocks) + 6 at the holder; 12 min charge (bar), flickers under 40 s, flat: right click puts in a battery (or drop a battery onto it); worn = on (item/Lights)
+backrooms:battery | Battery | common | generated | recharges a flashlight (consumed)
+backrooms:glowstick | Glowstick | common | generated | tag backrooms:gear/light; right click cracks one (lit sprite, unstackable): light 10 held, worn or on the floor for 9 min, then gone
+backrooms:lighter | Lighter | common | generated | right click lit/shut: light 8 + 2 C warmth in hand, 5 min fuel (bar), shuts when put away; lights candles/campfires, fire on things that burn
+backrooms:fluorescent_tube | Fluorescent Tube | common | handheld | right click a dead or flickering fixture from below: new tube, steady for good 
 backrooms:fuse | Fuse | common | generated | 
 backrooms:walkie_talkie | Walkie-Talkie | rare | generated | source: office loot; supplies 1.5% per container
 backrooms:keycard | Keycard | rare | generated | source: office loot; Dangler killed by a player 12%

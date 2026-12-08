@@ -150,7 +150,7 @@ public final class Level0ChunkGenerator extends ChunkGenerator {
 		for (int y = ceil; y < top; y++) column[y] = BackroomsBlocks.WALLPAPER.defaultBlockState();
 		column[top] = top > ceil ? BackroomsBlocks.CEILING_TILE.defaultBlockState()
 				: l.ceiling(x, z) == Level0Layout.Ceiling.LIGHT
-				? BackroomsBlocks.FLUORESCENT_LIGHT.defaultBlockState().setValue(FluorescentLightBlock.AXIS, Direction.Axis.X)
+				? FluorescentLightBlock.generated(l, x, z)
 				: props.missingTile(x, z) ? Level0Barriers.MISSING_CEILING_TILE.defaultBlockState()
 				: props.brokenTile(x, z) ? Level0Barriers.BROKEN_CEILING_TILE.defaultBlockState()
 				: regions.leaking(x, z) ? Level0RegionBlocks.LEAKING_CEILING_TILE.defaultBlockState()

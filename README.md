@@ -67,6 +67,9 @@ A Fabric mod for Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, 
   animate ticks. The crowbar is a tool for `backrooms:mineable/crowbar` (barricades, crates) and a weak weapon; the box
   cutter the same for `backrooms:mineable/box_cutter` (cardboard). Fixture sounds: `tools/fixturesounds/gen.py`.
   `BACKROOMS_QA=fixtures` sits, flickers and pries.
+  Fixtures wear out (FluorescentLightBlock `tube`: worn / dead / new): about 1 in 60 natural flickers (1 in 25 where
+  decayed) is a tube's last, ~5% of fixtures (20% where decayed, none within 24 blocks of the spawn) generate dead,
+  decided per seed and column; a spare fluorescent tube used on a dead or flickering fixture fits a new, steady one.
 - **Level 1 ("Habitable Zone")** — dimension `backrooms:level_1`, reached from Level 0's exits. A dark concrete
   warehouse: 48 x 48 districts (open floor, rack aisles or chain-link cages) split by loading-dock walls with roll-up
   doors, 2 x 2 pillars every 12 blocks, hanging industrial lamps at y=5 under a ceiling at y=9, puddles, yellow floor
@@ -98,6 +101,16 @@ A Fabric mod for Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, 
   src/main/java/com/yeyito/backrooms/world/Level2{Layout,Boiler,Loot}.java tools/level2map/Level2Map.java && java -cp
   /tmp/l2 Level2Map SEED SX SZ SECTORS SCALE out.png`. `BACKROOMS_QA=level2` arrives, burns, patches, turns every
   valve, opens the boiler and leaves with the key.
+
+## Carried light
+
+`item/Lights`: the flashlight's beam, glowsticks, the lighter, and torches/lanterns held or worn in the doll's Light
+slot are real server-side block light. An invisible `backrooms:carried_light` block (LEVEL 0-15, replaceable, no
+shape) is set in an air cell (where the look ray lands, at the holder's head, at a cracked glowstick on the floor) and
+moved only when the cell changes; claims per cell take the brightest; cells go back to air on switch-off, drop,
+logout, death, dimension change, chunk unload and server stop, and the block clears itself once nothing claims it.
+`Lights.isShining(player)` is true while a player's beam is on. Sounds: `tools/lightsounds/gen.py`; sprites:
+`design/items/src/lights/paint.py`. `BACKROOMS_QA=lights` checks it all in the game.
 
 ## Codex
 

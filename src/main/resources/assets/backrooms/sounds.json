@@ -1051,5 +1051,59 @@
       "backrooms:entity/knocker/death1"
     ],
     "subtitle": "subtitles.backrooms.entity.knocker.death"
+  },
+  "item.flashlight.on": {
+    "sounds": [
+      "backrooms:item/flashlight/on"
+    ],
+    "subtitle": "subtitles.backrooms.item.flashlight.on"
+  },
+  "item.flashlight.off": {
+    "sounds": [
+      "backrooms:item/flashlight/off"
+    ],
+    "subtitle": "subtitles.backrooms.item.flashlight.off"
+  },
+  "item.flashlight.die": {
+    "sounds": [
+      "backrooms:item/flashlight/die"
+    ],
+    "subtitle": "subtitles.backrooms.item.flashlight.die"
+  },
+  "item.battery.insert": {
+    "sounds": [
+      "backrooms:item/battery/insert"
+    ],
+    "subtitle": "subtitles.backrooms.item.battery.insert"
+  },
+  "item.glowstick.crack": {
+    "sounds": [
+      "backrooms:item/glowstick/crack"
+    ],
+    "subtitle": "subtitles.backrooms.item.glowstick.crack"
+  },
+  "item.lighter.open": {
+    "sounds": [
+      "backrooms:item/lighter/open"
+    ],
+    "subtitle": "subtitles.backrooms.item.lighter.open"
+  },
+  "item.lighter.close": {
+    "sounds": [
+      "backrooms:item/lighter/close"
+    ],
+    "subtitle": "subtitles.backrooms.item.lighter.close"
+  },
+  "item.lighter.spark": {
+    "sounds": [
+      "backrooms:item/lighter/spark"
+    ],
+    "subtitle": "subtitles.backrooms.item.lighter.spark"
+  },
+  "item.fluorescent_tube.fit": {
+    "sounds": [
+      "backrooms:item/fluorescent_tube/fit"
+    ],
+    "subtitle": "subtitles.backrooms.item.fluorescent_tube.fit"
   }
 }

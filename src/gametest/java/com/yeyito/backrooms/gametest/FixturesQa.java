@@ -168,7 +168,7 @@ final class FixturesQa {
 			ServerLevel level = s.getLevel(Level0.LEVEL);
 			for (BlockPos p : BlockPos.betweenClosed(light.offset(-10, 0, -10), light.offset(10, 0, 10))) {
 				BlockState st = level.getBlockState(p);
-				if (st.is(BackroomsBlocks.FLUORESCENT_LIGHT)) {
+				if (st.is(BackroomsBlocks.FLUORESCENT_LIGHT) && st.getValue(FluorescentLightBlock.TUBE) == FluorescentLightBlock.Tube.WORN) {
 					FluorescentLightBlock.blackout(level, p.immutable(), st, 120);
 					out.add(p.immutable());
 				}

@@ -52,6 +52,7 @@ public final class Warmth {
 			}
 		}
 		c += heat(level, pos);
+		if (com.yeyito.backrooms.item.Lights.warmHands(p)) c += 2;   // a lit lighter in hand
 		if (p.isInWaterOrRain()) c -= 5;
 		if (p.getTicksFrozen() > 0) c -= 10;
 		for (EquipmentSlot s : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {

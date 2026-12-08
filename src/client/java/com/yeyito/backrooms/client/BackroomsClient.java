@@ -9,6 +9,7 @@ public final class BackroomsClient implements ClientModInitializer {
 		RarityTooltips.init();
 		com.yeyito.backrooms.client.item.ItemDescriptions.init();
 		com.yeyito.backrooms.client.item.ProvisionTooltips.init();
+		com.yeyito.backrooms.client.item.BeamMotes.init();
 		com.yeyito.backrooms.client.level.ExploredMap.init();
 		com.yeyito.backrooms.client.level.KnownExits.init();
 		com.yeyito.backrooms.client.menu.EscapedScreen.register();
