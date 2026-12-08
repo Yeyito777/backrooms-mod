@@ -107,7 +107,8 @@ final class CodexQa {
 		ctx.waitTicks(15);
 		ClickQa.check(known(ctx, "places/audience"), "codex: standing in the Audience finds it");
 		Qa.shot(ctx, "codex-places-toast");
-		List<String> places = List.of("places/lamp", "places/thin_wall", "places/exit_door", "places/stairwell", "places/pillar_field");
+		List<String> places = List.of("places/lamp", "places/thin_wall", "places/exit_door", "places/stairwell", "places/camp",
+				"places/pillar_field", "places/hall_of_doors", "places/stairs", "places/sunken_office", "places/windowed_room");
 		server.runOnServer(s -> Codex.merge(player(s), places));
 		ctx.runOnClient(mc -> places.forEach(ClientCodex::add));
 		ClickQa.check(ctx.computeOnClient(mc -> java.util.Arrays.stream(Place.values()).allMatch(pl ->
@@ -172,7 +173,8 @@ final class CodexQa {
 		Qa.shot(ctx, "codex-5-place-lamp");
 		click(ctx, ctx.computeOnClient(mc -> ((PaperDollScreen) mc.gui.screen()).codexSlotCenter(5)));
 		ctx.getInput().setCursorPos(1500, 1000);
-		Qa.shot(ctx, "codex-5-place-no-picture");
+		ClickQa.check("places/camp".equals(ctx.computeOnClient(mc -> ((PaperDollScreen) mc.gui.screen()).codexSelected())), "codex: the sixth found place is the camp");
+		Qa.shot(ctx, "codex-5-place-camp");
 		ctx.runOnClient(mc -> ((PaperDollScreen) mc.gui.screen()).setCodexCategory(1));
 		for (int k = 0; k < 4; k++) {
 			int kk = k;

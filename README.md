@@ -167,7 +167,8 @@ only what the current level holds, with one "?" per entry not yet found (Levels 
 places from `Place.of(level)`; notes from `Codex.NOTES_BY_LEVEL`. A new level adds its id to `Codex.LEVEL_IDS` and its creatures and notes there. Places
 show the sightings line of their tier like creatures (texts `codex.backrooms.place.<id>` and `.desc`) and a picture
 of the place: `scripts/qa places` shoots every place that generates, `python3 tools/codex_places.py` bakes the shots
-into `textures/gui/codex/places/` (a place without one shows the wallpaper block). `BACKROOMS_QA=codex` checks it.
+into `textures/gui/codex/places/`, preferring a few of `scripts/qa landmarks`' set-up shots (`LANDMARK` there; pass
+both QA dirs); a place without one shows the wallpaper block. `BACKROOMS_QA=codex` checks it.
 
 Design images and videos are stored with Git LFS (`git lfs install` before cloning).
 

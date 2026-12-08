@@ -3,7 +3,8 @@
 
 For each shot: textures/gui/codex/places/<id>.png, the entry's picture (5:3 from the middle, 240 x 144, drawn at
 80 x 48 GUI pixels), and <id>_icon.png, the grid's (a square from the middle, 48 x 48, drawn at 16 x 16).
-Usage: python3 tools/codex_places.py [QA_DIR]   (default build/qa); only places with a shot are written.
+A few places look better in one of LandmarksQa's set-up shots (scripts/qa landmarks): those win when present (LANDMARK).
+Usage: python3 tools/codex_places.py [QA_DIR...]   (default build/qa); only places with a shot are written.
 """
 import glob
 import os
@@ -17,6 +18,12 @@ OUT = os.path.join(ROOT, "src/main/resources/assets/backrooms/textures/gui/codex
 PIC = (240, 144)
 ICON = 48
 ICON_SIDE = 0.55   # of the shot's height: the icon's square
+# place id -> the LandmarksQa shot that shows it best
+LANDMARK = {
+    "camp": "landmarks-camp-1-inside",
+    "hall_of_doors": "landmarks-doors-0-down-the-hall",
+    "reception": "landmarks-reception-0-from-the-back",
+}
 
 
 def bake(path, pid):
@@ -35,17 +42,22 @@ def bake(path, pid):
 
 
 def main():
-    qa = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "build/qa")
-    shots = {}
-    for f in sorted(glob.glob(os.path.join(qa, "*places-*.png"))):
-        m = re.search(r"places-([a-z_]+)\.png$", f)
-        if m:
-            shots[m.group(1)] = f   # the latest of a name wins
+    dirs = sys.argv[1:] or [os.path.join(ROOT, "build/qa")]
+    shots, best = {}, {}
+    for qa in dirs:
+        for f in sorted(glob.glob(os.path.join(qa, "*.png"))):
+            m = re.search(r"places-([a-z_]+)\.png$", f)
+            if m:
+                shots[m.group(1)] = f   # the latest of a name wins
+            for pid, name in LANDMARK.items():
+                if f.endswith("_" + name + ".png"):
+                    best[pid] = f
+    shots.update(best)
     if not shots:
-        sys.exit("no places-*.png in " + qa + " (run scripts/qa places)")
+        sys.exit("no places-*.png in " + " ".join(dirs) + " (run scripts/qa places)")
     for pid, f in shots.items():
         bake(f, pid)
-        print(pid, "<-", os.path.relpath(f, ROOT))
+        print(pid, "<-", f)
 
 
 if __name__ == "__main__":

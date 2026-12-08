@@ -78,7 +78,8 @@ public final class Sites {
 
 	/**
 	 * The nearest column of a Level 0 place around {@code from}: a landmark's site through Level0Landmarks.find (its
-	 * focus, {@link #focus}), anything else spiralling out up to {@code radius} blocks over Place.at. Null when there is
+	 * focus, {@link #focus}), a pillar field's middle (Level0Layout.nearestField), anything else spiralling out up to
+	 * {@code radius} blocks over Place.at. Null when there is
 	 * none (a place that doesn't generate yet).
 	 */
 	public static int[] place(Level0Props props, com.yeyito.backrooms.world.Place place, int[] from, int radius) {
@@ -87,6 +88,7 @@ public final class Sites {
 			var s = props.landmarks().find(k, from[0], from[1], 8);
 			return s == null ? null : focus(s);
 		}
+		if (place == com.yeyito.backrooms.world.Place.PILLAR_FIELD) return props.layout().nearestField(from[0], from[1], radius / 384 + 1);
 		for (int r = 0; r <= radius; r++) {
 			for (int i = -r; i <= r; i++) {
 				for (int[] c : new int[][] {{i, -r}, {i, r}, {-r, i}, {r, i}}) {
