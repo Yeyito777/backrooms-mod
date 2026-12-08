@@ -85,6 +85,8 @@ public abstract class GuiMixin {
 			return new PaperDollScreen(storage.getMenu(), mc.player, storage.getTitle());
 		}
 		if (screen != null && screen.getClass() == InventoryScreen.class && mc.player != null && !mc.player.hasInfiniteMaterials()) {
+			// a worn Crafting Backpack: the server opens your inventory as a workbench
+			if (com.yeyito.backrooms.client.curio.ClientCurios.openCraftingPack(mc.player)) return mc.gui.screen();
 			return new PaperDollScreen(mc.player);
 		}
 		return screen;

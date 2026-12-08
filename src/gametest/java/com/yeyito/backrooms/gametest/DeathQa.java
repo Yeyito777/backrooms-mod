@@ -11,7 +11,8 @@ final class DeathQa {
 	private DeathQa() {}
 
 	static void run(ClientGameTestContext ctx, TestSingleplayerContext world) {
-		Vec3 at = ctx.computeOnClient(mc -> mc.player.position());
+		// The server's position: a test just before may have teleported the player, and the client hears of it a tick later.
+		Vec3 at = world.getServer().computeOnServer(s -> s.getPlayerList().getPlayers().get(0).position());
 		world.getServer().runCommand("damage @p 1000 backrooms:bleed");
 		ctx.waitFor(mc -> mc.gui.screen() instanceof BackroomsDeathScreen, 100);
 		String cause = ctx.computeOnClient(mc -> ((BackroomsDeathScreen) mc.gui.screen()).cause());

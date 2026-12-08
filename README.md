@@ -129,8 +129,13 @@ logout, death, dimension change, chunk unload and server stop, and the block cle
 - **Walkie-Talkie**: carried in the hotbar or offhand it hisses static that rises as a hostile comes within 24 blocks,
   breaking up close in (held in hand, people near you hear it too); now and then a garbled voice. Using it keys the
   radio: a chirp, and every other carried walkie on the level chirps.
-- **Backpack** (Backpack slot): a row of 13 slots in the Inventory tab's free space while worn, stored on the backpack
-  (container component), so its contents go wherever it goes. Bundles there stay vanilla.
+- **Backpack** (Backpack slot): a 13 x 7 grid (91 slots) filling the Inventory tab's free space while worn, stored on
+  the backpack (container component, dropped when emptied), so its contents go wherever it goes. Only your own
+  inventory shows it; containers and workstations use that space. Bundles there stay vanilla.
+- **Crafting Backpack** (Backpack slot): an empty backpack + anything in `#backrooms:workbenches`, crafted at a table
+  (a backpack with things inside doesn't match: the recipe wants no container component). No storage; worn, the
+  inventory key opens a crafting-table menu bound to you (`curio/CraftingPack`, valid while worn), so the Inventory
+  tab shows the workbench (C1 v2) anywhere. Taking it off closes it and hands back the grid.
 - **Charm slot**: a Totem of Undying there saves you like one in hand; any totem also catches the body's own deaths
   (bleeding out, organs, sepsis) and mends the body enough to live. Heart of the Sea: breath runs out half as fast.
   Echo Shard: sanity drains 35% slower.

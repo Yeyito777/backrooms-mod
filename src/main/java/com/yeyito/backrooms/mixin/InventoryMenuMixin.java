@@ -23,7 +23,7 @@ import static com.yeyito.backrooms.inventory.PlayerStorage.*;
 /**
  * The player's own menu laid out for the paper doll: no crafting grid (moved off screen), armor left of the doll,
  * offhand + gear right of it, the 13 x 3 grid and the 9-slot hotbar in the panel.
- * Menu slots: vanilla 0-45, extra grid columns 46-57, gear (light, backpack, charm) 58-60, a worn backpack's row 61-73.
+ * Menu slots: vanilla 0-45, extra grid columns 46-57, gear (light, backpack, charm) 58-60, a worn backpack's grid 61-151 (13 x 7).
  */
 @Mixin(InventoryMenu.class)
 public abstract class InventoryMenuMixin extends AbstractCraftingMenu {
@@ -88,7 +88,7 @@ public abstract class InventoryMenuMixin extends AbstractCraftingMenu {
 				if (!stack.isEmpty()) moved |= this.moveItemStackTo(stack, MENU_EXTRA_START, MENU_GEAR_START, false);
 				if (fromGear && !stack.isEmpty()) moved |= this.moveItemStackTo(stack, 36, 45, false);
 			} else {
-				// your grid -> a worn backpack's row first, then the hotbar
+				// your grid -> a worn backpack's grid first, then the hotbar
 				int packEnd = MENU_END + com.yeyito.backrooms.curio.Backpack.SIZE;
 				if (this.slots.size() >= packEnd && this.slots.get(MENU_END).isActive()) moved = this.moveItemStackTo(stack, MENU_END, packEnd, false);
 				if (!stack.isEmpty()) moved |= this.moveItemStackTo(stack, 36, 45, false);
