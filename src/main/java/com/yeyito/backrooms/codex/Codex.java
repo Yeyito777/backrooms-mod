@@ -184,6 +184,7 @@ public final class Codex {
 		List<String> next = new ArrayList<>(now);
 		next.add(key);
 		p.setAttached(FOUND, List.copyOf(next));
+		if (p instanceof ServerPlayer sp) com.yeyito.backrooms.player.RunLog.codex(sp, key);
 		if (p instanceof ServerPlayer sp && ServerPlayNetworking.canSend(sp, Unlocked.TYPE)) ServerPlayNetworking.send(sp, new Unlocked(key));
 		return true;
 	}

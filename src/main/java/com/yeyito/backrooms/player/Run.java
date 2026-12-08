@@ -102,6 +102,7 @@ public final class Run {
 			p.getAbilities().invulnerable = true;
 			p.onUpdateAbilities();
 			ServerPlayNetworking.send(p, new Escaped());
+			RunLog.escaped(p);
 		}
 	}
 
