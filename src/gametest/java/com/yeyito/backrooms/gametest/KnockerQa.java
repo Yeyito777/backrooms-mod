@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The Knocker in the game: natural placement, following along its line with knocks, the lunge out of an open joint
+ * The Knocker in the game (natural placement: headless, SpawnTests.knocker): following along its line with knocks, the lunge out of an open joint
  * with its warning, the bite, dodging by stepping back, flinching when struck first, a dead line holding it, a patched
  * joint shutting it out, and no harm to it while it's in the pipe. Runs at the end of Level2Qa (or alone:
  * BACKROOMS_QA=knocker), with the player in Level 2.
@@ -74,28 +74,7 @@ final class KnockerQa {
 		Level2Qa.tp(ctx, world, fx, fz, faceYaw, -28);
 		unpatch(world, joint);
 
-		// natural placement
-		String placed = world.getServer().computeOnServer(srv -> {
-			ServerLevel level = srv.getLevel(Level2.LEVEL);
-			ServerPlayer pl = player(srv);
-			Knocker k = Knocker.spawnFor(level, pl, level.getRandom());
-			if (k == null) return "none placed";
-			double here = Knocker.project(route, pl.getX(), pl.getZ(), null);
-			String r = (k.line() == line ? "" : "wrong line ") + (Math.abs(k.along() - here) >= 20 ? "" : "too close ") + (k.isInvisible() ? "" : "visible ")
-					+ (Knocker.spawnFor(level, pl, level.getRandom()) == null ? "" : "a second one ");
-			k.discard();
-			return r;
-		});
-		ClickQa.check(placed.isEmpty(), "knocker: spawns in the live line with an open joint, 20+ blocks along the pipe, unseen, one at a time (" + placed + ")");
-		boolean noneDead = world.getServer().computeOnServer(srv -> {
-			ServerLevel level = srv.getLevel(Level2.LEVEL);
-			Level2Pressure.get(level).set(s, line, false, 0);
-			Knocker k = Knocker.spawnFor(level, player(srv), level.getRandom());
-			Level2Pressure.get(level).set(s, line, true, Level2Pressure.FULL);
-			if (k != null) k.discard();
-			return k == null;
-		});
-		ClickQa.check(noneDead, "knocker: none spawns when every line is dead");
+		// natural placement (live line, open joint, 20+ blocks along, unseen, one at a time; none in dead lines): headless (SpawnTests.knocker)
 
 		// it comes along the pipe, knocking, to the joint by the player
 		double start = Math.max(0, Math.min(len, jointAt - sign * 18));

@@ -36,8 +36,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Custodian in the running game (BACKROOMS_QA=custodian): natural spawning refuses near the spawn and places one
- * out of sight 26-40 blocks off beyond 200 blocks (and never a second); in a test hall it pushes its bucket along a
+ * The Custodian in the running game (BACKROOMS_QA=custodian; its natural-spawn gates are headless, SpawnTests): in
+ * a test hall 300 blocks out it pushes its bucket along a
  * route (wheels squeaking), ignores a clean player, swallows a dropped item and dries soaked carpet; a bleeding
  * player's trail turns it, it follows it swabbing the spots up, then winds up and strikes (not a kill); stepping back
  * during the wind-up makes it miss; once the bleeding stops it cleans up and goes back to its route; hitting it makes
@@ -60,29 +60,11 @@ final class CustodianQa {
 		long seed = server.computeOnServer(s -> s.overworld().getSeed());
 		int[] spawn = Level0.spawnColumn(seed);
 
-		// ---- natural spawning: not near the spawn; out there, out of sight 26-40 blocks off; only one at a time
-		Level0Qa.tp(ctx, world, spawn[0] + 0.5, spawn[1] + 0.5, 0, 0);
+		// natural spawning (not near the spawn; out there, out of sight 26-40 blocks off; one at a time): headless (SpawnTests.custodian)
 		server.runCommand("gamemode survival @a");
-		boolean nearRefused = server.computeOnServer(s -> !Custodian.mayPlace(level(s), player(s)));
-		check(nearRefused, "natural spawning refuses within 200 blocks of the spawn");
 		int fx = spawn[0] + 300, fz = spawn[1];
 		Level0Qa.tp(ctx, world, fx + 0.5, fz + 0.5, 0, 0);
 		ctx.waitTicks(40);
-		String placed = server.computeOnServer(s -> {
-			ServerPlayer p = player(s);
-			if (!Custodian.mayPlace(level(s), p)) return "refused out there (" + (int) Custodian.fromSpawn(level(s), p.position()) + " from spawn)";
-			for (int i = 0; i < 10; i++) {
-				Custodian c = Custodian.spawnNear(level(s), p, level(s).getRandom());
-				if (c == null) continue;
-				double d = c.distanceTo(p);
-				boolean seen = com.yeyito.backrooms.entity.Tenant.seen(p, c.blockPosition());
-				boolean second = Custodian.mayPlace(level(s), p);
-				c.discard();
-				return d >= 25.5 && d <= 41 && !seen && !second ? "ok" : "bad: " + d + " seen " + seen + " second allowed " + second;
-			}
-			return "none placed";
-		});
-		check(placed.equals("ok"), "beyond 200 blocks it places one out of sight 26-40 blocks off, and no second (" + placed + ")");
 
 		// ---- a test hall out there: 31 x 9, carpet, lights, wallpaper all round
 		int x0 = fx - 15, z0 = fz - 4;

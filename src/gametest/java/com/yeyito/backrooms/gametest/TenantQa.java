@@ -205,29 +205,7 @@ final class TenantQa {
 		clear(ctx, world);
 		Level0Qa.tp(ctx, world, spawn[0] + 0.5, spawn[1] + 0.5, 0, 0);
 		Level0Spawner.Rule rule = Level0Spawner.rules().stream().filter(r -> r.type() == BackroomsEntities.TENANT).findFirst().orElse(null);
-		ClickQa.check(rule != null && rule.cap() == 1, "tenant: has a natural-spawn rule, one at a time");
-		int placed = 0, good = 0;
-		String bad = "";
-		for (int i = 0; i < 12; i++) {
-			String r = world.getServer().computeOnServer(s -> {
-				ServerLevel l = s.getLevel(Level0.LEVEL);
-				ServerPlayer p = s.getPlayerList().getPlayers().get(0);
-				Tenant t = Tenant.spawnNear(l, p, l.getRandom());
-				if (t == null) return "none";
-				BlockPos c = t.blockPosition();
-				Direction facing = Direction.fromYRot(t.getYRot());
-				BlockPos wall = c.relative(facing);
-				boolean flat = l.getBlockState(wall).isCollisionShapeFullBlock(l, wall) && l.getBlockState(wall.above()).isCollisionShapeFullBlock(l, wall.above());
-				boolean hidden = !Tenant.seen(p, c);
-				double d = Math.sqrt(p.distanceToSqr(t));
-				t.discard();
-				return (flat && hidden && d >= 13.5 && d <= 26.6) ? "ok" : "wall " + flat + " hidden " + hidden + " dist " + String.format("%.1f", d);
-			});
-			if (!r.equals("none")) placed++;
-			if (r.equals("ok")) good++;
-			else bad = r;
-		}
-		ClickQa.check(placed >= 10 && good == placed, "tenant: natural spawns stand against a wall, face to it, 14-26 blocks off, out of sight (" + good + "/" + placed + " of 12 tries" + (bad.isEmpty() ? "" : "; " + bad) + ")");
+		// the rule (one at a time) and where it places them: headless (SpawnTests.tenant)
 		boolean ruled = false;
 		for (int i = 0; i < 40 && !ruled; i++) {
 			ruled = world.getServer().computeOnServer(s -> {

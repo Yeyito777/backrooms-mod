@@ -84,24 +84,14 @@ final class Level0CraftingQa {
 
 	private static void starter(ClientGameTestContext ctx, TestSingleplayerContext world, Level0Props props, int[] spawn) {
 		TestServerContext server = world.getServer();
+		// where it is (40-80 blocks out) and that it generates with a toolbox of loot on it: headless (Level0Tests.starterWorkbench)
 		int[] st = props.starter();
-		ClickQa.check(st != null, "crafting0: the layout has a starter workbench");
-		double dist = Math.hypot(st[0] - spawn[0], st[1] - spawn[1]);
-		ClickQa.check(dist >= 40 && dist <= 80, "crafting0: the starter workbench is " + Math.round(dist) + " blocks from the spawn (40-80)");
 		Level0Props.Dir f = Level0Props.Dir.values()[st[2]];   // HORIZONTAL is the first four
 		// stand two blocks in front of it, looking at it
 		float yaw = switch (f) { case SOUTH -> 180; case WEST -> 270; case NORTH -> 0; default -> 90; };
 		Level0Qa.tp(ctx, world, st[0] + 0.5 + f.dx * 2, st[1] + 0.5 + f.dz * 2, yaw, 35);
 		int fy = props.layout().floorY(st[0], st[1]);
 		BlockPos pos = new BlockPos(st[0], fy + 1, st[1]);
-		boolean[] gen = server.computeOnServer(s -> {
-			var level = player(s).level();
-			BlockEntity box = level.getBlockEntity(pos.above());
-			return new boolean[] {level.getBlockState(pos).is(Level0Workshop.WORKBENCH), level.getBlockState(pos.above()).is(Level0Workshop.TOOLBOX),
-					box instanceof StorageBlockEntity sb && sb.getLootTable() != null};
-		});
-		ClickQa.check(gen[0], "crafting0: a workbench stands in the world at the starter spot " + pos.toShortString());
-		ClickQa.check(gen[1] && gen[2], "crafting0: a toolbox with workshop loot stands on it");
 		ctx.waitTicks(20);
 		Qa.shot(ctx, "crafting0-1-starter");
 
@@ -120,16 +110,6 @@ final class Level0CraftingQa {
 		ctx.runOnClient(mc -> mc.player.closeContainer());
 		ctx.waitTicks(3);
 
-		// the toolbox opens and holds something
-		int items = server.computeOnServer(s -> {
-			ServerPlayer p = player(s);
-			if (!(p.level().getBlockEntity(pos.above()) instanceof StorageBlockEntity sb)) return -1;
-			sb.unpackLootTable(p);
-			int n = 0;
-			for (int i = 0; i < sb.getContainerSize(); i++) n += sb.getItem(i).isEmpty() ? 0 : 1;
-			return n;
-		});
-		ClickQa.check(items > 0, "crafting0: the toolbox holds " + items + " stacks");
 
 		// break by hand, slow; a crowbar is faster
 		float[] speed = server.computeOnServer(s -> {

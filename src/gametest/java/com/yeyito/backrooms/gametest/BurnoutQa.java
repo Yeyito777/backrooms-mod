@@ -22,8 +22,8 @@ import net.minecraft.world.level.block.LightBlock;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Burnout in the running game (BACKROOMS_QA=burnout), in a dark open district of Level 1: natural spawning puts
- * it in the dark out of sight; it stalks a player through the dark, winds up and strikes; backing out of reach makes
+ * The Burnout in the running game (BACKROOMS_QA=burnout), in a dark open district of Level 1 (natural spawning:
+ * headless, SpawnTests.burnout): it stalks a player through the dark, winds up and strikes; backing out of reach makes
  * it miss; it stops at the edge of a pool of light (an invisible light block, which is how carried lights work) and
  * waits there; light on its body burns it out; and throwing a district's breaker burns out every Burnout in it.
  */
@@ -72,21 +72,7 @@ final class BurnoutQa {
 		ctx.waitTicks(40);
 		clear(server);
 
-		// natural spawning: in the dark, 18-34 blocks off, out of sight
-		String spawned = server.computeOnServer(s -> {
-			ServerPlayer p = player(s);
-			for (int i = 0; i < 20; i++) {
-				Burnout b = Burnout.spawnNear(level(s), p, level(s).getRandom());
-				if (b == null) continue;
-				double dist = b.distanceTo(p);
-				int light = Burnout.light(level(s), b.blockPosition());
-				boolean seen = Burnout.seen(p, b.blockPosition());
-				b.discard();
-				return dist >= 17.5 && dist <= 35 && light <= 2 && !seen ? "ok" : "bad: " + dist + " light " + light + " seen " + seen;
-			}
-			return "none placed";
-		});
-		check(spawned.equals("ok"), "natural spawning puts one in the dark, out of the player's view, 18-34 blocks off (" + spawned + ")");
+		// natural spawning (in the dark, 18-34 blocks off, out of sight): headless (SpawnTests.burnout)
 
 		// stalk: from 14 blocks off through the dark, then wind up and strike
 		BlockPos far = server.computeOnServer(s -> open(level(s), x0 + 28, z0 + 30));

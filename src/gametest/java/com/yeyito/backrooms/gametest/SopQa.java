@@ -26,8 +26,8 @@ import net.minecraft.world.level.GameType;
 /**
  * The Sop in the game (BACKROOMS_QA=sop): it lies still until a player comes near, rises at the end of a dormant
  * cycle and switches its hitbox 6 ticks in, crawls after the player slower than a sprint and bites, lies back down
- * where it stopped once it loses the player, and natural spawns put it on soaked carpet. Every wait polls with a
- * timeout, so a failing check fails fast.
+ * where it stopped once it loses the player (natural spawns on soaked carpet: headless, SpawnTests.sop). Every wait
+ * polls with a timeout, so a failing check fails fast.
  */
 final class SopQa {
 	private SopQa() {}
@@ -57,7 +57,6 @@ final class SopQa {
 		try {
 			behaviour(ctx, world, props, wet);
 			if (dry != null) dryShot(ctx, world, dry);
-			spawning(ctx, world, wet);
 		} finally {
 			server.runCommand("execute in backrooms:level_0 run kill @e[type=backrooms:sop]");
 			server.runCommand("gamemode " + mode.getName() + " @a");
@@ -281,51 +280,6 @@ final class SopQa {
 		Qa.shot(ctx, "sop-4-dormant-dry-carpet");
 		server.runCommand("execute in backrooms:level_0 run kill @e[type=backrooms:sop]");
 		server.runCommand("gamemode survival @a");
-	}
-
-	// ---- natural spawning ----
-
-	private static void spawning(ClientGameTestContext ctx, TestSingleplayerContext world, Site site) {
-		var server = world.getServer();
-		hud(ctx, true);
-		boolean registered = Level0Spawner.rules().stream().anyMatch(r -> r.type() == BackroomsEntities.SOP);
-		ClickQa.check(registered, "sop: has a natural-spawn rule");
-		server.runCommand("execute in backrooms:level_0 run kill @e[type=backrooms:sop]");
-		// stand by the soaked patch so soaked carpet is in range; run the rule's tries directly (its own period is 20 s)
-		tpFacing(ctx, world, site.x + site.dx * 20.0, site.z + site.dz * 20.0, site.x, site.z);
-		int placed = server.computeOnServer(s -> {
-			ServerLevel level = s.getLevel(Level0.LEVEL);
-			ServerPlayer player = s.getPlayerList().getPlayers().get(0);
-			Level0Spawner.Rule rule = Level0Spawner.rules().stream().filter(r -> r.type() == BackroomsEntities.SOP).findFirst().orElseThrow();
-			int n = 0;
-			for (int i = 0; i < 400 && n < 6; i++) if (rule.trySpawn(level, player, level.getRandom())) n++;
-			return n;
-		});
-		ctx.waitTicks(5);
-		String where = server.computeOnServer(s -> {
-			ServerLevel level = s.getLevel(Level0.LEVEL);
-			ServerPlayer player = s.getPlayerList().getPlayers().get(0);
-			int ok = 0, total = 0;
-			StringBuilder bad = new StringBuilder();
-			for (Sop sop : level.getEntities(BackroomsEntities.SOP, player.getBoundingBox().inflate(80), e -> e.isAlive())) {
-				total++;
-				int x = Mth.floor(sop.getX() - 0.5), z = Mth.floor(sop.getZ() - 0.5);
-				int floorY = new Level0Layout(level.getSeed()).floorY(x, z);
-				boolean wet = true;
-				for (int dx = 0; dx <= 1; dx++) for (int dz = 0; dz <= 1; dz++) {
-					if (!level.getBlockState(new BlockPos(x + dx, floorY, z + dz)).is(BackroomsBlocks.WET_CARPET)) wet = false;
-				}
-				boolean onGrid = Math.abs(sop.getX() - Math.round(sop.getX())) < 1e-6 && Math.abs(sop.getZ() - Math.round(sop.getZ())) < 1e-6;
-				if (wet && onGrid && sop.state() == Sop.DORMANT && Math.abs(sop.getY() - (floorY + 1)) < 1e-6) ok++;
-				else bad.append(String.format(" (%.1f %.1f %.1f)", sop.getX(), sop.getY(), sop.getZ()));
-			}
-			return ok + "/" + total + bad;
-		});
-		int ok = Integer.parseInt(where.substring(0, where.indexOf('/')));
-		int total = Integer.parseInt(where.substring(where.indexOf('/') + 1).split(" ")[0]);
-		ClickQa.check(placed > 0 && total == placed && ok == total,
-				"sop: natural spawns lie dormant on 2 x 2 soaked carpet (" + placed + " placed, " + where + " on wet carpet)");
-		server.runCommand("execute in backrooms:level_0 run kill @e[type=backrooms:sop]");
 	}
 
 	// ---- helpers ----

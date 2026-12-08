@@ -38,9 +38,9 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The Vacancy in the game (BACKROOMS_QA=vacancy), out past 400 blocks from the spawn. The spawn rule's gates
- * (survival, distance, once per player, one at a time) and how often a try finds a room it can take; a placed lure:
- * dressed (lights lit and steady), heart hidden, out of sight and ahead of the player. Walking in seals it: the
+ * The Vacancy in the game (BACKROOMS_QA=vacancy), out past 400 blocks from the spawn. (The spawn rule's gates, how
+ * often a try finds a room it can take and how a placed lure is dressed are headless: SpawnTests.vacancy.) Walking in
+ * seals it: the
  * doorways grow shut, the heart shows. The first wall slides in and shoves whoever stands there; a blow to the heart
  * stops a slide; the lights go out as the walls come in. Killing the heart drops the Vacancy Heart and puts the room
  * back exactly as it was. Left alone it closes to two by two, squeezes three times (hurts, doesn't kill from full),
@@ -81,52 +81,7 @@ final class VacancyQa {
 		cmd(world, "gamemode survival @p");
 		server.runOnServer(s -> VacancyData.get(l0(s)).forget(player(s).getUUID()));
 
-		// ---- the gates ----
-		Level0Qa.tp(ctx, world, spawn[0] + 0.5, spawn[1] + 0.5, 0, 0);
-		String near = server.computeOnServer(s -> Vacancy.refused(l0(s), player(s)));
-		ClickQa.check("too near the spawn".equals(near), "vacancy: no Vacancy near the spawn (" + near + ")");
-		ClickQa.check(Vacancy.CHANCE <= 1 / 150.0F && Vacancy.PERIOD == 1200, "vacancy: the rule tries once a minute at 1 in " + Math.round(1 / Vacancy.CHANCE));
-
-		// ---- how often a try out there finds a room ----
-		int tries = 0, placed = 0, good = 0;
-		String bad = "";
-		for (int k = 0; k < 6; k++) {
-			double px = spawn[0] + 430.5 + k * 37, pz = spawn[1] + 0.5 + (k % 3) * 29;
-			Level0Qa.tp(ctx, world, px, pz, 0, 0);
-			for (int yaw = 0; yaw < 360; yaw += 60) {
-				int fy = yaw;
-				String r = server.computeOnServer(s -> {
-					ServerPlayer p = player(s);
-					ServerLevel l = l0(s);
-					p.setYRot(fy);
-					Vacancy v = Vacancy.place(l, p, RandomSource.create(fy * 31L + p.getBlockX()));
-					if (v == null) return "none";
-					int[] b = v.bounds();
-					double cx = (b[0] + b[2] + 1) / 2.0, cz = (b[1] + b[3] + 1) / 2.0;
-					double d = Math.hypot(cx - p.getX(), cz - p.getZ());
-					double far = Vacancy.fromSpawn(l, cx, cz);
-					boolean lit = true;
-					for (BlockPos lp : v.lights()) {
-						BlockState st = l.getBlockState(lp);
-						lit &= st.is(BackroomsBlocks.FLUORESCENT_LIGHT) && st.getValue(FluorescentLightBlock.LIT)
-								&& st.getValue(FluorescentLightBlock.TUBE) == FluorescentLightBlock.Tube.NEW;
-					}
-					boolean hidden = v.lurking() && v.isInvisible() && !v.isPickable();
-					String out = (d >= 10 && d <= 48 && far >= Vacancy.FAR - 50 && lit && hidden) ? "good" : String.format("bad d=%.0f far=%.0f lit=%b hidden=%b", d, far, lit, hidden);
-					v.discard();
-					return out;
-				});
-				tries++;
-				if (!r.equals("none")) placed++;
-				if (r.equals("good")) good++;
-				else if (!r.equals("none")) bad = r;
-				ctx.waitTicks(2);
-			}
-		}
-		System.out.println("[vacancy-qa] tries " + tries + " placed " + placed + " good " + good);
-		ClickQa.check(placed * 5 >= tries && placed * 2 <= tries, "vacancy: a try past 400 blocks finds a room it can take " + placed + " of " + tries + " times (the rarity sum counts on about 3 in 10)");
-		ClickQa.check(good == placed, "vacancy: every placed lure is dressed (lights lit, new tubes), hidden, 10-48 blocks ahead, past 400 blocks" + (bad.isEmpty() ? "" : " (" + bad + ")"));
-		ctx.waitTicks(5);
+		// the gates and how often a try out there finds a room: headless (SpawnTests.vacancy)
 
 		// ---- rooms to use ----
 		double fx = spawn[0] + 470.5, fz = spawn[1] + 60.5;

@@ -161,9 +161,7 @@ final class LoopQa {
 		boolean down = poll(ctx, 60, () -> dimension(world) != Level0.LEVEL);
 		ClickQa.check(down, "loop: stepping into the open door takes you down a level");
 		back(ctx, world);
-		boolean shut = poll(ctx, LockedDoorBlock.OPEN_TICKS + 100,
-				() -> !world.getServer().computeOnServer(s -> s.getLevel(Level0.LEVEL).getBlockState(door).getValue(DoorBlock.OPEN)));
-		ClickQa.check(shut, "loop: the door shuts and locks again");
+		// the door shutting and locking again after OPEN_TICKS: headless (Level0Tests.exitDoor)
 	}
 
 	private static BlockPos signedDoor(ClientGameTestContext ctx, TestSingleplayerContext world, Level0Props props, int[] from) {

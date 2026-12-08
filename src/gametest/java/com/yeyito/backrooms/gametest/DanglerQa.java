@@ -24,8 +24,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * The Dangler in the game (BACKROOMS_QA=dangler): missing tiles generate in dim spots, natural spawns sit under
- * them and lower out of the ceiling, it idles, reaches for and hits a player who walks under it (not fatally, after a
+ * The Dangler in the game (BACKROOMS_QA=dangler; the tile census and natural spawns are headless, NaturalTests): it idles, reaches for and hits a player who walks under it (not fatally, after a
  * telegraph), misses one who backs off, retracts when stared at or hurt, hides with no hitbox, and lowers again only
  * while nobody watches the hole.
  */
@@ -50,59 +49,9 @@ final class DanglerQa {
 		ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		ctx.runOnClient(mc -> { if (mc.gameMode != null) mc.gameMode.stopDestroyBlock(); });
 
-		// ---- tiles generate ----
+		// tile census and natural spawning: headless (NaturalTests.dangler)
 		int r = 48;
 		List<int[]> holes = Dangler.holes(seed, spawn[0], spawn[1], r);
-		ClickQa.check(!holes.isEmpty(), "dangler: missing tiles are planned within " + r + " blocks of the spawn (" + holes.size() + ")");
-		int[] world0 = server.computeOnServer(s -> {
-			ServerLevel l = s.getLevel(Level0.LEVEL);
-			int found = 0, lit = 0;
-			for (int x = spawn[0] - r; x <= spawn[0] + r; x++) for (int z = spawn[1] - r; z <= spawn[1] + r; z++) {
-				l.getChunk(x >> 4, z >> 4);
-				int cy = props.layout().ceilingY(x, z);
-				if (!l.getBlockState(new BlockPos(x, cy, z)).is(Level0Barriers.MISSING_CEILING_TILE)) continue;
-				found++;
-				boolean light = false;
-				for (int ox = -2; ox <= 2; ox++) for (int oz = -2; oz <= 2; oz++)
-					if (l.getBlockState(new BlockPos(x + ox, cy, z + oz)).is(com.yeyito.backrooms.block.BackroomsBlocks.FLUORESCENT_LIGHT)) light = true;
-				if (light) lit++;
-			}
-			return new int[] {found, lit};
-		});
-		ClickQa.check(world0[0] == holes.size() && world0[0] > 0, "dangler: the world has exactly the planned missing tiles (" + world0[0] + " in "
-				+ (2 * r + 1) + "x" + (2 * r + 1) + ")");
-		ClickQa.check(world0[1] == 0, "dangler: no missing tile has a light within 2 blocks (" + world0[1] + " do)");
-
-		// ---- natural spawns sit under the tiles and lower out of them ----
-		Level0Qa.tp(ctx, world, spawn[0] + 0.5, spawn[1] + 0.5, 0, 90);
-		server.runCommand("gamerule spawn_mobs true");
-		int[] natural = null;
-		for (int t = 0; t < 900 && natural == null; t += 10) {
-			ctx.waitTicks(10);
-			natural = server.computeOnServer(s -> {
-				for (Dangler d : danglers(s)) {
-					int x = (int) Math.floor(d.getX()), z = (int) Math.floor(d.getZ());
-					boolean centred = Math.abs(d.getX() - x - 0.5) < 1e-6 && Math.abs(d.getZ() - z - 0.5) < 1e-6;
-					return new int[] {x, z, centred ? 1 : 0, (int) Math.round(d.getY() * 100)};
-				}
-				return null;
-			});
-		}
-		server.runCommand("gamerule spawn_mobs false");
-		// keep what the other creatures' rules put down in that window out of the later lanes' counts
-		server.runCommand("execute in backrooms:level_0 run kill @e[type=!player,type=!backrooms:dangler]");
-		if (natural == null) ClickQa.check(false, "dangler: a natural spawn appears near the player within 45 s");
-		else {
-			int[] n = natural;
-			int nCeil = props.layout().ceilingY(n[0], n[1]), nFloor = props.layout().floorY(n[0], n[1]) + 1;
-			boolean underTile = server.computeOnServer(s -> s.getLevel(Level0.LEVEL).getBlockState(new BlockPos(n[0], nCeil, n[1])).is(Level0Barriers.MISSING_CEILING_TILE));
-			ClickQa.check(underTile && n[2] == 1 && n[3] == nFloor * 100, "dangler: a natural spawn hangs right under a missing tile (" + n[0] + ", " + n[1] + ", y " + n[3] / 100.0 + ")");
-			String first = phaseOf(world);
-			String lowered = poll(ctx, world, 300, p -> p.equals("LOWER") || p.equals("IDLE"));
-			ClickQa.check(first.equals("HIDDEN") || first.equals("LOWER") || first.equals("IDLE"), "dangler: a natural spawn starts hidden in the ceiling (" + first + ")");
-			ClickQa.check(lowered != null, "dangler: the natural spawn lowers out of the ceiling while nobody looks (" + lowered + ")");
-		}
-		killAll(world);
 
 		// ---- a hole with a clear walk through it ----
 		List<int[]> usual = new java.util.ArrayList<>(holes);

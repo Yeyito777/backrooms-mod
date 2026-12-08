@@ -20,9 +20,10 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The Hummer in the game (BACKROOMS_QA=hummer): natural spawning at lights, resting and circling its light and
+ * The Hummer in the game (BACKROOMS_QA=hummer): resting and circling its light and
  * staying by it over time, startling from a player (closeness and a hit) and resettling, leaving a light that is
- * removed, and pictures (resting, flying, and from the floor).
+ * removed, and pictures (resting, flying, and from the floor). Natural spawning and drops: headless
+ * (NaturalTests.hummer, DropsTests.hummer).
  */
 final class HummerQa {
 	private HummerQa() {}
@@ -38,8 +39,6 @@ final class HummerQa {
 		world.getServer().runCommand("execute in backrooms:level_0 run kill @e[type=!player]");
 		world.getServer().runCommand("gamemode survival @p");
 		Level0Qa.tp(ctx, world, spawn[0] + 0.5, spawn[1] + 0.5, 0, 0);
-
-		naturalSpawning(ctx, world, spawn);
 
 		// a light 7-16 blocks from the spawn with a clear 5-block line of carpet beside it (for the floor view)
 		List<BlockPos> lights = lightsAround(world, spawn, 24);
@@ -72,52 +71,6 @@ final class HummerQa {
 	}
 
 	// ------------------------------------------------------------------ the checks
-
-	/** With spawning on, hummers turn up at lit lights around the player: a few, in small groups, out of sight range. */
-	private static void naturalSpawning(ClientGameTestContext ctx, TestSingleplayerContext world, int[] spawn) {
-		// creative while spawning is on: the other creatures' rules run too, and a hit or a grab must not move the player
-		world.getServer().runCommand("gamemode creative @p");
-		world.getServer().runCommand("gamerule spawn_mobs true");
-		boolean any = waitFor(ctx, 1400, () -> hummers(world).size() >= 3);
-		world.getServer().runCommand("gamerule spawn_mobs false");
-		String report = world.getServer().computeOnServer(s -> {
-			ServerLevel lvl = s.getLevel(Level0.LEVEL);
-			Vec3 player = new Vec3(spawn[0] + 0.5, Level0Layout.FLOOR_Y + 1, spawn[1] + 0.5);
-			double moved = flat(s.getPlayerList().getPlayers().get(0).position(), new BlockPos(spawn[0], 0, spawn[1]));
-			List<Hummer> hs = lvl.getEntities(BackroomsEntities.HUMMER, new AABB(BlockPos.containing(player)).inflate(80), e -> true);
-			Map<BlockPos, Integer> per = new HashMap<>();
-			int bad = 0, near = 0;
-			double nearest = 99;
-			for (Hummer h : hs) {
-				BlockPos home = h.home();
-				if (home == null || !Hummer.isLit(lvl, home) || flat(h.position(), home) > Hummer.LIGHT_REACH + 0.5 || h.getY() < home.getY() - 1.6) bad++;
-				else per.merge(home, 1, Integer::sum);
-				if (home != null && flat(player, home) < 12) near++;
-				if (home != null) nearest = Math.min(nearest, flat(player, home));
-			}
-			int maxPer = per.values().stream().mapToInt(i -> i).max().orElse(0);
-			return hs.size() + " " + bad + " " + maxPer + " " + per.size() + " " + near + " " + String.format("%.2f", nearest) + " " + String.format("%.2f", moved);
-		});
-		String[] r = report.split(" ");
-		int count = Integer.parseInt(r[0]), bad = Integer.parseInt(r[1]), maxPer = Integer.parseInt(r[2]), groups = Integer.parseInt(r[3]), near = Integer.parseInt(r[4]);
-		System.out.println("[hummer-qa] natural spawning: " + count + " hummers at " + groups + " lights, at most " + maxPer + " per light, nearest light "
-				+ r[5] + " blocks across (player moved " + r[6] + ")");
-		ClickQa.check(count > 0, "hummer: natural spawning puts hummers in Level 0 (" + count + ")");
-		ClickQa.check(count > 0 && bad == 0, "hummer: every natural hummer is at a lit light, near the ceiling (" + bad + " not)");
-		ClickQa.check(count <= Hummer.CAP, "hummer: at most " + Hummer.CAP + " near a player (" + count + ")");
-		ClickQa.check(maxPer <= Hummer.PER_LIGHT, "hummer: at most " + Hummer.PER_LIGHT + " at one light (" + maxPer + ")");
-		ClickQa.check(near == 0, "hummer: natural spawns are 12+ blocks across from the player (" + near + " nearer, nearest " + r[5] + ")");
-		// despawn when far: the player (as a spectator, so no walls hurt) goes 72 blocks off; the natural ones leave
-		world.getServer().runCommand("gamemode spectator @p");
-		Level0Qa.tp(ctx, world, spawn[0] + 72.5, spawn[1] + 0.5, 0, 0);
-		ctx.waitTicks(40);
-		int left = world.getServer().computeOnServer(s -> s.getLevel(Level0.LEVEL)
-				.getEntities(BackroomsEntities.HUMMER, new AABB(new BlockPos(spawn[0], CEIL, spawn[1])).inflate(60), e -> true).size());
-		ClickQa.check(count > 0 && left == 0, "hummer: natural hummers despawn once no player is within " + com.yeyito.backrooms.entity.Level0Spawner.RADIUS + " blocks (" + left + " left)");
-		world.getServer().runCommand("gamemode survival @p");
-		Level0Qa.tp(ctx, world, spawn[0] + 0.5, spawn[1] + 0.5, 0, 0);
-		world.getServer().runCommand("execute in backrooms:level_0 run kill @e[type=!player]");
-	}
 
 	/** Three at one light (one resting): they rest on the tile, circle and hover, and stay by the light for 50 s. */
 	private static void stays(ClientGameTestContext ctx, TestSingleplayerContext world, BlockPos light) {
@@ -249,35 +202,6 @@ final class HummerQa {
 		ctx.waitTicks(30);
 		boolean dead = world.getServer().computeOnServer(s -> get(s, one.get(0)) == null);
 		ClickQa.check(dead, "hummer: a second hit kills it");
-		drops(ctx, world, light);
-	}
-
-	/** Killed by a player, about a third drop Moth Jelly; killed any other way, none do. */
-	private static void drops(ClientGameTestContext ctx, TestSingleplayerContext world, BlockPos light) {
-		clear(world);
-		int[] got = world.getServer().computeOnServer(s -> {
-			ServerLevel lvl = s.getLevel(Level0.LEVEL);
-			var player = s.getPlayerList().getPlayers().get(0);
-			Vec3 at = Vec3.atBottomCenterOf(light.below(2));
-			AABB box = new AABB(BlockPos.containing(at)).inflate(4);
-			int[] n = new int[2];
-			for (int pass = 0; pass < 2; pass++) {
-				for (var e : lvl.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box)) e.discard();
-				for (int i = 0; i < 100; i++) {
-					Hummer h = BackroomsEntities.HUMMER.create(lvl, EntitySpawnReason.COMMAND);
-					h.setPos(at);
-					lvl.addFreshEntity(h);
-					h.hurtServer(lvl, pass == 0 ? lvl.damageSources().playerAttack(player) : lvl.damageSources().generic(), 10);
-				}
-				for (var e : lvl.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box))
-					if (e.getItem().is(com.yeyito.backrooms.item.BackroomsItems.MOTH_JELLY)) n[pass] += e.getItem().getCount();
-			}
-			for (var e : lvl.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box)) e.discard();
-			return n;
-		});
-		ClickQa.check(got[0] >= 15 && got[0] <= 50, "hummer: about a third killed by a player drop Moth Jelly (" + got[0] + " of 100)");
-		ClickQa.check(got[1] == 0, "hummer: none killed otherwise drop it (" + got[1] + " of 100)");
-		clear(world);
 	}
 
 	/** Its light taken down: each one living there finds another lit light and never rests at the dark one. */

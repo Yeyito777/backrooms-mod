@@ -29,8 +29,8 @@ import net.minecraft.world.phys.Vec3;
  * it brings it on until the mirror breaks and it walks out of sight; ignoring it brings the next sighting a band
  * nearer; behind you it follows in step, stops when you stop, breathes, then grabs (survivable, blind, sanity); a look
  * during the breath catches it; your blows come back at half; killed by a player it drops the Noclip Compass. Then
- * natural spawning: only in DEAD/OLD regions and only for survival players, at the far band, lit, in the player's line
- * of sight but off their screen; the measured placement rate goes into the rarity arithmetic.
+ * natural spawning: the rule starts an encounter in a DEAD/OLD region and the first sighting stands at the far band,
+ * lit, in the player's line of sight but off their screen (the rule's gates and sightline rate: SpawnTests.lookalike).
  */
 final class LookalikeQa {
 	private LookalikeQa() {}
@@ -362,64 +362,15 @@ final class LookalikeQa {
 		// ---- 11. natural spawning: DEAD and OLD regions only, survival only, the far band ----
 		clear(ctx, world);
 		heal(ctx, world);
+		// the rule's gates (cap, period, never at the spawn or for a creative player) and the far band's sightlines in
+		// DEAD/OLD regions are checked headless (SpawnTests.lookalike); here the rule runs for real and the first
+		// sighting is looked at
 		Level0Spawner.Rule rule = Level0Spawner.rules().stream().filter(r -> r.type() == BackroomsEntities.LOOKALIKE).findFirst().orElse(null);
-		ClickQa.check(rule != null && rule.cap() == 1 && rule.period() == Lookalike.PERIOD, "lookalike: has a natural-spawn rule, one at a time, a try every 60 s");
-		Level0Qa.tp(ctx, world, spawn[0] + 0.5, spawn[1] + 0.5, 0, 0);
-		boolean plainRefused = world.getServer().computeOnServer(s -> {
-			ServerLevel l = s.getLevel(Level0.LEVEL);
-			for (int i = 0; i < 10; i++) if (Lookalike.spawnFor(l, player(s), l.getRandom()) != null) return false;
-			return true;
-		});
-		ClickQa.check(plainRefused, "lookalike: never at the spawn (a PLAIN region)");
-		// how much of Level 0 is quiet (DEAD/OLD), within 300 and 800 blocks of the spawn: the rarity arithmetic's share
-		Level0Layout lay = new Level0Layout(seed);
-		int[] in = new int[2], all = new int[2];
-		for (int dx = -800; dx <= 800; dx += 8) {
-			for (int dz = -800; dz <= 800; dz += 8) {
-				double r = Math.hypot(dx, dz);
-				if (r > 800) continue;
-				Level0Layout.Region g = lay.region(spawn[0] + dx, spawn[1] + dz);
-				boolean q = g == Level0Layout.Region.DEAD || g == Level0Layout.Region.OLD;
-				for (int k = 0; k < 2; k++) if (r <= (k == 0 ? 300 : 800)) { all[k]++; if (q) in[k]++; }
-			}
-		}
-		ClickQa.check(in[1] > 0, "lookalike: DEAD/OLD share of Level 0: " + (in[0] * 100 / all[0]) + "% within 300 blocks, " + (in[1] * 100 / all[1]) + "% within 800");
-		List<int[]> quiet = quietSpots(seed, spawn, 10);
-		ClickQa.check(quiet.size() >= 6, "lookalike: found " + quiet.size() + " spots in DEAD/OLD regions to test");
-		int tries = 0, placed = 0, good = 0;
-		String bad = "";
-		for (int[] q : quiet) {
-			Level0Qa.tp(ctx, world, q[0] + 0.5, q[1] + 0.5, (float) (q[0] * 37 % 360), 0);
-			ctx.waitTicks(10);
-			for (int k = 0; k < 3; k++) {
-				tries++;
-				final int kk = k;
-				String r = world.getServer().computeOnServer(s -> {
-					ServerLevel l = s.getLevel(Level0.LEVEL);
-					ServerPlayer p = player(s);
-					p.setYRot(p.getYRot() + kk * 120);
-					p.setYHeadRot(p.getYRot());
-					BlockPos c = Lookalike.findPost(l, p, Lookalike.BANDS[0][0], Lookalike.BANDS[0][1], l.getRandom());
-					if (c == null) return "none";
-					return postOk(l, p, c, Lookalike.BANDS[0]);
-				});
-				if (!r.equals("none")) placed++;
-				if (r.equals("ok")) good++;
-				else if (!r.equals("none")) bad = r;
-			}
-		}
-		ClickQa.check(placed > 0 && good == placed, "lookalike: far sightlines stand 26-36 blocks off, lit, in line of sight, off screen (" + good + "/" + placed + (bad.isEmpty() ? "" : "; " + bad) + ")");
-		ClickQa.check(tries > 0, "lookalike: a far sightline is there on " + placed + " of " + tries + " looks round in DEAD/OLD regions (" + (tries == 0 ? 0 : placed * 100 / tries) + "%)");
+		List<int[]> quiet = quietSpots(seed, spawn, 1);
+		ClickQa.check(!quiet.isEmpty(), "lookalike: found a spot in a DEAD/OLD region");
 		if (!quiet.isEmpty()) {
 			int[] q = quiet.get(0);
 			Level0Qa.tp(ctx, world, q[0] + 0.5, q[1] + 0.5, 0, 0);
-			cmd(world, "gamemode creative @p");
-			boolean creativeRefused = world.getServer().computeOnServer(s -> {
-				ServerLevel l = s.getLevel(Level0.LEVEL);
-				for (int i = 0; i < 6; i++) if (Lookalike.spawnFor(l, player(s), l.getRandom()) != null) return false;
-				return true;
-			});
-			ClickQa.check(creativeRefused, "lookalike: never for a creative player");
 			cmd(world, "gamemode survival @p");
 			boolean ruled = false;
 			for (int i = 0; i < 400 && !ruled && rule != null; i++) {

@@ -27,7 +27,7 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
  * The in-game QA: named modes, each a self-contained part (title-screen parts open their own worlds; world parts get
  * a fresh world). Run with scripts/qa (docs/TESTING.md); screenshots land in build/qa/.
  *
- * <p>BACKROOMS_QA picks what runs: one mode, a comma list (custodian,codex,drops), or nothing / "all" for every mode
+ * <p>BACKROOMS_QA picks what runs: one mode, a comma list (custodian,codex,loop), or nothing / "all" for every mode
  * in {@link #ALL}. With BACKROOMS_QA_QUEUE set, the client takes modes one at a time from that file (shared by
  * several clients running at once, scripts/qa -j N), and "#all" in it stands for every mode, slowest first by the
  * times in BACKROOMS_QA_TIMES. A mode that throws is reported and the run goes on to the next; the run fails at the
@@ -144,7 +144,6 @@ public final class BackroomsQa implements FabricClientGameTest {
 		world("level", LevelQa::run);
 		world("creatures", CreaturesQa::run);
 		world("lineup", CreaturesQa::lineup);
-		world("drops", DropsQa::run);
 		world("death", DeathQa::run);
 		world("levelmap", LevelMapQa::run);
 		world("landmarks", LandmarksQa::run);
@@ -182,7 +181,7 @@ public final class BackroomsQa implements FabricClientGameTest {
 	 * several clients share them; "creatures" alone runs them all in one world.
 	 */
 	static final List<String> ALL = java.util.stream.Stream.concat(java.util.stream.Stream.of("title", "options", "sounds", "dialogs", "world-setup", "worlds", "create-world",
-			"loading", "curios", "lights", "level0", "inventory", "screens", "level", "lineup", "drops", "death",
+			"loading", "curios", "lights", "level0", "inventory", "screens", "level", "lineup", "death",
 			"levelmap", "landmarks", "ambience", "crafting0", "vitals", "healthview", "afflictions", "sleep", "codex",
 			"level1", "burnout", "level2", "health", "peg", "provisions", "shapes", "fixtures", "loop", "regions"),
 			CreaturesQa.ids().stream()).toList();
