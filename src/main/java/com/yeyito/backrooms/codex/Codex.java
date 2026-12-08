@@ -87,16 +87,16 @@ public final class Codex {
 	 * hours of play out there (4-17 hours by world), and never again once met.
 	 * A creature not listed is common.
 	 */
-	public static final Map<EntityType<?>, LootRarity> CREATURE_RARITY = Map.of(
-			BackroomsEntities.HUMMER, LootRarity.COMMON,
-			BackroomsEntities.SOP, LootRarity.UNCOMMON,
-			BackroomsEntities.DANGLER, LootRarity.UNCOMMON,
-			BackroomsEntities.BURNOUT, LootRarity.UNCOMMON,
-			BackroomsEntities.KNOCKER, LootRarity.UNCOMMON,
-			BackroomsEntities.TENANT, LootRarity.RARE,
-			BackroomsEntities.CUSTODIAN, LootRarity.LEGENDARY,
-			BackroomsEntities.VACANCY, LootRarity.MYTHICAL,
-			BackroomsEntities.LOOKALIKE, LootRarity.EPIC);
+	public static final Map<EntityType<?>, LootRarity> CREATURE_RARITY = Map.ofEntries(
+			Map.entry(BackroomsEntities.HUMMER, LootRarity.COMMON),
+			Map.entry(BackroomsEntities.SOP, LootRarity.UNCOMMON),
+			Map.entry(BackroomsEntities.DANGLER, LootRarity.UNCOMMON),
+			Map.entry(BackroomsEntities.BURNOUT, LootRarity.UNCOMMON),
+			Map.entry(BackroomsEntities.KNOCKER, LootRarity.UNCOMMON),
+			Map.entry(BackroomsEntities.TENANT, LootRarity.RARE),
+			Map.entry(BackroomsEntities.CUSTODIAN, LootRarity.LEGENDARY),
+			Map.entry(BackroomsEntities.VACANCY, LootRarity.MYTHICAL),
+			Map.entry(BackroomsEntities.LOOKALIKE, LootRarity.EPIC));
 
 	public static LootRarity rarity(EntityType<?> type) {
 		return CREATURE_RARITY.getOrDefault(type, LootRarity.COMMON);

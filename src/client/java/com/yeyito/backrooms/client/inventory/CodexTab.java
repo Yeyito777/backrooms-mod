@@ -74,20 +74,26 @@ public final class CodexTab {
 	/** Framing per creature: model scale (GUI pixels per block), the height (blocks) put at the box's centre, body yaw. */
 	private record Framing(float scale, float focus, float yaw) {}
 
-	private static final Map<String, Framing> PORTRAIT = Map.of(
-			"tenant", new Framing(30, 2.0f, 200), "sop", new Framing(24, 0.5f, 215),
-			"dangler", new Framing(13.5f, 2.2f, 200), "hummer", new Framing(48, 0.2f, 215),
-			"burnout", new Framing(30, 1.9f, 200), "knocker", new Framing(15, 2.0f, 250),
-			"custodian", new Framing(14, 1.55f, 215),
-			"vacancy", new Framing(30, 1.0f, 200),
-			"lookalike", new Framing(32, 1.4f, 200));
-	private static final Map<String, Framing> ICON = Map.of(
-			"tenant", new Framing(12, 2.1f, 200), "sop", new Framing(9, 0.45f, 215),
-			"dangler", new Framing(5, 2.0f, 200), "hummer", new Framing(28, 0.2f, 215),
-			"burnout", new Framing(12, 2.0f, 200), "knocker", new Framing(5.5f, 2.0f, 250),
-			"custodian", new Framing(5.5f, 1.5f, 215),
-			"vacancy", new Framing(11, 1.0f, 200),
-			"lookalike", new Framing(13, 1.5f, 200));
+	private static final Map<String, Framing> PORTRAIT = Map.ofEntries(
+			Map.entry("tenant", new Framing(30, 2.0f, 200)),
+			Map.entry("sop", new Framing(24, 0.5f, 215)),
+			Map.entry("dangler", new Framing(13.5f, 2.2f, 200)),
+			Map.entry("hummer", new Framing(48, 0.2f, 215)),
+			Map.entry("burnout", new Framing(30, 1.9f, 200)),
+			Map.entry("knocker", new Framing(15, 2.0f, 250)),
+			Map.entry("custodian", new Framing(14, 1.55f, 215)),
+			Map.entry("vacancy", new Framing(30, 1.0f, 200)),
+			Map.entry("lookalike", new Framing(32, 1.4f, 200)));
+	private static final Map<String, Framing> ICON = Map.ofEntries(
+			Map.entry("tenant", new Framing(12, 2.1f, 200)),
+			Map.entry("sop", new Framing(9, 0.45f, 215)),
+			Map.entry("dangler", new Framing(5, 2.0f, 200)),
+			Map.entry("hummer", new Framing(28, 0.2f, 215)),
+			Map.entry("burnout", new Framing(12, 2.0f, 200)),
+			Map.entry("knocker", new Framing(5.5f, 2.0f, 250)),
+			Map.entry("custodian", new Framing(5.5f, 1.5f, 215)),
+			Map.entry("vacancy", new Framing(11, 1.0f, 200)),
+			Map.entry("lookalike", new Framing(13, 1.5f, 200)));
 
 	private CodexTab() {}
 
