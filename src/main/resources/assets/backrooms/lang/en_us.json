@@ -127,7 +127,7 @@
   "item.backrooms.scrap_metal": "Scrap Metal",
   "item.backrooms.scrap_metal.desc": "Bent and sharp at the edges.",
   "item.backrooms.note": "Note",
-  "item.backrooms.note.desc": "A handwritten note.",
+  "item.backrooms.note.desc": "A handwritten note. It opens in the Codex.",
   "item.backrooms.backpack": "Backpack",
   "item.backrooms.backpack.desc": "Worn on your back.",
   "itemGroup.backrooms.general": "Backrooms: General",
