@@ -61,6 +61,8 @@ A Fabric mod for Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, 
   tools/level0map/Level0Map.java && java -cp /tmp/l0 Level0Map SEED RADIUS SCALE out.png [CX CZ]` (regions tinted, thin
   walls red, landmarks outlined, heights shaded, tall halls violet, steps tan, lintels pink, windows cyan, fake doorways
   red); `Level0Map stats RADIUS SEED...` prints each seed's nearest thin wall and region shares.
+  How often each feature generates (rooms, doorways, landmarks, patches; one per N blocks): `tools/level0census/Level0Census.java`
+  (same javac line plus the jspecify jar; `java -cp /tmp/l0c Level0Census 1024 0 1 2 3 4 5 6 7`, about 3 minutes).
   Fixtures: office chairs seat you (an invisible `backrooms:seat` entity, sneak to stand); fluorescent lights flicker
   now and then (random tick starts a 1-in-80 flicker, 1-in-14 where the decay field is high or a dark patch is near, 1-in-4 in a
   dead region;
