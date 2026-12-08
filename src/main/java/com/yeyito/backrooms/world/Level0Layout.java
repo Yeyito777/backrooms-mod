@@ -16,9 +16,25 @@ public final class Level0Layout {
 	/** Carpet. Walls stand on {@code FLOOR_Y + 1 .. CEILING_Y - 1}; the ceiling (tiles and lights) is at CEILING_Y. */
 	public static final int FLOOR_Y = 0;
 	public static final int CEILING_Y = 5;
+	/** The highest any ceiling goes (tall halls); the dimension is 16 high. */
+	public static final int MAX_CEILING_Y = 13;
 
 	public enum Floor { CARPET, PUDDLE, SOAKED }
 	public enum Ceiling { TILE, LIGHT }
+
+	/**
+	 * Large areas, a few hundred blocks across, each with its own character. PLAIN is the default Level 0 (and where
+	 * the spawn is); the others bias the shell and props: OFFICE (desks, cubicles), STORAGE (crates, cages), FLOODED
+	 * (soaked carpet), DEAD (lights mostly out), OLD (peeling, broken tiles, thin walls).
+	 */
+	public enum Region { PLAIN, OFFICE, STORAGE, FLOODED, DEAD, OLD }
+
+	/** Region cells: a jittered grid of this many blocks; each column belongs to the nearest cell centre. */
+	private static final int REGION_CELL = 192;
+	private static final Region[] REGION_ODDS = {
+			Region.PLAIN, Region.PLAIN, Region.PLAIN, Region.OFFICE, Region.OFFICE, Region.STORAGE, Region.STORAGE,
+			Region.FLOODED, Region.DEAD, Region.OLD, Region.OLD,
+	};
 
 	private static final int SPAN = 32;
 	private static final int[][] PARTS = {
@@ -73,6 +89,55 @@ public final class Level0Layout {
 	/** Patches where the lights are out. */
 	public boolean dark(int x, int z) {
 		return noise(40, x, z, 36) > 0.8;
+	}
+
+	// ---- heights ----
+
+	/** The floor block's y at a column (carpet here; open space starts one above). */
+	public int floorY(int x, int z) {
+		return FLOOR_Y;
+	}
+
+	/** The ceiling block's y at a column (tiles and lights); for a wall column, the top of the wall. */
+	public int ceilingY(int x, int z) {
+		return CEILING_Y;
+	}
+
+	// ---- regions ----
+
+	/**
+	 * The region of a column: the nearest of a jittered grid of cell centres, with a little noise on the border so it
+	 * isn't a straight line. The spawn's cell is always PLAIN and one of its neighbours is always OLD (so a thin wall,
+	 * Level 0's exit, is near a newcomer).
+	 */
+	public Region region(int x, int z) {
+		double wx = x + (noise(70, x, z, 24) - 0.5) * 40, wz = z + (noise(71, x, z, 24) - 0.5) * 40;
+		int gx = Math.floorDiv((int) Math.floor(wx), REGION_CELL), gz = Math.floorDiv((int) Math.floor(wz), REGION_CELL);
+		int bx = 0, bz = 0;
+		double best = Double.MAX_VALUE;
+		for (int i = gx - 1; i <= gx + 1; i++) {
+			for (int j = gz - 1; j <= gz + 1; j++) {
+				double cx = (i + 0.15 + 0.7 * unit(hash(72, i, j))) * REGION_CELL, cz = (j + 0.15 + 0.7 * unit(hash(73, i, j))) * REGION_CELL;
+				double d = (wx - cx) * (wx - cx) + (wz - cz) * (wz - cz);
+				if (d < best) { best = d; bx = i; bz = j; }
+			}
+		}
+		return regionOfCell(bx, bz);
+	}
+
+	/** The region of a room, taken at its centre so a room is all one region; for a lattice column, its own region. */
+	public Region roomRegion(int x, int z) {
+		int[] r = room(x, z);
+		return r == null ? region(x, z) : region(r[0] + r[1] / 2, r[2] + r[3] / 2);
+	}
+
+	private Region regionOfCell(int i, int j) {
+		int si = Math.floorDiv(0, REGION_CELL), sj = si;   // the spawn is near the origin
+		if (i == si && j == sj) return Region.PLAIN;
+		int oldNeighbour = (int) (unit(hash(74, 0, 0)) * 8);
+		int[][] ring = {{-1, -1}, {0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}};
+		if (i == si + ring[oldNeighbour][0] && j == sj + ring[oldNeighbour][1]) return Region.OLD;
+		return REGION_ODDS[(int) (unit(hash(75, i, j)) * REGION_ODDS.length)];
 	}
 
 	/** The room whose interior holds (x, z): {xStart, xLength, zStart, zLength} (walls on the lattice lines at the starts and ends), or null on a lattice line. */
