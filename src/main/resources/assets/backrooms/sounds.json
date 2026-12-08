@@ -1710,5 +1710,42 @@
       "backrooms:item/watchmans_lantern/close"
     ],
     "subtitle": "subtitles.backrooms.item.watchmans_lantern.close"
+  },
+  "entity.stowaway.rustle": {
+    "sounds": [
+      "backrooms:entity/stowaway/rustle1",
+      "backrooms:entity/stowaway/rustle2",
+      "backrooms:entity/stowaway/rustle3"
+    ],
+    "subtitle": "subtitles.backrooms.entity.stowaway.rustle"
+  },
+  "entity.stowaway.startle": {
+    "sounds": [
+      "backrooms:entity/stowaway/startle1",
+      "backrooms:entity/stowaway/startle2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.stowaway.startle"
+  },
+  "entity.stowaway.scuttle": {
+    "sounds": [
+      "backrooms:entity/stowaway/scuttle1",
+      "backrooms:entity/stowaway/scuttle2",
+      "backrooms:entity/stowaway/scuttle3",
+      "backrooms:entity/stowaway/scuttle4"
+    ],
+    "subtitle": "subtitles.backrooms.entity.stowaway.scuttle"
+  },
+  "entity.stowaway.hurt": {
+    "sounds": [
+      "backrooms:entity/stowaway/hurt1",
+      "backrooms:entity/stowaway/hurt2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.stowaway.hurt"
+  },
+  "entity.stowaway.death": {
+    "sounds": [
+      "backrooms:entity/stowaway/death"
+    ],
+    "subtitle": "subtitles.backrooms.entity.stowaway.death"
   }
 }

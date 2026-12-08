@@ -768,5 +768,13 @@
   "subtitles.backrooms.entity.night_watchman.hurt": "Night Watchman hurts",
   "subtitles.backrooms.entity.night_watchman.death": "Lantern falls",
   "subtitles.backrooms.item.watchmans_lantern.open": "Lantern shutter opens",
-  "subtitles.backrooms.item.watchmans_lantern.close": "Lantern shutter closes"
+  "subtitles.backrooms.item.watchmans_lantern.close": "Lantern shutter closes",
+  "entity.backrooms.stowaway": "Stowaway",
+  "item.backrooms.stowaway_spawn_egg": "Stowaway Spawn Egg",
+  "codex.backrooms.entities.stowaway": "A small pale thing that lives in a cardboard box and nests by the pallets in the dark. Light or footsteps send the whole nest scuttling off. They only nest where nobody has walked yet, and leave a district once its lamps come on. Harmless.",
+  "subtitles.backrooms.entity.stowaway.rustle": "Cardboard shifts",
+  "subtitles.backrooms.entity.stowaway.startle": "Something scuttles off",
+  "subtitles.backrooms.entity.stowaway.scuttle": "Small feet patter",
+  "subtitles.backrooms.entity.stowaway.hurt": "Stowaway hurts",
+  "subtitles.backrooms.entity.stowaway.death": "Stowaway dies"
 }

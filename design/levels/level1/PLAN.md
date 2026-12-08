@@ -73,7 +73,7 @@ drinks), first-aid station, security booth, portable generator, truck trailer at
 
 | Tier | Creature | Hides in | Role |
 |---|---|---|---|
-| Common | Strays | pallet stacks and box heaps | small box-crab things that scatter from light; harmless; a sign a district has not been visited |
+| Common | Stowaways (were "Strays": vanilla has a Stray) | pallet stacks and box heaps | small box-crab things that scatter from light; harmless; nest only in districts nobody has walked (`Level1Visits`) |
 | Uncommon | Burnout (exists) | the dark | stalks the dark, burns out in light |
 | Uncommon | Shelf crawler | the tops of racks | long-limbed, drops on you in aisles; the shelves rattle first |
 | Rare | Hauler | the breaker boxes | pulls fuses and carries them off; districts you lit go dark behind you; kill it for the fuses |
@@ -118,6 +118,6 @@ Loot: a sixth table (tool cage) and the rest re-themed per region. Recipes: `rec
 | places | landmarks, `Place` entries for level_1, census tool, exits (sump, control room, dispatch bay), `WORLD.md` Level 1 section |
 | things | details and furnishings, level items and their behaviour, loot tables, recipes, fixtures |
 | sound | ambience layer, region loops, notes, the play-through: arrival to lift in 15-25 min, tuning |
-| creatures A | Strays, Shelf crawler |
+| creatures A | Stowaways, Shelf crawler |
 | creatures B | Hauler, Linesman |
 | creatures C | Night Watchman, the Shipment |

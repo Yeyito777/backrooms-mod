@@ -126,6 +126,9 @@ public final class Level1Blocks {
 		ITEMS.add(Registry.register(BuiltInRegistries.ITEM, egg,
 				new net.minecraft.world.item.SpawnEggItem(new Item.Properties().setId(egg).spawnEgg(com.yeyito.backrooms.entity.BackroomsEntities.BURNOUT))));
 		ITEMS.add(com.yeyito.backrooms.entity.BackroomsEntities.NIGHT_WATCHMAN_SPAWN_EGG);
+		ResourceKey<Item> stowawayEgg = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "stowaway_spawn_egg"));
+		ITEMS.add(Registry.register(BuiltInRegistries.ITEM, stowawayEgg,
+				new net.minecraft.world.item.SpawnEggItem(new Item.Properties().setId(stowawayEgg).spawnEgg(com.yeyito.backrooms.entity.BackroomsEntities.STOWAWAY))));
 		Level0Storage.STORAGE.addValidBlock(PALLET_CRATE);
 		Level0Storage.STORAGE.addValidBlock(STOCKED_SHELF);
 	}

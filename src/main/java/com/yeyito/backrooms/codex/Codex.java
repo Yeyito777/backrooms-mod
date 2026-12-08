@@ -63,12 +63,13 @@ public final class Codex {
 
 	public static final List<EntityType<?>> CREATURES = List.of(BackroomsEntities.TENANT, BackroomsEntities.SOP,
 			BackroomsEntities.DANGLER, BackroomsEntities.HUMMER, BackroomsEntities.BURNOUT, BackroomsEntities.KNOCKER,
-			BackroomsEntities.CUSTODIAN, BackroomsEntities.VACANCY, BackroomsEntities.LOOKALIKE, BackroomsEntities.NIGHT_WATCHMAN);
+			BackroomsEntities.CUSTODIAN, BackroomsEntities.VACANCY, BackroomsEntities.LOOKALIKE, BackroomsEntities.NIGHT_WATCHMAN,
+			BackroomsEntities.STOWAWAY);
 	/** The creatures each level holds (the Codex's per-level Entities grid). */
 	public static final Map<String, List<EntityType<?>>> CREATURES_BY_LEVEL = Map.of(
 			"level_0", List.of(BackroomsEntities.TENANT, BackroomsEntities.SOP, BackroomsEntities.DANGLER, BackroomsEntities.HUMMER,
 					BackroomsEntities.CUSTODIAN, BackroomsEntities.VACANCY, BackroomsEntities.LOOKALIKE),
-			"level_1", List.of(BackroomsEntities.BURNOUT, BackroomsEntities.NIGHT_WATCHMAN),
+			"level_1", List.of(BackroomsEntities.BURNOUT, BackroomsEntities.NIGHT_WATCHMAN, BackroomsEntities.STOWAWAY),
 			"level_2", List.of(BackroomsEntities.KNOCKER));
 	/**
 	 * How seldom a creature turns up, on the items' tiers (LootRarity): from its spawn rule's try period, chance and
@@ -89,10 +90,13 @@ public final class Codex {
 	 * 200+ blocks from where the player came down into Level 1 and only while none is in the level: one per 200
 	 * minutes out there; placement (open floor 36-56 blocks off, out of sight) finds a spot nearly every try
 	 * (NightWatchmanTests.spawning: 30 of 30): one per ~3.3-3.5 hours of Level 1 play away from the arrival, none near it.
+	 * Stowaway (common, Level 1): a try every 10 s per player for a nest of 2-4 by a heap in a dark district nobody
+	 * has walked, up to 10 within 64 blocks: every new dark district with pallets or cages has some.
 	 * A creature not listed is common.
 	 */
 	public static final Map<EntityType<?>, LootRarity> CREATURE_RARITY = Map.ofEntries(
 			Map.entry(BackroomsEntities.HUMMER, LootRarity.COMMON),
+			Map.entry(BackroomsEntities.STOWAWAY, LootRarity.COMMON),
 			Map.entry(BackroomsEntities.SOP, LootRarity.UNCOMMON),
 			Map.entry(BackroomsEntities.DANGLER, LootRarity.UNCOMMON),
 			Map.entry(BackroomsEntities.BURNOUT, LootRarity.UNCOMMON),

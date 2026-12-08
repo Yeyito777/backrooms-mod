@@ -94,6 +94,7 @@ public class DropsTests {
 				new Drop(BackroomsEntities.DANGLER, BackroomsItems.KEYCARD, 3, 25),
 				new Drop(BackroomsEntities.DANGLER, Level0Barriers.FALLEN_CEILING_TILE.asItem(), 100, 200),
 				new Drop(BackroomsEntities.HUMMER, BackroomsItems.MOTH_JELLY, 15, 50),
+				new Drop(BackroomsEntities.STOWAWAY, BackroomsItems.DUCT_TAPE, 4, 30),
 				new Drop(BackroomsEntities.CUSTODIAN, BackroomsItems.KEY_RING, 100, 100),
 				new Drop(BackroomsEntities.VACANCY, BackroomsItems.VACANCY_HEART, 100, 100),
 				new Drop(BackroomsEntities.NIGHT_WATCHMAN, BackroomsItems.WATCHMANS_LANTERN, 100, 100));

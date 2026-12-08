@@ -34,6 +34,9 @@ public final class BackroomsEntities {
 	/** Level 2's: lives in the live steam lines; stands on the tunnel floor under the pipe (its egg is in the Level 2 tab). */
 	public static final EntityType<Knocker> KNOCKER = register("knocker",
 			EntityType.Builder.of(Knocker::new, MobCategory.MONSTER).sized(0.9F, 2.4F).eyeHeight(1.8F).clientTrackingRange(8).notInPeaceful());
+	/** Level 1's common one: a box-crab nesting by the pallets in the dark; harmless (its egg is in the Level 1 tab). */
+	public static final EntityType<Stowaway> STOWAWAY = register("stowaway",
+			EntityType.Builder.of(Stowaway::new, MobCategory.AMBIENT).sized(0.625F, 0.5F).eyeHeight(0.3F).clientTrackingRange(8));
 
 	/** Level 0's legendary: a night janitor pushing a mop bucket, 2.9 tall (bent under the ceiling). */
 	public static final EntityType<Custodian> CUSTODIAN = register("custodian",
@@ -95,6 +98,7 @@ public final class BackroomsEntities {
 		FabricDefaultAttributeRegistry.register(DANGLER, Dangler.createAttributes());
 		FabricDefaultAttributeRegistry.register(HUMMER, Hummer.createAttributes());
 		FabricDefaultAttributeRegistry.register(BURNOUT, Burnout.createAttributes());
+		FabricDefaultAttributeRegistry.register(STOWAWAY, Stowaway.createAttributes());
 		FabricDefaultAttributeRegistry.register(KNOCKER, Knocker.createAttributes());
 		FabricDefaultAttributeRegistry.register(CUSTODIAN, Custodian.createAttributes());
 		FabricDefaultAttributeRegistry.register(VACANCY, Vacancy.createAttributes());

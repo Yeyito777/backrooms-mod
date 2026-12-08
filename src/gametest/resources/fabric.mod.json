@@ -22,7 +22,8 @@
 			"com.yeyito.backrooms.gametest.server.VacancyTests",
 			"com.yeyito.backrooms.gametest.server.NightWatchmanTests",
 			"com.yeyito.backrooms.gametest.server.RunLogTests",
-			"com.yeyito.backrooms.gametest.server.CareTests"
+			"com.yeyito.backrooms.gametest.server.CareTests",
+			"com.yeyito.backrooms.gametest.server.StowawayTests"
     ]
   },
   "mixins": [

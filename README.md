@@ -102,6 +102,10 @@ A Fabric mod for Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, 
   the whistle, and it comes at a walk; out of its beam it loses you. About one per 3.5 h of play 200+ blocks from the
   arrival. Drops the Watchman's Lantern (a light of 14 that never runs out, with a shutter). `scripts/qa night_watchman`,
   `scripts/test night_watchman`.
+  Stowaways (`entity/Stowaway`, design/creatures/stowaway/): box-crabs nesting by pallets and crates in dark districts
+  nobody has walked yet (`world/Level1Visits`); light of 6+ on one, a player within 3.5 blocks or a hit sends the
+  whole nest scuttling to the dark; a district whose lamps come on empties. Harmless. Headless `scripts/test
+  stowaway`, `BACKROOMS_QA=stowaway`.
 
 - **Level 2 ("Pipe Dreams")** — dimension `backrooms:level_2`: hot, dim maintenance tunnels 3 wide and 3 tall
   (subfloor y=0, floor y=1, ceiling y=5), concrete over a dark grey painted band, service pipes along most walls, grating over pipes, caged bulbs
