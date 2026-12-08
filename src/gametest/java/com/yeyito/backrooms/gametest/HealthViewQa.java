@@ -44,6 +44,47 @@ final class HealthViewQa {
 		Qa.shot(ctx, "view-2-pause");
 		ctx.setScreen(() -> null);
 		ctx.waitTicks(5);
+
+		// passed out: the dark says whether you are coming to, glimpses come as you near waking, the lids open slowly
+		world.getServer().runOnServer(server -> {
+			ServerPlayer p = player(server);
+			Body b = Health.body(p);
+			b.blood = 3.0f;
+			b.part(BodyPart.HEAD).bleed = 0;
+			b.adrenaline = 0;
+			b.conscious = 0.01f;
+			b.unconscious = true;
+			b.organs[Body.BRAIN] = 30;   // with the blood this low: nothing lets go, out and slipping
+			Health.markDirty(p);
+		});
+		ctx.waitTicks(25);
+		if (ctx.computeOnClient(mc -> com.yeyito.backrooms.client.hud.HealthFx.risingNow())) throw new AssertionError("a hurt brain should read as fading");
+		Qa.shot(ctx, "view-out-0-fading");
+		world.getServer().runOnServer(server -> {
+			ServerPlayer p = player(server);
+			Health.body(p).organs[Body.BRAIN] = 100;
+			Health.body(p).blood = 4.6f;
+			Health.body(p).conscious = 0.24f;
+			Health.markDirty(p);
+		});
+		ctx.waitTicks(12);
+		if (!ctx.computeOnClient(mc -> com.yeyito.backrooms.client.hud.HealthFx.risingNow())) throw new AssertionError("recovering but not coming to");
+		Qa.shot(ctx, "view-out-1-coming-to");
+		boolean glimpsed = false;
+		for (int i = 0; i < 60 && !glimpsed && ctx.computeOnClient(mc -> mc.player.getAttached(Health.BODY).unconscious); i++) {
+			ctx.waitTick();
+			if (ctx.computeOnClient(mc -> com.yeyito.backrooms.client.hud.HealthFx.glimpseNow()) > 0.6f) {
+				Qa.shot(ctx, "view-out-2-glimpse");
+				glimpsed = true;
+			}
+		}
+		if (!glimpsed) throw new AssertionError("no glimpse through the lids while coming to");
+		for (int i = 0; i < 200 && ctx.computeOnClient(mc -> mc.player.getAttached(Health.BODY).unconscious); i++) ctx.waitTick();
+		ctx.waitTicks(10);
+		Qa.shot(ctx, "view-out-3-waking");
+		ctx.waitTicks(50);
+		Qa.shot(ctx, "view-out-4-awake");
+
 		// death: the view must not snap clean
 		world.getServer().runOnServer(server -> {
 			ServerPlayer p = player(server);

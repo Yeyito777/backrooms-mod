@@ -141,6 +141,13 @@ Hooking in (moodles are live on main, d89f1cd): apply the mob effect `backrooms:
 enum plus a pictogram in `design/tools/effects.py` ICONS/NAMES, then
 `python3 design/tools/effects.py export src/main/resources/assets/backrooms/textures` and the lang keys.
 
+## Passed out (Dec 8 2026)
+The dark shows a thin line filling toward the waking point (35% conscious), labelled "Coming to" when what holds
+you under has let go far enough to wake, or "Fading" in dark red when it hasn't (blood too low, brain hurt, no air):
+then you stay out until something changes, or die. The heart is heard from inside, slow and low. Coming to, the lids
+crack open for a moment now and then, a blurred sliver of the room, more often as you get close. On waking they
+open slowly over about two seconds with the world swimming into focus. No crosshair while the eyes are shut.
+
 ## Aftercare (Dec 8 2026)
 - **Dressings stay on until taken off.** One soaks through with what bleeds into it, and it goes **soiled** once it is
   soaked, on for 20 minutes, or left 4 minutes on a closed wound. A soiled dressing breeds infection (faster over an

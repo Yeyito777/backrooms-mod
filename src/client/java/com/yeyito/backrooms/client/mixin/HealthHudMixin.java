@@ -17,6 +17,12 @@ public abstract class HealthHudMixin {
 		HealthFx.under(g);
 	}
 
+	/** Eyes shut (passed out): no crosshair (its blend shows through the dark). */
+	@Inject(method = "extractCrosshair", at = @At("HEAD"), cancellable = true)
+	private void backrooms$crosshair(GuiGraphicsExtractor g, DeltaTracker delta, CallbackInfo ci) {
+		if (HealthFx.eyesShut()) ci.cancel();
+	}
+
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
 	private void backrooms$over(GuiGraphicsExtractor g, DeltaTracker delta, CallbackInfo ci) {
 		HealthFx.over(g);
