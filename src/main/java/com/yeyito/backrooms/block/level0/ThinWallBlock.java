@@ -35,7 +35,7 @@ public class ThinWallBlock extends Block {
 	public static BooleanSupplier revealed = () -> false;
 	/** Client: told about each thin wall that bled where the local player could see it (KnownExits). */
 	public static java.util.function.Consumer<BlockPos> seen = pos -> {};
-	private static final DustParticleOptions BLOOD = new DustParticleOptions(0x8A1A1E, 1.2F);
+	private static final DustParticleOptions BLOOD = new DustParticleOptions(0x8A1A1E, 1.6F);
 
 	public ThinWallBlock(Properties properties) {
 		super(properties);
@@ -68,11 +68,13 @@ public class ThinWallBlock extends Block {
 		if (!shown) return;
 		seen.accept(pos);
 		for (Direction d : Direction.Plane.HORIZONTAL) {
-			if (!level.getBlockState(pos.relative(d)).isAir() || random.nextInt(2) != 0) continue;
+			if (!level.getBlockState(pos.relative(d)).isAir()) continue;
+			for (int i = 0; i < 3; i++) {
 			double x = pos.getX() + 0.5 + d.getStepX() * 0.52 + (d.getStepX() == 0 ? random.nextDouble() - 0.5 : 0);
 			double z = pos.getZ() + 0.5 + d.getStepZ() * 0.52 + (d.getStepZ() == 0 ? random.nextDouble() - 0.5 : 0);
 			double y = pos.getY() + random.nextDouble();
 			level.addParticle(BLOOD, x, y, z, d.getStepX() * 0.02, -0.01, d.getStepZ() * 0.02);
+			}
 		}
 	}
 

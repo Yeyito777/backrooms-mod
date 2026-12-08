@@ -20,13 +20,15 @@ public class EscapedScreen extends Screen {
 	private static final int DAY = 0xF4EEDC, INK = 0x2A2418;
 
 	private final ColumnMenu menu;
+	/** The Go outside row. */
+	public final MenuItem outside = MenuItem.action(Component.translatable("menu.backrooms.go_outside"), this::goOutside);
 	private long openedAt = -1;
 	private boolean leaving;
 
 	public EscapedScreen() {
 		super(Component.translatable("menu.backrooms.got_out"));
 		menu = new ColumnMenu(new MenuColumn()
-				.add(MenuItem.action(Component.translatable("menu.backrooms.go_outside"), this::goOutside))
+				.add(outside)
 				.add(MenuItem.action(Component.translatable("deathScreen.titleScreen"), this::quit)));
 		// dark ink on daylight: the lit (hovered) row darkest, the rest a warm grey
 		menu.recolor = c -> (c & 0xFF000000) | (c == MenuStyle.LIT ? INK : c == MenuStyle.GRAY ? 0x5E5644 : 0x9A917C);
