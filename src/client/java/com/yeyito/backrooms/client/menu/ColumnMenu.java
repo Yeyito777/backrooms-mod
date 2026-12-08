@@ -178,8 +178,11 @@ public final class ColumnMenu {
 
 	/** Whole-menu opacity, for screens that fade the list in. */
 	public float alpha = 1f;
+	/** Maps the menu's colours, e.g. dark ink on a bright screen (EscapedScreen); with it set, text drops its shadow. */
+	public java.util.function.@org.jspecify.annotations.Nullable IntUnaryOperator recolor;
 
 	private int f(int color) {
+		if (recolor != null) color = recolor.applyAsInt(color);
 		if (alpha >= 1f) return color;
 		return Math.round((color >>> 24) * Math.max(0f, alpha)) << 24 | color & 0xFFFFFF;
 	}
@@ -225,11 +228,11 @@ public final class ColumnMenu {
 				} else {
 					color = hov ? MID : DIM;
 				}
-				g.text(font, item.label.get(), xx, row.y, f(color), true);
+				g.text(font, item.label.get(), xx, row.y, f(color), recolor == null);
 				if (active && item.right != null) item.right.draw(g, font, x, row.y, hov);
 				if (active && hov && item.sub != null) {
 					String sub = item.sub.get();
-					if (!sub.isEmpty()) g.text(font, sub, xx, row.y + ROW - 3, f(FOOT), true);
+					if (!sub.isEmpty()) g.text(font, sub, xx, row.y + ROW - 3, f(FOOT), recolor == null);
 				}
 			}
 			g.disableScissor();
@@ -247,7 +250,7 @@ public final class ColumnMenu {
 			xx += 8;
 		}
 		int cw = width(col);
-		g.text(font, optionLabel(item.option, w), xx, y, f(!on ? DIM : hov ? LIT : GRAY), true);
+		g.text(font, optionLabel(item.option, w), xx, y, f(!on ? DIM : hov ? LIT : GRAY), recolor == null);
 		String value = valueText(item.option, w);
 		if (w instanceof AbstractSliderButton slider) {
 			int a0 = x + labelEnd(col), a1 = x + cw - valueArea(col);
@@ -265,7 +268,7 @@ public final class ColumnMenu {
 		}
 		w.setY(y - 2);
 		w.setHeight(12);
-		g.text(font, value, x + cw - font.width(value), y, f(on ? GRAY : DIM), true);
+		g.text(font, value, x + cw - font.width(value), y, f(on ? GRAY : DIM), recolor == null);
 	}
 
 	/** Key bind row: name on the left, the bound key on the right (amber when it clashes), Reset after a changed one. */
@@ -283,17 +286,17 @@ public final class ColumnMenu {
 		net.minecraft.client.KeyMapping key = item.key;
 		int resetW = font.width(RESET);
 		int keyRight = x + col.width - resetW - 10;
-		g.text(font, font.plainSubstrByWidth(item.label.get().getString(), keyRight - xx - 64), xx, y, f(color), true);
+		g.text(font, font.plainSubstrByWidth(item.label.get().getString(), keyRight - xx - 64), xx, y, f(color), recolor == null);
 		String k = key.getTranslatedKeyMessage().getString();
 		int kc = !active ? DIM : clashes(key) ? CLASH : GRAY;
 		if (listening == item) {
 			k = "> " + k + " <";
 			kc = LIT;
 		}
-		g.text(font, k, keyRight - font.width(k), y, f(kc), true);
+		g.text(font, k, keyRight - font.width(k), y, f(kc), recolor == null);
 		if (active && !key.isDefault()) {
 			boolean over = overReset(font, col, x, y, mouseX, mouseY);
-			g.text(font, RESET, x + col.width - resetW, y, f(over ? LIT : FOOT), true);
+			g.text(font, RESET, x + col.width - resetW, y, f(over ? LIT : FOOT), recolor == null);
 		}
 	}
 
@@ -342,11 +345,11 @@ public final class ColumnMenu {
 		} else {
 			color = hov ? MID : DIM;
 		}
-		g.text(font, item.label.get(), xx, y, f(color), true);
+		g.text(font, item.label.get(), xx, y, f(color), recolor == null);
 		int valueColor = !active || !on ? DIM : GRAY;
 		if (item.value != null) {
 			String v = item.value.get();
-			g.text(font, v, x + width(col) - font.width(v), y, f(valueColor), true);
+			g.text(font, v, x + width(col) - font.width(v), y, f(valueColor), recolor == null);
 			return;
 		}
 		EditBox box = item.field;
@@ -355,7 +358,7 @@ public final class ColumnMenu {
 		boolean editingThis = editing == item;
 		net.minecraft.network.chat.Component hint = item.hint != null ? item.hint : ((com.yeyito.backrooms.client.mixin.EditBoxAccessor) box).backrooms$hint();
 		if (text.isEmpty() && !editingThis && hint != null) {
-			g.text(font, font.plainSubstrByWidth(hint.getString(), fw), fx, y, f(FOOT), true);
+			g.text(font, font.plainSubstrByWidth(hint.getString(), fw), fx, y, f(FOOT), recolor == null);
 		} else {
 			int cursor = Math.min(box.getCursorPosition(), text.length());
 			// keep the caret in view: drop characters from the left while the text before it is too wide
@@ -370,7 +373,7 @@ public final class ColumnMenu {
 					g.fill(sx, y - 1, ex, y + 9, f(0x80706C64));
 				}
 			}
-			g.text(font, shown, fx, y, f(editingThis ? LIT : valueColor), true);
+			g.text(font, shown, fx, y, f(editingThis ? LIT : valueColor), recolor == null);
 			if (editingThis && Util.getMillis() / 500 % 2 == 0) {
 				int cx = fx + font.width(text.substring(from, cursor));
 				g.fill(cx, y - 1, cx + 1, y + 9, f(LIT));

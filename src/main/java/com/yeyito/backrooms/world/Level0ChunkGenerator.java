@@ -5,6 +5,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.yeyito.backrooms.block.BackroomsBlocks;
 import com.yeyito.backrooms.block.FluorescentLightBlock;
 import com.yeyito.backrooms.block.level0.Level0Barriers;
+import com.yeyito.backrooms.block.level0.Level0Exits;
+import com.yeyito.backrooms.block.level0.ThinWallBlock;
 import com.yeyito.backrooms.block.level0.Level0Storage;
 import java.util.List;
 import java.util.Set;
@@ -108,9 +110,11 @@ public final class Level0ChunkGenerator extends ChunkGenerator {
 			case PUDDLE -> BackroomsBlocks.MOIST_CARPET_PUDDLE.defaultBlockState();
 			case CARPET -> BackroomsBlocks.MOIST_CARPET.defaultBlockState();
 		};
-		boolean wall = l.wall(x, z);
+		boolean wall = l.wall(x, z), thin = wall && props.thin(x, z);
 		for (int y = Level0Layout.FLOOR_Y + 1; y < Level0Layout.CEILING_Y; y++) {
-			if (wall) {
+			if (thin) {
+				column[y] = Level0Exits.THIN_WALL.defaultBlockState().setValue(ThinWallBlock.BASE, y == Level0Layout.FLOOR_Y + 1);
+			} else if (wall) {
 				column[y] = y == Level0Layout.FLOOR_Y + 1 ? BackroomsBlocks.WALLPAPER_BASEBOARD.defaultBlockState()
 						: props.peeling(x, z, y) ? Level0Barriers.PEELING_WALLPAPER.defaultBlockState()
 						: BackroomsBlocks.WALLPAPER.defaultBlockState();

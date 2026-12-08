@@ -342,5 +342,13 @@
   "codex.backrooms.notes.breakers.title": "Breakers",
   "codex.backrooms.notes.breakers": "Every district has a breaker box on a wall. Fuses in, throw the handle. Count the slots before you go looking.",
   "codex.backrooms.notes.amber_light.title": "Amber",
-  "codex.backrooms.notes.amber_light": "Look for the amber light turning in the dark. That's the lift. Don't wait in the dark for it."
+  "codex.backrooms.notes.amber_light": "Look for the amber light turning in the dark. That's the lift. Don't wait in the dark for it.",
+  "block.backrooms.thin_wall": "Thin Wall",
+  "subtitles.backrooms.block.thin_wall.warble": "Wall warbles",
+  "subtitles.backrooms.block.thin_wall.noclip": "Something falls through",
+  "subtitles.backrooms.block.locked_door.unlock": "Lock clicks open",
+  "exit.backrooms.thin_wall": "Thin wall",
+  "exit.backrooms.exit_door": "Exit door",
+  "menu.backrooms.got_out": "You got out.",
+  "menu.backrooms.go_outside": "Go outside"
 }

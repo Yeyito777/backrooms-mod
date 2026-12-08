@@ -95,6 +95,19 @@ public final class Level0Props {
 		return l.roll(8 + y, x, z) < (l.decay(x, z) > 0.72 ? 0.2 : 0.012);
 	}
 
+	/**
+	 * Level 0's way out (design/LOOP.md): this wall column is worn thin. A stretch of straight wall (open on both sides,
+	 * wall on both ends) where the decay field is high, about one per 100 x 100 blocks, none within 48 of the spawn.
+	 */
+	public boolean thin(int x, int z) {
+		if (l.decay(x, z) <= THIN_DECAY || l.roll(21, x, z) >= THIN_ODDS || (long) x * x + (long) z * z < 48 * 48 || !l.wall(x, z)) return false;
+		boolean alongZ = !l.wall(x - 1, z) && !l.wall(x + 1, z) && l.wall(x, z - 1) && l.wall(x, z + 1);
+		boolean alongX = !l.wall(x, z - 1) && !l.wall(x, z + 1) && l.wall(x - 1, z) && l.wall(x + 1, z);
+		return alongZ || alongX;
+	}
+
+	static final double THIN_DECAY = 0.8, THIN_ODDS = 0.012;
+
 	/** A ceiling tile (not a light) that is cracked or missing. */
 	public boolean brokenTile(int x, int z) {
 		if (l.ceiling(x, z) != Level0Layout.Ceiling.TILE) return false;
