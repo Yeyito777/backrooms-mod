@@ -11,6 +11,7 @@
 		"PlayerListMixin",
 		"PlayerMixin",
 		"PlayerHealthMixin",
+		"PegStepMixin",
 		"SleepSprintMixin",
 		"TotemCharmMixin",
 		"TimeStopMixin$Ticks",

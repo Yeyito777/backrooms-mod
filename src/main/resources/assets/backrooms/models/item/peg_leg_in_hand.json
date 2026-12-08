@@ -1,0 +1,42 @@
+{
+  "parent": "backrooms:item/peg_leg_held",
+  "display": {
+    "gui": {
+      "rotation": [-67.5, 0, 45],
+      "scale": [1.5, 1.5, 1.5]
+    },
+    "firstperson_righthand": {
+      "rotation": [-10, -30, 8],
+      "translation": [3.5, 4, -2],
+      "scale": [0.6000000238, 0.6000000238, 0.6000000238]
+    },
+    "firstperson_lefthand": {
+      "rotation": [-10, -30, 8],
+      "translation": [3.5, 4, -2],
+      "scale": [0.6000000238, 0.6000000238, 0.6000000238]
+    },
+    "thirdperson_righthand": {
+      "translation": [0, 5, -1],
+      "rotation": [40, 0, 0],
+      "scale": [0.6000000238, 0.6000000238, 0.6000000238]
+    },
+    "thirdperson_lefthand": {
+      "translation": [0, 5, -1],
+      "rotation": [40, 0, 0],
+      "scale": [0.6000000238, 0.6000000238, 0.6000000238]
+    },
+    "ground": {
+      "rotation": [90, 0, 0]
+    },
+    "fixed": {
+      "translation": [0, 0, -1.5],
+      "scale": [1.5, 1.5, 1.5]
+    },
+    "head": {
+      "rotation": [90, 0, 0],
+      "translation": [0, 0, -16],
+      "scale": [1.6, 1.6, 1.6]
+    },
+    "on_shelf": {}
+  }
+}

@@ -4,10 +4,13 @@ import com.yeyito.backrooms.client.render.HealthLayer;
 import com.yeyito.backrooms.health.Body;
 import com.yeyito.backrooms.health.BodyPart;
 import com.yeyito.backrooms.health.Health;
+import com.yeyito.backrooms.client.render.Limp;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The health system on the player model: the body rides on the render state; lost limbs are not drawn. */
+/** The health system on the player model: the body rides on the render state; lost limbs are not drawn; a bad leg limps. */
 public final class AvatarHealthMixin {
 	private AvatarHealthMixin() {}
 
@@ -55,6 +58,16 @@ public final class AvatarHealthMixin {
 			if (b.part(BodyPart.LEFT_ARM).lost()) m.leftArm.visible = false;
 			if (b.part(BodyPart.RIGHT_LEG).lost()) m.rightLeg.visible = false;
 			if (b.part(BodyPart.LEFT_LEG).lost()) m.leftLeg.visible = false;
+		}
+	}
+
+	/** The limp, on the player model and on armour worn over it (both are humanoid models posed from the same state). */
+	@Mixin(HumanoidModel.class)
+	public abstract static class Humanoid {
+		@Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/HumanoidRenderState;)V", at = @At("TAIL"))
+		private void backrooms$limp(HumanoidRenderState state, CallbackInfo ci) {
+			Body b = state.getData(HealthLayer.BODY);
+			if (b != null) Limp.apply((HumanoidModel<?>) (Object) this, state, b);
 		}
 	}
 }

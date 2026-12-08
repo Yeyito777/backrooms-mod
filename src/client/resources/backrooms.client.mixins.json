@@ -73,6 +73,8 @@
     "AdvancementWidgetMixin",
     "AvatarHealthMixin$Renderer",
     "AvatarHealthMixin$Model",
+    "AvatarHealthMixin$Humanoid",
+    "LimpViewMixin",
     "StatsScreenMixin",
     "StatsRowsMixin",
     "StatsSlotsMixin",

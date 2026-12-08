@@ -53,6 +53,7 @@ public final class BackroomsItems {
 	public static final Item TWEEZERS = medical("tweezers", LootRarity.COMMON, 1, 48);
 	public static final Item BLOOD_BAG = medical("blood_bag", LootRarity.RARE, 4, 0);
 	public static final Item FIRST_AID_KIT = medical("first_aid_kit", LootRarity.RARE, 1, 5);
+	public static final Item PEG_LEG = medical("peg_leg", LootRarity.UNCOMMON, 1, 0);
 	public static final Item FLASHLIGHT = item("flashlight", LootRarity.UNCOMMON, 1, FlashlightItem::new);
 	public static final Item BATTERY = item("battery", LootRarity.COMMON, 64);
 	public static final Item GLOWSTICK = item("glowstick", LootRarity.COMMON, 16, GlowstickItem::new);

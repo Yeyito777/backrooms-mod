@@ -25,6 +25,8 @@ import net.minecraft.world.item.Items;
 public final class Treatment {
 	public static final int WRAP = 0, STITCH = 1, SPLINT = 2, TOURNIQUET = 3, DISINFECT = 4, DRUG = 5, TRANSFUSE = 6,
 			SET = 7, PULL = 8, SAW = 9, KIT = 10, NONE = -1;
+	/** A peg leg onto a lost leg (sent again with one fitted: take it off). */
+	public static final int FIT = 13;
 
 	/** part, action, item (minecraft:air for bare hands), amount (progress or quality, 0-1), count (hits, shards out). */
 	public record Treat(int part, int action, Identifier item, float amount, int count) implements CustomPacketPayload {
@@ -59,6 +61,7 @@ public final class Treatment {
 		if (i == BackroomsItems.BLOOD_BAG) return TRANSFUSE;
 		if (i == BackroomsItems.TWEEZERS) return PULL;
 		if (i == BackroomsItems.FIRST_AID_KIT) return KIT;
+		if (i == BackroomsItems.PEG_LEG) return FIT;
 		if (stack.is(ItemTags.SWORDS)) return SAW;
 		return NONE;
 	}
@@ -82,6 +85,7 @@ public final class Treatment {
 			case SET -> t.bone != Part.DISLOCATED ? "Nothing to set." : b.pain() > 75 ? "Too much pain to do it by hand." : null;
 			case SAW -> !part.limb() ? "Only arms and legs." : t.lost() ? "Already gone." : null;
 			case KIT -> kitHelps(t, part) ? null : "Nothing to treat.";
+			case FIT -> !part.leg() || !t.lost() ? "Only on a lost leg." : t.peg ? "Already fitted." : t.bleed > 0.02f ? "Let the stump close first." : null;
 			case DRUG, TRANSFUSE -> null;
 			default -> "That doesn't help.";
 		};
@@ -110,11 +114,13 @@ public final class Treatment {
 		ItemStack stack = held != null ? held : item == Items.AIR ? ItemStack.EMPTY : find(p, item);
 		boolean untie = t.action() == TOURNIQUET && b.part(BodyPart.of(t.part())).tourniquet > 0;
 		if (untie && stack.isEmpty()) stack = new ItemStack(BackroomsItems.TOURNIQUET);   // taking one off needs none in the bag
+		boolean unfit = t.action() == FIT && b.part(BodyPart.of(t.part())).peg;
+		if (unfit && stack.isEmpty()) stack = new ItemStack(BackroomsItems.PEG_LEG);
 		if (item != Items.AIR && stack.isEmpty()) return;
 		int action = t.action();
 		boolean bare = stack.isEmpty();
 		if (bare ? action != SET && action != PULL : action(stack) != action) return;
-		if (refusal(b, part, action, stack) != null && action != TOURNIQUET) return;
+		if (refusal(b, part, action, stack) != null && action != TOURNIQUET && !unfit) return;
 		float amount = Math.max(0, Math.min(1, t.amount()));
 		Part x = b.part(part);
 		boolean use = true;
@@ -215,6 +221,13 @@ public final class Treatment {
 				x.acute += 8 + 30 * tear;
 				if (t.count() > 0) x.shards = Math.max(0, x.shards - 1);
 				use = tweezers && t.count() > 0;
+			}
+			case FIT -> {
+				use = !unfit;
+				x.peg = !unfit;
+				x.acute = Math.min(100, x.acute + (unfit ? 4 : 10));
+				if (unfit) p.getInventory().placeItemBackInInventory(new ItemStack(BackroomsItems.PEG_LEG), net.minecraft.util.Prediction.SERVER_ONLY);
+				sound(p, unfit ? SoundEvents.WOOD_BREAK : SoundEvents.WOOD_PLACE);
 			}
 			case SAW -> {
 				if (amount <= 0) return;

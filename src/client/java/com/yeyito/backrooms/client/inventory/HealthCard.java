@@ -55,7 +55,8 @@ final class HealthCard {
 	static List<Tile> tiles(Body b, BodyPart bp) {
 		Part t = b.part(bp);
 		List<Tile> out = new ArrayList<>();
-		if (t.lost()) out.add(new Tile("stump", "Lost", t.bleed > 0 ? "Tie it off or dress it." : "Gone.", Treatment.NONE));
+		if (t.lost()) out.add(t.peg ? new Tile("peg", "Peg Leg", "Stands in for the leg.", Treatment.NONE)
+				: new Tile("stump", "Lost", t.bleed > 0 ? "Tie it off or dress it." : "Gone.", Treatment.NONE));
 		if (t.bleed > 0) {
 			int s = Math.max(1, stage(t.bleed));
 			String name = s >= 4 ? "Hemorrhaging" : s == 3 ? "Bleeding Heavily" : s == 2 ? "Bleeding" : "Grazed";
@@ -155,6 +156,7 @@ final class HealthCard {
 						yield left > 0 ? String.format("Tourniquet, %d:%02d left", left / 60, left % 60) : "Tourniquet, on too long";
 					}
 					case "sutured" -> "Stitched";
+					case "pegged" -> "Peg leg";
 					default -> "Disinfected";
 				};
 				g.setTooltipForNextFrame(f, net.minecraft.network.chat.Component.literal(name), mx, my);
@@ -190,6 +192,8 @@ final class HealthCard {
 		}
 		if (tiles.isEmpty()) {
 			text(g, f, "Nothing wrong.", ix, LINE_Y - 22, p.tanDark());
+		} else if (PegFit.busy()) {
+			PegFit.draw(g, f, p, bp);
 		} else {
 			Tile sel = tiles.get(tile);
 			g.text(f, bold(sel.name()), ix, LINE_Y, p.value(), true);
@@ -236,6 +240,7 @@ final class HealthCard {
 		}
 		if (t.stitched) out.add("sutured");
 		if (t.disinfected > 0) out.add("disinfected");
+		if (t.peg) out.add("pegged");
 		return out;
 	}
 
@@ -285,8 +290,9 @@ final class HealthCard {
 		for (BodyPart bp : BodyPart.ALL) {
 			Part t = b.part(bp);
 			List<String> icons = new ArrayList<>();
-			if (t.lost()) icons.add("stump");
-			else if (t.rotting()) icons.add("rot");
+			if (t.lost()) {
+				if (!t.peg) icons.add("stump");
+			} else if (t.rotting()) icons.add("rot");
 			else if (t.bone == Part.BROKEN) icons.add("fracture");
 			else if (t.bone == Part.DISLOCATED) icons.add("dislocation");
 			if (t.bleed > 0.004f) icons.add("bleed_" + Math.max(1, stage(t.bleed)) + (t.dressing > 0.3f ? "_dressed" : ""));
@@ -328,6 +334,12 @@ final class HealthCard {
 				int[] sz = HealthSprites.SIZE.getOrDefault(s, new int[]{16, 16});
 				if (s.startsWith("tourniquet") && mx >= ax && mx < ax + sz[0] && my >= TITLE_Y - 1 && my < TITLE_Y - 1 + sz[1]) {
 					send(bp, Treatment.TOURNIQUET, new ItemStack(com.yeyito.backrooms.item.BackroomsItems.TOURNIQUET), 1, 0);
+					click();
+					return true;
+				}
+				// and the peg: click to take it off
+				if (s.equals("pegged") && mx >= ax && mx < ax + sz[0] && my >= TITLE_Y - 1 && my < TITLE_Y - 1 + sz[1]) {
+					send(bp, Treatment.FIT, new ItemStack(com.yeyito.backrooms.item.BackroomsItems.PEG_LEG), 1, 0);
 					click();
 					return true;
 				}
@@ -401,6 +413,7 @@ final class HealthCard {
 		switch (action) {
 			case Treatment.WRAP, Treatment.STITCH, Treatment.SET, Treatment.PULL, Treatment.SAW ->
 					screen.startMinigame(new Minigame(action, bp, stack, player));
+			case Treatment.FIT -> PegFit.begin(bp, stack);
 			default -> send(bp, action, stack, 1, 0);
 		}
 	}

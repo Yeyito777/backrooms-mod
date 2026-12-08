@@ -6,7 +6,15 @@ import com.yeyito.backrooms.health.BodyPart;
 import com.yeyito.backrooms.health.Part;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
@@ -31,6 +39,20 @@ public final class HealthLayer extends RenderLayer<AvatarRenderState, PlayerMode
 		}
 	}
 
+	/** A peg leg in place of a lost leg: a padded cuff round the stump, a turned post, an iron-shod tip (design/tools/peg_leg.py). */
+	private static final Identifier PEG_TEX = Identifier.fromNamespaceAndPath("backrooms", "textures/entity/health/peg_leg.png");
+	private static final ModelPart PEG = peg();
+
+	private static ModelPart peg() {
+		MeshDefinition mesh = new MeshDefinition();
+		mesh.getRoot().addOrReplaceChild("peg", CubeListBuilder.create()
+				.texOffs(0, 0).addBox(-2, 0, -2, 4, 4, 4, new CubeDeformation(0.3f))
+				.texOffs(0, 8).addBox(-1.5f, 4, -1.5f, 3, 2, 3)
+				.texOffs(16, 0).addBox(-1, 6, -1, 2, 5, 2)
+				.texOffs(16, 8).addBox(-1, 11, -1, 2, 1, 2, new CubeDeformation(0.15f)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 32, 32).bakeRoot();
+	}
+
 	public HealthLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
 		super(parent);
 	}
@@ -47,13 +69,23 @@ public final class HealthLayer extends RenderLayer<AvatarRenderState, PlayerMode
 		if (b == null || state.isInvisible || state.isSpectator) return;
 		for (BodyPart bp : BodyPart.ALL) {
 			Part t = b.part(bp);
-			if (t.lost()) continue;
+			if (t.lost()) {
+				if (t.peg && bp.leg()) peg(pose, collector, light, state, bp == BodyPart.RIGHT_LEG ? getParentModel().rightLeg : getParentModel().leftLeg);
+				continue;
+			}
 			boolean limb = bp.limb();
 			if (t.bleed > 0.02f && t.dressing < 0.3f) draw(pose, collector, light, state, bp, 3);
 			if (t.dressing > 0.05f) draw(pose, collector, light, state, bp, 0);
 			if (limb && t.splint) draw(pose, collector, light, state, bp, 1);
 			if (limb && t.tourniquet > 0) draw(pose, collector, light, state, bp, 2);
 		}
+	}
+
+	private static void peg(PoseStack pose, SubmitNodeCollector collector, int light, AvatarRenderState state, ModelPart leg) {
+		pose.pushPose();
+		leg.translateAndRotate(pose);
+		collector.order(1).submitModelPart(PEG, pose, RenderTypes.entityCutout(PEG_TEX), light, LivingEntityRenderer.getOverlayCoords(state, 0), null, -1, state.outlineColor);
+		pose.popPose();
 	}
 
 	private void draw(PoseStack pose, SubmitNodeCollector collector, int light, AvatarRenderState state, BodyPart bp, int kind) {
