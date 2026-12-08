@@ -1,0 +1,140 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "backrooms:block/emergency_light_box",
+    "box": "backrooms:block/emergency_light_box",
+    "lens": "backrooms:block/emergency_light_lens"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        4,
+        13
+      ],
+      "to": [
+        13,
+        9,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#box",
+          "uv": [
+            3,
+            7,
+            13,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#box",
+          "uv": [
+            3,
+            7,
+            13,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#box",
+          "uv": [
+            0,
+            7,
+            3,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#box",
+          "uv": [
+            13,
+            7,
+            16,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#box",
+          "uv": [
+            3,
+            13,
+            13,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#box",
+          "uv": [
+            3,
+            0,
+            13,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        5,
+        12
+      ],
+      "to": [
+        12,
+        8,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lens",
+          "uv": [
+            4,
+            8,
+            12,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#lens",
+          "uv": [
+            3,
+            8,
+            4,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#lens",
+          "uv": [
+            12,
+            8,
+            13,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#lens",
+          "uv": [
+            4,
+            12,
+            12,
+            13
+          ]
+        },
+        "down": {
+          "texture": "#lens",
+          "uv": [
+            4,
+            3,
+            12,
+            4
+          ]
+        }
+      },
+      "light_emission": 15,
+      "shade_direction_override": "up"
+    }
+  ]
+}

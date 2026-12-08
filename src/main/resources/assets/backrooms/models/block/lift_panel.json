@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "backrooms:block/lift_panel",
+    "p": "backrooms:block/lift_panel"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        1,
+        15
+      ],
+      "to": [
+        12,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#p",
+          "uv": [
+            4,
+            1,
+            12,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#p",
+          "uv": [
+            4,
+            2,
+            12,
+            15
+          ]
+        },
+        "east": {
+          "texture": "#p",
+          "uv": [
+            0,
+            2,
+            1,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#p",
+          "uv": [
+            15,
+            2,
+            16,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#p",
+          "uv": [
+            4,
+            15,
+            12,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#p",
+          "uv": [
+            4,
+            0,
+            12,
+            1
+          ]
+        }
+      }
+    }
+  ]
+}

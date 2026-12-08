@@ -1,0 +1,118 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "x",
+        "goods": "0"
+      },
+      "apply": {
+        "model": "backrooms:block/metal_shelf_0"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "goods": "1"
+      },
+      "apply": {
+        "model": "backrooms:block/metal_shelf_1"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "goods": "2"
+      },
+      "apply": {
+        "model": "backrooms:block/metal_shelf_2"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "goods": "3"
+      },
+      "apply": {
+        "model": "backrooms:block/metal_shelf_3"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "posts": "low|both"
+      },
+      "apply": {
+        "model": "backrooms:block/metal_shelf_post_low"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "posts": "high|both"
+      },
+      "apply": {
+        "model": "backrooms:block/metal_shelf_post_high"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "goods": "0"
+      },
+      "apply": {
+        "model": "backrooms:block/metal_shelf_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "goods": "1"
+      },
+      "apply": {
+        "model": "backrooms:block/metal_shelf_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "goods": "2"
+      },
+      "apply": {
+        "model": "backrooms:block/metal_shelf_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "goods": "3"
+      },
+      "apply": {
+        "model": "backrooms:block/metal_shelf_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "posts": "low|both"
+      },
+      "apply": {
+        "model": "backrooms:block/metal_shelf_post_low",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "posts": "high|both"
+      },
+      "apply": {
+        "model": "backrooms:block/metal_shelf_post_high",
+        "y": 90
+      }
+    }
+  ]
+}

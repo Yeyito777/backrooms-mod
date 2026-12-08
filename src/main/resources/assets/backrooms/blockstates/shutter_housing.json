@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "backrooms:block/shutter_housing"
+    },
+    "axis=z": {
+      "model": "backrooms:block/shutter_housing",
+      "y": 90
+    }
+  }
+}

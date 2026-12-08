@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "backrooms:block/lift_cage"
+    },
+    "axis=z": {
+      "model": "backrooms:block/lift_cage",
+      "y": 90
+    }
+  }
+}

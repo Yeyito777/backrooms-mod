@@ -32,6 +32,20 @@ A Fabric mod for Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, 
   animate ticks. The crowbar is a tool for `backrooms:mineable/crowbar` (barricades, crates) and a weak weapon; the box
   cutter the same for `backrooms:mineable/box_cutter` (cardboard). Fixture sounds: `tools/fixturesounds/gen.py`.
   `BACKROOMS_QA=fixtures` sits, flickers and pries.
+- **Level 1 ("Habitable Zone")** — dimension `backrooms:level_1`, reached from Level 0's exits. A dark concrete
+  warehouse: 48 x 48 districts (open floor, rack aisles or chain-link cages) split by loading-dock walls with roll-up
+  doors, 2 x 2 pillars every 12 blocks, hanging industrial lamps at y=5 under a ceiling at y=9, puddles, yellow floor
+  lines, fog. Pure layout in `world/Level1Layout` (props `Level1Props`, states `Level1PropStates`, generator
+  `Level1ChunkGenerator`); blocks in `block/level1`, made with cube by `tools/level1blocks/gen.py`; sounds by
+  `tools/level1sounds/gen.py`; loot (`chests/level_1/*`, camp/stores/cage/parts/empties) by `tools/level1loot/gen.py`.
+  Every 4 x 4 districts is a sector with one landing (lit, with a camp of pallet crates, one holding a fuse) and one
+  freight lift; FREIGHT signs with arrows on pillars near the lift. Power (`world/Level1Power`, saved per world): each
+  district's breaker box on its middle pillar takes 1-3 fuses, then an empty hand throws the handle and the lamps
+  come on outward from it; sneak-use throws it off, again pulls a fuse. Sanity drains only in Level 1's dark
+  (`Vitals.darkOnly`) and recovers in its light. The freight lift (`FreightLiftBlockEntity`) needs 3 fuses in its own
+  district's breaker; the call button opens the gate, riders step in, the gate closes and it goes down
+  (`Levels.descend`); with no level below it stalls and reopens. Its beacons put it in the Level tab's exits.
+  `BACKROOMS_QA=level1` descends, checks the landing, powers the lift's district and rides it.
 
 - **Level 2 ("Pipe Dreams")** — dimension `backrooms:level_2`: hot, dim maintenance tunnels 3 wide and 3 tall
   (subfloor y=0, floor y=1, ceiling y=5), concrete over a dark grey painted band, grating over pipes, caged bulbs

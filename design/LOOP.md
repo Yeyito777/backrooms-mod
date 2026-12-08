@@ -37,6 +37,17 @@ client's Waking entry plays on any dimension change.
 - Sanity drains in 40 min in the light (was 2 h), 10 min in the dark, so a lost player crosses the reveal line on their
   own around 20 min in.
 
+### Level 1
+- Districts of 48 x 48 blocks, most of them dark. You arrive at a lit landing with a small camp (a fuse in the first
+  pallet crate) beside its breaker box. Sanity only drains in the dark here and comes back under working lamps, so
+  light is where you rest and the dark is where you spend it.
+- Power: a district's breaker box (on its middle pillar, emergency light above) needs 1-3 fuses; fuses come from
+  crates, shelves and cages. Throw the handle and the district's lamps strike on, outward from the box. Pulling a
+  fuse back out darkens a district you have finished with and lends the fuse to the next one.
+- Freight lift: one per 4 x 4 districts, signposted by FREIGHT arrows and amber beacons that turn even unpowered. Its
+  breaker needs 3 fuses. Call it, step in, the gate shuts after two seconds and everyone in the car goes down to
+  Level 2; whoever is outside stays behind.
+
 ### Level 2
 - Every 128 x 128 sector is one puzzle around a boiler room in its middle; the rumble comes from its direction from
   anywhere in the sector, louder as you near it, and the three line pipes thicken into trunks for the last stretch.

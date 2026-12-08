@@ -1,0 +1,76 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "backrooms:block/breaker_box_body",
+    "body": "backrooms:block/breaker_box_body",
+    "front": "backrooms:block/breaker_box_front",
+    "socket": "backrooms:block/breaker_box_socket",
+    "blank": "backrooms:block/breaker_box_blank",
+    "fuse": "backrooms:block/breaker_box_fuse",
+    "handle": "backrooms:block/breaker_box_handle",
+    "grip": "backrooms:block/breaker_box_grip",
+    "led_off": "backrooms:block/breaker_box_led_off",
+    "led_on": "backrooms:block/breaker_box_led_on"
+  },
+  "elements": [
+    {
+      "from": [
+        8.0,
+        3.5,
+        11.5
+      ],
+      "to": [
+        11.0,
+        11.5,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#blank",
+          "uv": [
+            5.0,
+            4.5,
+            8.0,
+            12.5
+          ]
+        },
+        "east": {
+          "texture": "#blank",
+          "uv": [
+            4,
+            4.5,
+            4.5,
+            12.5
+          ]
+        },
+        "west": {
+          "texture": "#blank",
+          "uv": [
+            11.5,
+            4.5,
+            12,
+            12.5
+          ]
+        },
+        "up": {
+          "texture": "#blank",
+          "uv": [
+            8.0,
+            11.5,
+            11.0,
+            12
+          ]
+        },
+        "down": {
+          "texture": "#blank",
+          "uv": [
+            8.0,
+            4,
+            11.0,
+            4.5
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -646,5 +646,138 @@
       }
     ],
     "subtitle": "subtitles.backrooms.block.boiler.roar"
+  },
+  "ambient.level_1.hum": {
+    "sounds": [
+      {
+        "name": "backrooms:ambient/level_1_hum",
+        "volume": 0.4,
+        "stream": true
+      }
+    ]
+  },
+  "block.industrial_lamp.strike": {
+    "sounds": [
+      {
+        "name": "backrooms:block/industrial_lamp/strike1",
+        "volume": 0.5
+      },
+      {
+        "name": "backrooms:block/industrial_lamp/strike2",
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.industrial_lamp.strike"
+  },
+  "block.breaker_box.fuse_in": {
+    "sounds": [
+      {
+        "name": "backrooms:block/breaker_box/fuse_in",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.breaker_box.fuse_in"
+  },
+  "block.breaker_box.fuse_out": {
+    "sounds": [
+      {
+        "name": "backrooms:block/breaker_box/fuse_out",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.breaker_box.fuse_out"
+  },
+  "block.breaker_box.on": {
+    "sounds": [
+      {
+        "name": "backrooms:block/breaker_box/on",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.breaker_box.on"
+  },
+  "block.breaker_box.off": {
+    "sounds": [
+      {
+        "name": "backrooms:block/breaker_box/off",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.breaker_box.off"
+  },
+  "block.breaker_box.dead": {
+    "sounds": [
+      {
+        "name": "backrooms:block/breaker_box/dead",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.breaker_box.dead"
+  },
+  "block.breaker_box.hum": {
+    "sounds": [
+      {
+        "name": "backrooms:block/breaker_box/hum",
+        "volume": 0.4
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.breaker_box.hum"
+  },
+  "block.freight_lift.hum": {
+    "sounds": [
+      {
+        "name": "backrooms:block/freight_lift/hum",
+        "volume": 0.7,
+        "attenuation_distance": 40
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.freight_lift.hum"
+  },
+  "block.freight_lift.call": {
+    "sounds": [
+      {
+        "name": "backrooms:block/freight_lift/call",
+        "volume": 0.9,
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.freight_lift.call"
+  },
+  "block.freight_lift.denied": {
+    "sounds": [
+      {
+        "name": "backrooms:block/freight_lift/denied",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.freight_lift.denied"
+  },
+  "block.freight_lift.gate": {
+    "sounds": [
+      {
+        "name": "backrooms:block/freight_lift/gate",
+        "volume": 0.9,
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.freight_lift.gate"
+  },
+  "block.freight_lift.descend": {
+    "sounds": [
+      {
+        "name": "backrooms:block/freight_lift/descend",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.freight_lift.descend"
+  },
+  "block.freight_lift.stall": {
+    "sounds": [
+      {
+        "name": "backrooms:block/freight_lift/stall",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.freight_lift.stall"
   }
 }

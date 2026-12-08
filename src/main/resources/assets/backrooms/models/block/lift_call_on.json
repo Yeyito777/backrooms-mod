@@ -1,0 +1,286 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "backrooms:block/lift_call_panel",
+    "panel": "backrooms:block/lift_call_panel",
+    "rim": "backrooms:block/lift_call_rim",
+    "button": "backrooms:block/lift_call_button",
+    "lamp": "backrooms:block/lift_call_lamp_on"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        2,
+        14
+      ],
+      "to": [
+        12,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel",
+          "uv": [
+            4,
+            2,
+            12,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#panel",
+          "uv": [
+            4,
+            2,
+            12,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#panel",
+          "uv": [
+            0,
+            2,
+            2,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#panel",
+          "uv": [
+            14,
+            2,
+            16,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#panel",
+          "uv": [
+            4,
+            14,
+            12,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#panel",
+          "uv": [
+            4,
+            0,
+            12,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5.5,
+        4,
+        13
+      ],
+      "to": [
+        10.5,
+        9,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rim",
+          "uv": [
+            5.5,
+            7,
+            10.5,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#rim",
+          "uv": [
+            5.5,
+            7,
+            10.5,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#rim",
+          "uv": [
+            2,
+            7,
+            3,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#rim",
+          "uv": [
+            13,
+            7,
+            14,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#rim",
+          "uv": [
+            5.5,
+            13,
+            10.5,
+            14
+          ]
+        },
+        "down": {
+          "texture": "#rim",
+          "uv": [
+            5.5,
+            2,
+            10.5,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        5,
+        12
+      ],
+      "to": [
+        9.5,
+        8,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#button",
+          "uv": [
+            6.5,
+            8,
+            9.5,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#button",
+          "uv": [
+            6.5,
+            8,
+            9.5,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#button",
+          "uv": [
+            3,
+            8,
+            4,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#button",
+          "uv": [
+            12,
+            8,
+            13,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#button",
+          "uv": [
+            6.5,
+            12,
+            9.5,
+            13
+          ]
+        },
+        "down": {
+          "texture": "#button",
+          "uv": [
+            6.5,
+            3,
+            9.5,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        10.5,
+        13
+      ],
+      "to": [
+        9,
+        12.5,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lamp",
+          "uv": [
+            7,
+            3.5,
+            9,
+            5.5
+          ]
+        },
+        "south": {
+          "texture": "#lamp",
+          "uv": [
+            7,
+            3.5,
+            9,
+            5.5
+          ]
+        },
+        "east": {
+          "texture": "#lamp",
+          "uv": [
+            2,
+            3.5,
+            3,
+            5.5
+          ]
+        },
+        "west": {
+          "texture": "#lamp",
+          "uv": [
+            13,
+            3.5,
+            14,
+            5.5
+          ]
+        },
+        "up": {
+          "texture": "#lamp",
+          "uv": [
+            7,
+            13,
+            9,
+            14
+          ]
+        },
+        "down": {
+          "texture": "#lamp",
+          "uv": [
+            7,
+            2,
+            9,
+            3
+          ]
+        }
+      },
+      "light_emission": 15,
+      "shade_direction_override": "up"
+    }
+  ]
+}

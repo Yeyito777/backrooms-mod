@@ -32,6 +32,7 @@ import org.slf4j.LoggerFactory;
  * marker on the map. Kept in game dir backrooms/exits/WORLD.txt as lines "dimension kind x z".
  *
  * <p>Level 0's: a thin wall once one bleeds where you can see it, and an exit door once you've tried one's handle.
+ * Level 1's: a freight lift once one of its amber beacons is near enough to flicker.
  */
 public final class KnownExits {
 	private static final Logger LOG = LoggerFactory.getLogger("backrooms/exits");
@@ -53,6 +54,10 @@ public final class KnownExits {
 		ThinWallBlock.seen = pos -> {
 			Minecraft mc = Minecraft.getInstance();
 			if (mc.level != null) found(mc.level.dimension().identifier(), "thin_wall", pos.getX(), pos.getZ());
+		};
+		com.yeyito.backrooms.block.level1.WarningBeaconBlock.seen = pos -> {
+			Minecraft mc = Minecraft.getInstance();
+			if (mc.level != null) found(mc.level.dimension().identifier(), "freight_lift", pos.getX(), pos.getZ());
 		};
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (level.isClientSide()) {
