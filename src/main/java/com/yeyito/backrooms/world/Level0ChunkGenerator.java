@@ -6,6 +6,9 @@ import com.yeyito.backrooms.block.BackroomsBlocks;
 import com.yeyito.backrooms.block.FluorescentLightBlock;
 import com.yeyito.backrooms.block.level0.Level0Barriers;
 import com.yeyito.backrooms.block.level0.Level0Exits;
+import com.yeyito.backrooms.block.level0.Level0RegionBlocks;
+import com.yeyito.backrooms.block.level0.WetCarpetBlock;
+import com.yeyito.backrooms.block.level0.WornWallpaperBlock;
 import com.yeyito.backrooms.block.level0.ThinWallBlock;
 import com.yeyito.backrooms.block.level0.Level0Storage;
 import java.util.List;
@@ -113,10 +116,12 @@ public final class Level0ChunkGenerator extends ChunkGenerator {
 		Level0Layout l = props.layout();
 		int floor = l.floorY(x, z), ceil = l.ceilingY(x, z);
 		BlockState[] column = new BlockState[ceil + 1];
+		Level0Regions regions = props.regions();
 		BlockState carpet = switch (l.floor(x, z)) {
+			case STANDING -> BackroomsBlocks.WET_CARPET.defaultBlockState().setValue(WetCarpetBlock.STANDING, true);
 			case SOAKED -> BackroomsBlocks.WET_CARPET.defaultBlockState();
 			case PUDDLE -> BackroomsBlocks.MOIST_CARPET_PUDDLE.defaultBlockState();
-			case CARPET -> BackroomsBlocks.MOIST_CARPET.defaultBlockState();
+			case CARPET -> regions.officeCarpet(x, z) ? Level0RegionBlocks.OFFICE_CARPET.defaultBlockState() : BackroomsBlocks.MOIST_CARPET.defaultBlockState();
 		};
 		for (int y = 0; y < floor; y++) column[y] = BackroomsBlocks.MOIST_CARPET.defaultBlockState();
 		column[floor] = carpet;
@@ -127,6 +132,7 @@ public final class Level0ChunkGenerator extends ChunkGenerator {
 			} else if (wall) {
 				column[y] = y == floor + 1 ? BackroomsBlocks.WALLPAPER_BASEBOARD.defaultBlockState()
 						: props.peeling(x, z, y) ? Level0Barriers.PEELING_WALLPAPER.defaultBlockState()
+						: regions.wornWall(x, z, y) ? Level0RegionBlocks.WORN_WALLPAPER.defaultBlockState().setValue(WornWallpaperBlock.DAMP, y == floor + 2)
 						: BackroomsBlocks.WALLPAPER.defaultBlockState();
 			} else {
 				column[y] = y >= here.length || here[y] == null ? Blocks.AIR.defaultBlockState() : Level0PropStates.state(props, here[y], x, y, z);
@@ -136,6 +142,7 @@ public final class Level0ChunkGenerator extends ChunkGenerator {
 				? BackroomsBlocks.FLUORESCENT_LIGHT.defaultBlockState().setValue(FluorescentLightBlock.AXIS, Direction.Axis.X)
 				: props.missingTile(x, z) ? Level0Barriers.MISSING_CEILING_TILE.defaultBlockState()
 				: props.brokenTile(x, z) ? Level0Barriers.BROKEN_CEILING_TILE.defaultBlockState()
+				: regions.leaking(x, z) ? Level0RegionBlocks.LEAKING_CEILING_TILE.defaultBlockState()
 				: BackroomsBlocks.CEILING_TILE.defaultBlockState();
 		return Level0LandmarkBlocks.column(props, x, z, column);
 	}

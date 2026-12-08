@@ -1,6 +1,6 @@
 {
   "variants": {
-    "": [
+    "standing=false": [
       {
         "model": "backrooms:block/wet_carpet"
       },
@@ -14,6 +14,23 @@
       },
       {
         "model": "backrooms:block/wet_carpet",
+        "y": 270
+      }
+    ],
+    "standing=true": [
+      {
+        "model": "backrooms:block/wet_carpet_standing"
+      },
+      {
+        "model": "backrooms:block/wet_carpet_standing",
+        "y": 90
+      },
+      {
+        "model": "backrooms:block/wet_carpet_standing",
+        "y": 180
+      },
+      {
+        "model": "backrooms:block/wet_carpet_standing",
         "y": 270
       }
     ]

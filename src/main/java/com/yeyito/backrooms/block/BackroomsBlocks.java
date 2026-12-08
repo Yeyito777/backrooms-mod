@@ -36,7 +36,7 @@ public final class BackroomsBlocks {
 	public static final Block WALLPAPER_BASEBOARD = register("wallpaper_baseboard", Block::new, shell(MapColor.SAND, SoundType.WOOD));
 	public static final Block MOIST_CARPET = register("moist_carpet", Block::new, shell(MapColor.TERRACOTTA_YELLOW, SoundType.WOOL));
 	public static final Block MOIST_CARPET_PUDDLE = register("moist_carpet_puddle", Block::new, shell(MapColor.TERRACOTTA_YELLOW, SoundType.WOOL));
-	public static final Block WET_CARPET = register("wet_carpet", Block::new, shell(MapColor.TERRACOTTA_BROWN, SoundType.WET_SPONGE));
+	public static final Block WET_CARPET = register("wet_carpet", com.yeyito.backrooms.block.level0.WetCarpetBlock::new, shell(MapColor.TERRACOTTA_BROWN, SoundType.WET_SPONGE));
 	public static final Block CEILING_TILE = register("ceiling_tile", Block::new, shell(MapColor.SAND, SoundType.WOOD));
 	public static final Block FLUORESCENT_LIGHT = register("fluorescent_light", FluorescentLightBlock::new,
 			shell(MapColor.SNOW, SoundType.GLASS).lightLevel(FluorescentLightBlock::light).noOcclusion());

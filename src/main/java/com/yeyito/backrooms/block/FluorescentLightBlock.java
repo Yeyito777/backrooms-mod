@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
  * and back on a few times over a second, sometimes staying dark for a moment before they strike again.
  *
  * <p>A lit, steady light is randomly ticking and starts a flicker with a small chance per random tick (much higher
- * where Level 0 is decayed or near a patch whose lights are already out). The flicker itself runs on scheduled ticks:
+ * where Level 0 is decayed or near a patch whose lights are already out, and all the time in a dead region). The flicker itself runs on scheduled ticks:
  * {@link #FLICKER} counts the switches still to come, so nothing ticks between flickers.
  */
 public class FluorescentLightBlock extends Block {
@@ -42,6 +42,8 @@ public class FluorescentLightBlock extends Block {
 	/** Chance per random tick (about once a minute per light at the default tick speed) of starting a flicker. */
 	private static final float CHANCE = 1 / 80F;
 	private static final float CHANCE_DECAYED = 1 / 14F;
+	/** The few lights still working in a dead region stutter constantly. */
+	private static final float CHANCE_DEAD = 1 / 4F;
 
 	private static Level0Layout layout;
 
@@ -113,6 +115,7 @@ public class FluorescentLightBlock extends Block {
 		Level0Layout l = layout;
 		if (l == null || l.seed() != level.getSeed()) layout = l = new Level0Layout(level.getSeed());
 		int x = pos.getX(), z = pos.getZ();
+		if (l.weight(Level0Layout.Region.DEAD, x, z) > 0.5) return CHANCE_DEAD;
 		boolean worn = l.decay(x, z) > 0.7 || l.dark(x + 6, z) || l.dark(x - 6, z) || l.dark(x, z + 6) || l.dark(x, z - 6);
 		return worn ? CHANCE_DECAYED : CHANCE;
 	}

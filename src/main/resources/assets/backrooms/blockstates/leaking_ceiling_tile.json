@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "backrooms:block/leaking_ceiling_tile"
+      },
+      {
+        "model": "backrooms:block/leaking_ceiling_tile",
+        "y": 90
+      },
+      {
+        "model": "backrooms:block/leaking_ceiling_tile",
+        "y": 180
+      },
+      {
+        "model": "backrooms:block/leaking_ceiling_tile",
+        "y": 270
+      }
+    ]
+  }
+}
