@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "backrooms:block/level2/firebox"
+  },
+  "facing=east": {
+   "model": "backrooms:block/level2/firebox",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "backrooms:block/level2/firebox",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "backrooms:block/level2/firebox",
+   "y": 270
+  }
+ }
+}

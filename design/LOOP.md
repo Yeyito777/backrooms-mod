@@ -37,6 +37,19 @@ client's Waking entry plays on any dimension change.
 - Sanity drains in 40 min in the light (was 2 h), 10 min in the dark, so a lost player crosses the reveal line on their
   own around 20 min in.
 
+### Level 2
+- Every 128 x 128 sector is one puzzle around a boiler room in its middle; the rumble comes from its direction from
+  anywhere in the sector, louder as you near it, and the three line pipes thicken into trunks for the last stretch.
+- Three steam lines (red, yellow, blue) run along the tunnel ceilings from a valve wheel deep in the sector to the
+  boiler room's wall. A valve key turns a line live or dead. Live lines jet steam from their cracked joints (1 s
+  hiss, 3 s curtain across the tunnel, 2 s rest; scalds head, torso and arms) and lift their stash room's pressure
+  door; a pipe patch seals a joint for good. One or two lines start live.
+- The boiler room's door lifts only with all three lines at full pressure (two gauge panels beside it read the
+  three needles), which also blows the latch of the key cage in front of the firebox: one Key to the Exit per boiler
+  room. An iron door with an exit sign stands in its far wall to use it on.
+- You arrive at the sector's lift landing (a freight lift gate, a crate with a valve key, two patches, water and a
+  note), out at the sector's edge on the boiler door's side.
+
 ### The ending
 The Key to the Exit (mythical) lies in Level 2's boiler room. Use it on any door: everyone within 8 blocks gets out.
 The screen goes bright, "You got out.", then Go outside / Title Screen. Going outside wakes you in the overworld,

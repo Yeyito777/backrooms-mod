@@ -1,0 +1,14 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "backrooms:block/level2/boiler_shell",
+    "weight": 3
+   },
+   {
+    "model": "backrooms:block/level2/boiler_shell_b",
+    "weight": 2
+   }
+  ]
+ }
+}

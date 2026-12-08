@@ -1,0 +1,22 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "backrooms:block/level2/tunnel_concrete",
+    "weight": 8
+   },
+   {
+    "model": "backrooms:block/level2/tunnel_concrete_seam",
+    "weight": 3
+   },
+   {
+    "model": "backrooms:block/level2/tunnel_concrete_tie",
+    "weight": 1
+   },
+   {
+    "model": "backrooms:block/level2/tunnel_concrete_stain",
+    "weight": 1
+   }
+  ]
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "variants": {
+  "axis=x,row=0": {
+   "model": "backrooms:block/level2/lift_gate_0"
+  },
+  "axis=z,row=0": {
+   "model": "backrooms:block/level2/lift_gate_0",
+   "y": 90
+  },
+  "axis=x,row=1": {
+   "model": "backrooms:block/level2/lift_gate_1"
+  },
+  "axis=z,row=1": {
+   "model": "backrooms:block/level2/lift_gate_1",
+   "y": 90
+  },
+  "axis=x,row=2": {
+   "model": "backrooms:block/level2/lift_gate_2"
+  },
+  "axis=z,row=2": {
+   "model": "backrooms:block/level2/lift_gate_2",
+   "y": 90
+  }
+ }
+}

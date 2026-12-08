@@ -1,0 +1,116 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "backrooms:chests/level_2/toolbox",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 4
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:scrap_metal",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 3
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:duct_tape",
+          "weight": 7,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:pipe_patch",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:empty_bottle",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:dirty_water",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:bottled_water",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:empty_can",
+          "weight": 6,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:note",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:rope",
+          "weight": 3,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:battery",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:crowbar",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:valve_key",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:cobweb",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 7
+        }
+      ]
+    }
+  ]
+}

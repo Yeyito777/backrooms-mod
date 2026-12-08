@@ -1,0 +1,28 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "backrooms:block/level2/tunnel_floor",
+    "weight": 4
+   },
+   {
+    "model": "backrooms:block/level2/tunnel_floor",
+    "y": 90,
+    "weight": 4
+   },
+   {
+    "model": "backrooms:block/level2/tunnel_floor_b",
+    "weight": 4
+   },
+   {
+    "model": "backrooms:block/level2/tunnel_floor_b",
+    "y": 180,
+    "weight": 4
+   },
+   {
+    "model": "backrooms:block/level2/tunnel_floor_oil",
+    "weight": 1
+   }
+  ]
+ }
+}
