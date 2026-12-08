@@ -565,9 +565,12 @@ public class Tenant extends Monster {
 			if (!level.hasChunkAt(c)) continue;
 			Direction wall = wallBeside(level, c);
 			if (wall == null || !standable(level, c) || seen(player, c)) continue;
+			// snapped to the block grid and flush to the wall, the spot can drift out of 14-26: keep to it
+			Vec3 p = flushPoint(c, wall);
+			double d = Math.sqrt(player.distanceToSqr(p));
+			if (d < 14 || d > 26) continue;
 			Tenant t = BackroomsEntities.TENANT.create(level, EntitySpawnReason.NATURAL);
 			if (t == null) return null;
-			Vec3 p = flushPoint(c, wall);
 			t.setPos(p.x, p.y, p.z);
 			face(t, wall);
 			if (!level.noCollision(t)) continue;

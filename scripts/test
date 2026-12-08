@@ -38,7 +38,8 @@ if grep -aq "Test selection matcher .* found no tests" "$log"; then
 	exit 2
 fi
 if [[ $code -ne 0 ]]; then
-	[[ -f $report ]] || grep -aE "Exception|error:|FAILED|crashed" "$log" | grep -avE "^\s+at " | cut -c1-240 | head -15
+	# no report: it didn't compile, or the server didn't start (a data file that fails to load stops it: say which)
+	[[ -f $report ]] || grep -aE "Exception|error:|FAILED|crashed|Errors in |Failed to parse|^Caused by" "$log" | grep -avE "^\s+at " | cut -c1-240 | head -20
 	echo "FAILED in ${secs}s (log: $log)"
 	exit 1
 fi

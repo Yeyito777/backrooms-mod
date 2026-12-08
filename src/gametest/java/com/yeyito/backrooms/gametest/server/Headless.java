@@ -15,6 +15,7 @@ import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.level.GameType;
 
@@ -25,9 +26,17 @@ public final class Headless {
 
 	static {
 		ServerTickEvents.END_SERVER_TICK.register(s -> {
+			// The test server runs ticks back to back and only runs the levels' queued chunk tasks when a tick leaves
+			// time over, which it never does: chunks would load but never finish becoming entity-ticking (their
+			// entities frozen, or never seen). A real server runs them between ticks; so does this.
+			for (ServerLevel level : s.getAllLevels()) settle(level);
 			for (ServerPlayer p : List.copyOf(PLAYERS)) {
 				if (p.isRemoved() && !p.level().getServer().getPlayerList().getPlayers().contains(p)) PLAYERS.remove(p);
-				else p.doTick();
+				else {
+					p.doTick();
+					// a client's movement packets move its chunk tickets along with it; a stand-in sends none
+					if (!p.isRemoved()) p.level().getChunkSource().move(p);
+				}
 			}
 		});
 	}
@@ -70,6 +79,10 @@ public final class Headless {
 		s.getPlayerList().placeNewPlayer(connection, p, cookie);
 		p.setGameMode(GameType.SURVIVAL);
 		p.teleportTo(level, x, y, z, Set.of(), 0, 0, false);
+		// what a client does once it has joined: say it has loaded (until then the player can't be hurt) and take its
+		// chunk tickets to where it stands (the server moves them on the client's movement packets)
+		p.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+		p.level().getChunkSource().move(p);
 		PLAYERS.add(p);
 		return p;
 	}
@@ -103,5 +116,16 @@ public final class Headless {
 	public static void loadChunks(ServerLevel level, int x, int z, int r) {
 		for (int cx = (x - r) >> 4; cx <= (x + r) >> 4; cx++)
 			for (int cz = (z - r) >> 4; cz <= (z + r) >> 4; cz++) level.getChunk(cx, cz);
+		settle(level);
+	}
+
+	/**
+	 * Runs the chunk tasks queued on the main thread. A chunk that has just loaded is in the world (getChunk returns,
+	 * hasChunkAt is true) but its entity sections only become visible in a task queued for later: until it runs, an
+	 * entity spawned there is missing from getEntities. In the game that task runs before the next tick; a test that
+	 * loads chunks and spawns in the same tick must run it first (loadChunks does).
+	 */
+	public static void settle(ServerLevel level) {
+		while (level.getChunkSource().pollTask()) {}
 	}
 }

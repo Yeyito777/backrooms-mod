@@ -307,7 +307,9 @@ public final class Level0Props {
 		if (r >= 1.0 / 40 || l.ceiling(x, z) != Level0Layout.Ceiling.TILE) return false;
 		// dead regions are nearly all dark: half the usual odds there, so they are not twice as full of holes per dark block
 		double dark = 1.0 / 150 * (1 - 0.5 * l.weight(Level0Layout.Region.DEAD, x, z));
-		if (r >= (l.dark(x, z) ? dark : unlit(x, z) ? 1.0 / 40 : 0) || l.room(x, z) == null || brokenTile(x, z)) return false;
+		// no light fixture within 2 blocks, in dark patches too: one at a patch's edge (outside it, so lit) or a lone light
+		// left working inside it would light the hole
+		if (r >= (l.dark(x, z) ? dark : 1.0 / 40) || !unlit(x, z) || l.room(x, z) == null || brokenTile(x, z)) return false;
 		// Only at the usual height: a Dangler's arms reach the floor from a ceiling five above it.
 		if (l.ceilingY(x, z) - l.floorY(x, z) != Level0Layout.CEILING_Y - Level0Layout.FLOOR_Y) return false;
 		for (int ox = -1; ox <= 1; ox++) for (int oz = -1; oz <= 1; oz++) if (l.wall(x + ox, z + oz) || l.doorway(x + ox, z + oz) != null) return false;

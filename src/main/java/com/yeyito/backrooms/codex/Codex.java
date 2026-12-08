@@ -76,8 +76,9 @@ public final class Codex {
 	 * blocks off, out of sight, a run of hall to push along) succeeds about 9 tries in 10: one per 3.5-4 hours of play
 	 * away from the spawn, none near it.
 	 * Vacancy (mythical): only beyond 400 blocks of the spawn, once per world per player. A try a minute, 1 in 200
-	 * goes on, then it needs a plain room 16-40 blocks ahead and out of sight (about 3 tries in 10 find one, measured
-	 * in VacancyQa): 200 / 0.3 = ~670 minutes, one per ~11 hours of play out there, and never again once met.
+	 * goes on, then it needs a plain room 16-40 blocks ahead and out of sight (about 4 tries in 10 find one, 2-5 in 10
+	 * depending on the world, measured in SpawnTests.vacancy over seeds 0-11): 200 / 0.4 = ~500 minutes, one per ~8
+	 * hours of play out there (4-17 hours by world), and never again once met.
 	 * A creature not listed is common.
 	 */
 	public static final Map<EntityType<?>, LootRarity> CREATURE_RARITY = Map.of(

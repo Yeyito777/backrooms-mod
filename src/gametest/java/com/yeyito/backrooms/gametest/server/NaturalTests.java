@@ -65,16 +65,27 @@ public class NaturalTests {
 					c.check(hs.size() <= Hummer.CAP, "hummer: at most " + Hummer.CAP + " near a player (" + hs.size() + ")");
 					c.check(maxPer <= Hummer.PER_LIGHT, "hummer: at most " + Hummer.PER_LIGHT + " at one light (" + maxPer + ")");
 					c.check(near == 0, "hummer: natural spawns are 12+ blocks across from the player (" + near + " nearer, nearest " + String.format("%.2f", nearest) + ")");
-					// despawn when far: the player (as a spectator, so no walls hurt) goes 72 blocks off; the natural ones leave
+					// despawn when far: the player (as a spectator, so no walls hurt) goes 72 blocks off; the natural ones leave.
+					// Only ticking entities check: at simulation distance 6 the hummers 60+ blocks behind would just stop
+					// ticking (as in vanilla), so this part runs at the default 12 (its own environment: nothing else runs)
+					Headless.server(helper).getPlayerList().setSimulationDistance(12);
 					p.setGameMode(GameType.SPECTATOR);
 					p.teleportTo(lvl, spawn[0] + 72.5, Headless.standY(Headless.seed(helper), spawn[0] + 72.5, spawn[1] + 0.5), spawn[1] + 0.5, Set.of(), 0, 0, false);
 				})
 				.idle(60) // the client QA's tp waits 20 ticks, then 40
 				.then(() -> {
-					int left = lvl.getEntities(BackroomsEntities.HUMMER, new AABB(new BlockPos(spawn[0], CEIL, spawn[1])).inflate(60), e -> true).size();
-					c.check(count[0] > 0 && left == 0, "hummer: natural hummers despawn once no player is within " + Level0Spawner.RADIUS + " blocks (" + left + " left)");
+					// the ones still within RADIUS of the player (spawned on its side of the spawn) rightly stay
+					List<Hummer> near = lvl.getEntities(BackroomsEntities.HUMMER, new AABB(new BlockPos(spawn[0], CEIL, spawn[1])).inflate(60), e -> true);
+					int left = 0, stay = 0;
+					for (Hummer h : near) {
+						if (lvl.getNearestPlayer(h, Level0Spawner.RADIUS) != null) stay++;
+						else left++;
+					}
+					c.check(count[0] > stay && left == 0, "hummer: natural hummers despawn once no player is within " + Level0Spawner.RADIUS + " blocks ("
+							+ left + " left of " + (count[0] - stay) + "; " + stay + " still near the player)");
 				})
 				.run(() -> {
+					Headless.server(helper).getPlayerList().setSimulationDistance(6);
 					Headless.leave(p);
 					lvl.getEntities(BackroomsEntities.HUMMER, e -> true).forEach(Entity::discard);
 				});
@@ -118,7 +129,10 @@ public class NaturalTests {
 
 		// natural spawns sit under the tiles and lower out of them: the player stands at the spawn looking at the floor
 		l.getEntities(BackroomsEntities.DANGLER, e -> true).forEach(Entity::discard);
-		ServerPlayer p = Headless.playerAtSpawn(helper);
+		// the rule looks for holes within 40 blocks (square) of the player and not within 10: the player stands at the
+		// spawn if it has one in reach, else 15-30 blocks from the hole nearest the spawn (some seeds have none in reach)
+		double[] stand = danglerStand(layout, spawn, holes);
+		ServerPlayer p = stand == null ? Headless.playerAtSpawn(helper) : Headless.player0(helper, stand[0], stand[1], 48);
 		p.setXRot(90);
 		Dangler[] natural = new Dangler[1];
 		String[] first = new String[1];
@@ -149,5 +163,21 @@ public class NaturalTests {
 					Headless.leave(p);
 					l.getEntities(BackroomsEntities.DANGLER, e -> true).forEach(Entity::discard);
 				});
+	}
+
+	/** Where to stand for the dangler rule: null (the spawn) if a hole is in its reach there, else open floor 15-30 from the nearest hole (never within 10 on both axes). */
+	private static double[] danglerStand(Level0Layout layout, int[] spawn, List<int[]> holes) {
+		int[] nearest = null;
+		for (int[] h : holes) {
+			int dx = Math.abs(h[0] - spawn[0]), dz = Math.abs(h[1] - spawn[1]);
+			if (dx <= 40 && dz <= 40 && (dx >= 10 || dz >= 10)) return null;
+			if (nearest == null || Math.hypot(dx, dz) < Math.hypot(nearest[0] - spawn[0], nearest[1] - spawn[1])) nearest = h;
+		}
+		if (nearest == null) return null;
+		for (int d = 15; d <= 30; d++) for (int a = 0; a < 360; a += 15) {
+			int x = nearest[0] + (int) Math.round(Math.cos(Math.toRadians(a)) * d), z = nearest[1] + (int) Math.round(Math.sin(Math.toRadians(a)) * d);
+			if (!layout.wall(x, z) && layout.room(x, z) != null && !layout.step(x, z)) return new double[] {x + 0.5, z + 0.5};
+		}
+		return null;
 	}
 }
