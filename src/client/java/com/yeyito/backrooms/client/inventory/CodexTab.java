@@ -224,7 +224,7 @@ public final class CodexTab {
 		if (hovered != null) g.setTooltipForNextFrame(f, hovered.name(), mx + left, my + top);
 	}
 
-	static void icon(GuiGraphicsExtractor g, Entry e, int sx, int sy, int left, int top) {
+	private static void icon(GuiGraphicsExtractor g, Entry e, int sx, int sy, int left, int top) {
 		Place pl = e.place();
 		if (pl != null && PlacePictures.has(PlacePictures.icon(pl))) PlacePictures.draw(g, PlacePictures.icon(pl), sx, sy, 16, 16);
 		else if (e.creature() != null) model(g, e.creature(), ICON, left + sx, top + sy, 16, 16);
