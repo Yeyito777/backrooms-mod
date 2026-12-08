@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=true": {
+      "model": "backrooms:block/stairwell_lamp"
+    },
+    "lit=false": {
+      "model": "backrooms:block/stairwell_lamp_off"
+    }
+  }
+}

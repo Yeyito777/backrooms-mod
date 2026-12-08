@@ -78,7 +78,7 @@ final class LevelMapQa {
 		ctx.setScreen(() -> null);
 	}
 
-	private static void open(ClientGameTestContext ctx) {
+	static void open(ClientGameTestContext ctx) {
 		ctx.setScreen(() -> new PaperDollScreen(Qa.mc().player));
 		ctx.waitTicks(3);
 		ctx.getInput().setCursorPos(1500, 1000);

@@ -61,17 +61,21 @@ public final class Level0Props {
 	}
 
 	private final Level0Layout l;
+	private final Level0Landmarks landmarks;
 
 	public Level0Props(Level0Layout layout) {
 		this.l = layout;
+		this.landmarks = new Level0Landmarks(layout);
 	}
 
 	public Level0Layout layout() { return l; }
 
+	public Level0Landmarks landmarks() { return landmarks; }
+
 	/** Props in the open column (x, z), indexed by y (index 0 and the ceiling are never used); null = air. */
 	public Prop[] column(int x, int z) {
 		Prop[] out = new Prop[l.ceilingY(x, z)];
-		if (l.wall(x, z)) return out;
+		if (l.wall(x, z) || landmarks.claims(x, z)) return out; // a landmark brings its own blocks (Level0LandmarkBlocks)
 		int[] door = l.doorway(x, z);
 		if (door != null) doorway(out, x, z, door);
 		else {

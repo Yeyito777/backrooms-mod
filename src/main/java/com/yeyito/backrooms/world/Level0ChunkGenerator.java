@@ -83,6 +83,8 @@ public final class Level0ChunkGenerator extends ChunkGenerator {
 					worldSurface.update(x, y, z, state);
 					if (here != null && y < here.length && here[y] != null && state.hasBlockEntity()) loot(chunk, l.layout(), here[y], wx, y, wz);
 				}
+				BlockState[] below = Level0LandmarkBlocks.below(l, wx, wz); // a landmark that goes under the floor
+				if (below != null) for (int i = 0; i < below.length; i++) if (below[i] != null) chunk.setBlockState(pos.set(x, MIN_Y + i, z), below[i]);
 			}
 		}
 		return CompletableFuture.completedFuture(chunk);
@@ -135,7 +137,7 @@ public final class Level0ChunkGenerator extends ChunkGenerator {
 				: props.missingTile(x, z) ? Level0Barriers.MISSING_CEILING_TILE.defaultBlockState()
 				: props.brokenTile(x, z) ? Level0Barriers.BROKEN_CEILING_TILE.defaultBlockState()
 				: BackroomsBlocks.CEILING_TILE.defaultBlockState();
-		return column;
+		return Level0LandmarkBlocks.column(props, x, z, column);
 	}
 
 	@Override
