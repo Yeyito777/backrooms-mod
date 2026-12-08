@@ -66,7 +66,7 @@ drinks), first-aid station, security booth, portable generator, truck trailer at
 | Epic | Camp in a trailer | a site trailer someone lived in, boarded, supplies |
 | Epic | Sorting line | a conveyor still running in the dark, carrying things past |
 | Epic | Overflow | a district stacked to the ceiling with pallets, paths cut through |
-| Legendary | Control room | a raised office with the sector's master panel: one throw lights every district in the sector (legendary exit: the express lift behind it) |
+| Legendary | Control room | a raised office with the sector's master panel: one throw lights every district in the sector (legendary exit: the express lift under it) |
 | Mythical | Dispatch bay | once per world: a loading dock with a truck backed in, engine idling, daylight under the trailer door; climb in and you get out (an ending) |
 
 ## Creatures (7 with the Burnout)
