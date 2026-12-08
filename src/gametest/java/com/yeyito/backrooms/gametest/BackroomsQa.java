@@ -166,6 +166,7 @@ public final class BackroomsQa implements FabricClientGameTest {
 		world("fixtures", FixturesQa::run);
 		world("loop", LoopQa::run);
 		world("regions", RegionsQa::run);
+		world("level1ambience", Level1AmbienceQa::run);
 
 		// Parts of the modes above, for quick runs.
 		world("knocker", Level2Qa::runKnocker);
@@ -185,7 +186,7 @@ public final class BackroomsQa implements FabricClientGameTest {
 	static final List<String> ALL = java.util.stream.Stream.concat(java.util.stream.Stream.of("title", "options", "sounds", "dialogs", "world-setup", "worlds", "create-world",
 			"loading", "curios", "lights", "level0", "inventory", "screens", "level", "lineup", "death",
 			"levelmap", "landmarks", "ambience", "crafting0", "vitals", "healthview", "afflictions", "sleep", "codex", "places",
-			"level1", "burnout", "level2", "health", "peg", "care", "provisions", "shapes", "fixtures", "loop", "regions"),
+			"level1", "burnout", "level2", "health", "peg", "care", "provisions", "shapes", "fixtures", "loop", "regions", "level1ambience"),
 			CreaturesQa.ids().stream()).toList();
 
 	private static void inWorld(ClientGameTestContext ctx, WorldBody body) {

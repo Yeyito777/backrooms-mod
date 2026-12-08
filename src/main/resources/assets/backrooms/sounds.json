@@ -857,6 +857,238 @@
       }
     ]
   },
+  "ambient.level_1.shutter": {
+    "sounds": [
+      {
+        "name": "backrooms:ambient/level_1/shutter1",
+        "volume": 0.7,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "backrooms:ambient/level_1/shutter2",
+        "volume": 0.7,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "backrooms:ambient/level_1/shutter3",
+        "volume": 0.7,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "backrooms:ambient/level_1/shutter4",
+        "volume": 0.7,
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.backrooms.ambient.level_1.shutter"
+  },
+  "ambient.level_1.forklift": {
+    "sounds": [
+      {
+        "name": "backrooms:ambient/level_1/forklift1",
+        "volume": 0.5,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "backrooms:ambient/level_1/forklift2",
+        "volume": 0.5,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "backrooms:ambient/level_1/forklift3",
+        "volume": 0.5,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "backrooms:ambient/level_1/forklift4",
+        "volume": 0.5,
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.backrooms.ambient.level_1.forklift"
+  },
+  "ambient.level_1.pallet": {
+    "sounds": [
+      {
+        "name": "backrooms:ambient/level_1/pallet1",
+        "volume": 0.7,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "backrooms:ambient/level_1/pallet2",
+        "volume": 0.7,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "backrooms:ambient/level_1/pallet3",
+        "volume": 0.7,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "backrooms:ambient/level_1/pallet4",
+        "volume": 0.7,
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.backrooms.ambient.level_1.pallet"
+  },
+  "ambient.level_1.breaker": {
+    "sounds": [
+      {
+        "name": "backrooms:ambient/level_1/breaker1",
+        "volume": 0.65,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "backrooms:ambient/level_1/breaker2",
+        "volume": 0.65,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "backrooms:ambient/level_1/breaker3",
+        "volume": 0.65,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "backrooms:ambient/level_1/breaker4",
+        "volume": 0.65,
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.backrooms.ambient.level_1.breaker"
+  },
+  "ambient.level_1.chains": {
+    "sounds": [
+      {
+        "name": "backrooms:ambient/level_1/chains1",
+        "volume": 0.55,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "backrooms:ambient/level_1/chains2",
+        "volume": 0.55,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "backrooms:ambient/level_1/chains3",
+        "volume": 0.55,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "backrooms:ambient/level_1/chains4",
+        "volume": 0.55,
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.backrooms.ambient.level_1.chains"
+  },
+  "ambient.level_1.drip": {
+    "sounds": [
+      {
+        "name": "backrooms:ambient/level_1/drip1",
+        "volume": 0.55,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "backrooms:ambient/level_1/drip2",
+        "volume": 0.55,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "backrooms:ambient/level_1/drip3",
+        "volume": 0.55,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "backrooms:ambient/level_1/drip4",
+        "volume": 0.55,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "backrooms:ambient/level_1/drip5",
+        "volume": 0.55,
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.backrooms.ambient.level_1.drip"
+  },
+  "ambient.level_1.racks": {
+    "sounds": [
+      {
+        "name": "backrooms:ambient/level_1/racks1",
+        "volume": 0.6,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "backrooms:ambient/level_1/racks2",
+        "volume": 0.6,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "backrooms:ambient/level_1/racks3",
+        "volume": 0.6,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "backrooms:ambient/level_1/racks4",
+        "volume": 0.6,
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.backrooms.ambient.level_1.racks"
+  },
+  "ambient.level_1.steps": {
+    "sounds": [
+      {
+        "name": "backrooms:ambient/level_1/steps1",
+        "volume": 0.5,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "backrooms:ambient/level_1/steps2",
+        "volume": 0.5,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "backrooms:ambient/level_1/steps3",
+        "volume": 0.5,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "backrooms:ambient/level_1/steps4",
+        "volume": 0.5,
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.backrooms.ambient.level_1.steps"
+  },
+  "ambient.level_1.loop.cold_storage": {
+    "sounds": [
+      {
+        "name": "backrooms:ambient/level_1/loop_cold",
+        "volume": 0.5,
+        "stream": true
+      }
+    ]
+  },
+  "ambient.level_1.loop.drainage": {
+    "sounds": [
+      {
+        "name": "backrooms:ambient/level_1/loop_drainage",
+        "volume": 0.45,
+        "stream": true
+      }
+    ]
+  },
+  "ambient.level_1.loop.machine_hall": {
+    "sounds": [
+      {
+        "name": "backrooms:ambient/level_1/loop_machine",
+        "volume": 0.55,
+        "stream": true
+      }
+    ]
+  },
   "block.industrial_lamp.strike": {
     "sounds": [
       {

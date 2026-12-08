@@ -22,6 +22,7 @@ public final class BackroomsClient implements ClientModInitializer {
 			com.yeyito.backrooms.client.sound.MenuAmbience.tick(mc);
 			com.yeyito.backrooms.client.sound.UiSounds.tick(mc);
 			com.yeyito.backrooms.client.sound.Level0Ambience.tick(mc);
+			com.yeyito.backrooms.client.sound.Level1Ambience.tick(mc);
 		});
 		com.yeyito.backrooms.client.menu.DialogStyle.register();
 		com.yeyito.backrooms.client.text.TextScreens.init();
