@@ -129,6 +129,9 @@ public final class Level1Blocks {
 		ResourceKey<Item> stowawayEgg = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "stowaway_spawn_egg"));
 		ITEMS.add(Registry.register(BuiltInRegistries.ITEM, stowawayEgg,
 				new net.minecraft.world.item.SpawnEggItem(new Item.Properties().setId(stowawayEgg).spawnEgg(com.yeyito.backrooms.entity.BackroomsEntities.STOWAWAY))));
+		ResourceKey<Item> haulerEgg = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "hauler_spawn_egg"));
+		ITEMS.add(Registry.register(BuiltInRegistries.ITEM, haulerEgg,
+				new net.minecraft.world.item.SpawnEggItem(new Item.Properties().setId(haulerEgg).spawnEgg(com.yeyito.backrooms.entity.BackroomsEntities.HAULER))));
 		Level0Storage.STORAGE.addValidBlock(PALLET_CRATE);
 		Level0Storage.STORAGE.addValidBlock(STOCKED_SHELF);
 	}

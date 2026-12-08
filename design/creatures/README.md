@@ -65,3 +65,4 @@ with Level 0 lighting and fog).
 | Burnout | the dark between lit districts | stalker beaten by light: walks only the dark, burns out in light (`burnout/NOTES.md`) |
 | Night Watchman (legendary) | a round of the breaker boxes, lantern held out | its light finding you is the danger: a whistle calls the dark's things, and it comes; get out of its beam (`night_watchman/NOTES.md`). Drops the Watchman's Lantern (legendary: a light that never runs out) |
 | Stowaway (common) | pallet stacks and crates in dark, unwalked districts | ambient: a box-crab nest that scatters from light and footsteps; harmless; a sign of new ground (`stowaway/NOTES.md`) |
+| Hauler (rare) | the breaker boxes | thief: throws a lit district's breaker and carries its fuses off; runs, drops fuses when chased or hit (`hauler/NOTES.md`) |

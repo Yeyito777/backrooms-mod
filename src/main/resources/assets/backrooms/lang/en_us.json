@@ -776,5 +776,15 @@
   "subtitles.backrooms.entity.stowaway.startle": "Something scuttles off",
   "subtitles.backrooms.entity.stowaway.scuttle": "Small feet patter",
   "subtitles.backrooms.entity.stowaway.hurt": "Stowaway hurts",
-  "subtitles.backrooms.entity.stowaway.death": "Stowaway dies"
+  "subtitles.backrooms.entity.stowaway.death": "Stowaway dies",
+  "subtitles.backrooms.entity.hauler.chitter": "Hauler chitters",
+  "subtitles.backrooms.entity.hauler.jingle": "Fuses clink",
+  "subtitles.backrooms.entity.hauler.rummage": "Breaker box rattles",
+  "subtitles.backrooms.entity.hauler.hiss": "Hauler hisses",
+  "subtitles.backrooms.entity.hauler.shove": "Hauler shoves",
+  "subtitles.backrooms.entity.hauler.hurt": "Hauler hurts",
+  "subtitles.backrooms.entity.hauler.death": "Hauler dies",
+  "entity.backrooms.hauler": "Hauler",
+  "item.backrooms.hauler_spawn_egg": "Hauler Spawn Egg",
+  "codex.backrooms.entities.hauler": "A grey thing bent double under a canvas sack, living off the breaker boxes. It throws the handle, pulls the fuses and moves on to the next box, so the districts you lit go dark behind you. It runs rather than fights: stay on its heels, or hit it, and the fuses fall out of the sack."
 }

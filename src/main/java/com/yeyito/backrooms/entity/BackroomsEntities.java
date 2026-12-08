@@ -52,6 +52,9 @@ public final class BackroomsEntities {
 	/** Level 1's legendary: a hooded watchman with a bull's-eye lantern on a round of the breaker boxes. */
 	public static final EntityType<NightWatchman> NIGHT_WATCHMAN = register("night_watchman",
 			EntityType.Builder.of(NightWatchman::new, MobCategory.MONSTER).sized(0.7F, 2.6F).eyeHeight(2.3F).clientTrackingRange(10).notInPeaceful());
+	/** Level 1's rare one: a scavenger under a sack of fuses, bent double (its egg is in the Level 1 tab). */
+	public static final EntityType<Hauler> HAULER = register("hauler",
+			EntityType.Builder.of(Hauler::new, MobCategory.MONSTER).sized(0.8F, 1.6F).eyeHeight(1.3F).clientTrackingRange(10).notInPeaceful());
 
 	private static final ResourceKey<EntityType<?>> SEAT_KEY = ResourceKey.create(Registries.ENTITY_TYPE,
 			Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "seat"));
@@ -105,6 +108,7 @@ public final class BackroomsEntities {
 		VacancyData.init();
 		FabricDefaultAttributeRegistry.register(LOOKALIKE, Lookalike.createAttributes());
 		FabricDefaultAttributeRegistry.register(NIGHT_WATCHMAN, NightWatchman.createAttributes());
+		FabricDefaultAttributeRegistry.register(HAULER, Hauler.createAttributes());
 		Level0Spawner.init();
 		Level1Spawner.init();
 		Knocker.init();

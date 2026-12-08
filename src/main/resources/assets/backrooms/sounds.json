@@ -1747,5 +1747,55 @@
       "backrooms:entity/stowaway/death"
     ],
     "subtitle": "subtitles.backrooms.entity.stowaway.death"
+  },
+  "entity.hauler.chitter": {
+    "sounds": [
+      "backrooms:entity/hauler/chitter1",
+      "backrooms:entity/hauler/chitter2",
+      "backrooms:entity/hauler/chitter3"
+    ],
+    "subtitle": "subtitles.backrooms.entity.hauler.chitter"
+  },
+  "entity.hauler.jingle": {
+    "sounds": [
+      "backrooms:entity/hauler/jingle1",
+      "backrooms:entity/hauler/jingle2",
+      "backrooms:entity/hauler/jingle3",
+      "backrooms:entity/hauler/jingle4"
+    ],
+    "subtitle": "subtitles.backrooms.entity.hauler.jingle"
+  },
+  "entity.hauler.rummage": {
+    "sounds": [
+      "backrooms:entity/hauler/rummage1",
+      "backrooms:entity/hauler/rummage2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.hauler.rummage"
+  },
+  "entity.hauler.hiss": {
+    "sounds": [
+      "backrooms:entity/hauler/hiss"
+    ],
+    "subtitle": "subtitles.backrooms.entity.hauler.hiss"
+  },
+  "entity.hauler.shove": {
+    "sounds": [
+      "backrooms:entity/hauler/shove"
+    ],
+    "subtitle": "subtitles.backrooms.entity.hauler.shove"
+  },
+  "entity.hauler.hurt": {
+    "sounds": [
+      "backrooms:entity/hauler/hurt1",
+      "backrooms:entity/hauler/hurt2",
+      "backrooms:entity/hauler/hurt3"
+    ],
+    "subtitle": "subtitles.backrooms.entity.hauler.hurt"
+  },
+  "entity.hauler.death": {
+    "sounds": [
+      "backrooms:entity/hauler/death"
+    ],
+    "subtitle": "subtitles.backrooms.entity.hauler.death"
   }
 }

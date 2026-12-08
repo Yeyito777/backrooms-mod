@@ -47,5 +47,8 @@ public final class BackroomsEntityRenderers {
 		EntityRendererRegistry.register(BackroomsEntities.VACANCY, com.yeyito.backrooms.client.entity.vacancy.VacancyRenderer::new);
 		EntityRendererRegistry.register(BackroomsEntities.LOOKALIKE, com.yeyito.backrooms.client.entity.lookalike.LookalikeRenderer::new);
 		EntityRendererRegistry.register(BackroomsEntities.NIGHT_WATCHMAN, com.yeyito.backrooms.client.entity.night_watchman.NightWatchmanRenderer::new);
+		ModelLayerRegistry.registerModelLayer(com.yeyito.backrooms.client.entity.hauler.HaulerModel.LAYER,
+				com.yeyito.backrooms.client.entity.hauler.HaulerModel::createBodyLayer);
+		EntityRendererRegistry.register(BackroomsEntities.HAULER, com.yeyito.backrooms.client.entity.hauler.HaulerRenderer::new);
 	}
 }

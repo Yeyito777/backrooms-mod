@@ -19,6 +19,7 @@
 			"com.yeyito.backrooms.gametest.server.RecipeTests",
 			"com.yeyito.backrooms.gametest.server.LevelsTests",
 			"com.yeyito.backrooms.gametest.server.TenantTests",
+			"com.yeyito.backrooms.gametest.server.HaulerTests",
 			"com.yeyito.backrooms.gametest.server.VacancyTests",
 			"com.yeyito.backrooms.gametest.server.NightWatchmanTests",
 			"com.yeyito.backrooms.gametest.server.RunLogTests",
