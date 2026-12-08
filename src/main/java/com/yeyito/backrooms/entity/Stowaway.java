@@ -481,9 +481,14 @@ public class Stowaway extends PathfinderMob {
 			int want = 2 + random.nextInt(3);
 			for (BlockPos n : BlockPos.betweenClosed(found.offset(-2, 0, -2), found.offset(2, 0, 2))) {
 				if (out.size() >= want) break;
-				if (!nestSpot(level, n) || seen(player, n)) continue;
+				if (!nestGround(level, n) || seen(player, n)) continue;   // nestGround: a nest by a district edge stays out of the walked one
 				Stowaway s = place(level, n.immutable(), random);
 				if (s != null) out.add(s);
+			}
+			// a nest is 2 or more: one alone by a district's edge is taken back and the search goes on
+			if (out.size() < 2) {
+				out.forEach(Stowaway::discard);
+				out.clear();
 			}
 		}
 		return out;

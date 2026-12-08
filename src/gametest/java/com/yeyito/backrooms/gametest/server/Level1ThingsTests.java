@@ -293,23 +293,30 @@ public class Level1ThingsTests {
 			level.setBlock(belt.east(i), Level1Things.CONVEYOR.defaultBlockState().setValue(ConveyorBlock.FACING, Direction.EAST)
 					.setValue(ConveyorBlock.RUNNING, true), Block.UPDATE_ALL);
 		}
-		ItemEntity item = new ItemEntity(level, belt.getX() + 0.5, y + 0.7, belt.getZ() + 0.5, new ItemStack(BackroomsItems.SCRAP_METAL));
-		item.setPickUpDelay(32767);
-		level.addFreshEntity(item);
-		double startX = item.getX();
+		ItemEntity[] item = new ItemEntity[1];
+		double startX = belt.getX() + 0.5;
 		new Steps(helper, c)
 				.waitFor(20, () -> level.getBrightness(LightLayer.BLOCK, lamp.above()) >= WorkLightBlock.DIM - 1,
 						ok -> c.check(ok, "things: a lit work light is real block light (" + level.getBrightness(LightLayer.BLOCK, lamp.above()) + ")"))
+				// once the chunk ticks its entities (a moment after the player arrives), a dropped thing on the belt
+				.waitFor(400, () -> level.isPositionEntityTicking(belt), ok -> c.check(ok, "things: the belt's chunk ticks its entities"))
+				.then(() -> {
+					item[0] = new ItemEntity(level, startX, y + 0.7, belt.getZ() + 0.5, new ItemStack(BackroomsItems.SCRAP_METAL));
+					item[0].setPickUpDelay(32767);
+					item[0].setDeltaMovement(0, 0, 0);
+					level.addFreshEntity(item[0]);
+				})
+				.waitFor(80, () -> item[0].getX() - startX > 1.5, ok -> c.check(ok, "things: the running conveyor carries a dropped thing east ("
+						+ String.format("%.1f", item[0].getX() - startX) + " blocks, at " + item[0].position() + ")"))
 				.waitFor(800, () -> !level.getBlockState(lamp).getValue(WorkLightBlock.LIT), ok ->
 						c.check(ok && level.getBlockState(lamp).getValue(WorkLightBlock.CHARGE) == 0, "things: on its last step of charge it goes out in 30 s"))
 				.then(() -> {
-					c.check(item.getX() - startX > 1.5, "things: the running conveyor carried a dropped thing " + String.format("%.1f", item.getX() - startX) + " blocks east");
 					ItemStack battery = new ItemStack(BackroomsItems.BATTERY);
 					use(level, p, lamp, battery);
 					c.check(level.getBlockState(lamp).getValue(WorkLightBlock.CHARGE) == 8 && battery.isEmpty(), "things: a battery fills it");
 				})
 				.run(() -> {
-					item.discard();
+					if (item[0] != null) item[0].discard();
 					for (int i = 0; i < 3; i++) level.setBlock(belt.east(i), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 					level.setBlock(lamp, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 					Level1Power.get(level).set(level, d[0], d[1], false, belt);
