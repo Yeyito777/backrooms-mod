@@ -25,7 +25,8 @@ screenshots as backgrounds.
     big icons over the hurt limb (broken bone, bleeding, rot) and a dire-looking limb (soaked, sagging out of its
     socket, dripping into a pool) without spelling out details.
   - compass = Level: level number + name, explored map, exits.
-  - book = Codex: Items / Entities / Levels / Notes, found grid, selected entry (portrait, name, danger, description).
+  - book = Codex: Items / Entities / Places / Levels / Notes, found grid, selected entry (portrait, name, danger, description;
+    places show an in-game picture of the place, 5:3, and their sightings line).
   Rejected layouts in `inventory/alternatives/`.
 - **Title screen UI: APPROVED (Dec 7 2026)** — `titlescreen/menus/`. Last Light without a title: black screen, one
   fluorescent-lit room on the right that flickers and cuts out once per loop, Minecraft pixel font, no logo, no

@@ -8,6 +8,10 @@ import com.yeyito.backrooms.entity.Sop;
 import com.yeyito.backrooms.item.BackroomsComponents;
 import com.yeyito.backrooms.item.BackroomsItems;
 import com.yeyito.backrooms.item.LootRarity;
+import com.yeyito.backrooms.world.Level0;
+import com.yeyito.backrooms.world.Level0Layout;
+import com.yeyito.backrooms.world.Level0Props;
+import com.yeyito.backrooms.world.Place;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -46,14 +50,16 @@ import net.minecraft.world.phys.Vec3;
  * <li>Items: any of the mod's items in the inventory.
  * <li>Entities: a creature in view and line of sight within {@link #SIGHT} blocks, lit (light above 3) or within
  * {@link #NEAR}; a dormant Sop, a Dangler up in the ceiling or a Knocker inside its pipe doesn't count. Hurting one or being hurt by one does.
+ * <li>Places ({@link Place}): standing in one, or seeing it up close: a column of it within {@link #PLACE_SIGHT}
+ * blocks, in view and in line of sight (a wall place counts when the line ends on its face).
  * <li>Levels: being in it.
  * <li>Notes: a note in the inventory. Notes from loot have no text until a player holds one; then it gets the first
  * of that level's notes ({@link #NOTES_BY_LEVEL}) they haven't read (a random one, once all are read).
  * </ul>
  */
 public final class Codex {
-	public static final String ITEMS = "items", ENTITIES = "entities", LEVELS = "levels", NOTES = "notes";
-	public static final List<String> CATEGORIES = List.of(ITEMS, ENTITIES, LEVELS, NOTES);
+	public static final String ITEMS = "items", ENTITIES = "entities", PLACES = "places", LEVELS = "levels", NOTES = "notes";
+	public static final List<String> CATEGORIES = List.of(ITEMS, ENTITIES, PLACES, LEVELS, NOTES);
 
 	public static final List<EntityType<?>> CREATURES = List.of(BackroomsEntities.TENANT, BackroomsEntities.SOP,
 			BackroomsEntities.DANGLER, BackroomsEntities.HUMMER, BackroomsEntities.BURNOUT, BackroomsEntities.KNOCKER,
@@ -102,7 +108,22 @@ public final class Codex {
 	 * Few accounts, Fewer still, One account.
 	 */
 	public static String sightingsKey(EntityType<?> type) {
-		return "codex.backrooms.sightings." + rarity(type).id();
+		return sightingsKey(rarity(type));
+	}
+
+	public static String sightingsKey(LootRarity tier) {
+		return "codex.backrooms.sightings." + tier.id();
+	}
+
+	public static String placeKey(Place place) {
+		return PLACES + "/" + place.id();
+	}
+
+	/** The place an entry key names, or null. */
+	public static @org.jspecify.annotations.Nullable Place place(String key) {
+		if (!category(key).equals(PLACES)) return null;
+		for (Place p : Place.values()) if (p.id().equals(id(key))) return p;
+		return null;
 	}
 
 	public static final List<String> LEVEL_IDS = List.of("level_0", "level_1", "level_2");
@@ -124,6 +145,8 @@ public final class Codex {
 					.persistent(Codec.STRING.listOf()));
 
 	public static final double SIGHT = 24, NEAR = 6;
+	/** How close a place must be to count as seen. */
+	public static final int PLACE_SIGHT = 6;
 	/** Cosine of the half-angle of the cone a creature must be in to count as seen. */
 	private static final double VIEW_COS = 0.6;
 	private static final int EVERY = 10;
@@ -208,6 +231,7 @@ public final class Codex {
 		return switch (category) {
 			case ITEMS -> BackroomsItems.ALL.stream().map(Codex::itemKey).toList();
 			case ENTITIES -> CREATURES.stream().map(t -> ENTITIES + "/" + BuiltInRegistries.ENTITY_TYPE.getKey(t).getPath()).toList();
+			case PLACES -> LEVEL_IDS.stream().flatMap(l -> Place.of(l).stream()).map(Codex::placeKey).toList();
 			case LEVELS -> LEVEL_IDS.stream().map(id -> LEVELS + "/" + id).toList();
 			case NOTES -> NOTE_IDS.stream().map(id -> NOTES + "/" + id).toList();
 			default -> List.of();
@@ -216,7 +240,7 @@ public final class Codex {
 
 	/**
 	 * What a level holds in a category, for the grid's "?" count: its items (LevelCatalog), creatures
-	 * ({@link #CREATURES_BY_LEVEL}) and notes ({@link #NOTES_BY_LEVEL}). Levels, and any category outside a known
+	 * ({@link #CREATURES_BY_LEVEL}), places ({@link Place#of(String)}) and notes ({@link #NOTES_BY_LEVEL}). Levels, and any category outside a known
 	 * level, list everything.
 	 */
 	public static List<String> catalog(String category, @org.jspecify.annotations.Nullable String level) {
@@ -228,6 +252,7 @@ public final class Codex {
 			}
 			case ENTITIES -> CREATURES_BY_LEVEL.getOrDefault(level, List.of()).stream()
 					.map(t -> ENTITIES + "/" + BuiltInRegistries.ENTITY_TYPE.getKey(t).getPath()).toList();
+			case PLACES -> Place.of(level).stream().map(Codex::placeKey).toList();
 			case NOTES -> NOTES_BY_LEVEL.getOrDefault(level, List.of()).stream().map(id -> NOTES + "/" + id).toList();
 			default -> catalog(category);
 		};
@@ -261,6 +286,7 @@ public final class Codex {
 		}
 
 		Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
+		if (p.level().dimension() == Level0.LEVEL) places(p, eye, look);
 		for (Entity e : p.level().getEntities(p, p.getBoundingBox().inflate(SIGHT), e -> CREATURES.contains(e.getType()))) {
 			if (has(p, creatureKey(e))) continue;
 			if (e instanceof Sop sop && !sop.isRisen()) continue;
@@ -276,6 +302,81 @@ public final class Codex {
 			unlock(p, creatureKey(e));
 		}
 	}
+
+	private static @org.jspecify.annotations.Nullable Level0Props props;
+
+	private static Level0Props props(long seed) {
+		Level0Props l = props;
+		if (l == null || l.layout().seed() != seed) props = l = new Level0Props(new Level0Layout(seed));
+		return l;
+	}
+
+	/**
+	 * Level 0's places: the one the player stands in, then each not yet found within {@link #PLACE_SIGHT} blocks, in
+	 * view (the column's middle at eye height inside the sight cone), whose line from the eye is clear or ends on that
+	 * same column (walls, doors, windows are seen by their faces). Layout math per column; rays (up to three a column) only
+	 * for columns of places not found yet, at most {@link #PLACE_RAYS} a pass, none once every place is found.
+	 */
+	private static void places(ServerPlayer p, Vec3 eye, Vec3 look) {
+		List<Place> all = Place.of(Level0.ID.getPath());
+		List<String> f = found(p);
+		if (all.stream().allMatch(pl -> f.contains(placeKey(pl)))) return;
+		Level0Props props = props(p.level().getSeed());
+		int px = net.minecraft.util.Mth.floor(p.getX()), pz = net.minecraft.util.Mth.floor(p.getZ());
+		Place here = Place.at(props, px, pz);
+		if (here != null) unlock(p, placeKey(here));
+		int rays = 0;
+		java.util.EnumSet<Place> seen = java.util.EnumSet.noneOf(Place.class);
+		for (int dx = -PLACE_SIGHT; dx <= PLACE_SIGHT; dx++) {
+			for (int dz = -PLACE_SIGHT; dz <= PLACE_SIGHT; dz++) {
+				if (dx * dx + dz * dz > PLACE_SIGHT * PLACE_SIGHT || dx == 0 && dz == 0) continue;
+				int x = px + dx, z = pz + dz;
+				Vec3 target = new Vec3(x + 0.5, eye.y, z + 0.5);
+				Vec3 to = target.subtract(eye);
+				if (to.normalize().dot(look) < VIEW_COS) continue;
+				Place at = Place.at(props, x, z);
+				if (at == null || seen.contains(at) || has(p, placeKey(at))) continue;
+				// The column's middle, then its two faces toward the player (a wall seen at a slant can hide its middle
+				// behind the next column's corner).
+				double sx = Math.signum(eye.x - target.x) * 0.49, sz = Math.signum(eye.z - target.z) * 0.49;
+				for (Vec3 aim : new Vec3[] {target, target.add(sx, 0, 0), target.add(0, 0, sz)}) {
+					if (rays++ >= PLACE_RAYS) return;
+					if (sees(p, eye, aim, x, z)) {
+						seen.add(at);
+						unlock(p, placeKey(at));
+						break;
+					}
+				}
+			}
+		}
+	}
+
+	/**
+	 * The line from the eye to {@code aim} is clear, or ends on column (x, z). Glass, bars and fences (chain link, the
+	 * interior windows) are seen through.
+	 */
+	private static boolean sees(ServerPlayer p, Vec3 eye, Vec3 aim, int x, int z) {
+		Vec3 from = eye;
+		for (int hop = 0; hop < 4; hop++) {
+			net.minecraft.world.phys.BlockHitResult hit = p.level().clip(new net.minecraft.world.level.ClipContext(from, aim,
+					net.minecraft.world.level.ClipContext.Block.OUTLINE, net.minecraft.world.level.ClipContext.Fluid.NONE, p));
+			if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) return true;
+			BlockPos b = hit.getBlockPos();
+			if (b.getX() == x && b.getZ() == z) return true;
+			net.minecraft.world.level.block.Block block = p.level().getBlockState(b).getBlock();
+			if (!(block instanceof net.minecraft.world.level.block.IronBarsBlock || block instanceof net.minecraft.world.level.block.TransparentBlock
+					|| block instanceof com.yeyito.backrooms.block.level0.InteriorWindowBlock)) return false;
+			// Past it: on from where the line leaves that block.
+			Vec3 dir = aim.subtract(from).normalize();
+			net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(b);
+			java.util.Optional<Vec3> out = box.clip(aim, from);   // backwards: where the line enters it from the far side
+			if (out.isEmpty()) return false;
+			from = out.get().add(dir.scale(0.01));
+		}
+		return false;
+	}
+
+	private static final int PLACE_RAYS = 48;
 
 	private static String creatureKey(Entity e) {
 		return ENTITIES + "/" + BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath();

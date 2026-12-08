@@ -10,6 +10,7 @@ import com.yeyito.backrooms.entity.Sop;
 import com.yeyito.backrooms.entity.Tenant;
 import com.yeyito.backrooms.item.BackroomsItems;
 import com.yeyito.backrooms.item.LootRarity;
+import com.yeyito.backrooms.world.Place;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -40,19 +41,20 @@ import static com.yeyito.backrooms.client.inventory.Draw.*;
 import static com.yeyito.backrooms.inventory.DollLayout.*;
 
 /**
- * The Codex tab (design/inventory/paper-doll/4-codex.png): Items / Entities / Levels / Notes, a grid of what the
- * player's install has found in any run (ClientCodex; in the order found, then a "?" for each one left; Items, Entities and Notes list what the
- * current level holds, Levels lists every level), and the selected entry: portrait, name, rarity (items, in
- * their tier colour, which also tints their grid slots as in the inventory), how often it is seen (creatures, plain
- * words: Codex.sightingsKey), danger (creatures and levels), description.
+ * The Codex tab (design/inventory/paper-doll/4-codex.png): Items / Entities / Places / Levels / Notes, a grid of what
+ * the player's install has found in any run (ClientCodex; in the order found, then a "?" for each one left; Items,
+ * Entities, Places and Notes list what the current level holds, Levels lists every level), and the selected entry:
+ * portrait (a picture for places), name, rarity (items, in their tier colour, which also tints their grid slots as in
+ * the inventory), how often it is seen (creatures and places, plain words: Codex.sightingsKey), danger (creatures and
+ * levels), description.
  */
 public final class CodexTab {
-	static final String[] CATEGORIES = {"Items", "Entities", "Levels", "Notes"};
+	static final String[] CATEGORIES = {"Items", "Entities", "Places", "Levels", "Notes"};
 	static final int COLS = 13, STEP = 18;
 	private static final int DESC = 0xFFB8B0A0, UNKNOWN = 0xFF2C2A28;
 
 	/** Selected entry per category (a key), kept while the game runs. */
-	private static final String[] selected = new String[4];
+	private static final String[] selected = new String[CATEGORIES.length];
 
 	/** How dangerous each creature and level is, 0-5 skulls. */
 	private static final Map<String, Integer> DANGER = Map.ofEntries(
@@ -91,7 +93,12 @@ public final class CodexTab {
 
 	/** An entry as drawn: name, icon (item) or creature, and the lines under the name. */
 	record Entry(String key, Component name, ItemStack icon, @Nullable EntityType<?> creature, int danger,
-			@Nullable LootRarity rarity, @Nullable String subtitle, Component body) {}
+			@Nullable LootRarity rarity, @Nullable String subtitle, Component body) {
+		/** The place this entry is, or null. */
+		@Nullable Place place() {
+			return Codex.place(key);
+		}
+	}
 
 	static Entry entry(String key) {
 		String cat = Codex.category(key), id = Codex.id(key);
@@ -106,6 +113,13 @@ public final class CodexTab {
 			case Codex.ENTITIES -> {
 				EntityType<?> t = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.fromNamespaceAndPath("backrooms", id));
 				return new Entry(key, t.getDescription(), ItemStack.EMPTY, t, danger, null, Component.translatable(Codex.sightingsKey(t)).getString(), body);
+			}
+			case Codex.PLACES -> {
+				Place pl = Codex.place(key);
+				Component name = Component.translatableWithFallback("codex.backrooms.place." + id, id);
+				Component desc = Component.translatableWithFallback("codex.backrooms.place." + id + ".desc", "");
+				String sightings = pl == null ? null : Component.translatable(Codex.sightingsKey(pl.tier)).getString();
+				return new Entry(key, name, new ItemStack(BackroomsBlocks.WALLPAPER), null, -1, null, sightings, desc);
 			}
 			case Codex.LEVELS -> {
 				String n = id.replace("level_", "");
@@ -210,25 +224,35 @@ public final class CodexTab {
 		if (hovered != null) g.setTooltipForNextFrame(f, hovered.name(), mx + left, my + top);
 	}
 
-	private static void icon(GuiGraphicsExtractor g, Entry e, int sx, int sy, int left, int top) {
-		if (e.creature() != null) model(g, e.creature(), ICON, left + sx, top + sy, 16, 16);
+	static void icon(GuiGraphicsExtractor g, Entry e, int sx, int sy, int left, int top) {
+		Place pl = e.place();
+		if (pl != null && PlacePictures.has(PlacePictures.icon(pl))) PlacePictures.draw(g, PlacePictures.icon(pl), sx, sy, 16, 16);
+		else if (e.creature() != null) model(g, e.creature(), ICON, left + sx, top + sy, 16, 16);
 		else g.item(e.icon(), sx, sy);
 	}
 
 	private static void detail(GuiGraphicsExtractor g, Font f, DollPalette p, Entry e, int y, int left, int top) {
-		int ix = INNER_X, iw = INNER_W;
-		Draw.frame(g, p, ix, y, 52, 52, 0xFF030303);
-		glow(g, ix + 8, y + 10, 36, 32, 0x28FFFFE6);
-		if (e.creature() != null) {
-			model(g, e.creature(), PORTRAIT, left + ix + 3, top + y + 3, 46, 46);
+		int ix = INNER_X, iw = INNER_W, pw = 52;
+		Place pl = e.place();
+		if (pl != null && PlacePictures.has(PlacePictures.picture(pl))) {
+			// A place's picture is wider than a portrait: the same height, 5:3.
+			pw = PlacePictures.W + 4;
+			Draw.frame(g, p, ix, y, pw, 52, 0xFF030303);
+			PlacePictures.draw(g, PlacePictures.picture(pl), ix + 2, y + 2, PlacePictures.W, PlacePictures.H);
 		} else {
-			g.pose().pushMatrix();
-			g.pose().translate(ix + 2, y + 2);
-			g.pose().scale(3, 3);
-			g.item(e.icon(), 0, 0);
-			g.pose().popMatrix();
+			Draw.frame(g, p, ix, y, 52, 52, 0xFF030303);
+			glow(g, ix + 8, y + 10, 36, 32, 0x28FFFFE6);
+			if (e.creature() != null) {
+				model(g, e.creature(), PORTRAIT, left + ix + 3, top + y + 3, 46, 46);
+			} else {
+				g.pose().pushMatrix();
+				g.pose().translate(ix + 2, y + 2);
+				g.pose().scale(3, 3);
+				g.item(e.icon(), 0, 0);
+				g.pose().popMatrix();
+			}
 		}
-		int tx = ix + 60, room = ix + iw - tx;
+		int tx = ix + pw + 8, room = ix + iw - tx;
 		String name = e.name().getString();
 		if (f.width(bold(name)) * 2 <= room) big(g, f, name, tx, y + 6, p.value());
 		else g.text(f, bold(name), tx, y + 10, p.value(), true);

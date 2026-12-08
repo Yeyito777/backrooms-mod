@@ -145,10 +145,11 @@ logout, death, dimension change, chunk unload and server stop, and the block cle
 
 ## Codex
 
-The paper doll's book tab. Found entries are keys `category/id` (`items/almond_water`, `entities/tenant`,
-`levels/level_0`, `notes/the_hum`); the server finds them (`codex/Codex`: the mod's items in the inventory, creatures
-seen in view and line of sight, lit or within 6 blocks, or fought — a dormant Sop or a hidden Dangler doesn't count —,
-the level you're in, notes held) and sends each new one to the client, which shows a toast. The Codex is progress
+The paper doll's book tab: Items / Entities / Places / Levels / Notes. Found entries are keys `category/id`
+(`items/almond_water`, `entities/tenant`, `places/lamp`, `levels/level_0`, `notes/the_hum`); the server finds them
+(`codex/Codex`: the mod's items in the inventory, creatures seen in view and line of sight, lit or within 6 blocks, or
+fought — a dormant Sop or a hidden Dangler doesn't count —, places (`world/Place`, with `Place.at` saying which
+column is which) stood in or seen within 6 blocks in line of sight, the level you're in, notes held) and sends each new one to the client, which shows a toast. The Codex is progress
 across runs: the client keeps it per game install in `backrooms/codex.txt` under the game directory
 (`client/inventory/ClientCodex`) and tells the server on joining. Notes from loot get their text when first held, the
 next unread one of the current level's set in story order (`Codex.NOTES_BY_LEVEL`; each level's set hints at its way
@@ -157,7 +158,10 @@ also `.title`); danger skulls and portrait framing are in `client/inventory/Code
 only what the current level holds, with one "?" per entry not yet found (Levels lists every level): items from its
 `chests/level_N` loot tables, `recipe/level_N` and general recipes, what those leave behind, and `LevelCatalog.EXTRA`
 (worked out on server start/reload by `codex/LevelCatalog`, sent to players); creatures from `Codex.CREATURES_BY_LEVEL`;
-notes from `Codex.NOTES_BY_LEVEL`. A new level adds its id to `Codex.LEVEL_IDS` and its creatures and notes there. `BACKROOMS_QA=codex` checks it.
+places from `Place.of(level)`; notes from `Codex.NOTES_BY_LEVEL`. A new level adds its id to `Codex.LEVEL_IDS` and its creatures and notes there. Places
+show the sightings line of their tier like creatures (texts `codex.backrooms.place.<id>` and `.desc`) and a picture
+of the place: `scripts/qa places` shoots every place that generates, `python3 tools/codex_places.py` bakes the shots
+into `textures/gui/codex/places/` (a place without one shows the wallpaper block). `BACKROOMS_QA=codex` checks it.
 
 Design images and videos are stored with Git LFS (`git lfs install` before cloning).
 

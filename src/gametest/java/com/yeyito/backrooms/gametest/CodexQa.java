@@ -10,6 +10,9 @@ import com.yeyito.backrooms.item.BackroomsComponents;
 import com.yeyito.backrooms.item.BackroomsItems;
 import com.yeyito.backrooms.world.Level0;
 import com.yeyito.backrooms.world.Level0Layout;
+import com.yeyito.backrooms.world.Level0Props;
+import com.yeyito.backrooms.world.Place;
+import com.yeyito.backrooms.gametest.server.Sites;
 import java.nio.file.Files;
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -98,6 +101,21 @@ final class CodexQa {
 		ClickQa.check(known(ctx, "entities/sop"), "codex: hitting a sop finds it");
 		server.runCommand("execute in backrooms:level_0 run kill @e[type=!player]");
 
+		// Places: standing in one finds it (toast with its picture); the rest of the found grid is merged in quietly.
+		int[] audience = Sites.place(new Level0Props(new Level0Layout(seed)), Place.AUDIENCE, spawn, 0);
+		Level0Qa.tp(ctx, world, audience[0] + 0.5, audience[1] + 0.5, 0, 8);
+		ctx.waitTicks(15);
+		ClickQa.check(known(ctx, "places/audience"), "codex: standing in the Audience finds it");
+		Qa.shot(ctx, "codex-places-toast");
+		List<String> places = List.of("places/lamp", "places/thin_wall", "places/exit_door", "places/stairwell", "places/pillar_field");
+		server.runOnServer(s -> Codex.merge(player(s), places));
+		ctx.runOnClient(mc -> places.forEach(ClientCodex::add));
+		ClickQa.check(ctx.computeOnClient(mc -> java.util.Arrays.stream(Place.values()).allMatch(pl ->
+				net.minecraft.locale.Language.getInstance().has("codex.backrooms.place." + pl.id())
+						&& net.minecraft.locale.Language.getInstance().has("codex.backrooms.place." + pl.id() + ".desc"))),
+				"codex: every place has a name and a description");
+		Level0Qa.tp(ctx, world, spawn[0] + 0.5, spawn[1] + 0.5, best[2], 8);
+
 		// Carries over: saved to the install, and a world that knew nothing learns it on join (merge) without toasts.
 		boolean saved = ctx.computeOnClient(mc -> {
 			try {
@@ -129,8 +147,8 @@ final class CodexQa {
 		ctx.waitTicks(3);
 		ctx.runOnClient(mc -> ((PaperDollScreen) mc.gui.screen()).setTab(PaperDollScreen.Tab.CODEX));
 		ctx.getInput().setCursorPos(1500, 1000);
-		String[] names = {"items", "entities", "levels", "notes"};
-		for (int c = 0; c < 4; c++) {
+		String[] names = {"items", "entities", "places", "levels", "notes"};
+		for (int c = 0; c < names.length; c++) {
 			int cc = c;
 			ctx.runOnClient(mc -> ((PaperDollScreen) mc.gui.screen()).setCodexCategory(cc));
 			Qa.shot(ctx, "codex-" + (c + 1) + "-" + names[c]);
@@ -145,6 +163,17 @@ final class CodexQa {
 		ClickQa.check(first != null && second != null && !first.equals(second) && second.startsWith("entities/"),
 				"codex: clicking a found entry picks it (" + first + " -> " + second + ")");
 		Qa.shot(ctx, "codex-5-picked");
+		// A place's entry: its picture, name, sightings line and description.
+		ctx.runOnClient(mc -> ((PaperDollScreen) mc.gui.screen()).setCodexCategory(2));
+		click(ctx, ctx.computeOnClient(mc -> ((PaperDollScreen) mc.gui.screen()).codexSlotCenter(1)));
+		String place = ctx.computeOnClient(mc -> ((PaperDollScreen) mc.gui.screen()).codexSelected());
+		ClickQa.check("places/lamp".equals(place), "codex: clicking a found place picks it (" + place + ")");
+		ctx.getInput().setCursorPos(1500, 1000);
+		Qa.shot(ctx, "codex-5-place-lamp");
+		click(ctx, ctx.computeOnClient(mc -> ((PaperDollScreen) mc.gui.screen()).codexSlotCenter(5)));
+		ctx.getInput().setCursorPos(1500, 1000);
+		Qa.shot(ctx, "codex-5-place-no-picture");
+		ctx.runOnClient(mc -> ((PaperDollScreen) mc.gui.screen()).setCodexCategory(1));
 		for (int k = 0; k < 4; k++) {
 			int kk = k;
 			click(ctx, ctx.computeOnClient(mc -> ((PaperDollScreen) mc.gui.screen()).codexSlotCenter(kk)));

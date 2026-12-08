@@ -75,4 +75,34 @@ public final class Sites {
 		}
 		return out;
 	}
+
+	/**
+	 * The nearest column of a Level 0 place around {@code from}: a landmark's site through Level0Landmarks.find (its
+	 * focus, {@link #focus}), anything else spiralling out up to {@code radius} blocks over Place.at. Null when there is
+	 * none (a place that doesn't generate yet).
+	 */
+	public static int[] place(Level0Props props, com.yeyito.backrooms.world.Place place, int[] from, int radius) {
+		for (com.yeyito.backrooms.world.Level0Landmarks.Kind k : com.yeyito.backrooms.world.Level0Landmarks.Kind.values()) {
+			if (com.yeyito.backrooms.world.Place.of(k) != place) continue;
+			var s = props.landmarks().find(k, from[0], from[1], 8);
+			return s == null ? null : focus(s);
+		}
+		for (int r = 0; r <= radius; r++) {
+			for (int i = -r; i <= r; i++) {
+				for (int[] c : new int[][] {{i, -r}, {i, r}, {-r, i}, {r, i}}) {
+					int x = from[0] + c[0], z = from[1] + c[1];
+					if (com.yeyito.backrooms.world.Place.at(props, x, z) == place) return new int[] {x, z};
+				}
+			}
+		}
+		return null;
+	}
+
+	/** The column a landmark is about: the LAMP's desk, the SEALED room's crack, the middle of the room otherwise. */
+	public static int[] focus(com.yeyito.backrooms.world.Level0Landmarks.Site s) {
+		return switch (s.kind()) {
+			case LAMP, SEALED -> new int[] {s.ax(), s.az()};
+			default -> new int[] {s.centreX(), s.centreZ()};
+		};
+	}
 }

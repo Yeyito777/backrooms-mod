@@ -52,6 +52,8 @@ public final class CodexToast implements Toast {
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, 0, 0, width(), height());
 		g.text(font, "Codex", 30, 7, OverlayStyle.GOLD, false);
 		g.text(font, font.plainSubstrByWidth(entry.name().getString(), 125), 30, 18, OverlayStyle.VALUE, false);
-		g.fakeItem(icon, 8, 8);
+		var place = entry.place();
+		if (place != null && PlacePictures.has(PlacePictures.icon(place))) PlacePictures.draw(g, PlacePictures.icon(place), 8, 8, 16, 16);
+		else g.fakeItem(icon, 8, 8);
 	}
 }
