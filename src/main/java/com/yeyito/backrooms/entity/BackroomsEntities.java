@@ -42,6 +42,10 @@ public final class BackroomsEntities {
 	public static final EntityType<Vacancy> VACANCY = register("vacancy",
 			EntityType.Builder.of(Vacancy::new, MobCategory.MONSTER).sized(1.0F, 2.0F).eyeHeight(1.0F).clientTrackingRange(10).notInPeaceful());
 
+	/** Level 0's epic: wears the skin of the player it copies, sized like one. */
+	public static final EntityType<Lookalike> LOOKALIKE = register("lookalike",
+			EntityType.Builder.of(Lookalike::new, MobCategory.MONSTER).sized(0.6F, 1.8F).eyeHeight(1.62F).clientTrackingRange(10).notInPeaceful());
+
 	private static final ResourceKey<EntityType<?>> SEAT_KEY = ResourceKey.create(Registries.ENTITY_TYPE,
 			Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "seat"));
 	/** What a player sits on in an office chair; no size, no model. */
@@ -55,6 +59,7 @@ public final class BackroomsEntities {
 	public static final Item HUMMER_SPAWN_EGG = egg("hummer", HUMMER);
 	public static final Item CUSTODIAN_SPAWN_EGG = egg("custodian", CUSTODIAN);
 	public static final Item VACANCY_SPAWN_EGG = egg("vacancy", VACANCY);
+	public static final Item LOOKALIKE_SPAWN_EGG = egg("lookalike", LOOKALIKE);
 
 	private BackroomsEntities() {}
 
@@ -83,6 +88,7 @@ public final class BackroomsEntities {
 		FabricDefaultAttributeRegistry.register(CUSTODIAN, Custodian.createAttributes());
 		FabricDefaultAttributeRegistry.register(VACANCY, Vacancy.createAttributes());
 		VacancyData.init();
+		FabricDefaultAttributeRegistry.register(LOOKALIKE, Lookalike.createAttributes());
 		Level0Spawner.init();
 		Knocker.init();
 	}

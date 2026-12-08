@@ -675,5 +675,13 @@
   "subtitles.backrooms.entity.vacancy.hurt": "Heart hurts",
   "subtitles.backrooms.entity.vacancy.death": "Room dies",
   "entity.backrooms.vacancy": "Vacancy",
-  "item.backrooms.vacancy_spawn_egg": "Vacancy Spawn Egg"
+  "item.backrooms.vacancy_spawn_egg": "Vacancy Spawn Egg",
+  "entity.backrooms.lookalike": "Lookalike",
+  "item.backrooms.lookalike_spawn_egg": "Lookalike Spawn Egg",
+  "codex.backrooms.entities.lookalike": "Someone at the end of the hall wearing your face, moving as you move, like a reflection with no glass. Walk toward it and it steps out of sight; leave it be and it comes back nearer, until its footsteps fall in behind yours. Whatever you do to it, it does to you.",
+  "subtitles.backrooms.entity.lookalike.step": "Footsteps behind you",
+  "subtitles.backrooms.entity.lookalike.breath": "Breathing at your ear",
+  "subtitles.backrooms.entity.lookalike.grab": "Hands close over your eyes",
+  "subtitles.backrooms.entity.lookalike.hurt": "Lookalike hurts",
+  "subtitles.backrooms.entity.lookalike.death": "Lookalike shatters"
 }

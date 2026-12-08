@@ -61,7 +61,8 @@ public final class Walkie {
 	public static float signal(Level level, Entity at) {
 		double best = RANGE * RANGE;
 		boolean any = false;
-		for (Entity e : level.getEntities(at, at.getBoundingBox().inflate(RANGE), e -> e instanceof Enemy && e.isAlive())) {
+		for (Entity e : level.getEntities(at, at.getBoundingBox().inflate(RANGE), e -> e instanceof Enemy && e.isAlive()
+				&& !(e instanceof com.yeyito.backrooms.entity.Lookalike l && l.away()))) {
 			double d = e.distanceToSqr(at);
 			if (d < best) {
 				best = d;

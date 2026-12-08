@@ -1376,5 +1376,40 @@
       "backrooms:entity/vacancy/death"
     ],
     "subtitle": "subtitles.backrooms.entity.vacancy.death"
+  },
+  "entity.lookalike.step": {
+    "sounds": [
+      "backrooms:entity/lookalike/step1",
+      "backrooms:entity/lookalike/step2",
+      "backrooms:entity/lookalike/step3",
+      "backrooms:entity/lookalike/step4"
+    ],
+    "subtitle": "subtitles.backrooms.entity.lookalike.step"
+  },
+  "entity.lookalike.breath": {
+    "sounds": [
+      "backrooms:entity/lookalike/breath"
+    ],
+    "subtitle": "subtitles.backrooms.entity.lookalike.breath"
+  },
+  "entity.lookalike.grab": {
+    "sounds": [
+      "backrooms:entity/lookalike/grab"
+    ],
+    "subtitle": "subtitles.backrooms.entity.lookalike.grab"
+  },
+  "entity.lookalike.hurt": {
+    "sounds": [
+      "backrooms:entity/lookalike/hurt1",
+      "backrooms:entity/lookalike/hurt2",
+      "backrooms:entity/lookalike/hurt3"
+    ],
+    "subtitle": "subtitles.backrooms.entity.lookalike.hurt"
+  },
+  "entity.lookalike.death": {
+    "sounds": [
+      "backrooms:entity/lookalike/death"
+    ],
+    "subtitle": "subtitles.backrooms.entity.lookalike.death"
   }
 }

@@ -57,11 +57,11 @@ public final class Codex {
 
 	public static final List<EntityType<?>> CREATURES = List.of(BackroomsEntities.TENANT, BackroomsEntities.SOP,
 			BackroomsEntities.DANGLER, BackroomsEntities.HUMMER, BackroomsEntities.BURNOUT, BackroomsEntities.KNOCKER,
-			BackroomsEntities.CUSTODIAN, BackroomsEntities.VACANCY);
+			BackroomsEntities.CUSTODIAN, BackroomsEntities.LOOKALIKE, BackroomsEntities.VACANCY);
 	/** The creatures each level holds (the Codex's per-level Entities grid). */
 	public static final Map<String, List<EntityType<?>>> CREATURES_BY_LEVEL = Map.of(
 			"level_0", List.of(BackroomsEntities.TENANT, BackroomsEntities.SOP, BackroomsEntities.DANGLER, BackroomsEntities.HUMMER,
-					BackroomsEntities.CUSTODIAN, BackroomsEntities.VACANCY),
+					BackroomsEntities.CUSTODIAN, BackroomsEntities.LOOKALIKE, BackroomsEntities.VACANCY),
 			"level_1", List.of(BackroomsEntities.BURNOUT),
 			"level_2", List.of(BackroomsEntities.KNOCKER));
 	/**
@@ -69,6 +69,8 @@ public final class Codex {
 	 * cap. Hummer: a try every 4 s, up to 6 at the lights. Sop: a coin flip every 20 s, 2. Dangler: only under the
 	 * rare missing ceiling tiles. Burnout: a coin flip every 20 s, 2. Knocker: one per stretch of Level 2 tunnel.
 	 * Tenant: 35% a minute, one at a time.
+	 * Lookalike (epic): a 5% roll every 60 s per player, only while they stand in a DEAD or OLD region (about 0.35 of
+	 * Level 0, measured in LookalikeQa): 60 x 0.05 x 0.35 = about 1 encounter an hour of Level 0 play.
 	 * Custodian (legendary): a try a minute per player at 1 in 200 (Custodian.PERIOD, CHANCE), only beyond 200 blocks
 	 * of the spawn and only while none is in the level, so one per 200 minutes out there; placement (open floor 26-40
 	 * blocks off, out of sight, a run of hall to push along) succeeds about 9 tries in 10: one per 3.5-4 hours of play
@@ -86,7 +88,8 @@ public final class Codex {
 			BackroomsEntities.KNOCKER, LootRarity.UNCOMMON,
 			BackroomsEntities.TENANT, LootRarity.RARE,
 			BackroomsEntities.CUSTODIAN, LootRarity.LEGENDARY,
-			BackroomsEntities.VACANCY, LootRarity.MYTHICAL);
+			BackroomsEntities.VACANCY, LootRarity.MYTHICAL,
+			BackroomsEntities.LOOKALIKE, LootRarity.EPIC);
 
 	public static LootRarity rarity(EntityType<?> type) {
 		return CREATURE_RARITY.getOrDefault(type, LootRarity.COMMON);
@@ -253,6 +256,7 @@ public final class Codex {
 			if (e instanceof Dangler d && d.hidden()) continue;
 			if (e instanceof Knocker k && k.inPipe()) continue;
 			if (e instanceof com.yeyito.backrooms.entity.Vacancy v && v.lurking()) continue;
+			if (e instanceof com.yeyito.backrooms.entity.Lookalike l && l.away()) continue;
 			Vec3 to = e.getBoundingBox().getCenter().subtract(eye);
 			double dist = to.length();
 			if (dist > SIGHT || to.normalize().dot(look) < VIEW_COS) continue;
