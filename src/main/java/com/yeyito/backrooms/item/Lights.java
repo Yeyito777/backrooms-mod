@@ -76,12 +76,16 @@ public final class Lights {
 	public static final SoundEvent LIGHTER_CLOSE = sound("item.lighter.close");
 	public static final SoundEvent LIGHTER_SPARK = sound("item.lighter.spark");
 	public static final SoundEvent TUBE_FIT = sound("item.fluorescent_tube.fit");
+	public static final SoundEvent SHUTTER_OPEN = sound("item.watchmans_lantern.open");
+	public static final SoundEvent SHUTTER_CLOSE = sound("item.watchmans_lantern.close");
 
 	/** Block light where the beam lands, and the dim spill around whoever holds it. */
 	public static final int BEAM_LEVEL = 14, SPILL_LEVEL = 6;
 	public static final int GLOW_LEVEL = 10, LIGHTER_LEVEL = 8;
 	/** Brightest a worn or held torch or lantern gets (a lantern; a torch is one less, soul ones dimmer). */
 	public static final int LANTERN_LEVEL = 13;
+	/** The Watchman's Lantern, open: brighter than any lantern, and it never runs out. */
+	public static final int WATCHMANS_LEVEL = 14;
 	public static final double BEAM_RANGE = 18;
 	/** Seconds of on-time in a full flashlight (12 min), a lighter's fuel (5 min), a glowstick's glow (9 min). */
 	public static final int FLASHLIGHT_CHARGE = 720, LIGHTER_FUEL = 300, GLOW_SECONDS = 540;
@@ -103,6 +107,8 @@ public final class Lights {
 
 	private static final Map<UUID, Carrier> PLAYERS = new HashMap<>();
 	private static final Map<ItemEntity, Carrier> DROPS = new HashMap<>();
+	/** Light something other than a player carries (a creature's lantern), by owner. */
+	private static final Map<Object, Carrier> OTHERS = new HashMap<>();
 	/** Per level: cell -> (claim key -> light level). */
 	private static final Map<ServerLevel, Map<BlockPos, Map<Object, Integer>>> CLAIMS = new HashMap<>();
 
@@ -130,8 +136,10 @@ public final class Lights {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			PLAYERS.values().forEach(Lights::releaseAll);
 			DROPS.values().forEach(Lights::releaseAll);
+			OTHERS.values().forEach(Lights::releaseAll);
 			PLAYERS.clear();
 			DROPS.clear();
+			OTHERS.clear();
 			CLAIMS.clear();
 		});
 	}
@@ -190,6 +198,7 @@ public final class Lights {
 		if (stack.is(BackroomsItems.GLOWSTICK)) return lit(stack) ? GLOW_LEVEL : 0;
 		if (stack.is(BackroomsItems.LIGHTER)) return lit(stack) ? LIGHTER_LEVEL : 0;
 		if (stack.is(BackroomsItems.FLASHLIGHT)) return 0;
+		if (stack.is(BackroomsItems.WATCHMANS_LANTERN)) return lit(stack) ? WATCHMANS_LEVEL : 0;
 		return blockLight(stack);
 	}
 
@@ -359,6 +368,31 @@ public final class Lights {
 		if (s.is(BackroomsItems.GLOWSTICK) && lit(s)) DROPS.computeIfAbsent(item, i -> new Carrier());
 	}
 
+	// ------------------------------------------------------------------ other carriers
+
+	/**
+	 * Light carried by something that isn't a player (the Night Watchman's lantern): a glow cell around it and a beam
+	 * cell where it points (null or level 0: none). Like a player's, a cell moves only when it changes by more than a
+	 * step; only air takes the light. {@link #putOut} lets it go.
+	 */
+	public static void carry(Object owner, ServerLevel level, @Nullable BlockPos glow, int glowLevel, @Nullable BlockPos beam, int beamLevel) {
+		Carrier c = OTHERS.computeIfAbsent(owner, o -> new Carrier());
+		if (c.level != null && c.level != level) releaseAll(c);
+		set(c, level, GLOW, near(c, GLOW, level, glow, 1), glowLevel);
+		set(c, level, BEAM, near(c, BEAM, level, beam, 2), beamLevel);
+		c.shining = c.pos[BEAM] != null;
+	}
+
+	public static void putOut(Object owner) {
+		Carrier c = OTHERS.remove(owner);
+		if (c != null) releaseAll(c);
+	}
+
+	/** Whether a cell can take carried light (air, or carried light already). */
+	public static boolean canLight(ServerLevel level, BlockPos pos) {
+		return free(level, pos);
+	}
+
 	// ------------------------------------------------------------------ cells
 
 	/** A cell light may go in: air, or one of ours. */
@@ -434,6 +468,7 @@ public final class Lights {
 		for (BlockPos p : gone) m.remove(p);
 		for (Carrier c : PLAYERS.values()) forget(c, level, gone);
 		for (Carrier c : DROPS.values()) forget(c, level, gone);
+		for (Carrier c : OTHERS.values()) forget(c, level, gone);
 	}
 
 	private static void forget(Carrier c, ServerLevel level, List<BlockPos> gone) {

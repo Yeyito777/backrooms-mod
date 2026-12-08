@@ -1643,5 +1643,72 @@
       "backrooms:entity/lookalike/death"
     ],
     "subtitle": "subtitles.backrooms.entity.lookalike.death"
+  },
+  "entity.night_watchman.step": {
+    "sounds": [
+      "backrooms:entity/night_watchman/step1",
+      "backrooms:entity/night_watchman/step2",
+      "backrooms:entity/night_watchman/step3",
+      "backrooms:entity/night_watchman/step4"
+    ],
+    "subtitle": "subtitles.backrooms.entity.night_watchman.step"
+  },
+  "entity.night_watchman.creak": {
+    "sounds": [
+      "backrooms:entity/night_watchman/creak1",
+      "backrooms:entity/night_watchman/creak2",
+      "backrooms:entity/night_watchman/creak3"
+    ],
+    "subtitle": "subtitles.backrooms.entity.night_watchman.creak"
+  },
+  "entity.night_watchman.whistle": {
+    "sounds": [
+      "backrooms:entity/night_watchman/whistle"
+    ],
+    "subtitle": "subtitles.backrooms.entity.night_watchman.whistle"
+  },
+  "entity.night_watchman.clock": {
+    "sounds": [
+      "backrooms:entity/night_watchman/clock"
+    ],
+    "subtitle": "subtitles.backrooms.entity.night_watchman.clock"
+  },
+  "entity.night_watchman.windup": {
+    "sounds": [
+      "backrooms:entity/night_watchman/windup"
+    ],
+    "subtitle": "subtitles.backrooms.entity.night_watchman.windup"
+  },
+  "entity.night_watchman.strike": {
+    "sounds": [
+      "backrooms:entity/night_watchman/strike"
+    ],
+    "subtitle": "subtitles.backrooms.entity.night_watchman.strike"
+  },
+  "entity.night_watchman.hurt": {
+    "sounds": [
+      "backrooms:entity/night_watchman/hurt1",
+      "backrooms:entity/night_watchman/hurt2",
+      "backrooms:entity/night_watchman/hurt3"
+    ],
+    "subtitle": "subtitles.backrooms.entity.night_watchman.hurt"
+  },
+  "entity.night_watchman.death": {
+    "sounds": [
+      "backrooms:entity/night_watchman/death"
+    ],
+    "subtitle": "subtitles.backrooms.entity.night_watchman.death"
+  },
+  "item.watchmans_lantern.open": {
+    "sounds": [
+      "backrooms:item/watchmans_lantern/open"
+    ],
+    "subtitle": "subtitles.backrooms.item.watchmans_lantern.open"
+  },
+  "item.watchmans_lantern.close": {
+    "sounds": [
+      "backrooms:item/watchmans_lantern/close"
+    ],
+    "subtitle": "subtitles.backrooms.item.watchmans_lantern.close"
   }
 }

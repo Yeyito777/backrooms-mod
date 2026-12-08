@@ -97,6 +97,11 @@ A Fabric mod for Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, 
   It walks only where the light is 5 or less, stalks players through the dark, waits at the edge of light, and burns
   out in light of 7 or more, so throwing a breaker kills every one in the district. It spawns only in Level 1's dark.
   `BACKROOMS_QA=burnout`.
+  Night Watchman (legendary, `entity/NightWatchman`, design/creatures/night_watchman/): walks a round of the breaker
+  boxes with a bull's-eye lantern (real light, `Lights.carry`); when its beam finds you it whistles, Burnouts come to
+  the whistle, and it comes at a walk; out of its beam it loses you. About one per 3.5 h of play 200+ blocks from the
+  arrival. Drops the Watchman's Lantern (a light of 14 that never runs out, with a shutter). `scripts/qa night_watchman`,
+  `scripts/test night_watchman`.
 
 - **Level 2 ("Pipe Dreams")** — dimension `backrooms:level_2`: hot, dim maintenance tunnels 3 wide and 3 tall
   (subfloor y=0, floor y=1, ceiling y=5), concrete over a dark grey painted band, service pipes along most walls, grating over pipes, caged bulbs

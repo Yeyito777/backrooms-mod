@@ -46,6 +46,10 @@ public final class BackroomsEntities {
 	public static final EntityType<Lookalike> LOOKALIKE = register("lookalike",
 			EntityType.Builder.of(Lookalike::new, MobCategory.MONSTER).sized(0.6F, 1.8F).eyeHeight(1.62F).clientTrackingRange(10).notInPeaceful());
 
+	/** Level 1's legendary: a hooded watchman with a bull's-eye lantern on a round of the breaker boxes. */
+	public static final EntityType<NightWatchman> NIGHT_WATCHMAN = register("night_watchman",
+			EntityType.Builder.of(NightWatchman::new, MobCategory.MONSTER).sized(0.7F, 2.6F).eyeHeight(2.3F).clientTrackingRange(10).notInPeaceful());
+
 	private static final ResourceKey<EntityType<?>> SEAT_KEY = ResourceKey.create(Registries.ENTITY_TYPE,
 			Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "seat"));
 	/** What a player sits on in an office chair; no size, no model. */
@@ -60,6 +64,8 @@ public final class BackroomsEntities {
 	public static final Item CUSTODIAN_SPAWN_EGG = egg("custodian", CUSTODIAN);
 	public static final Item VACANCY_SPAWN_EGG = egg("vacancy", VACANCY);
 	public static final Item LOOKALIKE_SPAWN_EGG = egg("lookalike", LOOKALIKE);
+	/** Level 1's eggs: listed in the Level 1 tab (Level1Blocks.init), not here. */
+	public static final Item NIGHT_WATCHMAN_SPAWN_EGG = level1Egg("night_watchman", NIGHT_WATCHMAN);
 
 	private BackroomsEntities() {}
 
@@ -77,6 +83,12 @@ public final class BackroomsEntities {
 		return item;
 	}
 
+	/** A spawn egg for a Level 1 creature, left for the Level 1 tab to list. */
+	private static Item level1Egg(String name, EntityType<?> type) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, name + "_spawn_egg"));
+		return Registry.register(BuiltInRegistries.ITEM, key, new SpawnEggItem(new Item.Properties().setId(key).spawnEgg(type)));
+	}
+
 	public static void init() {
 		FabricDefaultAttributeRegistry.register(TENANT, Tenant.createAttributes());
 		FabricDefaultAttributeRegistry.register(SOP, Sop.createAttributes());
@@ -88,6 +100,7 @@ public final class BackroomsEntities {
 		FabricDefaultAttributeRegistry.register(VACANCY, Vacancy.createAttributes());
 		VacancyData.init();
 		FabricDefaultAttributeRegistry.register(LOOKALIKE, Lookalike.createAttributes());
+		FabricDefaultAttributeRegistry.register(NIGHT_WATCHMAN, NightWatchman.createAttributes());
 		Level0Spawner.init();
 		Level1Spawner.init();
 		Knocker.init();

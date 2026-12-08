@@ -67,6 +67,7 @@ public final class CodexTab {
 			Map.entry("entities/custodian", 4),
 			Map.entry("entities/vacancy", 5),
 			Map.entry("entities/lookalike", 3),
+			Map.entry("entities/night_watchman", 4),
 			Map.entry("levels/level_0", 1),
 			Map.entry("levels/level_1", 2),
 			Map.entry("levels/level_2", 3));
@@ -83,7 +84,8 @@ public final class CodexTab {
 			Map.entry("knocker", new Framing(15, 2.0f, 250)),
 			Map.entry("custodian", new Framing(14, 1.55f, 215)),
 			Map.entry("vacancy", new Framing(30, 1.0f, 200)),
-			Map.entry("lookalike", new Framing(32, 1.4f, 200)));
+			Map.entry("lookalike", new Framing(32, 1.4f, 200)),
+			Map.entry("night_watchman", new Framing(15, 1.35f, 205)));
 	private static final Map<String, Framing> ICON = Map.ofEntries(
 			Map.entry("tenant", new Framing(12, 2.1f, 200)),
 			Map.entry("sop", new Framing(9, 0.45f, 215)),
@@ -93,7 +95,8 @@ public final class CodexTab {
 			Map.entry("knocker", new Framing(5.5f, 2.0f, 250)),
 			Map.entry("custodian", new Framing(5.5f, 1.5f, 215)),
 			Map.entry("vacancy", new Framing(11, 1.0f, 200)),
-			Map.entry("lookalike", new Framing(13, 1.5f, 200)));
+			Map.entry("lookalike", new Framing(13, 1.5f, 200)),
+			Map.entry("night_watchman", new Framing(7, 1.45f, 205)));
 
 	private CodexTab() {}
 
@@ -314,6 +317,7 @@ public final class CodexTab {
 				case com.yeyito.backrooms.entity.Custodian cu -> cu.showInCodex();
 				case com.yeyito.backrooms.entity.Vacancy v -> v.showInCodex();
 				case com.yeyito.backrooms.entity.Lookalike l -> l.idleAnimationState.start(0);
+				case com.yeyito.backrooms.entity.NightWatchman w -> w.showInCodex();
 				default -> {}
 			}
 			return e;

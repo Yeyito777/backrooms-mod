@@ -63,12 +63,12 @@ public final class Codex {
 
 	public static final List<EntityType<?>> CREATURES = List.of(BackroomsEntities.TENANT, BackroomsEntities.SOP,
 			BackroomsEntities.DANGLER, BackroomsEntities.HUMMER, BackroomsEntities.BURNOUT, BackroomsEntities.KNOCKER,
-			BackroomsEntities.CUSTODIAN, BackroomsEntities.VACANCY, BackroomsEntities.LOOKALIKE);
+			BackroomsEntities.CUSTODIAN, BackroomsEntities.VACANCY, BackroomsEntities.LOOKALIKE, BackroomsEntities.NIGHT_WATCHMAN);
 	/** The creatures each level holds (the Codex's per-level Entities grid). */
 	public static final Map<String, List<EntityType<?>>> CREATURES_BY_LEVEL = Map.of(
 			"level_0", List.of(BackroomsEntities.TENANT, BackroomsEntities.SOP, BackroomsEntities.DANGLER, BackroomsEntities.HUMMER,
 					BackroomsEntities.CUSTODIAN, BackroomsEntities.VACANCY, BackroomsEntities.LOOKALIKE),
-			"level_1", List.of(BackroomsEntities.BURNOUT),
+			"level_1", List.of(BackroomsEntities.BURNOUT, BackroomsEntities.NIGHT_WATCHMAN),
 			"level_2", List.of(BackroomsEntities.KNOCKER));
 	/**
 	 * How seldom a creature turns up, on the items' tiers (LootRarity): from its spawn rule's try period, chance and
@@ -85,6 +85,10 @@ public final class Codex {
 	 * goes on, then it needs a plain room 16-40 blocks ahead and out of sight (about 4 tries in 10 find one, 2-5 in 10
 	 * depending on the world, measured in SpawnTests.vacancy over seeds 0-11): 200 / 0.4 = ~500 minutes, one per ~8
 	 * hours of play out there (4-17 hours by world), and never again once met.
+	 * Night Watchman (legendary, Level 1): a try a minute per player at 1 in 200 (NightWatchman.PERIOD, CHANCE), only
+	 * 200+ blocks from where the player came down into Level 1 and only while none is in the level: one per 200
+	 * minutes out there; placement (open floor 36-56 blocks off, out of sight) finds a spot nearly every try
+	 * (NightWatchmanTests.spawning: 30 of 30): one per ~3.3-3.5 hours of Level 1 play away from the arrival, none near it.
 	 * A creature not listed is common.
 	 */
 	public static final Map<EntityType<?>, LootRarity> CREATURE_RARITY = Map.ofEntries(
@@ -96,7 +100,8 @@ public final class Codex {
 			Map.entry(BackroomsEntities.TENANT, LootRarity.RARE),
 			Map.entry(BackroomsEntities.CUSTODIAN, LootRarity.LEGENDARY),
 			Map.entry(BackroomsEntities.VACANCY, LootRarity.MYTHICAL),
-			Map.entry(BackroomsEntities.LOOKALIKE, LootRarity.EPIC));
+			Map.entry(BackroomsEntities.LOOKALIKE, LootRarity.EPIC),
+			Map.entry(BackroomsEntities.NIGHT_WATCHMAN, LootRarity.LEGENDARY));
 
 	public static LootRarity rarity(EntityType<?> type) {
 		return CREATURE_RARITY.getOrDefault(type, LootRarity.COMMON);

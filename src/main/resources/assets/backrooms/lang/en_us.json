@@ -752,5 +752,21 @@
   "block.backrooms.lobby_tile": "Lobby Tile",
   "block.backrooms.lobby_tile.desc": "Polished. Somebody kept this floor.",
   "block.backrooms.front_door": "Front Door",
-  "block.backrooms.outside_light": "Daylight"
+  "block.backrooms.outside_light": "Daylight",
+  "entity.backrooms.night_watchman": "Night Watchman",
+  "item.backrooms.night_watchman_spawn_egg": "Night Watchman Spawn Egg",
+  "codex.backrooms.entities.night_watchman": "A tall hooded watchman walking a round of the breaker boxes with a bull's-eye lantern held out in front of it. Its light is the only one that moves. If the beam finds you it blows its whistle, and things come out of the dark to it. Get out of its light.",
+  "item.backrooms.watchmans_lantern": "Watchman's Lantern",
+  "item.backrooms.watchmans_lantern.desc": "Never runs out. Use to work the shutter. Wear it as your light.",
+  "codex.backrooms.items.watchmans_lantern": "A blackened tin lantern with a glass eye, still warm. Whatever burns in it doesn't burn down. Slide the shutter to hide.",
+  "subtitles.backrooms.entity.night_watchman.step": "Heavy footsteps",
+  "subtitles.backrooms.entity.night_watchman.creak": "Lantern creaks",
+  "subtitles.backrooms.entity.night_watchman.whistle": "Whistle blows",
+  "subtitles.backrooms.entity.night_watchman.clock": "Key turns",
+  "subtitles.backrooms.entity.night_watchman.windup": "Truncheon raised",
+  "subtitles.backrooms.entity.night_watchman.strike": "Night Watchman strikes",
+  "subtitles.backrooms.entity.night_watchman.hurt": "Night Watchman hurts",
+  "subtitles.backrooms.entity.night_watchman.death": "Lantern falls",
+  "subtitles.backrooms.item.watchmans_lantern.open": "Lantern shutter opens",
+  "subtitles.backrooms.item.watchmans_lantern.close": "Lantern shutter closes"
 }
