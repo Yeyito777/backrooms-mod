@@ -338,7 +338,10 @@ final class HummerQa {
 		int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 		for (int[] d : dirs) {
 			boolean ok = true;
-			for (int i = 0; i <= n + 1 && ok; i++) ok = !l.wall(light.getX() + d[0] * i, light.getZ() + d[1] * i);
+			for (int i = 0; i <= n + 1 && ok; i++) {
+				int x = light.getX() + d[0] * i, z = light.getZ() + d[1] * i;
+				ok = !l.wall(x, z) && !l.step(x, z) && l.floorY(x, z) == Level0Layout.FLOOR_Y && l.ceilingY(x, z) == CEIL;
+			}
 			if (ok) return new int[] {light.getX() + d[0] * n, light.getZ() + d[1] * n};
 		}
 		return null;

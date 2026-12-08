@@ -503,10 +503,10 @@ public class Dangler extends Monster {
 	private static boolean spawnNear(ServerLevel level, ServerPlayer player, RandomSource random) {
 		List<int[]> holes = holes(level.getSeed(), player.getBlockX(), player.getBlockZ(), 40);
 		Collections.shuffle(holes, new java.util.Random(random.nextLong()));
-		int ceiling = Level0Layout.CEILING_Y;
+		Level0Layout layout = props(level.getSeed()).layout();
 		for (int[] h : holes) {
-			BlockPos tile = new BlockPos(h[0], ceiling, h[1]);
-			double x = h[0] + 0.5, z = h[1] + 0.5, y = Level0Layout.FLOOR_Y + 1;
+			BlockPos tile = new BlockPos(h[0], layout.ceilingY(h[0], h[1]), h[1]);
+			double x = h[0] + 0.5, z = h[1] + 0.5, y = layout.floorY(h[0], h[1]) + 1;
 			if (!level.isLoaded(tile) || !level.getBlockState(tile).is(Level0Barriers.MISSING_CEILING_TILE)) continue;
 			boolean near = false;
 			for (Player p : level.players()) if (Math.abs(p.getX() - x) < 10 && Math.abs(p.getZ() - z) < 10) near = true;

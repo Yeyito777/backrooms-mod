@@ -310,12 +310,13 @@ final class SopQa {
 			for (Sop sop : level.getEntities(BackroomsEntities.SOP, player.getBoundingBox().inflate(80), e -> e.isAlive())) {
 				total++;
 				int x = Mth.floor(sop.getX() - 0.5), z = Mth.floor(sop.getZ() - 0.5);
+				int floorY = new Level0Layout(level.getSeed()).floorY(x, z);
 				boolean wet = true;
 				for (int dx = 0; dx <= 1; dx++) for (int dz = 0; dz <= 1; dz++) {
-					if (!level.getBlockState(new BlockPos(x + dx, Level0Layout.FLOOR_Y, z + dz)).is(BackroomsBlocks.WET_CARPET)) wet = false;
+					if (!level.getBlockState(new BlockPos(x + dx, floorY, z + dz)).is(BackroomsBlocks.WET_CARPET)) wet = false;
 				}
 				boolean onGrid = Math.abs(sop.getX() - Math.round(sop.getX())) < 1e-6 && Math.abs(sop.getZ() - Math.round(sop.getZ())) < 1e-6;
-				if (wet && onGrid && sop.state() == Sop.DORMANT && Math.abs(sop.getY() - (Level0Layout.FLOOR_Y + 1)) < 1e-6) ok++;
+				if (wet && onGrid && sop.state() == Sop.DORMANT && Math.abs(sop.getY() - (floorY + 1)) < 1e-6) ok++;
 				else bad.append(String.format(" (%.1f %.1f %.1f)", sop.getX(), sop.getY(), sop.getZ()));
 			}
 			return ok + "/" + total + bad;
@@ -349,6 +350,7 @@ final class SopQa {
 		Level0Layout l = props.layout();
 		for (int dx = -1; dx <= 0; dx++) for (int dz = -1; dz <= 0; dz++) {
 			if (l.floor(x + dx, z + dz) != floor || l.wall(x + dx, z + dz) || !props.clear(x + dx, z + dz)) return false;
+			if (l.floorY(x + dx, z + dz) != Level0Layout.FLOOR_Y || l.step(x + dx, z + dz)) return false;
 		}
 		return true;
 	}
@@ -401,7 +403,7 @@ final class SopQa {
 	}
 
 	private static void tpFacing(ClientGameTestContext ctx, TestSingleplayerContext world, double x, double z, double lookX, double lookZ) {
-		world.getServer().runCommand("execute in backrooms:level_0 run tp @p " + x + " " + (Level0Layout.FLOOR_Y + 1) + " " + z
+		world.getServer().runCommand("execute in backrooms:level_0 run tp @p " + x + " " + Level0Qa.standY(world, x, z) + " " + z
 				+ " facing " + lookX + " " + (Level0Layout.FLOOR_Y + 1.1) + " " + lookZ);
 		ctx.waitTicks(3);
 		world.getConnection().waitForChunksRender();

@@ -5,7 +5,9 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.yeyito.backrooms.block.BackroomsBlocks;
 import com.yeyito.backrooms.block.FluorescentLightBlock;
 import com.yeyito.backrooms.block.level0.Level0Barriers;
+import com.yeyito.backrooms.block.level0.InteriorWindowBlock;
 import com.yeyito.backrooms.block.level0.Level0Exits;
+import com.yeyito.backrooms.block.level0.Level0Shapes;
 import com.yeyito.backrooms.block.level0.ThinWallBlock;
 import com.yeyito.backrooms.block.level0.Level0Storage;
 import java.util.List;
@@ -102,14 +104,16 @@ public final class Level0ChunkGenerator extends ChunkGenerator {
 	}
 
 	/**
-	 * Block states for y = 0 .. the column's ceiling ({@code here}: its props, null for a wall). Heights come from the
-	 * layout per column: the floor block at floorY (with the same block under it down to 0), open space or wall up to
-	 * the ceiling block at ceilingY.
+	 * Block states for y = 0 .. the column's top ({@code here}: its props, null for a wall). Heights come from the
+	 * layout per column: the floor block at floorY (with the same block under it down to 0; a carpet step on it where
+	 * floor levels meet), open space or wall up to the ceiling block at ceilingY. Over an opening into a taller room,
+	 * wallpaper (a lintel) fills from the ceiling up to the column's top, capped with a tile. Walls may carry a window.
 	 */
 	private static BlockState[] column(Level0Props props, Level0Props.Prop @Nullable [] here, int x, int z) {
 		Level0Layout l = props.layout();
-		int floor = l.floorY(x, z), ceil = l.ceilingY(x, z);
-		BlockState[] column = new BlockState[ceil + 1];
+		Level0Layout.Shape shape = l.shape(x, z);
+		int floor = shape.floor(), ceil = shape.ceiling(), top = shape.top();
+		BlockState[] column = new BlockState[top + 1];
 		BlockState carpet = switch (l.floor(x, z)) {
 			case SOAKED -> BackroomsBlocks.WET_CARPET.defaultBlockState();
 			case PUDDLE -> BackroomsBlocks.MOIST_CARPET_PUDDLE.defaultBlockState();
@@ -117,24 +121,40 @@ public final class Level0ChunkGenerator extends ChunkGenerator {
 		};
 		for (int y = 0; y < floor; y++) column[y] = BackroomsBlocks.MOIST_CARPET.defaultBlockState();
 		column[floor] = carpet;
-		boolean wall = l.wall(x, z), thin = wall && props.thin(x, z);
+		boolean wall = shape.wall(), thin = wall && props.thin(x, z);
+		int[] window = wall && !thin ? l.window(x, z) : null;
 		for (int y = floor + 1; y < ceil; y++) {
 			if (thin) {
 				column[y] = Level0Exits.THIN_WALL.defaultBlockState().setValue(ThinWallBlock.BASE, y == floor + 1);
+			} else if (window != null && y >= window[0] && y <= window[0] + 1) {
+				column[y] = window(l, window, x, y, z);
 			} else if (wall) {
 				column[y] = y == floor + 1 ? BackroomsBlocks.WALLPAPER_BASEBOARD.defaultBlockState()
 						: props.peeling(x, z, y) ? Level0Barriers.PEELING_WALLPAPER.defaultBlockState()
 						: BackroomsBlocks.WALLPAPER.defaultBlockState();
+			} else if (y == floor + 1 && shape.step()) {
+				column[y] = Level0Shapes.CARPET_STEP.defaultBlockState();
 			} else {
 				column[y] = y >= here.length || here[y] == null ? Blocks.AIR.defaultBlockState() : Level0PropStates.state(props, here[y], x, y, z);
 			}
 		}
-		column[ceil] = l.ceiling(x, z) == Level0Layout.Ceiling.LIGHT
+		for (int y = ceil; y < top; y++) column[y] = BackroomsBlocks.WALLPAPER.defaultBlockState();
+		column[top] = top > ceil ? BackroomsBlocks.CEILING_TILE.defaultBlockState()
+				: l.ceiling(x, z) == Level0Layout.Ceiling.LIGHT
 				? BackroomsBlocks.FLUORESCENT_LIGHT.defaultBlockState().setValue(FluorescentLightBlock.AXIS, Direction.Axis.X)
 				: props.missingTile(x, z) ? Level0Barriers.MISSING_CEILING_TILE.defaultBlockState()
 				: props.brokenTile(x, z) ? Level0Barriers.BROKEN_CEILING_TILE.defaultBlockState()
 				: BackroomsBlocks.CEILING_TILE.defaultBlockState();
 		return column;
+	}
+
+	/** A window block, joined to the window blocks around it in the same wall. */
+	private static BlockState window(Level0Layout l, int[] window, int x, int y, int z) {
+		boolean alongZ = window[1] == 0;
+		int dx = alongZ ? 0 : 1, dz = alongZ ? 1 : 0;
+		int[] lo = l.wall(x - dx, z - dz) ? l.window(x - dx, z - dz) : null, hi = l.wall(x + dx, z + dz) ? l.window(x + dx, z + dz) : null;
+		return ((InteriorWindowBlock) Level0Shapes.INTERIOR_WINDOW).joined(alongZ ? Direction.Axis.Z : Direction.Axis.X,
+				y < window[0] + 1, y > window[0], lo != null && lo[0] == window[0], hi != null && hi[0] == window[0]);
 	}
 
 	@Override
@@ -144,7 +164,7 @@ public final class Level0ChunkGenerator extends ChunkGenerator {
 
 	@Override
 	public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor heightAccessor, RandomState randomState) {
-		return props(randomState).layout().ceilingY(x, z) + 1;
+		return props(randomState).layout().topY(x, z) + 1;
 	}
 
 	@Override

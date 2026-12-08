@@ -55,9 +55,12 @@ public final class Level0Props {
 	 */
 	public record Prop(Kind kind, Dir facing, double variant) {}
 
-	/** The top open y of a column (the block under its ceiling). */
+	/**
+	 * The top open block of a column, counted from its floor (props are laid out floor-relative: index 1 stands on the
+	 * floor, {@code top} is under the ceiling).
+	 */
 	private int top(int x, int z) {
-		return l.ceilingY(x, z) - 1;
+		return l.ceilingY(x, z) - l.floorY(x, z) - 1;
 	}
 
 	private final Level0Layout l;
@@ -68,17 +71,24 @@ public final class Level0Props {
 
 	public Level0Layout layout() { return l; }
 
-	/** Props in the open column (x, z), indexed by y (index 0 and the ceiling are never used); null = air. */
+	/**
+	 * Props in the open column (x, z), indexed by y (nothing at or under the floor, nor at the ceiling); null = air.
+	 * Nothing stands on a carpet step.
+	 */
 	public Prop[] column(int x, int z) {
-		Prop[] out = new Prop[l.ceilingY(x, z)];
-		if (l.wall(x, z)) return out;
+		Level0Layout.Shape shape = l.shape(x, z);
+		Prop[] out = new Prop[shape.ceiling()];
+		if (shape.wall()) return out;
+		Prop[] rel = new Prop[shape.ceiling() - shape.floor()];
 		int[] door = l.doorway(x, z);
-		if (door != null) doorway(out, x, z, door);
-		else {
+		if (door != null) {
+			if (!shape.step()) doorway(rel, x, z, door);
+		} else {
 			int[] room = l.room(x, z);
-			if (room != null) roomFeature(out, x, z, room);
+			if (room != null) roomFeature(rel, x, z, room);
 		}
-		decorate(out, x, z);
+		decorate(rel, x, z, shape.step());
+		System.arraycopy(rel, 1, out, shape.floor() + 1, rel.length - 1);
 		return out;
 	}
 
@@ -93,27 +103,37 @@ public final class Level0Props {
 	 * peel starts in the row under the ceiling and may run on into the block below it.
 	 */
 	public boolean peeling(int x, int z, int y) {
-		if (y <= Level0Layout.FLOOR_Y + 1 || !l.wall(x, z)) return false;
-		if (y < top(x, z)) return peeling(x, z, y + 1) && l.roll(8 + y, x, z) < 0.45;
+		if (!l.wall(x, z) || y <= l.floorY(x, z) + 1) return false;
+		if (y < l.ceilingY(x, z) - 1) return peeling(x, z, y + 1) && l.roll(8 + y, x, z) < 0.45;
 		return l.roll(8 + y, x, z) < (l.decay(x, z) > 0.72 ? 0.2 : 0.012);
 	}
 
 	/**
 	 * Level 0's way out (design/LOOP.md): this wall column is worn thin. A stretch of straight wall (open on both sides,
 	 * wall on both ends) where the decay field is high, about one per 100 x 100 blocks, none within 48 of the spawn.
+	 * Both sides have their floor level with the wall's and at least two open blocks over it, and no window.
 	 */
 	public boolean thin(int x, int z) {
 		if (l.decay(x, z) <= THIN_DECAY || l.roll(21, x, z) >= THIN_ODDS || (long) x * x + (long) z * z < 48 * 48 || !l.wall(x, z)) return false;
 		boolean alongZ = !l.wall(x - 1, z) && !l.wall(x + 1, z) && l.wall(x, z - 1) && l.wall(x, z + 1);
 		boolean alongX = !l.wall(x, z - 1) && !l.wall(x, z + 1) && l.wall(x - 1, z) && l.wall(x + 1, z);
-		return alongZ || alongX;
+		if (!alongZ && !alongX) return false;
+		int floor = l.floorY(x, z);
+		return walkable(alongZ ? x - 1 : x, alongZ ? z : z - 1, floor) && walkable(alongZ ? x + 1 : x, alongZ ? z : z + 1, floor)
+				&& l.window(x, z) == null;
+	}
+
+	/** An open column whose floor is at {@code floor}, with no step and two or more open blocks over it. */
+	private boolean walkable(int x, int z, int floor) {
+		Level0Layout.Shape s = l.shape(x, z);
+		return !s.wall() && !s.step() && s.floor() == floor && s.ceiling() - s.floor() > 2;
 	}
 
 	static final double THIN_DECAY = 0.8, THIN_ODDS = 0.012;
 
 	/** A ceiling tile (not a light) that is cracked or missing. */
 	public boolean brokenTile(int x, int z) {
-		if (l.ceiling(x, z) != Level0Layout.Ceiling.TILE) return false;
+		if (l.ceiling(x, z) != Level0Layout.Ceiling.TILE || l.topY(x, z) != l.ceilingY(x, z)) return false;
 		double p = l.dark(x, z) ? 1.0 / 12 : l.decay(x, z) > 0.7 ? 1.0 / 20 : 1.0 / 150;
 		return l.roll(7, x, z) < p;
 	}
@@ -127,6 +147,8 @@ public final class Level0Props {
 		double r = l.roll(14, x, z);
 		if (r >= 1.0 / 40 || l.ceiling(x, z) != Level0Layout.Ceiling.TILE) return false;
 		if (r >= (l.dark(x, z) ? 1.0 / 150 : unlit(x, z) ? 1.0 / 40 : 0) || l.room(x, z) == null || brokenTile(x, z)) return false;
+		// Only at the usual height: a Dangler's arms reach the floor from a ceiling five above it.
+		if (l.ceilingY(x, z) - l.floorY(x, z) != Level0Layout.CEILING_Y - Level0Layout.FLOOR_Y) return false;
 		for (int ox = -1; ox <= 1; ox++) for (int oz = -1; oz <= 1; oz++) if (l.wall(x + ox, z + oz) || l.doorway(x + ox, z + oz) != null) return false;
 		return clear(x, z);
 	}
@@ -158,7 +180,7 @@ public final class Level0Props {
 			int[] door = l.doorway(dx, dz);
 			if (door == null) continue;
 			double r = doorRoll(dx, dz, door);
-			if (locked(door, r) && through(door, r) == d && r < 0.035) return true;
+			if (locked(door, r) && through(door, r) == d && r < 0.035 && !l.step(dx, dz)) return true;
 		}
 		return false;
 	}
@@ -260,7 +282,7 @@ public final class Level0Props {
 		int gap = alongX ? room[0] + 1 + (int) (l.roll(51, room[0], room[2]) * (room[1] - 1))
 				: room[2] + 1 + (int) (l.roll(51, room[0], room[2]) * (room[3] - 1));
 		if (l.roll(52, room[0], room[2]) < 0.5 && (alongX ? x : z) == gap) return;
-		for (int y = 1; y <= top(x, z); y++) out[y] = new Prop(Kind.CHAIN_FENCE, alongX ? Dir.SOUTH : Dir.EAST, 0);
+		for (int y = 1; y <= Math.min(top(x, z), 4); y++) out[y] = new Prop(Kind.CHAIN_FENCE, alongX ? Dir.SOUTH : Dir.EAST, 0);
 	}
 
 	/** One or two sawhorse barricades standing in the room. */
@@ -274,9 +296,9 @@ public final class Level0Props {
 
 	// ---- small things ----
 
-	private void decorate(Prop[] out, int x, int z) {
+	private void decorate(Prop[] out, int x, int z, boolean step) {
 		if (out[top(x, z)] == null && signOverDoor(x, z)) out[top(x, z)] = new Prop(Kind.EXIT_SIGN, signFacing(x, z), 0);
-		if (out[1] == null) {
+		if (out[1] == null && !step) {
 			Dir wall = wallBeside(x, z);
 			if (wall != null && l.roll(3, x, z) < 1.0 / 40) out[1] = new Prop(Kind.OUTLET, wall.opposite(), 0);
 			else if (l.floor(x, z) == Level0Layout.Floor.CARPET && soakedBeside(x, z) && l.roll(4, x, z) < 0.03)
@@ -286,7 +308,7 @@ public final class Level0Props {
 		if (out[top(x, z)] == null) {
 			Dir wall = wallBeside(x, z);
 			if (wall != null && l.roll(11, x, z) < 1.0 / 220) out[top(x, z)] = new Prop(Kind.AIR_VENT, wall.opposite(), 0);
-			else if (l.ceiling(x, z) == Level0Layout.Ceiling.TILE && !brokenTile(x, z) && l.roll(12, x, z) < 1.0 / 90)
+			else if (l.ceiling(x, z) == Level0Layout.Ceiling.TILE && l.topY(x, z) == l.ceilingY(x, z) && !brokenTile(x, z) && l.roll(12, x, z) < 1.0 / 90)
 				out[top(x, z)] = new Prop(Kind.AIR_VENT, Dir.DOWN, 0);
 		}
 	}

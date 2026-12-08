@@ -470,12 +470,13 @@ public class Sop extends Monster {
 	 * room above, so a dormant Sop centred on it lies wholly on the soaked patch; null if there is none.
 	 */
 	public static @Nullable BlockPos findSoakedSpot(ServerLevel level, int cx, int cz, int radius) {
-		int y = Level0Layout.FLOOR_Y;
+		Level0Layout layout = new Level0Layout(level.getSeed());
 		BlockPos best = null;
 		double bestD = Double.MAX_VALUE;
 		for (int dx = -radius; dx <= radius; dx++) {
 			for (int dz = -radius; dz <= radius; dz++) {
 				int x = cx + dx, z = cz + dz;
+				int y = layout.floorY(x, z);
 				if (!level.hasChunkAt(new BlockPos(x, y, z)) || !level.hasChunkAt(new BlockPos(x - 1, y, z - 1))) continue;
 				if (!soaked(level, x, y, z) || !soaked(level, x - 1, y, z) || !soaked(level, x, y, z - 1) || !soaked(level, x - 1, y, z - 1)) continue;
 				double d = dx * dx + dz * dz;

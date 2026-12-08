@@ -29,7 +29,7 @@ public final class Level0 {
 	/** Where a new world's players wake up: an open, lit spot near the origin. */
 	public static LevelData.RespawnData spawn(long seed) {
 		int[] xz = spawnColumn(seed);
-		return LevelData.RespawnData.of(LEVEL, new BlockPos(xz[0], Level0Layout.FLOOR_Y + 1, xz[1]), 0.0F, 0.0F);
+		return LevelData.RespawnData.of(LEVEL, new BlockPos(xz[0], new Level0Layout(seed).floorY(xz[0], xz[1]) + 1, xz[1]), 0.0F, 0.0F);
 	}
 
 	/** The spawn column {x, z}: open, lit, well connected, and with no props around it. */
@@ -42,7 +42,7 @@ public final class Level0 {
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, ID, Level0ChunkGenerator.CODEC);
 		Levels.register(0, LEVEL, (level, seed, from) -> {
 			int[] xz = spawnColumn(seed);
-			return new Levels.Landing(new net.minecraft.world.phys.Vec3(xz[0] + 0.5, Level0Layout.FLOOR_Y + 1, xz[1] + 0.5), 0);
+			return new Levels.Landing(new net.minecraft.world.phys.Vec3(xz[0] + 0.5, new Level0Layout(seed).floorY(xz[0], xz[1]) + 1, xz[1] + 0.5), 0);
 		});
 	}
 }

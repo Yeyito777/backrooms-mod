@@ -30,6 +30,7 @@ import net.minecraft.server.level.ServerPlayer;
  * while nobody watches the hole.
  */
 final class DanglerQa {
+	/** The walk-through lanes use a hole over the usual floor (y 0) and ceiling (y 5); holes elsewhere follow the layout. */
 	private static final int FLOOR = Level0Layout.FLOOR_Y + 1, CEIL = Level0Layout.CEILING_Y;
 	private static final int[][] DIRS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
@@ -58,11 +59,12 @@ final class DanglerQa {
 			int found = 0, lit = 0;
 			for (int x = spawn[0] - r; x <= spawn[0] + r; x++) for (int z = spawn[1] - r; z <= spawn[1] + r; z++) {
 				l.getChunk(x >> 4, z >> 4);
-				if (!l.getBlockState(new BlockPos(x, CEIL, z)).is(Level0Barriers.MISSING_CEILING_TILE)) continue;
+				int cy = props.layout().ceilingY(x, z);
+				if (!l.getBlockState(new BlockPos(x, cy, z)).is(Level0Barriers.MISSING_CEILING_TILE)) continue;
 				found++;
 				boolean light = false;
 				for (int ox = -2; ox <= 2; ox++) for (int oz = -2; oz <= 2; oz++)
-					if (l.getBlockState(new BlockPos(x + ox, CEIL, z + oz)).is(com.yeyito.backrooms.block.BackroomsBlocks.FLUORESCENT_LIGHT)) light = true;
+					if (l.getBlockState(new BlockPos(x + ox, cy, z + oz)).is(com.yeyito.backrooms.block.BackroomsBlocks.FLUORESCENT_LIGHT)) light = true;
 				if (light) lit++;
 			}
 			return new int[] {found, lit};
@@ -92,8 +94,9 @@ final class DanglerQa {
 		if (natural == null) ClickQa.check(false, "dangler: a natural spawn appears near the player within 45 s");
 		else {
 			int[] n = natural;
-			boolean underTile = server.computeOnServer(s -> s.getLevel(Level0.LEVEL).getBlockState(new BlockPos(n[0], CEIL, n[1])).is(Level0Barriers.MISSING_CEILING_TILE));
-			ClickQa.check(underTile && n[2] == 1 && n[3] == FLOOR * 100, "dangler: a natural spawn hangs right under a missing tile (" + n[0] + ", " + n[1] + ", y " + n[3] / 100.0 + ")");
+			int nCeil = props.layout().ceilingY(n[0], n[1]), nFloor = props.layout().floorY(n[0], n[1]) + 1;
+			boolean underTile = server.computeOnServer(s -> s.getLevel(Level0.LEVEL).getBlockState(new BlockPos(n[0], nCeil, n[1])).is(Level0Barriers.MISSING_CEILING_TILE));
+			ClickQa.check(underTile && n[2] == 1 && n[3] == nFloor * 100, "dangler: a natural spawn hangs right under a missing tile (" + n[0] + ", " + n[1] + ", y " + n[3] / 100.0 + ")");
 			String first = phaseOf(world);
 			String lowered = poll(ctx, world, 300, p -> p.equals("LOWER") || p.equals("IDLE"));
 			ClickQa.check(first.equals("HIDDEN") || first.equals("LOWER") || first.equals("IDLE"), "dangler: a natural spawn starts hidden in the ceiling (" + first + ")");
@@ -102,7 +105,9 @@ final class DanglerQa {
 		killAll(world);
 
 		// ---- a hole with a clear walk through it ----
-		int[] lane = lane(props, holes, spawn);
+		List<int[]> usual = new java.util.ArrayList<>(holes);
+		usual.removeIf(h -> props.layout().floorY(h[0], h[1]) != Level0Layout.FLOOR_Y || props.layout().ceilingY(h[0], h[1]) != CEIL);
+		int[] lane = lane(props, usual, spawn);
 		if (lane == null) {
 			ClickQa.check(false, "dangler: a missing tile near the spawn with a clear straight walk under it");
 			return;
@@ -289,7 +294,7 @@ final class DanglerQa {
 				boolean ok = true;
 				for (int k = -7; k <= 5 && ok; k++) {
 					int x = h[0] + d[0] * k, z = h[1] + d[1] * k;
-					if (l.wall(x, z) || !props.clear(x, z)) ok = false;
+					if (l.wall(x, z) || !props.clear(x, z) || l.floorY(x, z) != Level0Layout.FLOOR_Y || l.step(x, z)) ok = false;
 					// room on either side of the walk for a player turning and the arms swinging
 					if (Math.abs(k) <= 2 && (l.wall(x + d[1], z + d[0]) || l.wall(x - d[1], z - d[0]))) ok = false;
 				}
