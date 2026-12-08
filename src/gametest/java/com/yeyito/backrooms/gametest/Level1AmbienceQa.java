@@ -4,6 +4,7 @@ import com.yeyito.backrooms.client.sound.Level1Ambience;
 import com.yeyito.backrooms.client.sound.Level1Ambience.Kind;
 import com.yeyito.backrooms.player.Vitals;
 import com.yeyito.backrooms.world.Level1;
+import com.yeyito.backrooms.world.Level1Layout;
 import com.yeyito.backrooms.world.Levels;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -12,6 +13,7 @@ import java.util.Map;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.resources.sounds.Sound;
+import net.minecraft.core.BlockPos;
 import net.minecraft.client.sounds.SoundEventListener;
 import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.resources.Identifier;
@@ -92,7 +94,7 @@ final class Level1AmbienceQa {
 		simulated();
 		forced(ctx);
 		spots(ctx, world);
-		loopsFade(ctx);
+		loopsFade(ctx, world);
 		subtitles(ctx);
 		elsewhere(ctx, world);
 		ctx.runOnClient(mc -> mc.options.showSubtitles().set(false));
@@ -217,7 +219,7 @@ final class Level1AmbienceQa {
 	}
 
 	/** A region's loop fades in while the player is in it and out (and stops) after they leave. */
-	private static void loopsFade(ClientGameTestContext ctx) {
+	private static void loopsFade(ClientGameTestContext ctx, TestSingleplayerContext world) {
 		clear();
 		ctx.runOnClient(mc -> Level1Ambience.setRegions(Map.of("drainage", 1f)));
 		ctx.waitTicks(60);
@@ -233,6 +235,33 @@ final class Level1AmbienceQa {
 		ctx.waitTicks(60);
 		Map<String, Float> off = ctx.computeOnClient(mc -> Level1Ambience.Loop.playing());
 		check(off.isEmpty(), "out of the regions the loops fade out and stop: " + off);
+		// the real thing: read off the layout, deep in a Drainage region
+		var server = world.getServer();
+		int[] spot = server.computeOnServer(s -> {
+			Level1Layout l = Level1.layout(s.getLevel(Level1.LEVEL));
+			BlockPos at = player(s).blockPosition();
+			for (int r = 0; r < 1600; r += 16)
+				for (int i = 0; i < Math.max(1, r / 4); i++) {
+					double a = i * Math.PI * 2 / Math.max(1, r / 4);
+					int x = at.getX() + (int) (Math.cos(a) * r), z = at.getZ() + (int) (Math.sin(a) * r);
+					if (l.weight(Level1Layout.Region.DRAINAGE, x, z) > 0.95 && !l.solid(x, z)) return new int[] {x, l.floorY(x, z) + 1, z};
+				}
+			return null;
+		});
+		if (spot == null) {
+			check(false, "a Drainage column within 1600 blocks");
+			return;
+		}
+		ctx.runOnClient(mc -> Level1Ambience.setRegions(null));
+		server.runCommand("execute in backrooms:level_1 run tp @p " + spot[0] + " " + spot[1] + " " + spot[2]);
+		ctx.waitTicks(20);
+		world.getConnection().waitForChunksRender();
+		ctx.waitTicks(80);
+		Map<String, Float> real = ctx.computeOnClient(mc -> Level1Ambience.Loop.playing());
+		Map<String, Float> where = ctx.computeOnClient(mc -> Level1Ambience.regions());
+		check(where.getOrDefault("drainage", 0f) > 0.9f && real.getOrDefault("drainage", 0f) > 0.9f,
+				"at " + spot[0] + ", " + spot[2] + " the layout says " + where + " and the loop plays: " + real);
+		Qa.shot(ctx, "level1ambience-drainage");
 	}
 
 	private static void subtitles(ClientGameTestContext ctx) {
@@ -253,6 +282,6 @@ final class Level1AmbienceQa {
 		});
 		ctx.waitTicks(40);
 		check(ours().isEmpty() && loops().isEmpty(), "nothing plays in the overworld (heard " + ours().size() + " + " + loops().size() + " loops)");
-		ctx.runOnClient(mc -> Level1Ambience.setRegions(Map.of()));
+		ctx.runOnClient(mc -> Level1Ambience.setRegions(null));
 	}
 }

@@ -45,13 +45,13 @@ import org.jspecify.annotations.Nullable;
  * them have a loop of their own under the drone ({@link Loop}), faded in by how deep into the region the player is.
  */
 public final class Level1Ambience {
-	/** Each kind: its event, how likely it is anywhere, the height it is heard at, and its longest file in ticks. */
+	/** Each kind: its event, how likely it is anywhere, the height above the floor block it is heard at, and its longest file in ticks. */
 	public enum Kind {
 		SHUTTER("shutter", 1.0f, 2.5, 123),
 		FORKLIFT("forklift", 0.7f, 1.5, 159),
 		PALLET("pallet", 0.9f, 1.0, 88),
 		BREAKER("breaker", 0.8f, 2.0, 109),
-		CHAINS("chains", 0.9f, Level1Layout.LAMP_Y + 1.0, 139),
+		CHAINS("chains", 0.9f, -1, 139), // up by the lamps: lampY + 1
 		DRIP("drip", 0.9f, 0.7, 88),
 		RACKS("racks", 0.6f, Level1Layout.RACK_TOP + 0.5, 88),
 		STEPS("steps", 0.35f, 1.0, 109);
@@ -87,7 +87,7 @@ public final class Level1Ambience {
 			"drainage", new float[] {0.6f, 0.4f, 0.6f, 0.6f, 1.2f, 3.0f, 0.8f, 1.0f},
 			"machine_hall", new float[] {0.6f, 1.0f, 0.6f, 2.2f, 1.6f, 0.8f, 0.8f, 1.0f},
 			"parking", new float[] {1.4f, 1.2f, 0.6f, 0.8f, 0.6f, 1.6f, 0.4f, 1.3f},
-			"mezzanine", new float[] {1.0f, 0.6f, 1.0f, 1.0f, 0.8f, 0.8f, 1.6f, 1.4f});
+			"offices", new float[] {1.0f, 0.6f, 1.0f, 1.0f, 0.8f, 0.8f, 1.6f, 1.4f});
 
 	private static final RandomSource RANDOM = RandomSource.create();
 	private static int countdown = -1;
@@ -96,16 +96,47 @@ public final class Level1Ambience {
 	private static @Nullable Vec3 lastSpot;
 
 	/**
-	 * Where the player is, for the region bias and the loops: {region name -> weight 0..1}, the regions around the
-	 * player and how deep into each one they stand (borders blend). Set by whatever knows the layout (the server's
-	 * region sync); empty until then, which plays the base mix and no loops.
+	 * Where the player is, for the region bias and the loops: {region name -> weight 0..1}, the region the player
+	 * stands in and how deep into it (Level1Layout.regionWeight: 0 on a border, so crossing one fades the loops through
+	 * silence). Read off the layout (Level1.layout, once the server has sent the seed) twice a second; empty until then,
+	 * which plays the base mix and no loops.
 	 */
 	private static Map<String, Float> here = Map.of();
+	/** Tests: regions set by hand, which the layout doesn't overwrite. */
+	private static boolean pinned;
 
 	private Level1Ambience() {}
 
-	public static void setRegions(Map<String, Float> regions) {
-		here = Map.copyOf(regions);
+	/** Tests: pins the regions the player is in (null goes back to reading the layout). */
+	public static void setRegions(@Nullable Map<String, Float> regions) {
+		pinned = regions != null;
+		here = regions == null ? Map.of() : Map.copyOf(regions);
+	}
+
+	private static void locate(ClientLevel level, BlockPos at) {
+		if (pinned || level.getGameTime() % 10 != 0) return;
+		Level1Layout l = Level1.layout(level);
+		if (l == null) {
+			here = Map.of();
+			return;
+		}
+		Level1Layout.Region r = l.region(at.getX(), at.getZ());
+		here = Map.of(r.name().toLowerCase(java.util.Locale.ROOT), (float) l.regionWeight(at.getX(), at.getZ()));
+	}
+
+	/** The floor block's y at a column (flat Level 1 before the seed arrives). */
+	private static int floor(ClientLevel level, int x, int z) {
+		Level1Layout l = Level1.layout(level);
+		return l == null ? Level1Layout.FLOOR_Y : l.floorY(x, z);
+	}
+
+	/** Where a sound of this kind sits over a column. */
+	private static double height(ClientLevel level, Kind kind, int x, int z) {
+		if (kind == Kind.CHAINS) {
+			Level1Layout l = Level1.layout(level);
+			return (l == null ? Level1Layout.LAMP_Y : l.lampY(x, z)) + 1.0;
+		}
+		return floor(level, x, z) + kind.y;
 	}
 
 	public static Map<String, Float> regions() {
@@ -123,6 +154,7 @@ public final class Level1Ambience {
 			Loop.stopAll(mc);
 			return;
 		}
+		locate(level, mc.player.blockPosition());
 		Loop.tick(mc);
 		if (mc.isPaused()) return;
 		if (playing != null) {
@@ -212,11 +244,11 @@ public final class Level1Ambience {
 		Vec3 eye = mc.player.getEyePosition();
 		Vec3 spot = null;
 		if (kind == Kind.DRIP || kind == Kind.RACKS) spot = featureSpot(level, mc.player.blockPosition(), eye, kind, range[0], range[1]);
-		return spot != null ? spot : spot(level, eye, RANDOM, range[0], range[1], kind.y);
+		return spot != null ? spot : spot(level, eye, RANDOM, range[0], range[1], kind);
 	}
 
 	/** An open floor column in [min, max] blocks of the eye: out of sight and dark if any try finds one, else the best. */
-	static @Nullable Vec3 spot(ClientLevel level, Vec3 eye, RandomSource r, double min, double max, double y) {
+	static @Nullable Vec3 spot(ClientLevel level, Vec3 eye, RandomSource r, double min, double max, Kind kind) {
 		Vec3 best = null;
 		int bestScore = -1;
 		for (int i = 0; i < 48; i++) {
@@ -227,7 +259,7 @@ public final class Level1Ambience {
 			int score = (hidden(level, eye, x, z) ? 2 : 0) + (dark(level, x, z) ? 1 : 0);
 			if (score > bestScore) {
 				bestScore = score;
-				best = new Vec3(x + 0.5, Level1Layout.FLOOR_Y + y, z + 0.5);
+				best = new Vec3(x + 0.5, height(level, kind, x, z), z + 0.5);
 				if (score == 3) break;
 			}
 		}
@@ -236,20 +268,20 @@ public final class Level1Ambience {
 
 	/** No collision at heights 2 and 3 above the floor: open floor, not a wall, pillar, rack or stack. */
 	static boolean open(ClientLevel level, int x, int z) {
-		BlockPos a = new BlockPos(x, Level1Layout.FLOOR_Y + 2, z);
+		BlockPos a = new BlockPos(x, floor(level, x, z) + 2, z);
 		if (!level.isLoaded(a)) return false;
 		return level.getBlockState(a).getCollisionShape(level, a).isEmpty()
 				&& level.getBlockState(a.above()).getCollisionShape(level, a.above()).isEmpty();
 	}
 
 	static boolean hidden(ClientLevel level, Vec3 eye, int x, int z) {
-		Vec3 to = new Vec3(x + 0.5, Level1Layout.FLOOR_Y + 2.5, z + 0.5);
+		Vec3 to = new Vec3(x + 0.5, floor(level, x, z) + 2.5, z + 0.5);
 		return level.clip(new ClipContext(eye, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()))
 				.getType() != HitResult.Type.MISS;
 	}
 
 	static boolean dark(ClientLevel level, int x, int z) {
-		return level.getBrightness(LightLayer.BLOCK, new BlockPos(x, Level1Layout.FLOOR_Y + 2, z)) <= DARK;
+		return level.getBrightness(LightLayer.BLOCK, new BlockPos(x, floor(level, x, z) + 2, z)) <= DARK;
 	}
 
 	static boolean inDark(ClientLevel level, BlockPos at) {
@@ -267,13 +299,14 @@ public final class Level1Ambience {
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 		for (int dx = -radius; dx <= radius; dx += STEP) {
 			for (int dz = -radius; dz <= radius; dz += STEP) {
-				p.set(at.getX() + dx, Level1Layout.FLOOR_Y, at.getZ() + dz);
+				int x = at.getX() + dx, z = at.getZ() + dz, f = floor(level, x, z);
+				p.set(x, f, z);
 				if (!level.isLoaded(p)) continue;
 				if (level.getBlockState(p).is(Level1Blocks.CONCRETE_PUDDLE)) {
 					nw++;
 					if (wet != null) wet.add(p.immutable());
 				}
-				p.setY(Level1Layout.FLOOR_Y + Level1Layout.RACK_TOP);
+				p.setY(f + Level1Layout.RACK_TOP);
 				BlockState top = level.getBlockState(p);
 				if (top.is(Level1Blocks.METAL_SHELF) || top.is(Level1Blocks.STOCKED_SHELF)) {
 					nr++;
@@ -299,7 +332,7 @@ public final class Level1Ambience {
 		hiddenOnes.removeIf(p -> !hidden(level, eye, p.getX(), p.getZ()) || !dark(level, p.getX(), p.getZ()));
 		List<BlockPos> from = hiddenOnes.isEmpty() ? found : hiddenOnes;
 		BlockPos p = from.get(RANDOM.nextInt(from.size()));
-		return new Vec3(p.getX() + 0.5, Level1Layout.FLOOR_Y + kind.y, p.getZ() + 0.5);
+		return new Vec3(p.getX() + 0.5, height(level, kind, p.getX(), p.getZ()), p.getZ() + 0.5);
 	}
 
 	/** Steps and the forklift move mostly across and away, so they pass by rather than come on. */
