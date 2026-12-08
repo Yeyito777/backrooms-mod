@@ -330,25 +330,32 @@ final class LookalikeQa {
 		ClickQa.check(hit != null && hit.phase() == Lookalike.Phase.MIRROR, "lookalike: caught close, a hit doesn't drive it off");
 		heal(ctx, world);
 		ctx.waitTicks(30);
-		world.getServer().computeOnServer(s -> {
+		int compassBefore = world.getServer().computeOnServer(s -> player(s).getInventory().countItem(BackroomsItems.NOCLIP_COMPASS));
+		String killed = world.getServer().computeOnServer(s -> {
 			Lookalike l = one(s);
 			ServerPlayer p = player(s);
-			if (l != null) {
-				l.hurtServer((ServerLevel) l.level(), p.damageSources().playerAttack(p), 20.0F);
-			}
-			return null;
+			if (l == null) return "none to kill";
+			l.hurtServer((ServerLevel) l.level(), p.damageSources().playerAttack(p), 20.0F);
+			return l.getRemovalReason() + " dying " + l.isDeadOrDying() + " by " + (l.getLastHurtByPlayer() == null ? "nobody" : "player")
+					+ " invulnerable " + l.isInvulnerable() + " phase " + l.phase() + " mob_drops " + ((ServerLevel) l.level()).getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_DROPS);
 		});
 		ctx.waitTicks(40);
+		String near = world.getServer().computeOnServer(s -> {
+			StringBuilder nb = new StringBuilder();
+			for (ItemEntity it : s.getLevel(Level0.LEVEL).getEntitiesOfClass(ItemEntity.class, player(s).getBoundingBox().inflate(32)))
+				nb.append(it.getItem().getItem()).append(' ');
+			return nb.toString();
+		});
 		boolean compass = world.getServer().computeOnServer(s -> {
 			ServerPlayer p = player(s);
 			for (ItemEntity it : s.getLevel(Level0.LEVEL).getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(8)))
 				if (it.getItem().is(BackroomsItems.NOCLIP_COMPASS)) return true;
-			return false;
+			return p.getInventory().countItem(BackroomsItems.NOCLIP_COMPASS) > compassBefore; // walked over and picked up
 		});
 		boolean alive = world.getServer().computeOnServer(s -> player(s).isAlive());
 		S after = state(world);
 		ClickQa.check(compass && alive && after == null, "lookalike: killed by the player it drops the Noclip Compass, and the player lives (compass "
-				+ compass + ", alive " + alive + ", health " + fmt(hp(world)) + ", it " + (after == null ? "dead" : after.phase() + " " + fmt(after.hp())) + ")");
+				+ compass + ", alive " + alive + ", health " + fmt(hp(world)) + ", it " + (after == null ? "dead" : after.phase() + " " + fmt(after.hp())) + "; " + killed + "; items near: " + near + ")");
 		cmd(world, "kill @e[type=item]");
 
 		// ---- 11. natural spawning: DEAD and OLD regions only, survival only, the far band ----

@@ -113,13 +113,20 @@ final class CustodianQa {
 		// it cleans: a dropped item goes in the bucket, soaked carpet dries
 		server.runOnServer(s -> {
 			Custodian c = get(s, a);
-			Vec3 ahead = c.position().add(new Vec3(c.heading().getStepX(), 0, c.heading().getStepZ()).scale(1.5));
-			ItemEntity item = new ItemEntity(level(s), ahead.x, ahead.y + 0.2, ahead.z, new ItemStack(BackroomsItems.ALMOND_WATER));
-			level(s).addFreshEntity(item);
 			BlockPos f = c.blockPosition().below();
 			for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) level(s).setBlock(f.offset(dx, 0, dz), BackroomsBlocks.WET_CARPET.defaultBlockState(), 3);
 		});
-		boolean swallowed = poll(ctx, 200, () -> server.computeOnServer(s -> get(s, a).bucket.stream().anyMatch(st -> st.is(BackroomsItems.ALMOND_WATER))));
+		// dropped in its way; if it was turning at the hall's end (the item behind it or against the wall), again ahead
+		boolean swallowed = false;
+		for (int drop = 0; drop < 3 && !swallowed; drop++) {
+			server.runOnServer(s -> {
+				Custodian c = get(s, a);
+				for (ItemEntity old : level(s).getEntitiesOfClass(ItemEntity.class, c.getBoundingBox().inflate(40), e -> e.getItem().is(BackroomsItems.ALMOND_WATER))) old.discard();
+				Vec3 ahead = c.position().add(new Vec3(c.heading().getStepX(), 0, c.heading().getStepZ()).scale(1.5));
+				level(s).addFreshEntity(new ItemEntity(level(s), ahead.x, ahead.y + 0.2, ahead.z, new ItemStack(BackroomsItems.ALMOND_WATER)));
+			});
+			swallowed = poll(ctx, 100, () -> server.computeOnServer(s -> get(s, a).bucket.stream().anyMatch(st -> st.is(BackroomsItems.ALMOND_WATER))));
+		}
 		check(swallowed, "a dropped item it passes goes into its bucket");
 		boolean dried = poll(ctx, 60, () -> server.computeOnServer(s -> get(s, a).dried >= 3));
 		int wetLeft = server.computeOnServer(s -> {

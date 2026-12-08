@@ -57,11 +57,11 @@ public final class Codex {
 
 	public static final List<EntityType<?>> CREATURES = List.of(BackroomsEntities.TENANT, BackroomsEntities.SOP,
 			BackroomsEntities.DANGLER, BackroomsEntities.HUMMER, BackroomsEntities.BURNOUT, BackroomsEntities.KNOCKER,
-			BackroomsEntities.CUSTODIAN, BackroomsEntities.LOOKALIKE, BackroomsEntities.VACANCY);
+			BackroomsEntities.CUSTODIAN, BackroomsEntities.VACANCY, BackroomsEntities.LOOKALIKE);
 	/** The creatures each level holds (the Codex's per-level Entities grid). */
 	public static final Map<String, List<EntityType<?>>> CREATURES_BY_LEVEL = Map.of(
 			"level_0", List.of(BackroomsEntities.TENANT, BackroomsEntities.SOP, BackroomsEntities.DANGLER, BackroomsEntities.HUMMER,
-					BackroomsEntities.CUSTODIAN, BackroomsEntities.LOOKALIKE, BackroomsEntities.VACANCY),
+					BackroomsEntities.CUSTODIAN, BackroomsEntities.VACANCY, BackroomsEntities.LOOKALIKE),
 			"level_1", List.of(BackroomsEntities.BURNOUT),
 			"level_2", List.of(BackroomsEntities.KNOCKER));
 	/**
