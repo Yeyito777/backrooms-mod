@@ -23,15 +23,15 @@ slim arms are the skin layout itself (vanilla's slim arms use the same texels).
   and it steps aside the same way; stop and it stops; turn your head and its head turns the mirrored way; crouch and it
   crouches; swing and it swings. Walking toward it, it walks toward you too, in step.
 - *Walk toward it.* When the gap closes under 0.6 of the gap you noticed it at (never under 5), the mirror breaks: it
-  turns and walks (about 3.8 blocks/s) to the nearest cell out of your sight, a step past the corner (it and its
+  turns and walks briskly to the nearest cell out of your sight, a step past the corner (it and its
   neighbours unseen), and is gone the moment you can't see it. The next sighting comes a band farther (or stays at the
   far band).
 - *Ignore it.* Look away for 1.5 s and it is gone; the next sighting, 30-70 s later, is a band nearer:
   26-36, 19-26, 13-19, 8-13 blocks. A sighting nobody notices for 60 s also counts as ignored. Staring at it for 30 s
   without coming closer: it leaves, no change.
 - *Behind you.* After four ignored sightings it is placed 9-14 blocks behind you, off screen, somewhere it can walk to
-  you. It moves only while you move, 1.25 times your speed, so walking on closes about a quarter of the distance you
-  walk; its footsteps (its own carpet steps, a little louder than yours) fall in behind yours. Stand still and it
+  you. It moves only while you move, 1.25 times your speed (straight at you when the way is clear, round corners by
+  pathing otherwise), so walking on closes about a quarter of the distance you walk; its footsteps (its own carpet steps, a little louder than yours) fall in behind yours. Stand still and it
   stands still. Turn round and it is caught (0.08 sanity, once): it mirrors you again, close, and doesn't break off
   when you walk up to it.
 - *The grab.* Within 1.7 blocks and still unseen, it breathes in at your ear (1 s), then its hands close over your

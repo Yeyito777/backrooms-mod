@@ -509,15 +509,42 @@ public class Lookalike extends Monster {
 			this.setDeltaMovement(0, this.getDeltaMovement().y, 0);
 			return;
 		}
-		// MOVEMENT_SPEED 0.3 walks about 4.4 blocks/s at modifier 1; the player's speed in blocks/tick x 20 / 4.4
-		double modifier = Mth.clamp(speed * 20 * FOLLOW_GAIN / 4.4, 0.3, 1.6);
-		if (phaseTicks % 5 == 0 || this.getNavigation().isDone()) this.getNavigation().moveTo(p, modifier);
-		else this.getNavigation().setSpeedModifier(modifier);
+		if (straightTo(p)) {
+			// a clear walk to the player: step straight at them, exactly FOLLOW_GAIN times their pace
+			this.getNavigation().stop();
+			double dx = p.getX() - this.getX(), dz = p.getZ() - this.getZ(), len = Math.sqrt(dx * dx + dz * dz);
+			double step = Math.min(speed * FOLLOW_GAIN, len - 1.0);
+			if (step > 0) this.move(MoverType.SELF, new Vec3(dx / len * step, 0, dz / len * step));
+			this.setDeltaMovement(0, this.getDeltaMovement().y, 0);
+			float yaw = yawTo(dx, dz);
+			this.setYRot(yaw);
+			this.setYBodyRot(yaw);
+			this.setYHeadRot(yaw);
+		} else {
+			// round corners: walk the path. MOVEMENT_SPEED 0.3 walks about 4.4 blocks/s at modifier 1
+			double modifier = Mth.clamp(speed * 20 * FOLLOW_GAIN / 4.4, 0.3, 1.6);
+			if (phaseTicks % 5 == 0 || this.getNavigation().isDone()) this.getNavigation().moveTo(p, modifier);
+			else this.getNavigation().setSpeedModifier(modifier);
+		}
 		if (--stepIn <= 0) {
 			this.playSound(STEP, 0.55F, 0.9F + this.random.nextFloat() * 0.2F);
 			steps++;
 			stepIn = (int) Mth.clamp(0.5 / Math.max(0.05, speed * FOLLOW_GAIN), 5, 12);
 		}
+	}
+
+	/** Whether it can walk straight at the player: clear lines at its knees and chest, the same floor level. */
+	private boolean straightTo(Player p) {
+		if (Math.abs(p.getY() - this.getY()) > 0.6) return false;
+		for (double h : new double[] {0.4, 1.4}) {
+			for (double side : new double[] {-0.28, 0.28}) {
+				double dx = p.getX() - this.getX(), dz = p.getZ() - this.getZ(), len = Math.max(0.01, Math.sqrt(dx * dx + dz * dz));
+				double ox = -dz / len * side, oz = dx / len * side;
+				Vec3 from = new Vec3(this.getX() + ox, this.getY() + h, this.getZ() + oz), to = new Vec3(p.getX() + ox, p.getY() + h, p.getZ() + oz);
+				if (this.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS) return false;
+			}
+		}
+		return true;
 	}
 
 	/** The breath at your ear, then its hands over your eyes; a look round in time catches it instead. */
