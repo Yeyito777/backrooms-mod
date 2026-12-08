@@ -7,6 +7,17 @@
   "entrypoints": {
     "fabric-client-gametest": [
       "com.yeyito.backrooms.gametest.BackroomsQa"
+    ],
+    "fabric-gametest": [
+      "com.yeyito.backrooms.gametest.server.DropsTests",
+      "com.yeyito.backrooms.gametest.server.SpawnTests",
+      "com.yeyito.backrooms.gametest.server.NaturalTests",
+      "com.yeyito.backrooms.gametest.server.CodexTests",
+      "com.yeyito.backrooms.gametest.server.ShapesTests",
+      "com.yeyito.backrooms.gametest.server.Level0Tests"
     ]
-  }
+  },
+  "mixins": [
+    "backrooms-gametest.mixins.json"
+  ]
 }

@@ -9,9 +9,9 @@ A real Minecraft client runs the walkthrough in `src/gametest` on a nested X dis
 
 ```
 scripts/qa codex                     # one mode
-scripts/qa custodian,codex,drops     # several in one client
+scripts/qa custodian,codex,loop     # several in one client
 scripts/qa -j 4                      # every mode, 4 clients sharing one queue (the full run)
-scripts/qa -j 2 creatures,codex,drops
+scripts/qa -j 2 creatures,codex,loop
 ```
 
 - It builds with Gradle (`qaLaunch`, about a second when nothing changed), then starts the client JVM directly,
@@ -47,6 +47,54 @@ never hang. Hide the HUD for clean screenshots and look at them.
 ### What to run when
 
 - While working: your own mode(s), e.g. `scripts/qa custodian`.
-- Before pushing: your modes plus the modes your change touches, in one run (`scripts/qa custodian,codex,drops`),
+- Before pushing: your modes plus the modes your change touches, in one run (`scripts/qa custodian,codex,loop`),
   and the headless tests.
 - Shared code (Codex, health, items, the QA runner itself): the full run, `scripts/qa -j 4`.
+
+## Headless tests (scripts/test)
+
+Server game tests in `src/gametest/java/com/yeyito/backrooms/gametest/server`: a dedicated test server with the mod
+and its dimensions, no client, no display, no QA slot. The whole suite takes about 30 s (build included) and can run
+alongside anything, any number of worktrees at once.
+
+```
+scripts/test                 # everything
+scripts/test drops           # tests whose name contains "drops" (spawn, natural, codex, shapes, level0, ...)
+scripts/test --seed 12345    # another world seed (default 0); --random-seed picks one and prints it
+```
+
+- Prints `PASS|FAIL <check>` for every check and `PASS|FAIL <test>` per test, then `all passed in Ns` or
+  `FAILED in Ns`; exits non-zero on any failure (2 when the filter matches nothing). Full log: `build/test-log.txt`.
+- Under the hood: `./gradlew runGameTest -PtestFilter=backrooms-gametest:*<filter>* [-PtestSeed=N]`. Every run gets
+  a fresh world (`build/run/gameTest/world` is deleted first) and exits without saving it. `build`/`check` don't run
+  them.
+- The test server is a flat overworld plus Level 0, 1 and 2 (`server/mixin/GameTestServerMixin` gives it the mod's
+  dimensions); the tests work in the levels directly. One run per worktree at a time (they share `build/run/gameTest`).
+
+### What belongs where
+
+No picture, screen, mouse or key needed: headless. Generation against the layout (shapes, landmarks, loot,
+censuses), spawn rules and their gates, natural spawning left to run, drop rates, loot tables, recipes and item
+sources, the Codex's lists and logic, block behaviour a server can see (a keycard opens a door, the door shuts
+again), creature behaviour read off server state. Screenshots, screens, HUD, sounds heard, client sync, input: the
+in-game QA. Long waits (natural spawns, timers) are the best things to move: the test server runs ticks flat out.
+
+### Adding a test
+
+1. A public class in `gametest/server` with public, non-static `void name(GameTestHelper helper)` methods annotated
+   `@GameTest` (`net.fabricmc.fabric.api.gametest.v1.GameTest`). The test id is `backrooms-gametest:<class>_<method>`
+   in snake case (`DropsTests.creatures` → `drops_tests_creatures`), which is what the filter matches.
+2. Add the class to the `fabric-gametest` entrypoint list in `src/gametest/resources/fabric.mod.json`.
+3. In the method: `Checks c = new Checks(helper);`, then `c.check(ok, "area: what")` for each check (all run; the
+   test fails listing the failed ones) and `c.done()` at the end. `Headless` has the helpers: `level0(helper)`,
+   `seed(helper)`, `playerAtSpawn(helper)` / `player0(helper, x, z, r)` (a survival player joined over an in-memory
+   connection, ticked like a client's player; `Headless.leave(p)` when done), `loadChunks(level, x, z, r)`,
+   `command(helper, "...")`. `Sites` holds layout searches shared with the client QA's.
+4. Tests run in the same tick by default (no ticks pass): fine for anything you can call directly. For a test that
+   needs ticks, give it `maxTicks` and drive it with `Steps` (`waitFor(maxTicks, condition, then)`, `idle(n)`,
+   `then(...)`, `run(cleanup)`). Tests in one environment run side by side; one that changes game rules or needs
+   the world to itself gets its own environment (`@GameTest(environment = "backrooms-gametest:foo")` with
+   `src/gametest/resources/data/backrooms-gametest/test_environment/foo.json`, like `hummer_spawning.json`), and
+   environments run one after another.
+5. Moving a check from the in-game QA: keep the assertion and its text, delete it from the client file with a one-line
+   comment saying where it went, and run both.

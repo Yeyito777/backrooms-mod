@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Headless tests: the server game tests in src/gametest/java/.../gametest/server, run on a dedicated test server
+# with no display (docs/TESTING.md). Prints PASS/FAIL per check and per test; exits non-zero if any test fails.
+# Usage: scripts/test [--seed N|--random-seed] [FILTER]
+#   FILTER picks tests whose name contains it (e.g. drops, codex, spawn); the world seed is 0 unless given.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+args=()
+while [[ $# -gt 0 ]]; do
+	case $1 in
+		--seed) args+=("-PtestSeed=$2"); shift 2 ;;
+		--random-seed) args+=("-PtestSeed=$(( (RANDOM << 30) ^ (RANDOM << 15) ^ RANDOM ))"); shift ;;
+		*) break ;;
+	esac
+done
+want="${1:-}"
+args+=("-PtestFilter=backrooms-gametest:*${want:+*$want*}")
+mkdir -p build
+log=build/test-log.txt
+report=build/run/gameTest/report.xml
+rm -f "$report"
+start=$(date +%s)
+./gradlew runGameTest --console=plain -q "${args[@]}" > "$log" 2>&1
+code=$?
+secs=$(( $(date +%s) - start ))
+grep -aoE '\[headless\] .*' "$log" | sed 's/^\[headless\] /  /'
+if [[ -f $report ]]; then
+	python3 -I - "$report" <<'PY'
+import sys, xml.etree.ElementTree as ET
+for t in ET.parse(sys.argv[1]).iter('testcase'):
+    name = t.get('name').split(':', 1)[-1]
+    f = t.find('failure')
+    print(('FAIL ' if f is not None else 'PASS ') + name + ('' if f is None else ': ' + (f.get('message') or '').split(' on tick ')[0]))
+PY
+fi
+if grep -aq "Test selection matcher .* found no tests" "$log"; then
+	echo "no test matches '$want'"
+	exit 2
+fi
+if [[ $code -ne 0 ]]; then
+	[[ -f $report ]] || grep -aE "Exception|error:|FAILED|crashed" "$log" | grep -avE "^\s+at " | cut -c1-240 | head -15
+	echo "FAILED in ${secs}s (log: $log)"
+	exit 1
+fi
+echo "all passed in ${secs}s"

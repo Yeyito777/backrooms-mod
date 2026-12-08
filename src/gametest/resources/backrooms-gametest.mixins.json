@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"package": "com.yeyito.backrooms.gametest.server.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"GameTestServerMixin",
+		"TestServerStopMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
