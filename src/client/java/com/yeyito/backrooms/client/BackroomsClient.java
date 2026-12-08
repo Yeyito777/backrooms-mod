@@ -28,6 +28,7 @@ public final class BackroomsClient implements ClientModInitializer {
 		com.yeyito.backrooms.client.hud.HealthFx.init();
 		com.yeyito.backrooms.client.care.CareClient.init();
 		com.yeyito.backrooms.client.level.Level2Client.init();
+		com.yeyito.backrooms.client.level.Level1Client.init();
 		com.yeyito.backrooms.client.curio.ClientCurios.init();
 	}
 }

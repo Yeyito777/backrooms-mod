@@ -83,13 +83,13 @@ public final class BackroomsEntities {
 		FabricDefaultAttributeRegistry.register(DANGLER, Dangler.createAttributes());
 		FabricDefaultAttributeRegistry.register(HUMMER, Hummer.createAttributes());
 		FabricDefaultAttributeRegistry.register(BURNOUT, Burnout.createAttributes());
-		Burnout.registerSpawns();
 		FabricDefaultAttributeRegistry.register(KNOCKER, Knocker.createAttributes());
 		FabricDefaultAttributeRegistry.register(CUSTODIAN, Custodian.createAttributes());
 		FabricDefaultAttributeRegistry.register(VACANCY, Vacancy.createAttributes());
 		VacancyData.init();
 		FabricDefaultAttributeRegistry.register(LOOKALIKE, Lookalike.createAttributes());
 		Level0Spawner.init();
+		Level1Spawner.init();
 		Knocker.init();
 	}
 }

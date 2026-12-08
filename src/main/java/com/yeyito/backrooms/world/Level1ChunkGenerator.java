@@ -36,7 +36,7 @@ public final class Level1ChunkGenerator extends ChunkGenerator {
 	public static final MapCodec<Level1ChunkGenerator> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 			Biome.CODEC.fieldOf("biome").forGetter(g -> g.biome)).apply(i, i.stable(Level1ChunkGenerator::new)));
 
-	private static final int HEIGHT = 16;
+	private static final int HEIGHT = Level1Layout.MAX_Y - Level1Layout.MIN_Y + 1;
 
 	private final Holder<Biome> biome;
 
@@ -59,19 +59,22 @@ public final class Level1ChunkGenerator extends ChunkGenerator {
 		Heightmap oceanFloor = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG);
 		Heightmap worldSurface = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG);
 		int baseX = chunk.getPos().getMinBlockX(), baseZ = chunk.getPos().getMinBlockZ();
+		Level1Layout l = props.layout();
 		for (int x = 0; x < 16; x++) {
 			for (int z = 0; z < 16; z++) {
 				int wx = baseX + x, wz = baseZ + z;
 				Level1Props.Prop[] here = props.column(wx, wz);
 				BlockState[] column = column(props, here, wx, wz);
-				for (int y = 0; y < column.length; y++) {
-					BlockState state = column[y];
+				int floor = l.floorY(wx, wz);
+				for (int i = 0; i < column.length; i++) {
+					BlockState state = column[i];
 					if (state.isAir()) continue;
+					int y = Level1Layout.MIN_Y + i, h = y - floor;
 					chunk.setBlockState(pos.set(x, y, z), state);
 					oceanFloor.update(x, y, z, state);
 					worldSurface.update(x, y, z, state);
 					if (state.is(Level1Blocks.LIFT_CALL)) controller(chunk, wx, y, wz);
-					else if (y < here.length && here[y] != null && state.hasBlockEntity()) loot(chunk, props.layout(), here[y], wx, y, wz);
+					else if (h >= 0 && h < here.length && here[h] != null && state.hasBlockEntity()) loot(chunk, l, here[h], wx, y, h, wz);
 				}
 			}
 		}
@@ -88,8 +91,9 @@ public final class Level1ChunkGenerator extends ChunkGenerator {
 		chunk.setBlockEntityNbt(tag);
 	}
 
-	private static void loot(ChunkAccess chunk, Level1Layout l, Level1Props.Prop prop, int x, int y, int z) {
-		Level1Loot.Table table = Level1Loot.table(l, prop, x, y, z);
+	/** A container's loot; {@code h} is its height over the column's floor (what Level1Loot rolls on). */
+	private static void loot(ChunkAccess chunk, Level1Layout l, Level1Props.Prop prop, int x, int y, int h, int z) {
+		Level1Loot.Table table = Level1Loot.table(l, prop, x, h, z);
 		if (table == null) return;
 		CompoundTag tag = new CompoundTag();
 		tag.putString("id", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(Level0Storage.STORAGE).toString());
@@ -97,24 +101,31 @@ public final class Level1ChunkGenerator extends ChunkGenerator {
 		tag.putInt("y", y);
 		tag.putInt("z", z);
 		tag.putString(RandomizableContainer.LOOT_TABLE_TAG, table.key.identifier().toString());
-		tag.putLong(RandomizableContainer.LOOT_TABLE_SEED_TAG, Level1Loot.seed(l, x, y, z));
+		tag.putLong(RandomizableContainer.LOOT_TABLE_SEED_TAG, Level1Loot.seed(l, x, h, z));
 		chunk.setBlockEntityNbt(tag);
 	}
 
-	/** Block states for y = 0 .. CEILING_Y of one column. */
+	/**
+	 * Block states of one column for y = MIN_Y .. MAX_Y ({@code column[y - MIN_Y]}): solid concrete from LOWEST_FLOOR
+	 * up under the floor, the floor at floorY, the props over it (indexed by height over the floor), the ceiling deck
+	 * at ceilingY and solid ceiling over it up to HIGHEST_CEILING, so lower and higher neighbours get walls.
+	 */
 	static BlockState[] column(Level1Props props, Level1Props.Prop[] here, int x, int z) {
 		Level1Layout l = props.layout();
-		BlockState[] column = new BlockState[Level1Layout.CEILING_Y + 1];
-		column[Level1Layout.FLOOR_Y] = here[0] != null ? Level1PropStates.state(props, here[0], x, 0, z) : switch (l.floor(x, z)) {
+		BlockState[] column = new BlockState[Level1Layout.MAX_Y - Level1Layout.MIN_Y + 1];
+		java.util.Arrays.fill(column, Blocks.AIR.defaultBlockState());
+		int floor = l.floorY(x, z), ceiling = l.ceilingY(x, z), o = -Level1Layout.MIN_Y;
+		for (int y = Level1Layout.LOWEST_FLOOR; y < floor; y++) column[y + o] = Level1Blocks.CONCRETE_FLOOR.defaultBlockState();
+		column[floor + o] = here[0] != null ? Level1PropStates.state(props, here[0], x, 0, z) : switch (l.floor(x, z)) {
 			case PUDDLE -> l.solid(x, z) ? Level1Blocks.CONCRETE_FLOOR.defaultBlockState() : Level1Blocks.CONCRETE_PUDDLE.defaultBlockState();
 			case LINE_X -> Level1Blocks.FLOOR_LINE.defaultBlockState().setValue(AxisBlock.AXIS, Direction.Axis.X);
 			case LINE_Z -> Level1Blocks.FLOOR_LINE.defaultBlockState().setValue(AxisBlock.AXIS, Direction.Axis.Z);
 			case CONCRETE -> Level1Blocks.CONCRETE_FLOOR.defaultBlockState();
 		};
-		for (int y = Level1Layout.FLOOR_Y + 1; y < Level1Layout.CEILING_Y; y++) {
-			column[y] = here[y] == null ? Blocks.AIR.defaultBlockState() : Level1PropStates.state(props, here[y], x, y, z);
+		for (int h = 1; h < here.length; h++) {
+			if (here[h] != null) column[floor + h + o] = Level1PropStates.state(props, here[h], x, h, z);
 		}
-		column[Level1Layout.CEILING_Y] = Level1Blocks.WAREHOUSE_CEILING.defaultBlockState();
+		for (int y = ceiling; y <= Level1Layout.HIGHEST_CEILING; y++) column[y + o] = Level1Blocks.WAREHOUSE_CEILING.defaultBlockState();
 		return column;
 	}
 
@@ -125,16 +136,13 @@ public final class Level1ChunkGenerator extends ChunkGenerator {
 
 	@Override
 	public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor heightAccessor, RandomState randomState) {
-		return Level1Layout.CEILING_Y + 1;
+		return Level1Layout.HIGHEST_CEILING + 1;
 	}
 
 	@Override
 	public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor heightAccessor, RandomState randomState) {
-		BlockState[] states = new BlockState[HEIGHT];
 		Level1Props p = Level1.props(randomState.seed());
-		BlockState[] column = column(p, p.column(x, z), x, z);
-		for (int y = 0; y < HEIGHT; y++) states[y] = y < column.length ? column[y] : Blocks.AIR.defaultBlockState();
-		return new NoiseColumn(0, states);
+		return new NoiseColumn(Level1Layout.MIN_Y, column(p, p.column(x, z), x, z));
 	}
 
 	@Override
@@ -147,7 +155,7 @@ public final class Level1ChunkGenerator extends ChunkGenerator {
 
 	@Override
 	public int getMinY() {
-		return 0;
+		return Level1Layout.MIN_Y;
 	}
 
 	@Override

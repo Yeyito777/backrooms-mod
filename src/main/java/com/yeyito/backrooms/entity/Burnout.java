@@ -417,25 +417,36 @@ public class Burnout extends Monster {
 	static final int PERIOD = 400, CAP = 2;
 
 	static void registerSpawns() {
-		ServerTickEvents.END_LEVEL_TICK.register(level -> {
-			if (!level.dimension().equals(Level1.LEVEL) || !level.getGameRules().get(GameRules.SPAWN_MOBS)
-					|| !level.getGameRules().get(GameRules.SPAWN_MONSTERS) || level.getDifficulty() == Difficulty.PEACEFUL) return;
-			long time = level.getGameTime();
-			for (ServerPlayer p : level.players()) {
-				if (p.isSpectator() || (time + p.getId() * 13L) % PERIOD != 0) continue;
-				if (level.getEntities(BackroomsEntities.BURNOUT, p.getBoundingBox().inflate(64), e -> true).size() >= CAP) continue;
-				if (level.getRandom().nextFloat() < 0.5F) spawnNear(level, p, level.getRandom());
+		Level1Spawner.register(new Level1Spawner.Rule() {
+			@Override
+			public EntityType<?> type() {
+				return BackroomsEntities.BURNOUT;
+			}
+
+			@Override
+			public int cap() {
+				return CAP;
+			}
+
+			@Override
+			public int period() {
+				return PERIOD;
+			}
+
+			@Override
+			public boolean trySpawn(ServerLevel level, ServerPlayer player, RandomSource random) {
+				return random.nextFloat() < 0.5F && spawnNear(level, player, random) != null;
 			}
 		});
 	}
 
 	/** Places one on a dark floor cell 18-34 blocks from the player, out of their sight; null if no spot was found. */
 	public static @Nullable Burnout spawnNear(ServerLevel level, ServerPlayer player, RandomSource random) {
-		int y = Level1Layout.FLOOR_Y + 1;
 		for (int i = 0; i < 48; i++) {
 			double a = random.nextDouble() * Math.PI * 2;
 			double r = 18 + random.nextDouble() * 16;
-			BlockPos c = BlockPos.containing(player.getX() + Math.cos(a) * r, y, player.getZ() + Math.sin(a) * r);
+			int x = (int) Math.floor(player.getX() + Math.cos(a) * r), z = (int) Math.floor(player.getZ() + Math.sin(a) * r);
+			BlockPos c = new BlockPos(x, Level1Spawner.floorY(level, x, z), z);
 			if (!level.hasChunkAt(c) || !standable(level, c) || light(level, c) > 2 || light(level, c.above(2)) > 2 || seen(player, c)) continue;
 			Burnout b = BackroomsEntities.BURNOUT.create(level, EntitySpawnReason.NATURAL);
 			if (b == null) return null;

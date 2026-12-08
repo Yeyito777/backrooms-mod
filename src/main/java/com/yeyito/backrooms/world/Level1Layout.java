@@ -15,11 +15,18 @@ package com.yeyito.backrooms.world;
  * (dark until powered, the way down), at least three districts apart.
  */
 public final class Level1Layout {
+	/** The ordinary floor (the landing's, the lift's). Columns can sit lower or higher: {@link #floorY}. */
 	public static final int FLOOR_Y = 0;
-	/** The ceiling deck. Open air is FLOOR_Y + 1 .. CEILING_Y - 1 (8 blocks). */
+	/** The ordinary ceiling deck. Open air is FLOOR_Y + 1 .. CEILING_Y - 1 (8 blocks); per column: {@link #ceilingY}. */
 	public static final int CEILING_Y = 9;
-	/** Lamps hang here, on chains up to the ceiling. */
+	/** Lamps hang here under an ordinary ceiling, on chains up to it; per column: {@link #lampY}. */
 	public static final int LAMP_Y = 5;
+	/** How far under its ceiling a lamp hangs. */
+	public static final int LAMP_DROP = CEILING_Y - LAMP_Y;
+	/** The dimension's lowest and highest block (dimension_type/level_1.json: min_y -16, height 48). */
+	public static final int MIN_Y = -16, MAX_Y = 31;
+	/** No floor is lower than this, no ceiling higher: the generator fills solid below / above them. */
+	public static final int LOWEST_FLOOR = -10, HIGHEST_CEILING = 24;
 	/** Roll-up doorways are 4 high, with the shutter's housing over them. */
 	public static final int DOOR_TOP = 4;
 	/** Racks are 4 shelves high. */
@@ -35,6 +42,20 @@ public final class Level1Layout {
 	public static final int LIFT_CENTRE = 24;
 
 	public enum Kind { OPEN, RACKS, CAGES }
+
+	/**
+	 * Biome-sized areas (jittered {@link #REGION_CELL}-block cells, about 5 x 5 districts). Every landing district sits
+	 * in a LOADING pocket, so wherever someone comes down it starts as the plain warehouse.
+	 * <ul>
+	 * <li>LOADING: the baseline: docks, roll-up doors, pallets, racks, cages.</li>
+	 * <li>COLD_STORAGE: frosted concrete, strip curtains, freezer rooms; cold (warmth drains, {@link #warmth}).</li>
+	 * <li>DRAINAGE: ankle water over sunk concrete, dripping pipes, floor drains and sumps.</li>
+	 * <li>MACHINE_HALL: generators, conveyor runs, catwalks overhead; rich in parts, the most dangerous.</li>
+	 * <li>PARKING: low concrete decks, painted bays, ramps between decks.</li>
+	 * <li>OFFICES: site offices up on steel mezzanines, stairs, windows over the floor.</li>
+	 * </ul>
+	 */
+	public enum Region { LOADING, COLD_STORAGE, DRAINAGE, MACHINE_HALL, PARKING, OFFICES }
 	public enum Floor { CONCRETE, PUDDLE, LINE_X, LINE_Z }
 	public enum Edge { OPEN, WALL }
 	/** What fills a doorway slot in a dock wall. */
@@ -47,6 +68,23 @@ public final class Level1Layout {
 	}
 
 	public long seed() { return seed; }
+
+	// ---- heights (per column; the generator, lamps, spawns and props read these, never the constants) ----
+
+	/** The floor block's y at a column: you stand at floorY + 1. */
+	public int floorY(int x, int z) {
+		return FLOOR_Y;
+	}
+
+	/** The ceiling block's y at a column: open air is floorY + 1 .. ceilingY - 1. */
+	public int ceilingY(int x, int z) {
+		return CEILING_Y;
+	}
+
+	/** Where a lamp over this column hangs (its chain runs up to the ceiling). */
+	public int lampY(int x, int z) {
+		return ceilingY(x, z) - LAMP_DROP;
+	}
 
 	// ---- districts ----
 
@@ -272,6 +310,137 @@ public final class Level1Layout {
 		int ci = lx / PILLARS, cj = lz / PILLARS, ox = lx % PILLARS, oz = lz % PILLARS;
 		return cage(dx, dz, ci, cj) && ox >= 4 && ox <= 8 && oz >= 4 && oz <= 8;
 	}
+
+	// ---- regions ----
+
+	public static final int REGION_CELL = 240;
+	/** Border blend width, in blocks: a region's look scales with its weight, 0 on the border to 1 this far in. */
+	private static final double REGION_BLEND = 24;
+	/** The LOADING pocket round a landing district reaches this far past its edges (full weight inside the district). */
+	private static final double POCKET = 32;
+	private static final Region[] REGION_ODDS = {
+			Region.LOADING, Region.LOADING, Region.COLD_STORAGE, Region.COLD_STORAGE, Region.DRAINAGE, Region.DRAINAGE,
+			Region.MACHINE_HALL, Region.MACHINE_HALL, Region.PARKING, Region.PARKING, Region.OFFICES, Region.OFFICES,
+	};
+
+	/** The region of a column. */
+	public Region region(int x, int z) {
+		return regionAt(x, z).region;
+	}
+
+	/** How far inside its region a column is: 0 on a border, rising to 1 about {@link #REGION_BLEND} blocks in. */
+	public double regionWeight(int x, int z) {
+		return regionAt(x, z).weight;
+	}
+
+	/** {@link #regionWeight} if the column is in region {@code r}, else 0. */
+	public double weight(Region r, int x, int z) {
+		RegionAt at = regionAt(x, z);
+		return at.region == r ? at.weight : 0;
+	}
+
+	/** A district's region: the one at its middle (for whole-district choices: kinds, loot, spawns). */
+	public Region districtRegion(int dx, int dz) {
+		return region(dx * DISTRICT + DISTRICT / 2, dz * DISTRICT + DISTRICT / 2);
+	}
+
+	/** {@link #regionWeight} at a district's middle. */
+	public double districtWeight(int dx, int dz) {
+		return regionWeight(dx * DISTRICT + DISTRICT / 2, dz * DISTRICT + DISTRICT / 2);
+	}
+
+	/**
+	 * The air temperature (C) at a column: 14 in the warehouse, down to -4 deep in COLD_STORAGE (sleep/Warmth reads
+	 * it through its per-position hook).
+	 */
+	public float warmth(int x, int z) {
+		return (float) (14 - 18 * weight(Region.COLD_STORAGE, x, z));
+	}
+
+	// ---- the container yard (sub-biome) ----
+
+	/** True inside the container yard, the epic sub-biome where containers stack in a maze. (Not placed yet.) */
+	public boolean containerYard(int x, int z) {
+		return false;
+	}
+
+	/**
+	 * True when every column of district (dx, dz) has the ordinary floor and ceiling (FLOOR_Y, CEILING_Y) and no space
+	 * shape (mezzanine, pit, ramp, container yard) cuts into it: landmarks go only in these.
+	 */
+	public boolean plainDistrict(int dx, int dz) {
+		return true;
+	}
+
+	private record RegionAt(Region region, double weight) {}
+
+	/** Last few region lookups per thread: every column asks for its region several times. */
+	private final ThreadLocal<long[]> regionKeys = ThreadLocal.withInitial(() -> {
+		long[] k = new long[64];
+		java.util.Arrays.fill(k, Long.MIN_VALUE);
+		return k;
+	});
+	private final ThreadLocal<RegionAt[]> regionVals = ThreadLocal.withInitial(() -> new RegionAt[64]);
+
+	private RegionAt regionAt(int x, int z) {
+		long key = ((long) x << 32) ^ (z & 0xFFFFFFFFL);
+		int slot = (int) (mix(key) & 63);
+		long[] keys = regionKeys.get();
+		RegionAt[] vals = regionVals.get();
+		if (keys[slot] == key) return vals[slot];
+		RegionAt at = computeRegion(x, z);
+		keys[slot] = key;
+		vals[slot] = at;
+		return at;
+	}
+
+	/**
+	 * The nearest of a jittered grid of cell centres (with noise on the border so it isn't a straight line), then the
+	 * landing pockets: within {@link #POCKET} of a landing district the cell's region fades out to nothing and LOADING
+	 * fades in, so the two meet through plain warehouse at zero weight.
+	 */
+	private RegionAt computeRegion(int x, int z) {
+		double wx = x + (noise(170, x, z, 32) - 0.5) * 48, wz = z + (noise(171, x, z, 32) - 0.5) * 48;
+		int gx = Math.floorDiv((int) Math.floor(wx), REGION_CELL), gz = Math.floorDiv((int) Math.floor(wz), REGION_CELL);
+		int bx = 0, bz = 0;
+		double best = Double.MAX_VALUE, second = Double.MAX_VALUE;
+		for (int i = gx - 1; i <= gx + 1; i++) {
+			for (int j = gz - 1; j <= gz + 1; j++) {
+				double cx = (i + 0.5 + 0.35 * (2 * unit(hash(172, i, j)) - 1)) * REGION_CELL;
+				double cz = (j + 0.5 + 0.35 * (2 * unit(hash(173, i, j)) - 1)) * REGION_CELL;
+				double d = Math.sqrt((wx - cx) * (wx - cx) + (wz - cz) * (wz - cz));
+				if (d < best) { second = best; best = d; bx = i; bz = j; }
+				else if (d < second) second = d;
+			}
+		}
+		double depth = (second - best) / 2;
+		Region region = REGION_ODDS[(int) (unit(hash(174, bx, bz)) * REGION_ODDS.length)];
+		double w = smooth(clamp((depth - 2) / REGION_BLEND));
+		double pocket = pocket(x, z);
+		if (pocket <= 0) return new RegionAt(region, w);
+		if (region == Region.LOADING) return new RegionAt(region, Math.max(w, pocket));
+		if (pocket >= 0.5) return new RegionAt(Region.LOADING, smooth(2 * pocket - 1));
+		return new RegionAt(region, w * smooth(1 - 2 * pocket));
+	}
+
+	/** 1 inside a landing district, falling to 0 {@link #POCKET} blocks out from it. */
+	private double pocket(int x, int z) {
+		int sx = Math.floorDiv(district(x), SECTOR), sz = Math.floorDiv(district(z), SECTOR);
+		double best = 0;
+		for (int i = sx - 1; i <= sx + 1; i++) {
+			for (int j = sz - 1; j <= sz + 1; j++) {
+				int[] s = sector(i * SECTOR, j * SECTOR);
+				int x0 = s[0] * DISTRICT, z0 = s[1] * DISTRICT;
+				int ox = Math.max(0, Math.max(x0 - x, x - (x0 + DISTRICT - 1)));
+				int oz = Math.max(0, Math.max(z0 - z, z - (z0 + DISTRICT - 1)));
+				double d = Math.sqrt((double) ox * ox + (double) oz * oz);
+				best = Math.max(best, 1 - d / POCKET);
+			}
+		}
+		return best;
+	}
+
+	private static double clamp(double v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 
 	// ---- randomness ----
 

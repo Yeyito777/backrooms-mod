@@ -24,10 +24,10 @@
   "has_ender_dragon_fight": false,
   "has_fixed_time": true,
   "has_skylight": false,
-  "height": 16,
+  "height": 48,
   "infiniburn": "#minecraft:infiniburn_overworld",
-  "logical_height": 16,
-  "min_y": 0,
+  "logical_height": 48,
+  "min_y": -16,
   "monster_spawn_block_light_limit": 0,
   "monster_spawn_light_level": 0,
   "skybox": "none"

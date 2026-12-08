@@ -76,7 +76,7 @@ public final class Level1Power extends SavedData {
 		for (int x = x0 + 3; x < x0 + Level1Layout.DISTRICT; x += 6) {
 			for (int z = z0 + 3; z < z0 + Level1Layout.DISTRICT; z += 6) {
 				if (!l.lamp(x, z)) continue;
-				BlockPos p = new BlockPos(x, Level1Layout.LAMP_Y, z);
+				BlockPos p = new BlockPos(x, l.lampY(x, z), z);
 				if (!level.isLoaded(p)) continue;
 				double d = Math.sqrt(p.distSqr(from));
 				int delay = power ? 4 + (int) (d * 1.2) : 1 + (int) (d * 0.3);
@@ -94,7 +94,7 @@ public final class Level1Power extends SavedData {
 		for (int x = chunk.getMinBlockX(); x <= chunk.getMaxBlockX(); x++) {
 			for (int z = chunk.getMinBlockZ(); z <= chunk.getMaxBlockZ(); z++) {
 				if (!l.lamp(x, z)) continue;
-				BlockState s = level.getBlockState(p.set(x, Level1Layout.LAMP_Y, z));
+				BlockState s = level.getBlockState(p.set(x, l.lampY(x, z), z));
 				if (s.is(Level1Blocks.INDUSTRIAL_LAMP) && s.getValue(IndustrialLampBlock.LIT) != power) {
 					level.setBlock(p, s.setValue(IndustrialLampBlock.LIT, power), Block.UPDATE_CLIENTS);
 				}

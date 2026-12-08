@@ -37,8 +37,6 @@ public final class Level1Props {
 
 	public static final int[] DX = {0, -1, 0, 1}, DZ = {1, 0, -1, 0};
 
-	private static final int TOP = Level1Layout.CEILING_Y - 1;
-
 	private final Level1Layout l;
 
 	public Level1Props(Level1Layout layout) {
@@ -47,12 +45,15 @@ public final class Level1Props {
 
 	public Level1Layout layout() { return l; }
 
-	/** Props in column (x, z), indexed by y (0 and the ceiling only for the lift's floor and roof); null = air. */
+	/**
+	 * Props in column (x, z), indexed by height over the column's floor ({@code out[i]} is at y = floorY + i; 0 only for
+	 * the lift's floor), up to just under its ceiling ({@code out.length} = ceilingY - floorY); null = air.
+	 */
 	public Prop[] column(int x, int z) {
-		Prop[] out = new Prop[Level1Layout.CEILING_Y];
+		Prop[] out = new Prop[l.ceilingY(x, z) - l.floorY(x, z)];
 		if (l.pillar(x, z)) {
 			out[1] = new Prop(Kind.PILLAR_BASE, 0, 0);
-			for (int y = 2; y <= TOP; y++) out[y] = new Prop(Kind.PILLAR, 0, 0);
+			for (int y = 2; y <= (out.length - 1); y++) out[y] = new Prop(Kind.PILLAR, 0, 0);
 			return out;
 		}
 		if (l.inLift(x, z)) {
@@ -64,8 +65,9 @@ public final class Level1Props {
 			return out;
 		}
 		if (l.lamp(x, z)) {
-			out[Level1Layout.LAMP_Y] = new Prop(Kind.LAMP, 0, 0);
-			for (int y = Level1Layout.LAMP_Y + 1; y <= TOP; y++) out[y] = new Prop(Kind.CHAIN, 0, 0);
+			int lamp = l.lampY(x, z) - l.floorY(x, z);
+			out[lamp] = new Prop(Kind.LAMP, 0, 0);
+			for (int y = lamp + 1; y <= (out.length - 1); y++) out[y] = new Prop(Kind.CHAIN, 0, 0);
 		}
 		int dx = Level1Layout.district(x), dz = Level1Layout.district(z);
 		if (l.rack(x, z)) rack(out, x, z, dx, dz);
@@ -89,7 +91,7 @@ public final class Level1Props {
 	private void wall(Prop[] out, int x, int z) {
 		int axis = Level1Layout.local(x) == 0 ? 1 : 0; // a wall on an x = const line runs along z
 		Level1Layout.Door door = l.door(x, z);
-		for (int y = 1; y <= TOP; y++) {
+		for (int y = 1; y <= (out.length - 1); y++) {
 			if (y <= Level1Layout.DOOR_TOP && door == Level1Layout.Door.UP) continue;
 			Kind k = y <= Level1Layout.DOOR_TOP && door == Level1Layout.Door.DOWN ? Kind.SHUTTER
 					: y == Level1Layout.DOOR_TOP + 1 && door != Level1Layout.Door.NONE ? Kind.SHUTTER_HOUSING
@@ -189,17 +191,17 @@ public final class Level1Props {
 		if (!ring) {
 			out[0] = new Prop(Kind.LIFT_ROOF, 0, 0); // the car's floor plate (y 0)
 			out[Level1Layout.DOOR_TOP] = new Prop(Kind.LIFT_ROOF, 0, 0);
-			if (u == 0 && v == 0) for (int y = Level1Layout.DOOR_TOP + 1; y <= TOP; y++) out[y] = new Prop(Kind.CHAIN, 0, 0);
+			if (u == 0 && v == 0) for (int y = Level1Layout.DOOR_TOP + 1; y <= (out.length - 1); y++) out[y] = new Prop(Kind.CHAIN, 0, 0);
 			if (u == 0 && v == -1) out[2] = new Prop(Kind.LIFT_PANEL, f, 0);
 			return;
 		}
 		boolean front = v == 2;
 		boolean corner = Math.abs(u) == 2 && Math.abs(v) == 2;
-		for (int y = 1; y <= TOP; y++) {
-			if (corner || (y == TOP && u != 0 && v != 0)) out[y] = new Prop(Kind.LIFT_POST, f, 0);
+		for (int y = 1; y <= (out.length - 1); y++) {
+			if (corner || (y == (out.length - 1) && u != 0 && v != 0)) out[y] = new Prop(Kind.LIFT_POST, f, 0);
 			else if (front && y <= 3) out[y] = new Prop(Kind.LIFT_GATE, f, u + 1);
 			else if (front && y == 4) out[y] = new Prop(Kind.LIFT_HEADER, f, 0);
-			else if (y == TOP && (u == 0 || v == 0)) out[y] = new Prop(Kind.BEACON, sideFacing(f, u, v), 0);
+			else if (y == (out.length - 1) && (u == 0 || v == 0)) out[y] = new Prop(Kind.BEACON, sideFacing(f, u, v), 0);
 			else out[y] = new Prop(Kind.LIFT_CAGE, f, Math.abs(v) == 2 ? 0 : 1);
 		}
 	}

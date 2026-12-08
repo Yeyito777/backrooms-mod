@@ -24,6 +24,20 @@ public final class Level1 {
 	public static final ResourceKey<LevelStem> STEM = ResourceKey.create(Registries.LEVEL_STEM, ID);
 
 	private static volatile Level1Props props;
+	/** The world seed as the server told this client (Level1Layout needs it); null until told. */
+	private static volatile @org.jspecify.annotations.Nullable Long clientSeed;
+
+	/** Tells a client the seed, so client code (ambience, warmth preview, maps) can read the layout. */
+	public record Seed(long seed) implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+		public static final Type<Seed> TYPE = new Type<>(Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "level_1_seed"));
+		public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, Seed> CODEC =
+				net.minecraft.network.codec.StreamCodec.composite(net.minecraft.network.codec.ByteBufCodecs.LONG, Seed::seed, Seed::new);
+
+		@Override
+		public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
 
 	private Level1() {}
 
@@ -36,6 +50,18 @@ public final class Level1 {
 
 	public static Level1Layout layout(ServerLevel level) {
 		return props(level.getSeed()).layout();
+	}
+
+	/** The layout on either side: a server level's seed, or on a client the one the server sent; null if not known yet. */
+	public static @org.jspecify.annotations.Nullable Level1Layout layout(Level level) {
+		if (level instanceof ServerLevel s) return layout(s);
+		Long seed = clientSeed;
+		return seed == null ? null : props(seed).layout();
+	}
+
+	/** Client side: the server's {@link Seed} arrived. */
+	public static void clientSeed(long seed) {
+		clientSeed = seed;
 	}
 
 	/** Where someone coming down above column (x, z) lands: the landing district of that sector, facing its camp. */
@@ -51,5 +77,13 @@ public final class Level1 {
 		Levels.register(1, LEVEL, (level, seed, from) -> arrival(seed, from.getX(), from.getZ()));
 		Vitals.darkOnly(LEVEL);
 		Level1Power.init();
+		com.yeyito.backrooms.sleep.Warmth.setAmbient(LEVEL, 14f);
+		com.yeyito.backrooms.sleep.Warmth.setAmbient(LEVEL, (level, pos) -> {
+			Level1Layout l = layout(level);
+			return l == null ? Float.NaN : l.warmth(pos.getX(), pos.getZ());
+		});
+		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.clientboundPlay().register(Seed.TYPE, Seed.CODEC);
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
+				sender.sendPacket(new Seed(server.overworld().getSeed())));
 	}
 }

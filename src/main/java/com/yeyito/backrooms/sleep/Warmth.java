@@ -28,7 +28,19 @@ public final class Warmth {
 		AMBIENT.put(Level0.LEVEL, 21f);
 	}
 
+	/** Levels whose air temperature changes from place to place (Level 1's cold storage): NaN where it doesn't know. */
+	public interface AmbientAt {
+		float at(Level level, BlockPos pos);
+	}
+
+	private static final java.util.Map<net.minecraft.resources.ResourceKey<Level>, AmbientAt> AMBIENT_AT = new java.util.HashMap<>();
+
 	private Warmth() {}
+
+	/** A level's air temperature by position (C, or NaN to fall back to its {@link #setAmbient} value). */
+	public static void setAmbient(net.minecraft.resources.ResourceKey<Level> level, AmbientAt at) {
+		AMBIENT_AT.put(level, at);
+	}
 
 	/** A level's air temperature in C (replaces the biome/day/sky estimate there). */
 	public static void setAmbient(net.minecraft.resources.ResourceKey<Level> level, float celsius) {
@@ -39,8 +51,11 @@ public final class Warmth {
 		Level level = p.level();
 		BlockPos pos = p.blockPosition();
 		float c;
+		AmbientAt by = AMBIENT_AT.get(level.dimension());
+		float here = by == null ? Float.NaN : by.at(level, pos);
 		Float set = AMBIENT.get(level.dimension());
-		if (set != null) c = set;
+		if (!Float.isNaN(here)) c = here;
+		else if (set != null) c = set;
 		else if (level.dimension() == Level.NETHER) c = 40;
 		else {
 			c = 6 + 16 * level.getBiome(pos).value().getBaseTemperature();
