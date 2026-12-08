@@ -1,5 +1,6 @@
 """Body sounds for the health system, made from scratch (no samples): bone cracking, a joint popping, ears ringing,
-a heartbeat, a gasp, retching, a stomach growling, teeth chattering, blood dripping, a wet hit.
+a heartbeat, a gasp, retching, a stomach growling, teeth chattering, blood dripping, a wet hit, a
+dressing unrolling and pulled snug.
 
 Usage: python3 tools/bodysounds/gen.py   writes the .ogg files into src/main/resources/assets/backrooms/sounds/player/body/
 
@@ -188,6 +189,31 @@ def flesh(seed):
     return fade(norm(x), 0.0005, 0.05)
 
 
+def unroll(seed):
+    """A dressing pulled off its roll: fibres letting go in a dry run of tiny ticks over a cloth hiss."""
+    r = np.random.default_rng(seed)
+    sec = 0.24
+    n = int(RATE * sec)
+    t = t_of(n)
+    env = np.sin(np.pi * np.minimum(1, t / sec)) ** 0.7
+    ticks = np.zeros(n)
+    for _ in range(int(r.uniform(70, 110))):
+        i = int(r.uniform(0, n - 400))
+        ticks[i:i + 200] += r.uniform(0.3, 1) * burst(200 / RATE, 0.0006, 1800, 9000)
+    hiss = band(r.normal(size=n), 900, 6000) * 0.25
+    return fade(norm((ticks + hiss) * env), 0.004, 0.04)
+
+
+def snug(seed):
+    """The pass drawn tight round the limb: a soft cloth pat on skin and a short creak of stretched weave."""
+    r = np.random.default_rng(seed)
+    pat = burst(0.14, 0.025, 120, 1100)
+    swish = burst(0.09, 0.03, 1500, 6000) * 0.35
+    creak_t = t_of(int(0.07 * RATE))
+    creak = band(np.sign(np.sin(2 * np.pi * r.uniform(170, 220) * creak_t)) * np.exp(-creak_t / 0.025), 600, 3000) * 0.18
+    return fade(norm(at(0.25, (0.0, swish), (0.012, pat), (0.03, creak))), 0.001, 0.05)
+
+
 def write_ogg(x, path):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     pcm = (np.clip(x, -1, 1) * 32767).astype('<i2')
@@ -212,6 +238,8 @@ SOUNDS = {
     'chatter': chatter,
     'drip1': lambda: drip(1), 'drip2': lambda: drip(2), 'drip3': lambda: drip(3),
     'flesh1': lambda: flesh(1), 'flesh2': lambda: flesh(2),
+    'unroll1': lambda: unroll(1), 'unroll2': lambda: unroll(2), 'unroll3': lambda: unroll(3),
+    'snug1': lambda: snug(1), 'snug2': lambda: snug(2),
 }
 
 if __name__ == '__main__':

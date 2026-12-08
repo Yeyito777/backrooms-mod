@@ -1105,5 +1105,35 @@
       "backrooms:item/fluorescent_tube/fit"
     ],
     "subtitle": "subtitles.backrooms.item.fluorescent_tube.fit"
+  },
+  "player.body.unroll": {
+    "sounds": [
+      {
+        "name": "backrooms:player/body/unroll1",
+        "volume": 0.7
+      },
+      {
+        "name": "backrooms:player/body/unroll2",
+        "volume": 0.7
+      },
+      {
+        "name": "backrooms:player/body/unroll3",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.backrooms.player.body.unroll"
+  },
+  "player.body.snug": {
+    "sounds": [
+      {
+        "name": "backrooms:player/body/snug1",
+        "volume": 0.8
+      },
+      {
+        "name": "backrooms:player/body/snug2",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.backrooms.player.body.snug"
   }
 }

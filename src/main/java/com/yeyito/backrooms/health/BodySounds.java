@@ -6,11 +6,12 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 
-/** The body's sounds (tools/bodysounds/gen.py, made from scratch): wounds, a ringing head, a heart, a stomach, the cold. */
+/** The body's sounds (tools/bodysounds/gen.py, made from scratch): wounds, a ringing head, a heart, a stomach, the cold, a
+ *  dressing unrolling and pulled snug. */
 public final class BodySounds {
 	public static final SoundEvent CRACK = of("crack"), POP = of("pop"), RING = of("ring"), HEARTBEAT = of("heartbeat"),
 			GASP = of("gasp"), RETCH = of("retch"), GROWL = of("growl"), CHATTER = of("chatter"), DRIP = of("drip"),
-			FLESH = of("flesh");
+			FLESH = of("flesh"), UNROLL = of("unroll"), SNUG = of("snug");
 
 	private BodySounds() {}
 

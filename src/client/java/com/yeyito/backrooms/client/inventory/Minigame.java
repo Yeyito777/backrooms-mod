@@ -26,7 +26,12 @@ import static com.yeyito.backrooms.client.inventory.Draw.*;
  */
 public final class Minigame {
 	static final int W = 296, H = 172;
-	private static final int WRAPS = 5, STITCHES = 5;
+	private static final int STITCHES = 5;
+	/** Wrap: the most passes over the front before it ends anyway, and how much of the wound counts as covered. */
+	private static final int WRAP_MAX = 8;
+	private static final float WRAP_DONE = 0.92f;
+	private static final int CLOTH = 0xFFE8E2CE, CLOTH_WEFT = 0xFFE1DAC5, CLOTH_SEAM = 0xFF9C927E, CLOTH_LIT = 0xFFF6F2E6,
+			CLOTH_FOLD = 0xFFB4AA94;
 
 	final int action;
 	final BodyPart part;
@@ -42,9 +47,14 @@ public final class Minigame {
 	private double lastY = Double.NaN;
 	private long lastMs;
 
-	// wrap
-	private int side;
-	private final List<Integer> wraps = new ArrayList<>();
+	// wrap: the part as a cylinder seen from the front; u runs along it, v across. The band is pinned at anchorU on one
+	// edge (side +1: the v-max edge) and runs to the roll in the hand; carried past the far edge it lays a pass, over the
+	// front from the v-max edge, round the back from the v-min edge. Passes are {u0, u1, front 1/0}.
+	private final List<float[]> passes = new ArrayList<>();
+	private float anchorU = Float.NaN;
+	private int anchorSide = 1;
+	private double prevX = Double.NaN, prevY;
+	private float unrolled;
 	// stitch
 	private int stitched, misses;
 	// set
@@ -157,6 +167,10 @@ public final class Minigame {
 		g.fill(0, 0, sw, sh, 0xB0000000);
 		frame(g, p, wx, wy, W, H, 0xF2080809);
 		int cutY = ly + lh / 2;
+		if (action == Treatment.WRAP) {
+			if (Float.isNaN(anchorU)) anchorU = woundU()[0] + hw() * 0.2f;
+			if (anchorSide < 0) liveBand(g);   // round the back: the limb hides it
+		}
 		switch (action) {
 			case Treatment.SET -> drawSet(g, p);
 			default -> drawLimb(g, lx, ly, lw, lh, 0, face()[5]);
@@ -174,10 +188,7 @@ public final class Minigame {
 			}
 		}
 		switch (action) {
-			case Treatment.WRAP -> {
-				for (int x : wraps) strip(g, x);
-				ctext(g, font, wraps.size() + " / " + WRAPS, wx + W - 26, wy + 8, p.tanDark());
-			}
+			case Treatment.WRAP -> drawWrap(g, p, b.part(part).bleed, now);
 			case Treatment.STITCH -> {
 				for (int i = 0; i < STITCHES; i++) {
 					int x = stitchX(i);
@@ -235,12 +246,256 @@ public final class Minigame {
 		lastMs = now;
 	}
 
-	private void strip(GuiGraphicsExtractor g, int x) {
-		for (int y = ly; y < ly + lh; y++) {
-			int dx = Math.round((y - ly - lh / 2f) * 0.35f);
-			g.fill(x + dx - 6, y, x + dx + 6, y + 1, 0xFFE6E0CC);
-			g.fill(x + dx - 7, y, x + dx - 6, y + 1, 0xFF8C8270);
-			g.fill(x + dx + 6, y, x + dx + 7, y + 1, 0xFFB4AA94);
+	// ---------- wrap ----------
+	private boolean upright() {
+		return !part.limb();
+	}
+
+	private int uMin() {
+		return upright() ? ly : lx;
+	}
+
+	private int uMax() {
+		return upright() ? ly + lh : lx + lw;
+	}
+
+	private int vMin() {
+		return upright() ? lx : ly;
+	}
+
+	private int vMax() {
+		return upright() ? lx + lw : ly + lh;
+	}
+
+	/** Half the band's width. */
+	private float hw() {
+		return part == BodyPart.HEAD ? 12 : 15;
+	}
+
+	/** The stretch of u the wound covers (the cut and the blood round it). */
+	private float[] woundU() {
+		int cutY = ly + lh / 2;
+		return upright() ? new float[]{cutY - 9, cutY + 9} : new float[]{lx + lw / 6f, lx + lw * 5 / 6f};
+	}
+
+	private double cu() {
+		return upright() ? smy : smx;
+	}
+
+	private double cv() {
+		return upright() ? smx : smy;
+	}
+
+	private int fronts() {
+		int n = 0;
+		for (float[] q : passes) if (q[2] > 0) n++;
+		return n;
+	}
+
+	/** Where a front pass crosses the cut line: halfway along it. */
+	private static float mid(float[] q) {
+		return (q[0] + q[1]) / 2;
+	}
+
+	/** The first spot of the wound no front pass covers, or NaN when it is all covered. */
+	private float gap() {
+		float[] w = woundU();
+		float x = w[0], hw = hw();
+		for (boolean moved = true; moved; ) {
+			moved = false;
+			for (float[] q : passes) {
+				if (q[2] == 0) continue;
+				float a = mid(q) - hw, z = mid(q) + hw;
+				if (a <= x + 0.5f && z > x + 0.5f) {
+					x = z;
+					moved = true;
+				}
+			}
+		}
+		return x >= w[1] ? Float.NaN : x;
+	}
+
+	/** How much of the wound the front passes cover, 0..1. */
+	public float coverage() {
+		float[] w = woundU();
+		float hw = hw(), covered = 0;
+		List<float[]> iv = new ArrayList<>();
+		for (float[] q : passes) if (q[2] > 0) iv.add(new float[]{Math.max(w[0], mid(q) - hw), Math.min(w[1], mid(q) + hw)});
+		iv.sort((a, z) -> Float.compare(a[0], z[0]));
+		float end = w[0];
+		for (float[] i : iv) {
+			if (i[1] <= end) continue;
+			covered += i[1] - Math.max(i[0], end);
+			end = i[1];
+		}
+		return covered / (w[1] - w[0]);
+	}
+
+	/** Where the band should cross the far edge next (u): a front pass whose middle lands just past the gap, or a back
+	 *  pass that comes round to start the next one. */
+	private float targetU() {
+		float hw = hw(), g = gap();
+		float[] w = woundU();
+		float c = Float.isNaN(g) ? w[1] - hw * 0.5f : Math.min(g + hw * 0.7f, w[1] + hw * 0.2f);
+		float u = anchorSide > 0 ? 2 * c - anchorU : c - hw * 0.3f;
+		return Math.max(uMin() + hw * 0.5f, Math.min(uMax() - hw * 0.5f, u));
+	}
+
+	/** Tests: a screen point just past the edge the band should be carried over next. */
+	public int[] wrapTarget() {
+		float u = targetU(), v = anchorSide > 0 ? vMin() - 10 : vMax() + 10;
+		return new int[]{sx(u, v), sy(u, v)};
+	}
+
+	public int wrapPasses() {
+		return passes.size();
+	}
+
+	private int sx(float u, float v) {
+		return Math.round(upright() ? v : u);
+	}
+
+	private int sy(float u, float v) {
+		return Math.round(upright() ? u : v);
+	}
+
+	/** One row of a band: u from a to b at v. */
+	private void span(GuiGraphicsExtractor g, int a, int b, int v, int col) {
+		if (b <= a) return;
+		if (upright()) g.fill(v, a, v + 1, b, col);
+		else g.fill(a, v, b, v + 1, col);
+	}
+
+	private void drawWrap(GuiGraphicsExtractor g, DollPalette p, float bleed, long now) {
+		float hw = hw();
+		int h = Math.round(hw), cutY = ly + lh / 2;
+		float[] w = woundU();
+		// the loose end, pinned under the first pass
+		float u0 = passes.isEmpty() ? anchorU : passes.get(0)[0];
+		fold(g, u0, vMax(), 1, 5);
+		// folds where the band goes round an edge
+		for (float[] q : passes) fold(g, q[1], q[2] > 0 ? vMin() : vMax(), q[2] > 0 ? -1 : 1, 3);
+		// the passes over the front, the latest on top, the blood soaking through less with every layer under it
+		int i = 0;
+		for (float[] q : passes) {
+			if (q[2] == 0) continue;
+			int below = 0;
+			for (int j = 0; j < i; j++) {
+				float[] e = frontPass(j);
+				if (Math.abs(mid(e) - mid(q)) < hw) below++;
+			}
+			layBand(g, q[0], q[1], h);
+			boolean onWound = mid(q) + hw > w[0] && mid(q) - hw < w[1];
+			if (onWound && bleed > 0) {
+				RandomSource r = RandomSource.create(i * 977L + part.ordinal());
+				int dots = Math.round(Math.min(10, 2 + bleed * 50) / (1 + below * 1.5f));
+				for (int d = 0; d < dots; d++) {
+					float t = r.nextFloat();
+					float v = upright() ? vMin() + (vMax() - vMin()) * (0.17f + 0.66f * t) : cutY - 5 + r.nextInt(11);
+					float cu = q[0] + (q[1] - q[0]) * (vMax() - v) / (vMax() - vMin());
+					float u = upright() ? cutY - 4 + r.nextInt(9) : cu - hw + 3 + r.nextFloat() * (2 * hw - 6);
+					if (Math.abs(u - cu) > hw - 2) continue;
+					int x = sx(u, v), y = sy(u, v);
+					g.fill(x, y, x + 2, y + 2, d % 3 == 0 ? 0xC8B01418 : 0x90A0141A);
+				}
+			}
+			i++;
+		}
+		if (done) return;
+		// where to carry it next: a ghost of the next pass over the front, and arrows past the far edge
+		float tu = targetU();
+		int pulse = 120 + (int) (100 * (0.5 + 0.5 * Math.sin(now / 160.0)));
+		if (anchorSide > 0) {
+			for (int v = vMin(); v < vMax(); v++) {
+				float c = anchorU + (tu - anchorU) * (vMax() - v) / (float) (vMax() - vMin());
+				int a = Math.round(c - hw), z = Math.round(c + hw);
+				span(g, a, z, v, alpha(CLOTH, 34));
+				if ((v - vMin()) / 3 % 2 == 1) continue;
+				span(g, a, a + 2, v, alpha(p.gold(), pulse));
+				span(g, z - 2, z, v, alpha(p.gold(), pulse));
+			}
+		}
+		int dir = anchorSide > 0 ? -1 : 1, edge = anchorSide > 0 ? vMin() : vMax();
+		float phase = (now % 900) / 900f;
+		for (int k = 0; k < 3; k++) {
+			int a = (int) (60 + 150 * Math.max(0, 1 - Math.abs(k / 2f - phase) * 2.2f));
+			chevron(g, Math.round(tu), edge + dir * (5 + k * 6), dir, alpha(p.gold(), a));
+		}
+		if (anchorSide > 0) liveBand(g);   // over the front: on top
+		int bw = 80;
+		bar(g, p, wx + (W - bw) / 2, wy + H - 34, bw, coverage() / WRAP_DONE, DollPalette.GOOD, 2);
+	}
+
+	private float[] frontPass(int n) {
+		for (float[] q : passes) if (q[2] > 0 && n-- == 0) return q;
+		throw new IllegalStateException();
+	}
+
+	/** A pass over the front: from u0 on the v-max edge to u1 on the v-min edge, row by row, gauze with a lit leading
+	 *  edge, a seam on the trailing one and a shadow on whatever it covers. */
+	private void layBand(GuiGraphicsExtractor g, float u0, float u1, int h) {
+		boolean lean = u1 > u0;
+		for (int v = vMin(); v < vMax(); v++) {
+			float c = u0 + (u1 - u0) * (vMax() - v) / (float) (vMax() - vMin());
+			int a = Math.round(c) - h, z = Math.round(c) + h;
+			span(g, lean ? a - 2 : z, lean ? a : z + 2, v, 0x50000000);
+			span(g, a, z, v, (v - vMin()) % 4 == 0 ? CLOTH_WEFT : CLOTH);
+			span(g, lean ? z - 1 : a, lean ? z : a + 1, v, CLOTH_LIT);
+			span(g, lean ? a : z - 1, lean ? a + 1 : z, v, CLOTH_SEAM);
+			span(g, a + h / 2, a + h / 2 + 1, v, 0x18000000);
+			span(g, z - h / 2, z - h / 2 + 1, v, 0x18000000);
+		}
+	}
+
+	/** The band rounding an edge: a short darker lip just past it. */
+	private void fold(GuiGraphicsExtractor g, float u, int edge, int dir, int depth) {
+		int h = Math.round(hw());
+		for (int d = 0; d < depth; d++) {
+			int v = dir > 0 ? edge + d : edge - 1 - d;
+			int shrink = d * 2;
+			span(g, Math.round(u) - h + shrink, Math.round(u) + h - shrink, v, d == 0 ? CLOTH_FOLD : mul(CLOTH_FOLD, 0.8f));
+		}
+	}
+
+	private void chevron(GuiGraphicsExtractor g, int u, int v, int dir, int col) {
+		for (int i = -4; i <= 4; i++) {
+			int vv = v + dir * (4 - Math.abs(i));
+			int x = sx(u + i, vv), y = sy(u + i, vv);
+			g.fill(x, y, x + 1, y + 1, col);
+			x = sx(u + i, vv - dir);
+			y = sy(u + i, vv - dir);
+			g.fill(x, y, x + 1, y + 1, col);
+		}
+	}
+
+	/** The band from where it is pinned to the roll in the hand; it narrows and pales as it is pulled tight. */
+	private void liveBand(GuiGraphicsExtractor g) {
+		int edge = anchorSide > 0 ? vMax() : vMin();
+		float x0 = sx(anchorU, edge), y0 = sy(anchorU, edge);
+		float x1 = (float) smx, y1 = (float) smy;
+		float len = (float) Math.hypot(x1 - x0, y1 - y0);
+		if (len < 1) return;
+		float tight = Math.max(0, Math.min(1, (len - 30) / 220f));
+		float half = hw() * (1 - 0.45f * tight);
+		int col = lerp(CLOTH, CLOTH_LIT, tight * 0.6f);
+		float dx = x1 - x0, dy = y1 - y0;
+		boolean alongX = Math.abs(dx) >= Math.abs(dy);
+		float spread = half * len / Math.abs(alongX ? dx : dy);
+		int a = Math.round(alongX ? Math.min(x0, x1) : Math.min(y0, y1)), z = Math.round(alongX ? Math.max(x0, x1) : Math.max(y0, y1));
+		for (int m = a; m <= z; m++) {
+			float c = alongX ? y0 + dy * (m - x0) / dx : x0 + dx * (m - y0) / dy;
+			int lo = Math.round(c - spread), hi = Math.round(c + spread);
+			if (alongX) {
+				g.fill(m, lo, m + 1, hi, col);
+				g.fill(m, lo, m + 1, lo + 1, CLOTH_SEAM);
+				g.fill(m, hi - 1, m + 1, hi, CLOTH_FOLD);
+				if (tight > 0.3f) g.fill(m, Math.round(c), m + 1, Math.round(c) + 1, alpha(CLOTH_SEAM, (int) (tight * 120)));
+			} else {
+				g.fill(lo, m, hi, m + 1, col);
+				g.fill(lo, m, lo + 1, m + 1, CLOTH_SEAM);
+				g.fill(hi - 1, m, hi, m + 1, CLOTH_FOLD);
+				if (tight > 0.3f) g.fill(Math.round(c), m, Math.round(c) + 1, m + 1, alpha(CLOTH_SEAM, (int) (tight * 120)));
+			}
 		}
 	}
 
@@ -327,6 +582,10 @@ public final class Minigame {
 					} else if (hits >= 10) finish();
 				}
 			}
+			case Treatment.WRAP -> {
+				prevX = smx;
+				prevY = smy;
+			}
 			case Treatment.PULL -> {
 				int ax = lx + lw / 2, ay = ly + lh / 2 - Math.round(pulled);
 				grabbing = Math.abs(smx - ax) < 12 && smy > ay - 30 && smy < ay + 6;
@@ -341,13 +600,26 @@ public final class Minigame {
 		shake(mx, my);
 		switch (action) {
 			case Treatment.WRAP -> {
-				int now = smy < ly ? -1 : smy > ly + lh ? 1 : 0;
-				if (now != 0 && side != 0 && now != side && smx >= lx && smx <= lx + lw) {
-					wraps.add((int) smx);
-					sound(net.minecraft.sounds.SoundEvents.WOOL_PLACE, 1.2f);
-					if (wraps.size() >= WRAPS) finish();
+				if (!Double.isNaN(prevX)) {
+					float step = (float) Math.hypot(smx - prevX, smy - prevY);
+					unrolled += step;
+					if (unrolled > 34) {
+						unrolled = 0;
+						player.playSound(com.yeyito.backrooms.health.BodySounds.UNROLL, 0.35f, 0.85f + Math.min(0.4f, step / 60f) + random.nextFloat() * 0.1f);
+					}
 				}
-				if (now != 0) side = now;
+				prevX = smx;
+				prevY = smy;
+				double v = cv();
+				if (anchorSide > 0 ? v < vMin() - 3 : v > vMax() + 3) {
+					boolean front = anchorSide > 0;
+					float u = (float) Math.max(uMin(), Math.min(uMax(), cu()));
+					passes.add(new float[]{anchorU, u, front ? 1 : 0});
+					anchorU = u;
+					anchorSide = -anchorSide;
+					player.playSound(com.yeyito.backrooms.health.BodySounds.SNUG, 0.5f, front ? 1.05f : 0.9f);
+					if (front && (coverage() >= WRAP_DONE && fronts() >= 2 || fronts() >= WRAP_MAX)) finish();
+				}
 			}
 			case Treatment.PULL -> {
 				if (!grabbing || Double.isNaN(lastY)) break;
@@ -376,13 +648,14 @@ public final class Minigame {
 	void mouseReleased() {
 		held = false;
 		grabbing = false;
+		prevX = Double.NaN;
 		lastY = Double.NaN;
 	}
 
 	void stop() {
 		switch (action) {
 			case Treatment.WRAP -> {
-				if (!wraps.isEmpty()) HealthCard.send(part, action, tool, wraps.size() / (float) WRAPS, 0);
+				if (fronts() > 0) HealthCard.send(part, action, tool, Math.min(1, coverage() / WRAP_DONE), 0);
 			}
 			case Treatment.STITCH -> {
 				if (stitched > 0) HealthCard.send(part, action, tool, stitched / (float) STITCHES, 0);
@@ -403,7 +676,7 @@ public final class Minigame {
 
 	private void finish() {
 		switch (action) {
-			case Treatment.WRAP -> HealthCard.send(part, action, tool, 1, 0);
+			case Treatment.WRAP -> HealthCard.send(part, action, tool, Math.min(1, coverage() / WRAP_DONE), 0);
 			case Treatment.STITCH -> HealthCard.send(part, action, tool, 1, 0);
 			case Treatment.SET -> HealthCard.send(part, action, tool, offX == 0 && offY == 0 ? 1 : 0, hits);
 			case Treatment.PULL -> HealthCard.send(part, action, tool, Math.min(1, tear), 1);

@@ -129,25 +129,49 @@ final class HealthQa {
 		});
 		ctx.waitTicks(12);
 
-		// Wrap: drag up and down across the arm
+		// Wrap: carry the band over the arm and round the back where the guide points, pulling it across mid-pass
 		start(ctx, BodyPart.RIGHT_ARM, new ItemStack(BackroomsItems.BANDAGE), Treatment.WRAP);
 		int[] r = rect(ctx);
+		move(ctx, r[0] + 30, r[1] + r[3] + 24);
+		Qa.shot(ctx, "health-5a-wrap-start");
 		ctx.getInput().holdMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
-		for (int i = 0; i < 3; i++) {
-			int x = r[0] + 20 + i * 30;
-			move(ctx, x, r[1] - 10);
-			move(ctx, x + 4, r[1] + r[3] + 10);
-		}
-		Qa.shot(ctx, "health-5-wrap");
-		for (int i = 3; i < 6; i++) {
-			int x = r[0] + 20 + i * 22;
-			move(ctx, x, r[1] - 10);
-			move(ctx, x + 4, r[1] + r[3] + 10);
+		for (int i = 0; i < 16 && minigame(ctx) != null; i++) {
+			int[] t = wrapTarget(ctx);
+			if (i == 4) {
+				move(ctx, (t[0] + r[0] + r[2] / 2) / 2, r[1] + r[3] / 3);
+				Qa.shot(ctx, "health-5b-wrap-pulling");
+			}
+			if (i == 5) {
+				move(ctx, t[0] - 10, r[1] + r[3] + 30);
+				Qa.shot(ctx, "health-5c-wrap-round-back");
+			}
+			move(ctx, t[0], t[1]);
 		}
 		ctx.getInput().releaseMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
 		ctx.waitTicks(8);
 		float dressing = read(world, b -> b.part(BodyPart.RIGHT_ARM).dressing);
 		if (dressing < 0.9f) throw new AssertionError("wrap did not dress the arm: " + dressing);
+
+		// and round the torso, which stands: the band goes side to side
+		body(world, b -> b.part(BodyPart.TORSO).bleed = 0.05f);
+		ctx.waitTicks(3);
+		start(ctx, BodyPart.TORSO, new ItemStack(BackroomsItems.BANDAGE), Treatment.WRAP);
+		ctx.getInput().holdMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+		for (int i = 0; i < 2; i++) {
+			int[] t = wrapTarget(ctx);
+			move(ctx, t[0], t[1]);
+		}
+		r = rect(ctx);
+		move(ctx, r[0] + r[2] / 3, r[1] + r[3] / 2 + 16);
+		Qa.shot(ctx, "health-5d-wrap-torso");
+		for (int i = 0; i < 8 && minigame(ctx) != null; i++) {
+			int[] t = wrapTarget(ctx);
+			move(ctx, t[0], t[1]);
+		}
+		ctx.getInput().releaseMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+		ctx.waitTicks(8);
+		if (read(world, b -> b.part(BodyPart.TORSO).dressing) < 0.9f) throw new AssertionError("wrap did not dress the torso");
+		body(world, b -> b.part(BodyPart.TORSO).bleed = 0);
 
 		// Stitch: click the points along the cut
 		start(ctx, BodyPart.RIGHT_ARM, new ItemStack(BackroomsItems.SUTURE_KIT), Treatment.STITCH);
@@ -281,6 +305,10 @@ final class HealthQa {
 
 	private static int[] rect(ClientGameTestContext ctx) {
 		return ctx.computeOnClient(mc -> mc.gui.screen() instanceof PaperDollScreen s && s.minigame() != null ? s.minigame().limbRect() : new int[6]);
+	}
+
+	private static int[] wrapTarget(ClientGameTestContext ctx) {
+		return ctx.computeOnClient(mc -> mc.gui.screen() instanceof PaperDollScreen s && s.minigame() != null ? s.minigame().wrapTarget() : new int[2]);
 	}
 
 	private static int[] stitch(ClientGameTestContext ctx, int i) {
