@@ -584,10 +584,22 @@
   "player.peg.step": {
     "subtitle": "subtitles.backrooms.player.peg.step",
     "sounds": [
-      {"name": "backrooms:player/peg/step1", "volume": 1.0},
-      {"name": "backrooms:player/peg/step2", "volume": 1.0},
-      {"name": "backrooms:player/peg/step3", "volume": 1.0},
-      {"name": "backrooms:player/peg/step4", "volume": 1.0}
+      {
+        "name": "backrooms:player/peg/step1",
+        "volume": 1.0
+      },
+      {
+        "name": "backrooms:player/peg/step2",
+        "volume": 1.0
+      },
+      {
+        "name": "backrooms:player/peg/step3",
+        "volume": 1.0
+      },
+      {
+        "name": "backrooms:player/peg/step4",
+        "volume": 1.0
+      }
     ]
   },
   "player.body.crack": {
@@ -1277,5 +1289,36 @@
       "backrooms:entity/custodian/death"
     ],
     "subtitle": "subtitles.backrooms.entity.custodian.death"
+  },
+  "item.chalk.draw": {
+    "sounds": [
+      {
+        "name": "backrooms:item/chalk/draw1"
+      },
+      {
+        "name": "backrooms:item/chalk/draw2"
+      },
+      {
+        "name": "backrooms:item/chalk/draw3"
+      }
+    ],
+    "subtitle": "subtitles.backrooms.item.chalk.draw"
+  },
+  "block.can_alarm.rattle": {
+    "sounds": [
+      {
+        "name": "backrooms:block/can_alarm/rattle1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "backrooms:block/can_alarm/rattle2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "backrooms:block/can_alarm/rattle3",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.can_alarm.rattle"
   }
 }

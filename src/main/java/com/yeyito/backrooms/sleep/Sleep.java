@@ -103,7 +103,8 @@ public final class Sleep {
 		});
 		// beds: our sleep, not vanilla's (no spawn point, no night skip; the hours pass by sleeping them)
 		UseBlockCallback.EVENT.register((p, level, hand, hit) -> {
-			if (!(level.getBlockState(hit.getBlockPos()).getBlock() instanceof AbstractBedBlock) || p.isShiftKeyDown() || !Health.active(p)) return InteractionResult.PASS;
+			var used = level.getBlockState(hit.getBlockPos());
+			if (!(used.getBlock() instanceof AbstractBedBlock || used.is(com.yeyito.backrooms.block.level0.Level0Workshop.BEDROLL)) || p.isShiftKeyDown() || !Health.active(p)) return InteractionResult.PASS;
 			if (level.isClientSide()) openBed.accept(hit.getBlockPos());
 			return InteractionResult.SUCCESS;
 		});
@@ -148,6 +149,8 @@ public final class Sleep {
 			s.bed = head;
 			double top = p.level().getBlockState(head).getCollisionShape(p.level(), head).max(net.minecraft.core.Direction.Axis.Y);
 			p.teleportTo(head.getX() + 0.5, head.getY() + Math.max(0.1, top), head.getZ() + 0.5);
+		} else if (bed != null && p.level().getBlockState(bed).is(com.yeyito.backrooms.block.level0.Level0Workshop.BEDROLL) && bed.distToCenterSqr(p.position()) < 3.5 * 3.5) {
+			p.teleportTo(bed.getX() + 0.5, bed.getY() + 0.125, bed.getZ() + 0.5);   // lie down on it; SleepQuality reads it at the feet
 		}
 		SleepQuality.Report rep = SleepQuality.of(p, s.bed);
 		r.quality = rep.quality();

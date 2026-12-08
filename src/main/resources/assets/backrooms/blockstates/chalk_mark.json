@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,mark=up": {
+      "model": "backrooms:block/chalk_mark_up"
+    },
+    "facing=north,mark=left": {
+      "model": "backrooms:block/chalk_mark_left"
+    },
+    "facing=north,mark=right": {
+      "model": "backrooms:block/chalk_mark_right"
+    },
+    "facing=north,mark=cross": {
+      "model": "backrooms:block/chalk_mark_cross"
+    },
+    "facing=east,mark=up": {
+      "model": "backrooms:block/chalk_mark_up",
+      "y": 90
+    },
+    "facing=east,mark=left": {
+      "model": "backrooms:block/chalk_mark_left",
+      "y": 90
+    },
+    "facing=east,mark=right": {
+      "model": "backrooms:block/chalk_mark_right",
+      "y": 90
+    },
+    "facing=east,mark=cross": {
+      "model": "backrooms:block/chalk_mark_cross",
+      "y": 90
+    },
+    "facing=south,mark=up": {
+      "model": "backrooms:block/chalk_mark_up",
+      "y": 180
+    },
+    "facing=south,mark=left": {
+      "model": "backrooms:block/chalk_mark_left",
+      "y": 180
+    },
+    "facing=south,mark=right": {
+      "model": "backrooms:block/chalk_mark_right",
+      "y": 180
+    },
+    "facing=south,mark=cross": {
+      "model": "backrooms:block/chalk_mark_cross",
+      "y": 180
+    },
+    "facing=west,mark=up": {
+      "model": "backrooms:block/chalk_mark_up",
+      "y": 270
+    },
+    "facing=west,mark=left": {
+      "model": "backrooms:block/chalk_mark_left",
+      "y": 270
+    },
+    "facing=west,mark=right": {
+      "model": "backrooms:block/chalk_mark_right",
+      "y": 270
+    },
+    "facing=west,mark=cross": {
+      "model": "backrooms:block/chalk_mark_cross",
+      "y": 270
+    }
+  }
+}

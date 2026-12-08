@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shapeless", "category": "redstone", "ingredients": ["backrooms:empty_can", "backrooms:empty_can", "backrooms:empty_can", "minecraft:string"], "result": {"id": "backrooms:can_alarm", "count": 1}}

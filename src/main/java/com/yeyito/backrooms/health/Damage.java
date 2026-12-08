@@ -136,6 +136,7 @@ public final class Damage {
 		if (attacker != null && attacker.is(BITERS) && s.getDirectEntity() == attacker) return Kind.BITE;
 		if (attacker instanceof LivingEntity le) {
 			ItemStack weapon = le.getMainHandItem();
+			if (weapon.is(com.yeyito.backrooms.item.Makeshift.SHIV)) return Kind.PIERCE;
 			if (weapon.is(ItemTags.SWORDS) || weapon.is(ItemTags.AXES) || weapon.is(ItemTags.SPEARS)) return Kind.CUT;
 		}
 		return Kind.BLUNT;

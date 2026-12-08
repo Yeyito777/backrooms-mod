@@ -80,16 +80,16 @@ public final class SleepQuality {
 	static BlockState under(Player p) {
 		BlockPos feet = p.blockPosition();
 		BlockState at = p.level().getBlockState(feet);
-		if (at.getBlock() instanceof AbstractBedBlock || at.is(BlockTags.WOOL_CARPETS)) return at;
+		if (at.getBlock() instanceof AbstractBedBlock || at.is(BlockTags.WOOL_CARPETS) || at.is(com.yeyito.backrooms.block.level0.Level0Workshop.BEDROLL)) return at;
 		return p.level().getBlockState(feet.below());
 	}
 
-	/** Base quality of a surface: bed 1, straw bed .7, wool .85, rug .75, Level 0 carpet .6 (damp .4, soaked .25), ground .45, wood .4, stone .25, metal .2. */
+	/** Base quality of a surface: bed 1, straw bed .7, wool or a bedroll .85, rug .75, Level 0 carpet .6 (damp .4, soaked .25), ground .45, wood .4, stone .25, metal .2. */
 	public static float surface(BlockState s) {
 		Block b = s.getBlock();
 		if (b instanceof BedBlock) return 1;
 		if (b instanceof AbstractBedBlock) return 0.7f;   // straw bed
-		if (s.is(BlockTags.WOOL)) return 0.85f;
+		if (s.is(BlockTags.WOOL) || s.is(com.yeyito.backrooms.block.level0.Level0Workshop.BEDROLL)) return 0.85f;
 		if (s.is(BlockTags.WOOL_CARPETS)) return 0.75f;
 		if (b == BackroomsBlocks.MOIST_CARPET) return 0.6f;
 		if (b == BackroomsBlocks.MOIST_CARPET_PUDDLE) return 0.4f;

@@ -13,6 +13,7 @@ public final class Backrooms implements ModInitializer {
 	public void onInitialize() {
 		BackroomsComponents.init();
 		com.yeyito.backrooms.item.BackroomsItems.init();
+		com.yeyito.backrooms.item.Makeshift.init();
 		com.yeyito.backrooms.block.BackroomsBlocks.init();
 		com.yeyito.backrooms.block.level0.Level0Storage.init();
 		com.yeyito.backrooms.block.level0.Level0Fixtures.init();

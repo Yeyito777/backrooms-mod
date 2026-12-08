@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:block/thin_block",
+  "textures": {
+    "particle": "backrooms:block/chalk_arrow",
+    "mark": "backrooms:block/chalk_arrow"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        15.9
+      ],
+      "to": [
+        16,
+        16,
+        15.9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#mark",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}
