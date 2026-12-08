@@ -13,6 +13,7 @@ public final class BackroomsClient implements ClientModInitializer {
 				net.minecraft.client.renderer.entity.NoopRenderer::new);
 		com.yeyito.backrooms.client.entity.BackroomsEntityRenderers.init();
 		com.yeyito.backrooms.client.inventory.WorkbenchPanel.registerReceiver();
+		com.yeyito.backrooms.client.inventory.CodexToast.init();
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			com.yeyito.backrooms.client.sound.MenuAmbience.tick(mc);
 			com.yeyito.backrooms.client.sound.UiSounds.tick(mc);

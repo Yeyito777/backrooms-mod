@@ -1,0 +1,222 @@
+package com.yeyito.backrooms.codex;
+
+import com.mojang.serialization.Codec;
+import com.yeyito.backrooms.entity.BackroomsEntities;
+import com.yeyito.backrooms.entity.Dangler;
+import com.yeyito.backrooms.entity.Sop;
+import com.yeyito.backrooms.item.BackroomsComponents;
+import com.yeyito.backrooms.item.BackroomsItems;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * What the player has found, for the Codex tab (design/inventory/paper-doll/4-codex.png). Entries are keys
+ * {@code category/id}: {@code items/almond_water}, {@code entities/tenant}, {@code levels/level_0},
+ * {@code notes/first_day}.
+ *
+ * <p>The Codex is progress across runs: the client keeps it per game install (ClientCodex, in the game directory)
+ * and sends it on joining ({@link Known}); the server merges that into {@link #FOUND}, finds new entries and sends
+ * each one back ({@link Unlocked}). FOUND is saved with the player, so a world also remembers what was found in it.
+ *
+ * <ul>
+ * <li>Items: any of the mod's items in the inventory.
+ * <li>Entities: a creature in view and line of sight within {@link #SIGHT} blocks, lit (light above 3) or within
+ * {@link #NEAR}; a dormant Sop or a Dangler up in the ceiling doesn't count. Hurting one or being hurt by one does.
+ * <li>Levels: being in it.
+ * <li>Notes: a note in the inventory. Notes from loot have no text until a player holds one; then it gets the first
+ * of that level's notes ({@link #NOTES_BY_LEVEL}) they haven't read (a random one, once all are read).
+ * </ul>
+ */
+public final class Codex {
+	public static final String ITEMS = "items", ENTITIES = "entities", LEVELS = "levels", NOTES = "notes";
+	public static final List<String> CATEGORIES = List.of(ITEMS, ENTITIES, LEVELS, NOTES);
+
+	public static final List<EntityType<?>> CREATURES = List.of(BackroomsEntities.TENANT, BackroomsEntities.SOP,
+			BackroomsEntities.DANGLER, BackroomsEntities.HUMMER);
+	public static final List<String> LEVEL_IDS = List.of("level_0");
+	/**
+	 * Notes per level, in the order a player finds them; text in the lang file (codex.backrooms.notes.ID and .title).
+	 * Each level's set hints at its way out. A note picked up anywhere else is one of Level 0's.
+	 */
+	public static final Map<String, List<String>> NOTES_BY_LEVEL = Map.of(
+			"level_0", List.of("first_day", "the_hum", "doors", "almond_water", "puddles", "bleeding", "wallpaper",
+					"carpet", "ceiling", "moths", "dark", "count", "last"));
+	public static final List<String> NOTE_IDS = LEVEL_IDS.stream()
+			.flatMap(l -> NOTES_BY_LEVEL.getOrDefault(l, List.of()).stream()).toList();
+
+	public static final AttachmentType<List<String>> FOUND = AttachmentRegistry.create(
+			Identifier.fromNamespaceAndPath("backrooms", "codex"), b -> b
+					.initializer(List::of)
+					.persistent(Codec.STRING.listOf()));
+
+	public static final double SIGHT = 24, NEAR = 6;
+	/** Cosine of the half-angle of the cone a creature must be in to count as seen. */
+	private static final double VIEW_COS = 0.6;
+	private static final int EVERY = 10;
+
+	/** Sent to the player when an entry is new to them (the client shows a toast). */
+	public record Unlocked(String key) implements CustomPacketPayload {
+		public static final Type<Unlocked> TYPE = new Type<>(Identifier.fromNamespaceAndPath("backrooms", "codex_unlocked"));
+		public static final StreamCodec<ByteBuf, Unlocked> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Unlocked::key, Unlocked::new);
+
+		@Override
+		public Type<Unlocked> type() {
+			return TYPE;
+		}
+	}
+
+	/** From the client on joining: everything its install has found before. */
+	public record Known(List<String> keys) implements CustomPacketPayload {
+		public static final Type<Known> TYPE = new Type<>(Identifier.fromNamespaceAndPath("backrooms", "codex_known"));
+		public static final StreamCodec<ByteBuf, Known> CODEC = StreamCodec.composite(
+				ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list(4096)), Known::keys, Known::new);
+
+		@Override
+		public Type<Known> type() {
+			return TYPE;
+		}
+	}
+
+	private Codex() {}
+
+	public static void init() {
+		PayloadTypeRegistry.clientboundPlay().register(Unlocked.TYPE, Unlocked.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Known.TYPE, Known.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Known.TYPE, (known, ctx) -> merge(ctx.player(), known.keys()));
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+				if ((p.tickCount + p.getId()) % EVERY == 0) scan(p);
+			}
+		});
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
+			if (entity instanceof ServerPlayer p && source.getEntity() != null) unlockCreature(p, source.getEntity());
+			if (source.getEntity() instanceof ServerPlayer p) unlockCreature(p, entity);
+		});
+	}
+
+	public static List<String> found(Player p) {
+		return p.getAttachedOrCreate(FOUND);
+	}
+
+	public static boolean has(Player p, String key) {
+		return found(p).contains(key);
+	}
+
+	/** Adds the entry if new; true when it was. */
+	public static boolean unlock(Player p, String key) {
+		List<String> now = found(p);
+		if (now.contains(key)) return false;
+		List<String> next = new ArrayList<>(now);
+		next.add(key);
+		p.setAttached(FOUND, List.copyOf(next));
+		if (p instanceof ServerPlayer sp && ServerPlayNetworking.canSend(sp, Unlocked.TYPE)) ServerPlayNetworking.send(sp, new Unlocked(key));
+		return true;
+	}
+
+	/** Adds entries the player's install already knows, quietly. Unknown keys are dropped. */
+	public static void merge(Player p, List<String> keys) {
+		List<String> next = new ArrayList<>(found(p));
+		for (String k : keys) {
+			if (!next.contains(k) && catalog(category(k)).contains(k)) next.add(k);
+		}
+		if (next.size() != found(p).size()) p.setAttached(FOUND, List.copyOf(next));
+	}
+
+	/** Forgets everything (QA). */
+	public static void clear(Player p) {
+		p.removeAttached(FOUND);
+	}
+
+	/** Every entry that exists, in catalog order: the "?" count per category comes from this. */
+	public static List<String> catalog(String category) {
+		return switch (category) {
+			case ITEMS -> BackroomsItems.ALL.stream().map(Codex::itemKey).toList();
+			case ENTITIES -> CREATURES.stream().map(t -> ENTITIES + "/" + BuiltInRegistries.ENTITY_TYPE.getKey(t).getPath()).toList();
+			case LEVELS -> LEVEL_IDS.stream().map(id -> LEVELS + "/" + id).toList();
+			case NOTES -> NOTE_IDS.stream().map(id -> NOTES + "/" + id).toList();
+			default -> List.of();
+		};
+	}
+
+	public static String itemKey(Item item) {
+		return ITEMS + "/" + BuiltInRegistries.ITEM.getKey(item).getPath();
+	}
+
+	public static String category(String key) {
+		int slash = key.indexOf('/');
+		return slash < 0 ? "" : key.substring(0, slash);
+	}
+
+	public static String id(String key) {
+		return key.substring(key.indexOf('/') + 1);
+	}
+
+	/** One discovery pass for a player. Public so QA can run it without waiting. */
+	public static void scan(ServerPlayer p) {
+		if (!p.isAlive() || p.isSpectator()) return;
+		Identifier dim = p.level().dimension().identifier();
+		if (dim.getNamespace().equals("backrooms") && LEVEL_IDS.contains(dim.getPath())) unlock(p, LEVELS + "/" + dim.getPath());
+
+		Inventory inv = p.getInventory();
+		for (int i = 0; i < inv.getContainerSize(); i++) {
+			ItemStack s = inv.getItem(i);
+			if (s.isEmpty() || !BackroomsItems.ALL.contains(s.getItem())) continue;
+			unlock(p, itemKey(s.getItem()));
+			if (s.is(BackroomsItems.NOTE)) unlock(p, NOTES + "/" + noteOf(p, s));
+		}
+
+		Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
+		for (Entity e : p.level().getEntities(p, p.getBoundingBox().inflate(SIGHT), e -> CREATURES.contains(e.getType()))) {
+			if (has(p, creatureKey(e))) continue;
+			if (e instanceof Sop sop && !sop.isRisen()) continue;
+			if (e instanceof Dangler d && d.hidden()) continue;
+			Vec3 to = e.getBoundingBox().getCenter().subtract(eye);
+			double dist = to.length();
+			if (dist > SIGHT || to.normalize().dot(look) < VIEW_COS) continue;
+			if (dist > NEAR && p.level().getMaxLocalRawBrightness(BlockPos.containing(e.getBoundingBox().getCenter())) <= 3) continue;
+			if (!p.hasLineOfSight(e)) continue;
+			unlock(p, creatureKey(e));
+		}
+	}
+
+	private static String creatureKey(Entity e) {
+		return ENTITIES + "/" + BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath();
+	}
+
+	private static void unlockCreature(ServerPlayer p, Entity e) {
+		if (CREATURES.contains(e.getType())) unlock(p, creatureKey(e));
+	}
+
+	/** The note's id, giving a blank note the next one of this level's this player hasn't read (any, once all are). */
+	public static String noteOf(Player p, ItemStack stack) {
+		String id = stack.get(BackroomsComponents.NOTE);
+		if (id != null && NOTE_IDS.contains(id)) return id;
+		List<String> here = NOTES_BY_LEVEL.getOrDefault(p.level().dimension().identifier().getPath(), NOTES_BY_LEVEL.get("level_0"));
+		id = here.stream().filter(n -> !has(p, NOTES + "/" + n)).findFirst()
+				.orElseGet(() -> here.get(p.getRandom().nextInt(here.size())));
+		stack.set(BackroomsComponents.NOTE, id);
+		return id;
+	}
+}
