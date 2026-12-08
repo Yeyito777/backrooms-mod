@@ -583,7 +583,7 @@ public final class Level1Layout {
 		int ox = orient == 0 ? dx - 1 : dx, oz = orient == 0 ? dz : dz - 1;   // the district on the other side
 		if (yardDistrict(dx, dz) && yardDistrict(ox, oz)) return Edge.OPEN;
 		if (unit(hash(120 + orient, dx, dz)) >= 0.55) return Edge.OPEN;
-		if (special(dx, dz) || special(ox, oz)) return Edge.WALL;
+		if (special(dx, dz) || special(ox, oz) || yardDistrict(dx, dz) || yardDistrict(ox, oz)) return Edge.WALL;   // a corridor's walls would cut into the yard
 		// Service corridors: commoner where Parking and Machine Hall meet the rest
 		int mx = orient == 0 ? dx * DISTRICT : dx * DISTRICT + DISTRICT / 2, mz = orient == 0 ? dz * DISTRICT + DISTRICT / 2 : dz * DISTRICT;
 		Region r = region(mx, mz);
@@ -899,8 +899,12 @@ public final class Level1Layout {
 		int bx = o[0] * DISTRICT, bz = o[1] * DISTRICT;
 		Container k = ax ? new Container(bx + a0, bz + c0, bx + a1, bz + c1, tiers, color, true, doorsLow, open, lit)
 				: new Container(bx + c0, bz + a0, bx + c1, bz + a1, tiers, color, false, doorsLow, open, lit);
+		// the Shipment's slot and the row in front of its doors (along 2..25) stay clear floor
 		int[] ship = shipmentSlot();
-		if (ship != null && k.x0 <= ship[2] && k.x1 >= ship[0] && k.z0 <= ship[3] && k.z1 >= ship[1]) return null;
+		if (ship != null) {
+			int sx0 = ship[4] == 1 ? ship[0] - 12 : ship[0], sz0 = ship[4] == 2 ? ship[1] - 12 : ship[1];
+			if (k.x0 <= ship[2] && k.x1 >= sx0 && k.z0 <= ship[3] && k.z1 >= sz0) return null;
+		}
 		return k;
 	}
 
@@ -941,7 +945,8 @@ public final class Level1Layout {
 			shipment = new int[0];
 			return null;
 		}
-		// the second row's second 12-block slot (yard-local along 14..25, across 9..11), doors toward the slot's low end
+		// the second row's second 12-block slot (yard-local along 14..25, across 9..11), doors toward the slot's low end;
+		// container() also leaves the row's first slot (along 2..13) empty, so the doors open onto clear floor
 		boolean ax = yardAlongX(best);
 		int bx = best[0] * DISTRICT, bz = best[1] * DISTRICT;
 		int[] r = ax ? new int[] {bx + 14, bz + 9, bx + 25, bz + 11, 1} : new int[] {bx + 9, bz + 14, bx + 11, bz + 25, 2};

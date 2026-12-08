@@ -105,6 +105,15 @@ public class Level1WorldTests {
 				+ (ship == null ? "none" : (int) Math.hypot(ship[0], ship[1])) + ")");
 		c.check(ship == null || (l.containerYard(ship[0], ship[1]) && l.container(ship[0], ship[1]) == null),
 				"layout: the Shipment's slot is empty yard floor");
+		boolean clear = ship != null;
+		for (int k = 1; clear && k <= 12; k++) {
+			int fx = ship[4] == 1 ? ship[0] - k : ship[0], fz = ship[4] == 2 ? ship[1] - k : ship[1];
+			for (int s = 0; s < 3; s++) {
+				int x = ship[4] == 2 ? fx + s : fx, z = ship[4] == 1 ? fz + s : fz;
+				if (l.container(x, z) != null || l.solid(x, z)) clear = false;
+			}
+		}
+		c.check(clear, "layout: 12 blocks of clear floor in front of the Shipment's doors");
 		int[] s0 = l.sector(0, 0);
 		c.check(l.region(s0[0] * Level1Layout.DISTRICT + 20, s0[1] * Level1Layout.DISTRICT + 24) == Region.LOADING,
 				"layout: the landing people arrive in is in Loading");

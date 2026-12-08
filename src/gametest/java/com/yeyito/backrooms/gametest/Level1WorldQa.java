@@ -77,13 +77,11 @@ final class Level1WorldQa {
 		}
 		// a mezzanine: a site office's door from the floor
 		feature(ctx, world, l, props, "mezzanine", Shape.MEZZANINE, (x, z) -> l.mezzanine(x, z) == 6, Level1Layout.MEZZANINE_Y + 2, 10, 16);
-		int[] deck = shapeColumn(l, Shape.MEZZANINE, (x, z) -> l.mezzanine(x, z) == 1 && l.mezzanine(x + 1, z) == 1 && l.mezzanine(x - 1, z) == 1
-				&& l.mezzanine(x, z + 4) == 1 && l.mezzanine(x, z - 4) == 1);
-		if (deck == null) deck = shapeColumn(l, Shape.MEZZANINE, (x, z) -> l.mezzanine(x, z) == 1 && l.mezzanine(x, z + 1) == 1
-				&& l.mezzanine(x, z - 1) == 1 && l.mezzanine(x + 4, z) == 1 && l.mezzanine(x - 4, z) == 1);
+		int[] deck = shapeColumn(l, Shape.MEZZANINE, (x, z) -> clearRun(l, x, z, 0, 1));
+		boolean alongZ = deck != null;
+		if (deck == null) deck = shapeColumn(l, Shape.MEZZANINE, (x, z) -> clearRun(l, x, z, 1, 0));
 		if (deck != null) {
 			power(ctx, world, Level1Layout.district(deck[0]), Level1Layout.district(deck[1]), deck);
-			boolean alongZ = l.mezzanine(deck[0], deck[1] + 4) == 1;
 			look(ctx, world, l, deck[0], deck[1], Level1Layout.MEZZANINE_Y + 1, deck[0] + (alongZ ? 0 : 12), Level1Layout.MEZZANINE_Y + 1.5, deck[1] + (alongZ ? 12 : 0));
 			Qa.shot(ctx, "level1world-shape-mezzanine-deck");
 		}
@@ -109,10 +107,16 @@ final class Level1WorldQa {
 		// drainage: a channel's bridge, ankle water round it
 		feature(ctx, world, l, props, "channel", Shape.WET, (x, z) -> l.channelBridge(x, z), 0, 6, 9);
 		// the container yard: down an aisle, then a lit open container
-		feature(ctx, world, l, props, "yard", Shape.YARD, (x, z) -> {
-			Level1Layout.Container k = l.container(x, z);
-			return k != null && k.tiers() == 3;
-		}, 5, 8, 12);
+		// an aisle: containers on both sides, 20 clear blocks ahead
+		int[] aisle = shapeColumn(l, Shape.YARD, (x, z) -> yardAisle(l, x, z, true));
+		boolean aisleX = aisle != null;
+		if (aisle == null) aisle = shapeColumn(l, Shape.YARD, (x, z) -> yardAisle(l, x, z, false));
+		check(aisle != null, "a container yard aisle near the origin");
+		if (aisle != null) {
+			power(ctx, world, Level1Layout.district(aisle[0]), Level1Layout.district(aisle[1]), aisle);
+			look(ctx, world, l, aisle[0], aisle[1], Level1Layout.FLOOR_Y + 1, aisle[0] + (aisleX ? 20 : 0), 3.5, aisle[1] + (aisleX ? 0 : 20));
+			Qa.shot(ctx, "level1world-shape-yard");
+		}
 		int[] open = shapeColumn(l, Shape.YARD, (x, z) -> {
 			Level1Layout.Container k = l.container(x, z);
 			return k != null && k.open() && k.lit() && (k.alongX() ? (k.doorsLow() ? x == k.x0() : x == k.x1()) && z == k.z0() + 1
@@ -247,6 +251,28 @@ final class Level1WorldQa {
 		look(ctx, world, l, s[0], s[1], l.floorY(s[0], s[1]) + 1, c[0], ty + 0.5, c[1]);
 		Qa.shot(ctx, "level1world-shape-" + name);
 		System.out.println("[Level1WorldQa] " + name + " at " + c[0] + "," + c[1] + " from " + s[0] + "," + s[1]);
+	}
+
+	/** A mezzanine walkway column with walkway either side and 12 pillar-free walkway blocks ahead along (ax, az). */
+	private static boolean clearRun(Level1Layout l, int x, int z, int ax, int az) {
+		if (l.mezzanine(x + az, z + ax) != 1 || l.mezzanine(x - az, z - ax) != 1) return false;
+		for (int k = 0; k <= 12; k++) {
+			int cx = x + ax * k, cz = z + az * k;
+			if (l.mezzanine(cx, cz) != 1 || l.pillar(cx, cz) || l.mezzaninePost(cx, cz)) return false;
+		}
+		return true;
+	}
+
+	/** The middle of a yard aisle running along x (or z): containers 2 and 3 blocks either side, 20 clear blocks ahead. */
+	private static boolean yardAisle(Level1Layout l, int x, int z, boolean alongX) {
+		int sx = alongX ? 0 : 1, sz = alongX ? 1 : 0;
+		Level1Layout.Container a = l.container(x - 2 * sx, z - 2 * sz), b = l.container(x + 3 * sx, z + 3 * sz);
+		if (a == null || b == null || a.alongX() != alongX || b.alongX() != alongX || a.tiers() < 2 || b.tiers() < 2) return false;
+		for (int k = 0; k <= 20; k++) {
+			int cx = x + (alongX ? k : 0), cz = z + (alongX ? 0 : k);
+			if (l.container(cx, cz) != null || l.solid(cx, cz) || !l.containerYard(cx, cz)) return false;
+		}
+		return true;
 	}
 
 	/** Turns the district's power on (its lamps sweep on round the spot) and waits for it. */
