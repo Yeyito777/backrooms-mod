@@ -65,13 +65,15 @@ public final class Codex {
 			BackroomsEntities.DANGLER, BackroomsEntities.HUMMER, BackroomsEntities.BURNOUT, BackroomsEntities.KNOCKER,
 			BackroomsEntities.CUSTODIAN, BackroomsEntities.VACANCY, BackroomsEntities.LOOKALIKE, BackroomsEntities.NIGHT_WATCHMAN,
 			BackroomsEntities.STOWAWAY,
-			BackroomsEntities.HAULER);
+			BackroomsEntities.HAULER,
+			BackroomsEntities.LINESMAN);
 	/** The creatures each level holds (the Codex's per-level Entities grid). */
 	public static final Map<String, List<EntityType<?>>> CREATURES_BY_LEVEL = Map.of(
 			"level_0", List.of(BackroomsEntities.TENANT, BackroomsEntities.SOP, BackroomsEntities.DANGLER, BackroomsEntities.HUMMER,
 					BackroomsEntities.CUSTODIAN, BackroomsEntities.VACANCY, BackroomsEntities.LOOKALIKE),
 			"level_1", List.of(BackroomsEntities.BURNOUT, BackroomsEntities.NIGHT_WATCHMAN, BackroomsEntities.STOWAWAY,
-					BackroomsEntities.HAULER),
+					BackroomsEntities.HAULER,
+					BackroomsEntities.LINESMAN),
 			"level_2", List.of(BackroomsEntities.KNOCKER));
 	/**
 	 * How seldom a creature turns up, on the items' tiers (LootRarity): from its spawn rule's try period, chance and
@@ -98,6 +100,12 @@ public final class Codex {
 	 * placed only at a breaker box with fuses in it 24-96 blocks off and out of sight; boxes lit from the start put one
 	 * in reach at 0.72 of spots (HaulerTests.odds): 60 / 20 x 0.72 = about 2 an hour, more once the player has lit
 	 * districts of their own behind them.
+	 * Linesman (epic, Level 1): it comes only to a player standing in a lit district that is not a landing or a lift
+	 * (light draws it): a try a minute at 1 in 6 (Linesman.PERIOD, CHANCE), one in the level at a time, and none for
+	 * 30 minutes after the last for that player (Linesman.REST). So one comes every 30 + 6 / s minutes, s the share of
+	 * play spent in such districts. Lit at the world's start they are 10% of Level 1 (LinesmanTests.odds): s = 0.1 gives
+	 * one every 90 minutes; a player who works the breakers and keeps to districts they lit (s = 0.2-0.3) meets one
+	 * every 50-60 minutes: about one an hour.
 	 * A creature not listed is common.
 	 */
 	public static final Map<EntityType<?>, LootRarity> CREATURE_RARITY = Map.ofEntries(
@@ -112,7 +120,8 @@ public final class Codex {
 			Map.entry(BackroomsEntities.VACANCY, LootRarity.MYTHICAL),
 			Map.entry(BackroomsEntities.LOOKALIKE, LootRarity.EPIC),
 			Map.entry(BackroomsEntities.NIGHT_WATCHMAN, LootRarity.LEGENDARY),
-			Map.entry(BackroomsEntities.HAULER, LootRarity.RARE));
+			Map.entry(BackroomsEntities.HAULER, LootRarity.RARE),
+			Map.entry(BackroomsEntities.LINESMAN, LootRarity.EPIC));
 
 	public static LootRarity rarity(EntityType<?> type) {
 		return CREATURE_RARITY.getOrDefault(type, LootRarity.COMMON);

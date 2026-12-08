@@ -50,5 +50,8 @@ public final class BackroomsEntityRenderers {
 		ModelLayerRegistry.registerModelLayer(com.yeyito.backrooms.client.entity.hauler.HaulerModel.LAYER,
 				com.yeyito.backrooms.client.entity.hauler.HaulerModel::createBodyLayer);
 		EntityRendererRegistry.register(BackroomsEntities.HAULER, com.yeyito.backrooms.client.entity.hauler.HaulerRenderer::new);
+		ModelLayerRegistry.registerModelLayer(com.yeyito.backrooms.client.entity.linesman.LinesmanModel.LAYER,
+				com.yeyito.backrooms.client.entity.linesman.LinesmanModel::createBodyLayer);
+		EntityRendererRegistry.register(BackroomsEntities.LINESMAN, com.yeyito.backrooms.client.entity.linesman.LinesmanRenderer::new);
 	}
 }

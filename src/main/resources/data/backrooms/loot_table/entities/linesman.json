@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": {"type": "minecraft:uniform", "min": 2, "max": 3},
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:fuse"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "backrooms:entities/linesman"
+}

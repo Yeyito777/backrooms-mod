@@ -1887,5 +1887,58 @@
       }
     ],
     "subtitle": "subtitles.backrooms.block.truck.idle"
+  },
+  "entity.linesman.hum": {
+    "sounds": [
+      "backrooms:entity/linesman/hum"
+    ],
+    "subtitle": "subtitles.backrooms.entity.linesman.hum"
+  },
+  "entity.linesman.pop": {
+    "sounds": [
+      "backrooms:entity/linesman/pop1",
+      "backrooms:entity/linesman/pop2",
+      "backrooms:entity/linesman/pop3"
+    ],
+    "subtitle": "subtitles.backrooms.entity.linesman.pop"
+  },
+  "entity.linesman.crawl": {
+    "sounds": [
+      "backrooms:entity/linesman/crawl1",
+      "backrooms:entity/linesman/crawl2",
+      "backrooms:entity/linesman/crawl3"
+    ],
+    "subtitle": "subtitles.backrooms.entity.linesman.crawl"
+  },
+  "entity.linesman.buzz": {
+    "sounds": [
+      "backrooms:entity/linesman/buzz"
+    ],
+    "subtitle": "subtitles.backrooms.entity.linesman.buzz"
+  },
+  "entity.linesman.zap": {
+    "sounds": [
+      "backrooms:entity/linesman/zap"
+    ],
+    "subtitle": "subtitles.backrooms.entity.linesman.zap"
+  },
+  "entity.linesman.fry": {
+    "sounds": [
+      "backrooms:entity/linesman/fry"
+    ],
+    "subtitle": "subtitles.backrooms.entity.linesman.fry"
+  },
+  "entity.linesman.hurt": {
+    "sounds": [
+      "backrooms:entity/linesman/hurt1",
+      "backrooms:entity/linesman/hurt2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.linesman.hurt"
+  },
+  "entity.linesman.death": {
+    "sounds": [
+      "backrooms:entity/linesman/death"
+    ],
+    "subtitle": "subtitles.backrooms.entity.linesman.death"
   }
 }

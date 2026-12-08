@@ -499,7 +499,7 @@
   "codex.backrooms.notes.empty_box.title": "Empty Box",
   "codex.backrooms.notes.empty_box": "I lit a district and came back through it dark. The breaker door open, the fuses gone. Something carries them off. Whatever took them still has them.",
   "codex.backrooms.notes.lamps_out.title": "Rows",
-  "codex.backrooms.notes.lamps_out": "The lamps went out one row at a time, coming toward me along the cables. Each one popped. I didn't wait to see what was walking the line. Get out of a district when it starts.",
+  "codex.backrooms.notes.lamps_out": "The lamps went out one row at a time, coming toward me along the cables. Each one popped. I didn't wait to see what was walking the line. Get out of a district when it starts. Or be at the breaker when it trips.",
   "codex.backrooms.notes.floor_drains.title": "Drains",
   "codex.backrooms.notes.floor_drains": "Where the floor is wet the drains are big, and a few are grated sumps you could fit down. A crowbar lifts the grate. Water a long way under. Somewhere lower than the lift goes.",
   "codex.backrooms.notes.lantern.title": "Lantern",
@@ -848,5 +848,16 @@
   "codex.backrooms.place.control_room": "Control Room",
   "codex.backrooms.place.control_room.desc": "An office up on steel legs, windows looking out over the floor. Its master panel lights a whole sector in one throw, once the room itself has power. Under it, an express lift that only goes down.",
   "codex.backrooms.place.dispatch_bay": "Dispatch Bay",
-  "codex.backrooms.place.dispatch_bay.desc": "A loading dock with a truck backed up to it, engine idling. Its door is half down, and daylight comes in under it."
+  "codex.backrooms.place.dispatch_bay.desc": "A loading dock with a truck backed up to it, engine idling. Its door is half down, and daylight comes in under it.",
+  "subtitles.backrooms.entity.linesman.hum": "Cables thrum",
+  "subtitles.backrooms.entity.linesman.pop": "Lamp pops",
+  "subtitles.backrooms.entity.linesman.crawl": "Something crawls overhead",
+  "subtitles.backrooms.entity.linesman.buzz": "Buzzing overhead",
+  "subtitles.backrooms.entity.linesman.zap": "Linesman discharges",
+  "subtitles.backrooms.entity.linesman.fry": "Linesman fries",
+  "subtitles.backrooms.entity.linesman.hurt": "Linesman hurts",
+  "subtitles.backrooms.entity.linesman.death": "Glass shatters",
+  "entity.backrooms.linesman": "Linesman",
+  "item.backrooms.linesman_spawn_egg": "Linesman Spawn Egg",
+  "codex.backrooms.entities.linesman": "It hangs from the ceiling by climbing hooks and crawls the power lines, a dim light in a glass bell for a head. Where it crosses a lit district the lamps pop a row at a time and the breaker trips. Then it hunts from above: when it buzzes overhead, move. Put the power back on while it is still on the lines."
 }

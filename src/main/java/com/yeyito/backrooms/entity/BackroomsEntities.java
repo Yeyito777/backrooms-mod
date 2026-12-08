@@ -56,6 +56,10 @@ public final class BackroomsEntities {
 	public static final EntityType<Hauler> HAULER = register("hauler",
 			EntityType.Builder.of(Hauler::new, MobCategory.MONSTER).sized(0.8F, 1.6F).eyeHeight(1.3F).clientTrackingRange(10).notInPeaceful());
 
+	/** Level 1's epic: hangs from the ceiling by its gaffs, its box's top at the ceiling (its egg is in the Level 1 tab). */
+	public static final EntityType<Linesman> LINESMAN = register("linesman",
+			EntityType.Builder.of(Linesman::new, MobCategory.MONSTER).sized(1.0F, Linesman.HEIGHT).eyeHeight(0.4F).clientTrackingRange(12).notInPeaceful());
+
 	private static final ResourceKey<EntityType<?>> SEAT_KEY = ResourceKey.create(Registries.ENTITY_TYPE,
 			Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "seat"));
 	/** What a player sits on in an office chair; no size, no model. */
@@ -109,6 +113,7 @@ public final class BackroomsEntities {
 		FabricDefaultAttributeRegistry.register(LOOKALIKE, Lookalike.createAttributes());
 		FabricDefaultAttributeRegistry.register(NIGHT_WATCHMAN, NightWatchman.createAttributes());
 		FabricDefaultAttributeRegistry.register(HAULER, Hauler.createAttributes());
+		FabricDefaultAttributeRegistry.register(LINESMAN, Linesman.createAttributes());
 		Level0Spawner.init();
 		Level1Spawner.init();
 		Knocker.init();
