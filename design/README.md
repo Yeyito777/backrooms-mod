@@ -156,6 +156,8 @@ screenshots as backgrounds.
   (wrap, stitch, set a joint, pull a shard, amputate with a sword) open as a minigame window in the middle of the
   dimmed screen, like Casualties: Unknown. New items: Tweezers, Blood Bag. **In the game since Dec 7** (see "In the
   game" in HEALTH.md); QA: BACKROOMS_QA=health.
+- Sleep and fatigue (owner Dec 8): `health/SLEEP.md`. Health tab Sleep button with a quality preview (surface, warmth,
+  light, pain, needs, nerves, threats), Casualties: Unknown-style sleep with "n/m hours", jolts; QA: BACKROOMS_QA=sleep.
 
 - **UI sounds (Dec 7 2026, lane "sounds")**: the menus and panels make quiet office sounds instead of vanilla's click,
   made from scratch by `tools/uisounds/gen.py` (python + numpy, ffmpeg libvorbis; `check DIR` writes a waveform /

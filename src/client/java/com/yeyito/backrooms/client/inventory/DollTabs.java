@@ -48,8 +48,9 @@ final class DollTabs {
 		Object[][] bars = {
 				{"Hunger", v.hunger(), Math.round(v.hunger() * 100) + "%", DollPalette.WARN},
 				{"Thirst", v.thirst(), Math.round(v.thirst() * 100) + "%", 0xFF5AA8E8},
-				{"Fatigue", v.fatigue(), Math.round(v.fatigue() * 100) + "%", p.tan()},
-				{"Warmth", 0.8f, String.format("%.1f C", v.warmthC()), DollPalette.GOOD}};
+				{"Fatigue", v.fatigue(), Math.round(v.fatigue() * 100) + "%", v.fatigue() >= 0.8f ? DollPalette.BAD : v.fatigue() >= 0.5f ? DollPalette.WARN : p.tan()},
+				{"Warmth", com.yeyito.backrooms.sleep.Warmth.comfort(v.warmthC()), Math.round(v.warmthC()) + " C",
+						SleepWindow.tone(com.yeyito.backrooms.sleep.Warmth.comfort(v.warmthC()), false)}};
 		for (int j = 0; j < 4; j++) {
 			int x = ix + (j % 2) * (hw + 14), yy = y + (j / 2) * 18;
 			text(g, f, (String) bars[j][0], x, yy, p.tan());
@@ -57,6 +58,28 @@ final class DollTabs {
 			bar(g, p, x, yy + 10, hw, (Float) bars[j][1], (Integer) bars[j][3], 3);
 		}
 		HealthCard.draw(g, f, p, player, mx, my);
+		sleepButton(g, f, p, player, mx, my);
+	}
+
+	// the Sleep button, bottom right of the Health tab
+	private static final int SLEEP_W = 50, SLEEP_H = 14, SLEEP_Y = HealthCard.KIT_Y + 22;
+
+	static int[] sleepButtonCentre(int left, int top) {
+		return new int[]{left + INNER_X + INNER_W - SLEEP_W / 2, top + SLEEP_Y + SLEEP_H / 2};
+	}
+
+	static boolean onSleepButton(double mx, double my) {
+		int x1 = INNER_X + INNER_W;
+		return mx >= x1 - SLEEP_W && mx < x1 && my >= SLEEP_Y && my < SLEEP_Y + SLEEP_H;
+	}
+
+	private static void sleepButton(GuiGraphicsExtractor g, Font f, DollPalette p, Player player, int mx, int my) {
+		int x1 = INNER_X + INNER_W, x0 = x1 - SLEEP_W;
+		String why = com.yeyito.backrooms.sleep.Sleep.refusal(player);
+		boolean hov = onSleepButton(mx, my);
+		g.fill(x0, SLEEP_Y, x1, SLEEP_Y + SLEEP_H, hov ? 0xFF2A2418 : 0xFF141210);
+		ring(g, x0, SLEEP_Y, SLEEP_W, SLEEP_H, hov ? p.gold() : why == null ? p.goldDark() : p.edge());
+		ctext(g, f, "Sleep", (x0 + x1) / 2, SLEEP_Y + 3, why != null ? p.tanDark() : hov ? p.gold() : p.tan());
 	}
 
 	/** Liquid orb: drawn column by column with a slow surface wave, then the glass sprite on top. */

@@ -27,6 +27,7 @@ public final class Backrooms implements ModInitializer {
 		com.yeyito.backrooms.player.NoRespawn.init();
 		com.yeyito.backrooms.player.Run.init();
 		com.yeyito.backrooms.health.Health.init();
+		com.yeyito.backrooms.sleep.Sleep.init();
 		com.yeyito.backrooms.crafting.WorkbenchRecipes.init();
 		com.yeyito.backrooms.codex.Codex.init();
 		com.yeyito.backrooms.entity.BackroomsEntities.init();

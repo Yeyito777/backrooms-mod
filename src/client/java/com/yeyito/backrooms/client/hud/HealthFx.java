@@ -26,6 +26,7 @@ public final class HealthFx {
 		MedicalItem.openHealth = (p, s) -> PaperDollScreen.openHealth(p, s);
 		com.yeyito.backrooms.client.render.HealthLayer.init();
 		ClientTickEvents.END_CLIENT_TICK.register(HealthFx::tick);
+		SleepFx.init();
 	}
 
 	static @Nullable Body body(Minecraft mc) {
@@ -45,7 +46,7 @@ public final class HealthFx {
 		double t = Util.getMillis() / 1000.0;
 		float nx = (float) (amp * (Math.sin(t * 1.3) + 0.5 * Math.sin(t * 2.9 + 1)));
 		float ny = (float) (amp * 0.6 * (Math.sin(t * 1.7 + 2) + 0.5 * Math.sin(t * 3.3)));
-		if (!b.unconscious && mc.gui.screen() == null) {
+		if (!b.unconscious && mc.gui.screen() == null && !com.yeyito.backrooms.sleep.Sleep.asleep(mc.player)) {
 			mc.player.setYRot(mc.player.getYRot() + nx - swayX);
 			mc.player.setXRot(Math.max(-90, Math.min(90, mc.player.getXRot() + ny - swayY)));
 		}
@@ -87,6 +88,7 @@ public final class HealthFx {
 	public static void over(GuiGraphicsExtractor g) {
 		Body b = body(Minecraft.getInstance());
 		if (b != null && b.unconscious) g.fill(0, 0, g.guiWidth(), g.guiHeight(), 0xFF000000);
+		else SleepFx.over(g, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
 	}
 
 	/** The lids droop as consciousness fades (under the HUD, which stays readable until you pass out). */

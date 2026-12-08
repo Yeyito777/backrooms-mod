@@ -49,6 +49,8 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 
 	/** A hand treatment open over the screen (Health tab), or null. */
 	private @org.jspecify.annotations.Nullable Minigame game;
+	/** The sleep preview open over the screen, or null. */
+	private @org.jspecify.annotations.Nullable SleepWindow sleep;
 
 	private final boolean container;
 	private final @org.jspecify.annotations.Nullable WorkbenchPanel bench;
@@ -116,6 +118,28 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 
 	public static void selectPart(com.yeyito.backrooms.health.@org.jspecify.annotations.Nullable BodyPart part) {
 		HealthCard.selected = part;
+	}
+
+	/** Opens the Health tab with the sleep preview over it ({@code bed} = sleeping in that bed). */
+	public static void openSleep(Player player, net.minecraft.core.@org.jspecify.annotations.Nullable BlockPos bed) {
+		PaperDollScreen s = new PaperDollScreen(player);
+		net.minecraft.client.Minecraft.getInstance().gui.setScreen(s);
+		s.setTab(Tab.HEALTH);
+		s.sleep = new SleepWindow(player, bed);
+	}
+
+	/** Tests: centre of the Health tab's Sleep button, absolute GUI px. */
+	public int[] sleepButtonAt() {
+		return DollTabs.sleepButtonCentre(leftPos, topPos);
+	}
+
+	void openSleep() {
+		sleep = new SleepWindow(player, null);
+		click();
+	}
+
+	public @org.jspecify.annotations.Nullable SleepWindow sleepWindow() {
+		return sleep;
 	}
 
 	/** Opens a treatment minigame over the screen. */
@@ -247,6 +271,11 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 			g.nextStratum();
 			game.draw(g, font, palette(), width, height, mouseX, mouseY);
 			if (game.done) game = null;
+		}
+		if (sleep != null) {
+			g.nextStratum();
+			sleep.draw(g, font, palette(), width, height, mouseX, mouseY);
+			if (sleep.done) sleep = null;
 		}
 		xMouse = mouseX;
 		yMouse = mouseY;
@@ -391,6 +420,16 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 			game.mouseClicked(event.x(), event.y(), event.button());
 			return true;
 		}
+		if (sleep != null) {
+			sleep.mouseClicked(event.x(), event.y(), event.button());
+			if (sleep != null && sleep.done) sleep = null;
+			return true;
+		}
+		if (tab == Tab.HEALTH && event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT
+				&& DollTabs.onSleepButton(mx, my) && menu.getCarried().isEmpty()) {
+			openSleep();
+			return true;
+		}
 		if (tab == Tab.HEALTH && HealthCard.click(this, player, mx, my, event.button(), menu.getCarried())) return true;
 		if (bench != null && tab == Tab.INVENTORY && bench.mouseClicked(mx, my, event.button())) return true;
 		if (station != null && tab == Tab.INVENTORY && station.mouseClicked(mx, my, event.button())) return true;
@@ -417,6 +456,11 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 	public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
 		if (game != null) {
 			if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE || minecraft.options.keyInventory.matches(event)) game.stop();
+			return true;
+		}
+		if (sleep != null) {
+			if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE || minecraft.options.keyInventory.matches(event)) sleep = null;
+			else if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_RETURN && com.yeyito.backrooms.sleep.Sleep.refusal(player) == null) sleep.sleep();
 			return true;
 		}
 		if (bench != null && tab == Tab.INVENTORY && bench.keyPressed(event)) return true;

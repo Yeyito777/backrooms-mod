@@ -25,7 +25,7 @@ final class HandRules {
 		if (!Health.active(p)) return false;
 		Body b = p.getAttached(Health.BODY);
 		if (b == null) return false;
-		if (b.unconscious) return true;
+		if (b.unconscious || com.yeyito.backrooms.sleep.Sleep.asleep(p)) return true;
 		return Health.handUseless(b, hand == InteractionHand.MAIN_HAND ? BodyPart.mainArm(p) : BodyPart.offArm(p));
 	}
 

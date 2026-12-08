@@ -424,5 +424,16 @@
   "exit.backrooms.thin_wall": "Thin wall",
   "exit.backrooms.exit_door": "Exit door",
   "menu.backrooms.got_out": "You got out.",
-  "menu.backrooms.go_outside": "Go outside"
+  "menu.backrooms.go_outside": "Go outside",
+  "codex.backrooms.levels.level_2": "Hot maintenance tunnels, all pipes. Valve keys route the steam; the boiler room holds the Key to the Exit.",
+  "codex.backrooms.notes.stairwell.title": "Stairwell",
+  "codex.backrooms.notes.stairwell": "There's a stairwell out here somewhere. Bare concrete steps going down, never up. It's rare. Whoever takes it isn't coming back to the yellow.",
+  "codex.backrooms.notes.three_lines.title": "Three Lines",
+  "codex.backrooms.notes.three_lines": "Three lines feed the boiler. Red, yellow, blue. Bring all three up to pressure and the big door lifts.",
+  "codex.backrooms.notes.valve_wheels.title": "Wheels",
+  "codex.backrooms.notes.valve_wheels": "Follow a pipe back far enough and you find its wheel. Bring a valve key. Mind the cracked joints when the line is live.",
+  "codex.backrooms.notes.boiler_cage.title": "The Cage",
+  "codex.backrooms.notes.boiler_cage": "The boiler keeps something in its cage. It only lets go when the needles are all the way up.",
+  "codex.backrooms.notes.hissing_joints.title": "Hissing",
+  "codex.backrooms.notes.hissing_joints": "Patch a hissing joint and it stays shut for good. Scrap and tape."
 }
