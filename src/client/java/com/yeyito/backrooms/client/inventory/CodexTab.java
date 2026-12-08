@@ -1,6 +1,7 @@
 package com.yeyito.backrooms.client.inventory;
 
 import com.yeyito.backrooms.block.BackroomsBlocks;
+import com.yeyito.backrooms.client.rarity.RarityRender;
 import com.yeyito.backrooms.codex.Codex;
 import com.yeyito.backrooms.entity.Dangler;
 import com.yeyito.backrooms.entity.Hummer;
@@ -41,8 +42,8 @@ import static com.yeyito.backrooms.inventory.DollLayout.*;
 /**
  * The Codex tab (design/inventory/paper-doll/4-codex.png): Items / Entities / Levels / Notes, a grid of what the
  * player's install has found in any run (ClientCodex; in the order found, then a "?" for each one left; Items, Entities and Notes list what the
- * current level holds, Levels lists every level), and the selected entry: portrait, name, danger
- * (creatures and levels) or rarity (items), description.
+ * current level holds, Levels lists every level), and the selected entry: portrait, name, rarity (items and
+ * creatures, which also tints their grid slots as in the inventory), danger (creatures and levels), description.
  */
 public final class CodexTab {
 	static final String[] CATEGORIES = {"Items", "Entities", "Levels", "Notes"};
@@ -86,7 +87,7 @@ public final class CodexTab {
 			}
 			case Codex.ENTITIES -> {
 				EntityType<?> t = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.fromNamespaceAndPath("backrooms", id));
-				return new Entry(key, t.getDescription(), ItemStack.EMPTY, t, danger, null, null, body);
+				return new Entry(key, t.getDescription(), ItemStack.EMPTY, t, danger, Codex.rarity(t), null, body);
 			}
 			case Codex.LEVELS -> {
 				String n = id.replace("level_", "");
@@ -179,6 +180,7 @@ public final class CodexTab {
 			Draw.slot(g, p, sx, sy);
 			if (k < found.size()) {
 				Entry e = entry(found.get(k));
+				if (e.rarity() != null) RarityRender.slotTint(g, sx, sy, e.rarity());
 				icon(g, e, sx, sy, left, top);
 				if (found.get(k).equals(sel)) ring(g, sx - 1, sy - 1, 18, 18, p.gold());
 				if (mx >= sx - 1 && mx < sx + 17 && my >= sy - 1 && my < sy + 17) hovered = e;
@@ -217,10 +219,12 @@ public final class CodexTab {
 			text(g, f, e.subtitle(), tx, line, p.tan());
 			line += 12;
 		}
+		if (e.rarity() != null) {
+			text(g, f, e.rarity().label(), tx, line, 0xFF000000 | e.rarity().rgb());
+			line += 12;
+		}
 		if (e.danger() >= 0) {
 			for (int i = 0; i < 5; i++) skull(g, tx + 1 + i * 7, line + 3, i < e.danger());
-		} else if (e.rarity() != null) {
-			text(g, f, e.rarity().label(), tx, line, 0xFF000000 | e.rarity().rgb());
 		}
 		int by = y + 62, bottom = PANEL_Y + PANEL_H - 6;
 		for (FormattedCharSequence l : f.split(e.body(), iw)) {

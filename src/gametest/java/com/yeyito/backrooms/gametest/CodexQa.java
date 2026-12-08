@@ -145,6 +145,9 @@ final class CodexQa {
 				com.yeyito.backrooms.codex.Codex.catalog("levels", null).size(), com.yeyito.backrooms.codex.Codex.catalog("notes", "level_0").size()});
 		ClickQa.check(counts[1] == 4 && counts[3] == com.yeyito.backrooms.codex.Codex.NOTES_BY_LEVEL.get("level_0").size()
 				&& counts[0] < com.yeyito.backrooms.item.BackroomsItems.ALL.size(), "codex: grids sized to Level 0 (" + java.util.Arrays.toString(counts) + ")");
+		ClickQa.check(Codex.CREATURES.stream().allMatch(Codex.CREATURE_RARITY::containsKey)
+				&& Codex.rarity(com.yeyito.backrooms.entity.BackroomsEntities.TENANT) == com.yeyito.backrooms.item.LootRarity.RARE,
+				"codex: every creature has a rarity");
 		// Clicking the second found entity picks it.
 		click(ctx, ctx.computeOnClient(mc -> ((PaperDollScreen) mc.gui.screen()).codexCategoryCenter(1)));
 		String first = ctx.computeOnClient(mc -> ((PaperDollScreen) mc.gui.screen()).codexSelected());
