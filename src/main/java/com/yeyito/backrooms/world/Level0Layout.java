@@ -111,6 +111,11 @@ public final class Level0Layout {
 		return r < 1.0 / 110 + 0.09 * f ? Floor.PUDDLE : Floor.CARPET;
 	}
 
+	/** In a pillar field (a sub-biome patch of open floor and pillars; design/rarity/WORLD.md). */
+	public boolean pillarField(int x, int z) {
+		return false;
+	}
+
 	/** Dead regions keep a lone light burning here and there among the dark ones. */
 	public Ceiling ceiling(int x, int z) {
 		Span xs = span(0, x), zs = span(1, z);

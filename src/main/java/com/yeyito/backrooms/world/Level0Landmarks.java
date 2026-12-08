@@ -25,7 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * </ul>
  */
 public final class Level0Landmarks {
-	public enum Kind { CHAIRS, LAMP, STAIRWELL, FLOODED, SEALED }
+	public enum Kind { CHAIRS, LAMP, STAIRWELL, FLOODED, SEALED, CAMP, DOORS, STAIRS, RECEPTION }
 
 	/** Horizontal steps in Level0Props.Dir order: south, west, north, east (each one clockwise of the last, seen from above). */
 	public static final int[][] DIRS = {{0, 1}, {-1, 0}, {0, -1}, {1, 0}};
@@ -257,6 +257,7 @@ public final class Level0Landmarks {
 			case FLOODED -> w >= 5 && d >= 5 ? new Site(kind, x0, xl, z0, zl, 0, 0, 0, 0) : null;
 			case SEALED -> w >= 3 && d >= 3 && w <= 7 && d <= 7 ? sealed(room) : null;
 			case STAIRWELL -> stairwell(room);
+			case CAMP, DOORS, STAIRS, RECEPTION -> null;
 		};
 	}
 
