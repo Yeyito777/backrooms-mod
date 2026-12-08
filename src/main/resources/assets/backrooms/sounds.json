@@ -1106,6 +1106,76 @@
     ],
     "subtitle": "subtitles.backrooms.item.fluorescent_tube.fit"
   },
+  "item.stopped_clock.stop": {
+    "sounds": [
+      {
+        "name": "backrooms:item/stopped_clock/stop"
+      }
+    ],
+    "subtitle": "subtitles.backrooms.item.stopped_clock.stop"
+  },
+  "item.stopped_clock.resume": {
+    "sounds": [
+      {
+        "name": "backrooms:item/stopped_clock/resume"
+      }
+    ],
+    "subtitle": "subtitles.backrooms.item.stopped_clock.resume"
+  },
+  "item.walkie_talkie.static": {
+    "sounds": [
+      {
+        "name": "backrooms:item/walkie_talkie/static"
+      }
+    ],
+    "subtitle": "subtitles.backrooms.item.walkie_talkie.static"
+  },
+  "item.walkie_talkie.crackle": {
+    "sounds": [
+      {
+        "name": "backrooms:item/walkie_talkie/crackle"
+      }
+    ]
+  },
+  "item.walkie_talkie.hiss": {
+    "sounds": [
+      {
+        "name": "backrooms:item/walkie_talkie/hiss1"
+      },
+      {
+        "name": "backrooms:item/walkie_talkie/hiss2"
+      },
+      {
+        "name": "backrooms:item/walkie_talkie/hiss3"
+      }
+    ],
+    "subtitle": "subtitles.backrooms.item.walkie_talkie.static"
+  },
+  "item.walkie_talkie.voice": {
+    "sounds": [
+      {
+        "name": "backrooms:item/walkie_talkie/voice1"
+      },
+      {
+        "name": "backrooms:item/walkie_talkie/voice2"
+      },
+      {
+        "name": "backrooms:item/walkie_talkie/voice3"
+      },
+      {
+        "name": "backrooms:item/walkie_talkie/voice4"
+      }
+    ],
+    "subtitle": "subtitles.backrooms.item.walkie_talkie.voice"
+  },
+  "item.walkie_talkie.key": {
+    "sounds": [
+      {
+        "name": "backrooms:item/walkie_talkie/key"
+      }
+    ],
+    "subtitle": "subtitles.backrooms.item.walkie_talkie.key"
+  },
   "player.body.unroll": {
     "sounds": [
       {

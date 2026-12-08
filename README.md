@@ -112,6 +112,29 @@ logout, death, dimension change, chunk unload and server stop, and the block cle
 `Lights.isShining(player)` is true while a player's beam is on. Sounds: `tools/lightsounds/gen.py`; sprites:
 `design/items/src/lights/paint.py`. `BACKROOMS_QA=lights` checks it all in the game.
 
+## Curios
+
+`curio/` (client side `client/curio/`), sounds from `tools/curiosounds/gen.py`, `BACKROOMS_QA=curios` checks them all.
+- **Noclip Compass**: the needle points at the nearest way out of the level you are in, through walls; with no known
+  exit it spins. The server keeps the target on the stack as an untracked lodestone target and vanilla's compass
+  needle does the pointing (`items/noclip_compass.json`, 32 frames by `design/items/src/curios/compass.py`). Exits come
+  from `world/LevelExits`: a level registers a `LevelExits.Finder` for its dimension (`nearest(seed, from, radius)`,
+  run off the server thread, so read the layout, not the world). Level 0's (`world/Level0ExitFinder`): thin walls and
+  exit-signed locked doors, cached per 16 x 16 cell; Level 1's freight lift and Level 2's boiler rooms through
+  `world/GridExitFinder` (one exit per grid cell). A new level registers its finder in `NoclipCompass.init`.
+- **Stopped Clock**: use it and hostile creatures (anything `Enemy`) and other people's projectiles within 32 blocks
+  freeze for 8 s (the field follows you; they skip the entity tick on both sides like /tick freeze); 10 min cooldown
+  kept on the clock (`backrooms:ready_at`). Inside the field the screen drains of colour (`post_effect/stopped_N`) and
+  every other sound sinks; the ticking stops, then picks up again.
+- **Walkie-Talkie**: carried in the hotbar or offhand it hisses static that rises as a hostile comes within 24 blocks,
+  breaking up close in (held in hand, people near you hear it too); now and then a garbled voice. Using it keys the
+  radio: a chirp, and every other carried walkie on the level chirps.
+- **Backpack** (Backpack slot): a row of 13 slots in the Inventory tab's free space while worn, stored on the backpack
+  (container component), so its contents go wherever it goes. Bundles there stay vanilla.
+- **Charm slot**: a Totem of Undying there saves you like one in hand; any totem also catches the body's own deaths
+  (bleeding out, organs, sepsis) and mends the body enough to live. Heart of the Sea: breath runs out half as fast.
+  Echo Shard: sanity drains 35% slower.
+
 ## Codex
 
 The paper doll's book tab. Found entries are keys `category/id` (`items/almond_water`, `entities/tenant`,

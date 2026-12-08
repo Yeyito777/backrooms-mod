@@ -305,7 +305,7 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 		}
 		switch (tab) {
 			case INVENTORY -> {
-				if (container) Draw.divider(g, p, INNER_X + 10, INNER_X + INNER_W - 10, StorageLayout.DIVIDER_Y);
+				if (container || com.yeyito.backrooms.curio.Backpack.shown(menu)) Draw.divider(g, p, INNER_X + 10, INNER_X + INNER_W - 10, StorageLayout.DIVIDER_Y);
 				if (bench != null) bench.draw(g, font, p, mouseX - leftPos, mouseY - topPos);
 				if (station != null) station.draw(g, font, p, mouseX - leftPos, mouseY - topPos, a);
 			}

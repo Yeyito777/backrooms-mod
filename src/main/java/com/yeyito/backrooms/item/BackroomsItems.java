@@ -59,10 +59,10 @@ public final class BackroomsItems {
 	public static final Item LIGHTER = item("lighter", LootRarity.COMMON, 1, LighterItem::new);
 	public static final Item FLUORESCENT_TUBE = item("fluorescent_tube", LootRarity.COMMON, 16);
 	public static final Item FUSE = item("fuse", LootRarity.COMMON, 64);
-	public static final Item WALKIE_TALKIE = item("walkie_talkie", LootRarity.RARE, 1);
+	public static final Item WALKIE_TALKIE = item("walkie_talkie", LootRarity.RARE, 1, com.yeyito.backrooms.curio.Walkie.WalkieItem::new);
 	public static final Item KEYCARD = item("keycard", LootRarity.RARE, 1);
-	public static final Item NOCLIP_COMPASS = item("noclip_compass", LootRarity.EPIC, 1);
-	public static final Item STOPPED_CLOCK = item("stopped_clock", LootRarity.LEGENDARY, 1);
+	public static final Item NOCLIP_COMPASS = item("noclip_compass", LootRarity.EPIC, 1, com.yeyito.backrooms.curio.NoclipCompass.CompassItem::new);
+	public static final Item STOPPED_CLOCK = item("stopped_clock", LootRarity.LEGENDARY, 1, com.yeyito.backrooms.curio.TimeStop.ClockItem::new);
 	public static final Item EXIT_KEY = item("exit_key", LootRarity.MYTHICAL, 1);
 	public static final Item CROWBAR = tool("crowbar", LootRarity.UNCOMMON, CROWBAR_MINEABLE, sound("item.crowbar.pry"),
 			new ToolMaterial(BlockTags.INCORRECT_FOR_IRON_TOOL, 250, 8.0F, 1.0F, 10, ItemTags.IRON_TOOL_MATERIALS), 2.0F, -3.0F);

@@ -23,7 +23,7 @@ import static com.yeyito.backrooms.inventory.PlayerStorage.*;
 /**
  * The player's own menu laid out for the paper doll: no crafting grid (moved off screen), armor left of the doll,
  * offhand + gear right of it, the 13 x 3 grid and the 9-slot hotbar in the panel.
- * Menu slots: vanilla 0-45, extra grid columns 46-57, gear (light, backpack, charm) 58-60.
+ * Menu slots: vanilla 0-45, extra grid columns 46-57, gear (light, backpack, charm) 58-60, a worn backpack's row 61-73.
  */
 @Mixin(InventoryMenu.class)
 public abstract class InventoryMenuMixin extends AbstractCraftingMenu {
@@ -52,6 +52,7 @@ public abstract class InventoryMenuMixin extends AbstractCraftingMenu {
 		this.addSlot(new GearSlot(inventory, LIGHT, GEAR_X, GEAR_Y + GEAR_STEP, Gear.LIGHT, Gear.LIGHT_ICON));
 		this.addSlot(new GearSlot(inventory, BACKPACK, GEAR_X, GEAR_Y + 2 * GEAR_STEP, Gear.BACKPACK, Gear.BACKPACK_ICON));
 		this.addSlot(new GearSlot(inventory, CHARM, GEAR_X, GEAR_Y + 3 * GEAR_STEP, Gear.CHARM, Gear.CHARM_ICON));
+		com.yeyito.backrooms.curio.Backpack.addSlots(inventory, this::addSlot);
 	}
 
 	/** Shift-click across the whole 13 x 3 grid, the hotbar and the gear slots. Crafting result/grid and armor stay vanilla. */
@@ -66,9 +67,14 @@ public abstract class InventoryMenuMixin extends AbstractCraftingMenu {
 		ItemStack stack = slot.getItem();
 		ItemStack before = stack.copy();
 		EquipmentSlot eq = player.getEquipmentSlotForItem(before);
-		boolean fromGear = index >= MENU_GEAR_START;
+		boolean fromPack = index >= MENU_END;
+		boolean fromGear = index >= MENU_GEAR_START && !fromPack;
 		boolean moved = false;
-		if (!fromGear && eq.getType() == EquipmentSlot.Type.HUMANOID_ARMOR && !this.slots.get(8 - eq.getIndex()).hasItem()) {
+		if (fromPack) {
+			moved = this.moveItemStackTo(stack, 9, 36, false);
+			if (!stack.isEmpty()) moved |= this.moveItemStackTo(stack, MENU_EXTRA_START, MENU_GEAR_START, false);
+			if (!stack.isEmpty()) moved |= this.moveItemStackTo(stack, 36, 45, false);
+		} else if (!fromGear && eq.getType() == EquipmentSlot.Type.HUMANOID_ARMOR && !this.slots.get(8 - eq.getIndex()).hasItem()) {
 			int pos = 8 - eq.getIndex();
 			moved = this.moveItemStackTo(stack, pos, pos + 1, false);
 		} else if (!fromGear && eq == EquipmentSlot.OFFHAND && !this.slots.get(45).hasItem()) {
@@ -82,7 +88,10 @@ public abstract class InventoryMenuMixin extends AbstractCraftingMenu {
 				if (!stack.isEmpty()) moved |= this.moveItemStackTo(stack, MENU_EXTRA_START, MENU_GEAR_START, false);
 				if (fromGear && !stack.isEmpty()) moved |= this.moveItemStackTo(stack, 36, 45, false);
 			} else {
-				moved = this.moveItemStackTo(stack, 36, 45, false);
+				// your grid -> a worn backpack's row first, then the hotbar
+				int packEnd = MENU_END + com.yeyito.backrooms.curio.Backpack.SIZE;
+				if (this.slots.size() >= packEnd && this.slots.get(MENU_END).isActive()) moved = this.moveItemStackTo(stack, MENU_END, packEnd, false);
+				if (!stack.isEmpty()) moved |= this.moveItemStackTo(stack, 36, 45, false);
 			}
 		}
 		if (!moved) {

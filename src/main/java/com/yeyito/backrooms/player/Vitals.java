@@ -147,7 +147,8 @@ public final class Vitals {
 		if (exempt) return;
 		boolean level0 = level.dimension() == Level0.LEVEL;
 		boolean darkOnly = DARK_ONLY.contains(level.dimension());
-		s.sanityDelta += level0 ? -(inDark(p) ? SANITY_DARK : SANITY_LIT) : darkOnly && inDark(p) ? -SANITY_DARK : SANITY_RECOVER;
+		float drain = com.yeyito.backrooms.curio.Charms.sanityDrain(p);
+		s.sanityDelta += level0 ? -(inDark(p) ? SANITY_DARK : SANITY_LIT) * drain : darkOnly && inDark(p) ? -SANITY_DARK * drain : SANITY_RECOVER;
 		float sanity = sanity(p);
 		if (Math.abs(s.sanityDelta) >= SANITY_STEP) {
 			float next = Math.max(0, Math.min(1, sanity + s.sanityDelta));
