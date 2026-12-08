@@ -249,6 +249,35 @@ final class HummerQa {
 		ctx.waitTicks(30);
 		boolean dead = world.getServer().computeOnServer(s -> get(s, one.get(0)) == null);
 		ClickQa.check(dead, "hummer: a second hit kills it");
+		drops(ctx, world, light);
+	}
+
+	/** Killed by a player, about a third drop Moth Jelly; killed any other way, none do. */
+	private static void drops(ClientGameTestContext ctx, TestSingleplayerContext world, BlockPos light) {
+		clear(world);
+		int[] got = world.getServer().computeOnServer(s -> {
+			ServerLevel lvl = s.getLevel(Level0.LEVEL);
+			var player = s.getPlayerList().getPlayers().get(0);
+			Vec3 at = Vec3.atBottomCenterOf(light.below(2));
+			AABB box = new AABB(BlockPos.containing(at)).inflate(4);
+			int[] n = new int[2];
+			for (int pass = 0; pass < 2; pass++) {
+				for (var e : lvl.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box)) e.discard();
+				for (int i = 0; i < 100; i++) {
+					Hummer h = BackroomsEntities.HUMMER.create(lvl, EntitySpawnReason.COMMAND);
+					h.setPos(at);
+					lvl.addFreshEntity(h);
+					h.hurtServer(lvl, pass == 0 ? lvl.damageSources().playerAttack(player) : lvl.damageSources().generic(), 10);
+				}
+				for (var e : lvl.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box))
+					if (e.getItem().is(com.yeyito.backrooms.item.BackroomsItems.MOTH_JELLY)) n[pass] += e.getItem().getCount();
+			}
+			for (var e : lvl.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box)) e.discard();
+			return n;
+		});
+		ClickQa.check(got[0] >= 15 && got[0] <= 50, "hummer: about a third killed by a player drop Moth Jelly (" + got[0] + " of 100)");
+		ClickQa.check(got[1] == 0, "hummer: none killed otherwise drop it (" + got[1] + " of 100)");
+		clear(world);
 	}
 
 	/** Its light taken down: each one living there finds another lit light and never rests at the dark one. */
