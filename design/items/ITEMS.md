@@ -9,7 +9,7 @@ backrooms:empty_can | Empty Can | common | generated | junk found in Level 0 con
 backrooms:canned_food | Canned Food | common | generated | 
 backrooms:energy_bar | Energy Bar | common | generated | 
 backrooms:energy_drink | Energy Drink | uncommon | generated | 
-backrooms:moth_jelly | Moth Jelly | rare | generated | 
+backrooms:moth_jelly | Moth Jelly | rare | generated | food: sanity; 30% drop from a Hummer killed by a player
 backrooms:thermos | Thermos | uncommon | generated | 
 backrooms:bandage | Bandage | common | generated | 
 backrooms:splint | Splint | common | generated | 

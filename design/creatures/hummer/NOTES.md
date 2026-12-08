@@ -55,6 +55,7 @@ side view (`anim-rest-*`, `stage-rest.png`). Any yaw works.
 - A player within 3 blocks of a resting or hovering one (2.25 for a circling one) or a hit startles it: it flutters
   about 5 blocks away from the player, then settles at a lit light with room, away from that player (its own light
   if the player has gone). 2 health: a punch startles it, a second hit or any weapon kills it. Never attacks.
+  Killed by a player it drops Moth Jelly 30% of the time (40% with Looting I, +10% a level).
 - **Changed from the design above:** when its light goes out or is removed it does not land in the dark; it leaves
   for the nearest lit light with room (owner's brief: it never sits in the dark). With no lit light within 16 blocks
   it wanders under the ceiling until it finds one.
