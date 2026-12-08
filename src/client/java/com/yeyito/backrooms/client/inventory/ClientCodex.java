@@ -26,6 +26,8 @@ public final class ClientCodex {
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> {
 			if (ClientPlayNetworking.canSend(Codex.Known.TYPE)) sender.sendPacket(new Codex.Known(List.copyOf(found())));
 		});
+		ClientPlayNetworking.registerGlobalReceiver(com.yeyito.backrooms.codex.LevelCatalog.Payload.TYPE,
+				(payload, ctx) -> com.yeyito.backrooms.codex.LevelCatalog.set(payload.items()));
 		ClientPlayNetworking.registerGlobalReceiver(Codex.Unlocked.TYPE, (payload, ctx) -> {
 			// A note's own page toasts; the note as an item would say the same thing twice.
 			if (add(payload.key()) && !payload.key().equals("items/note")) Minecraft.getInstance().gui.toastManager().addToast(new CodexToast(CodexTab.entry(payload.key())));
