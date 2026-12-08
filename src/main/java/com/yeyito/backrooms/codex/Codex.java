@@ -55,15 +55,16 @@ public final class Codex {
 
 	public static final List<EntityType<?>> CREATURES = List.of(BackroomsEntities.TENANT, BackroomsEntities.SOP,
 			BackroomsEntities.DANGLER, BackroomsEntities.HUMMER);
-	public static final List<String> LEVEL_IDS = List.of("level_0", "level_1");
+	public static final List<String> LEVEL_IDS = List.of("level_0", "level_1", "level_2");
 	/**
 	 * Notes per level, in the order a player finds them; text in the lang file (codex.backrooms.notes.ID and .title).
 	 * Each level's set hints at its way out. A note picked up anywhere else is one of Level 0's.
 	 */
 	public static final Map<String, List<String>> NOTES_BY_LEVEL = Map.of(
 			"level_0", List.of("first_day", "the_hum", "doors", "almond_water", "puddles", "bleeding", "wallpaper",
-					"carpet", "ceiling", "moths", "dark", "count", "last"),
-			"level_1", List.of("freight_lift", "breakers", "amber_light"));
+					"carpet", "ceiling", "moths", "dark", "stairwell", "count", "last"),
+			"level_1", List.of("freight_lift", "breakers", "amber_light"),
+			"level_2", List.of("three_lines", "valve_wheels", "boiler_cage", "hissing_joints"));
 	public static final List<String> NOTE_IDS = LEVEL_IDS.stream()
 			.flatMap(l -> NOTES_BY_LEVEL.getOrDefault(l, List.of()).stream()).toList();
 

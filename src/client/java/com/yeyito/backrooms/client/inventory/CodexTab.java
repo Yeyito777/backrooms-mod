@@ -52,7 +52,7 @@ public final class CodexTab {
 
 	/** How dangerous each creature and level is, 0-5 skulls. */
 	private static final Map<String, Integer> DANGER = Map.of(
-			"entities/tenant", 4, "entities/sop", 3, "entities/dangler", 4, "entities/hummer", 0, "levels/level_0", 1, "levels/level_1", 2);
+			"entities/tenant", 4, "entities/sop", 3, "entities/dangler", 4, "entities/hummer", 0, "levels/level_0", 1, "levels/level_1", 2, "levels/level_2", 3);
 
 	/** Framing per creature: model scale (GUI pixels per block), the height (blocks) put at the box's centre, body yaw. */
 	private record Framing(float scale, float focus, float yaw) {}
