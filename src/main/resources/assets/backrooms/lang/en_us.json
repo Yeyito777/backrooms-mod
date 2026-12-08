@@ -335,5 +335,12 @@
   "codex.backrooms.notes.last.title": "Last Page",
   "codex.backrooms.notes.last": "I think I found where the walls are thin. If you are reading this, I either got through or I didn't. Keep the notes. Someone after you will need them.",
   "codex.backrooms.notes.bleeding.title": "Red",
-  "codex.backrooms.notes.bleeding": "The wallpaper bleeds where it's thin. Peel it and it's red underneath, and the red bunches up where the rooms are rotten. The walls there aren't as solid as they look."
+  "codex.backrooms.notes.bleeding": "The wallpaper bleeds where it's thin. Peel it and it's red underneath, and the red bunches up where the rooms are rotten. The walls there aren't as solid as they look.",
+  "codex.backrooms.levels.level_1": "A dark concrete warehouse, split into power districts. Light is safety here, and fuses make light. A freight lift goes further down.",
+  "codex.backrooms.notes.freight_lift.title": "Freight",
+  "codex.backrooms.notes.freight_lift": "The freight lift still runs. It needs its district powered first. Follow the stencilled FREIGHT arrows on the pillars.",
+  "codex.backrooms.notes.breakers.title": "Breakers",
+  "codex.backrooms.notes.breakers": "Every district has a breaker box on a wall. Fuses in, throw the handle. Count the slots before you go looking.",
+  "codex.backrooms.notes.amber_light.title": "Amber",
+  "codex.backrooms.notes.amber_light": "Look for the amber light turning in the dark. That's the lift. Don't wait in the dark for it."
 }
