@@ -110,9 +110,14 @@ public final class Lights {
 
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(Lights::tick);
+		// DISCONNECT fires on the network thread: hand the block changes to the server thread. Doing them here made the
+		// network thread wait on a chunk the stopping server never delivered, which hung the next world opened.
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-			Carrier c = PLAYERS.remove(handler.getPlayer().getUUID());
-			if (c != null) releaseAll(c);
+			java.util.UUID id = handler.getPlayer().getUUID();
+			server.execute(() -> {
+				Carrier c = PLAYERS.remove(id);
+				if (c != null) releaseAll(c);
+			});
 		});
 		ServerEntityEvents.ENTITY_LOAD.register(Lights::entityLoaded);
 		ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
