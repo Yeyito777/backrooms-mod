@@ -9,12 +9,12 @@ Level 0 constraints every design follows: 3 blocks of room (floor top y 0, ceili
 fluorescent fixtures at light 15, unlit patches, the dimension's yellow-brown fog from 12 to 72 blocks. The
 Level 0 blocks are the mod's own (`src/main/resources/assets/backrooms`).
 
-| Creature | Hides in | Role |
-| --- | --- | --- |
-| Tenant | the wallpaper | stalker: moves only when unseen |
-| Sop | soaked carpet | ambusher: a wet patch that gets up |
-| Dangler | the drop ceiling | trap: arms hang through a missing tile |
-| Hummer | the fluorescent lights | ambient: harmless, a sign a light is near |
+| Creature | Hides in | Role | Drops (loot_table/entities/; "player" = only when a player kills it) |
+| --- | --- | --- | --- |
+| Tenant | the wallpaper | stalker: moves only when unseen | 2-5 wallpaper scraps; a note 35% (player) |
+| Sop | soaked carpet | ambusher: a wet patch that gets up | 1-3 cloth scraps; dirty water 40% |
+| Dangler | the drop ceiling | trap: arms hang through a missing tile | 1-2 fallen ceiling tiles; rope 30%; keycard 12% (player) |
+| Hummer | the fluorescent lights | ambient: harmless, a sign a light is near | moth jelly 30% (player) |
 
 Files per creature: `assets/backrooms/cube/entity/NAME.json`, `textures/entity/NAME/`, renders and notes in
 `design/creatures/NAME/`. Stage for renders: `tools/stage.py` (the lit room, the dim back and an unlit corridor

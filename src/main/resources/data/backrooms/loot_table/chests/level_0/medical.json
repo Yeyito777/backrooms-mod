@@ -67,6 +67,21 @@
         },
         {
           "type": "minecraft:item",
+          "name": "backrooms:sedatives",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:adrenaline",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:blood_bag",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
           "name": "backrooms:empty_bottle",
           "weight": 3
         },

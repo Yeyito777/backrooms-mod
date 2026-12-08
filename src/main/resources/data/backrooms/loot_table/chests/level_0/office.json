@@ -99,8 +99,44 @@
           "weight": 1
         },
         {
+          "type": "minecraft:item",
+          "name": "backrooms:sedatives",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:walkie_talkie",
+          "weight": 1
+        },
+        {
           "type": "minecraft:empty",
           "weight": 6
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.025
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:noclip_compass"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.006
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:stopped_clock"
         }
       ]
     }

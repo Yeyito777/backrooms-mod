@@ -78,6 +78,11 @@
         },
         {
           "type": "minecraft:item",
+          "name": "backrooms:blood_bag",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
           "name": "backrooms:empty_can",
           "weight": 8,
           "modifier": {
