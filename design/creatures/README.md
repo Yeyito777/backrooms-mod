@@ -17,6 +17,10 @@ Level 0 blocks are the mod's own (`src/main/resources/assets/backrooms`).
 | Hummer | the fluorescent lights | ambient: harmless, a sign a light is near | moth jelly 30% (player) |
 | Knocker (Level 2) | the live steam lines | ambusher: knocks along the pipe after you, bites out of cracked joints (`knocker/NOTES.md`) | none |
 
+Rarity (Dec 8): creatures use the items' tiers (Loot Tint colours), set in `Codex.CREATURE_RARITY` from how
+often each turns up: Hummer common; Sop, Dangler, Burnout, Knocker uncommon; Tenant rare. The Codex shows the tier
+under the name (above the danger skulls) and tints the creature's grid slot like an item's.
+
 Files per creature: `assets/backrooms/cube/entity/NAME.json`, `textures/entity/NAME/`, renders and notes in
 `design/creatures/NAME/`. Stage for renders: `tools/stage.py` (the lit room, the dim back and an unlit corridor
 with Level 0 lighting and fog).

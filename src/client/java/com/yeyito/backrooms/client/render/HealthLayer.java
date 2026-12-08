@@ -75,7 +75,8 @@ public final class HealthLayer extends RenderLayer<AvatarRenderState, PlayerMode
 			}
 			boolean limb = bp.limb();
 			if (t.bleed > 0.02f && t.dressing < 0.3f) draw(pose, collector, light, state, bp, 3);
-			if (t.dressing > 0.05f) draw(pose, collector, light, state, bp, 0);
+			// a soiled dressing shows yellowed and stained
+			if (t.dressed()) renderColoredCutoutModel(getParentModel(), TEX[bp.ordinal()][0], pose, collector, light, state, t.soiled() ? 0xFFB09A6C : -1, 1);
 			if (limb && t.splint) draw(pose, collector, light, state, bp, 1);
 			if (limb && t.tourniquet > 0) draw(pose, collector, light, state, bp, 2);
 		}

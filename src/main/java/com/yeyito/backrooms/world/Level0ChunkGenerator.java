@@ -12,6 +12,7 @@ import com.yeyito.backrooms.block.level0.WetCarpetBlock;
 import com.yeyito.backrooms.block.level0.WornWallpaperBlock;
 import com.yeyito.backrooms.block.level0.Level0Shapes;
 import com.yeyito.backrooms.block.level0.ThinWallBlock;
+import com.yeyito.backrooms.block.level0.LooseNoteBlock;
 import com.yeyito.backrooms.block.level0.Level0Storage;
 import java.util.List;
 import java.util.Set;
@@ -146,6 +147,10 @@ public final class Level0ChunkGenerator extends ChunkGenerator {
 			} else {
 				column[y] = y >= here.length || here[y] == null ? Blocks.AIR.defaultBlockState() : Level0PropStates.state(props, here[y], x, y, z);
 			}
+		}
+		if (!wall && floor + 1 < ceil && column[floor + 1].isAir()) {
+			int note = props.looseNote(x, z);
+			if (note >= 0) column[floor + 1] = Level0Exits.LOOSE_NOTE.defaultBlockState().setValue(LooseNoteBlock.FACING, Direction.from2DDataValue(note));
 		}
 		for (int y = ceil; y < top; y++) column[y] = BackroomsBlocks.WALLPAPER.defaultBlockState();
 		column[top] = top > ceil ? BackroomsBlocks.CEILING_TILE.defaultBlockState()

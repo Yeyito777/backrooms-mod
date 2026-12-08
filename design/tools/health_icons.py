@@ -278,6 +278,40 @@ def dressed():
     ]
     return grid(rows)
 
+def dressed_soiled():
+    """The same dressing gone bad: yellowed, stained brown with old blood and pus."""
+    rows = [
+        ".xxxxxxx.",
+        ".nnxxxxx.",
+        ".NnunXxx.",
+        ".xXNnunx.",
+        ".nnxXNun.",
+        ".NuunXNn.",
+        ".xXNnuux.",
+        ".nnxXNyn.",
+        ".NnnyXNn.",
+        ".xXNnnnx.",
+        ".xxxXNnn.",
+        ".xxxxxXN.",
+        ".xxxxxxx.",
+    ]
+    return grid(rows, {'n': (198, 180, 124), 'N': (138, 116, 78), 'u': (112, 52, 30), 'y': (214, 200, 96)})
+
+def crooked():
+    """A bone that knit out of line: whole again but kinked, with a knot of callus at the bend."""
+    rows = [
+        "ww..............",
+        "wws.............",
+        ".wwws...........",
+        "..swwws.........",
+        "....swwSS.......",
+        "......SSwwwws...",
+        "........swwwwww.",
+        "...........ssww.",
+        ".............ww.",
+    ]
+    return grid(rows)
+
 def splinted():
     """A limb between two boards, tied at three points."""
     rows = [
@@ -473,7 +507,7 @@ def sprites():
     for i, lv in enumerate((0.3, 0.6, 0.95)): out[f'infection_{i + 1}'] = infection(lv)
     out['rot'] = rot(); out['bruise'] = bruise(0.6); out['burn'] = burn(0.6); out['frostbite'] = frostbite()
     out['bite'] = bite(); out['concussion'] = concussion(); out['internal'] = internal(); out['stump'] = stump()
-    out['dressed'] = dressed(); out['splinted'] = splinted(); out['sutured'] = sutured(); out['disinfected'] = disinfected()
+    out['dressed'] = dressed(); out['dressed_soiled'] = dressed_soiled(); out['crooked'] = crooked(); out['splinted'] = splinted(); out['sutured'] = sutured(); out['disinfected'] = disinfected()
     out['peg'] = peg(); out['pegged'] = pegged()
     for i in range(5): out[f'tourniquet_{i}'] = tourniquet(i / 4)
     for n in ORGANS:

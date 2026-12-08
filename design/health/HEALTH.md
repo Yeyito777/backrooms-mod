@@ -141,6 +141,21 @@ Hooking in (moodles are live on main, d89f1cd): apply the mob effect `backrooms:
 enum plus a pictogram in `design/tools/effects.py` ICONS/NAMES, then
 `python3 design/tools/effects.py export src/main/resources/assets/backrooms/textures` and the lang keys.
 
+## Aftercare (Dec 8 2026)
+- **Dressings stay on until taken off.** One soaks through with what bleeds into it, and it goes **soiled** once it is
+  soaked, on for 20 minutes, or left 4 minutes on a closed wound. A soiled dressing breeds infection (faster over an
+  open wound), shows yellowed on the doll and the model, and gets a "Soiled Dressing" tile. Wrapping a new one is
+  refused until the old one is off. Take one off by clicking the dressed icon by the part's name, or the tile. An old
+  dressing stuck to a raw wound hurts coming off.
+- **Splint minigame.** On a break: pull the limb straight (it shakes and hurts while you hold it), lay the board along
+  the bone, then tie it on at three marks by pulling a strip across the limb at each. Quality (board placement x ties)
+  sets knitting speed (x1 to x3), and a poor one (under 0.35) still sets crooked. A dislocation starts at the board.
+- **Splints stay on after knitting.** The limb is stiff (slower walk or hand, no sprinting on that leg) until the
+  splint comes off. Click the splint icon or the "Knit" tile; the splint comes back.
+- **Crooked bones.** A break that knits with no splint, or a poor one, sets crooked for good: muscle capped at 75,
+  a little weaker, a dull ache.
+- Burns heal twice as fast under a clean dressing. Frostbite over 60 kills skin and lets rot in.
+
 ## Lost limbs
 A lost arm cannot hold anything (its hand slot is blocked); a lost leg means crawling with one leg lost, unless a
 prosthesis is fitted later (peg leg, like Casualties: Unknown's: an open item for later levels). The doll and the

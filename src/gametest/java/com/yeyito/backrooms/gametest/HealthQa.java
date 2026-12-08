@@ -92,6 +92,7 @@ final class HealthQa {
 			left.tourniquet = 2000;
 			left.bleed = 0.2f;
 			left.dressing = 0.6f;
+			left.dressAge = 1;
 		});
 		world.getServer().runOnServer(server -> {
 			var inv = player(server).getInventory();
@@ -173,7 +174,12 @@ final class HealthQa {
 		if (read(world, b -> b.part(BodyPart.TORSO).dressing) < 0.9f) throw new AssertionError("wrap did not dress the torso");
 		body(world, b -> b.part(BodyPart.TORSO).bleed = 0);
 
-		// Stitch: click the points along the cut
+		// Stitch: click the points along the cut (steady hands: the broken arm alone shakes them past the 5 px a stitch allows)
+		body(world, b -> {
+			for (Part t : b.parts) t.acute = 0;
+			b.adrenaline = 1200;
+		});
+		ctx.waitTicks(3);
 		start(ctx, BodyPart.RIGHT_ARM, new ItemStack(BackroomsItems.SUTURE_KIT), Treatment.STITCH);
 		for (int i = 0; i < 3; i++) clickAt(ctx, stitch(ctx, i));
 		Qa.shot(ctx, "health-6-stitch");
@@ -181,10 +187,80 @@ final class HealthQa {
 		ctx.waitTicks(8);
 		if (!read(world, b -> b.part(BodyPart.RIGHT_ARM).stitched)) throw new AssertionError("stitching did not close the cut");
 
-		// Splint: straight onto the part
+		// Splint: pull the break straight, lay the board along the bone, tie it on at the three marks
 		start(ctx, BodyPart.RIGHT_ARM, new ItemStack(BackroomsItems.SPLINT), Treatment.SPLINT);
+		int[] sp = splint(ctx);
+		if (stage(ctx) != 0) throw new AssertionError("a broken arm's splint should start by pulling it straight");
+		Qa.shot(ctx, "health-6a-splint-bent");
+		move(ctx, sp[0] + 50, sp[1] + 18);
+		ctx.getInput().holdMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+		move(ctx, sp[0] + 50, sp[1] + 10);
+		move(ctx, sp[0] + 60, sp[1] + 1);
+		move(ctx, sp[0] + 60, sp[1]);
+		ctx.getInput().releaseMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+		ctx.waitTicks(2);
+		if (stage(ctx) != 1) throw new AssertionError("pulling it in line did not straighten the arm: stage " + stage(ctx));
+		move(ctx, sp[2] + 12, sp[3] - 3);
+		Qa.shot(ctx, "health-6b-splint-board");
+		clickAt(ctx, new int[]{sp[2] + 3, sp[3] + 1});
+		ctx.getInput().releaseMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+		if (stage(ctx) != 2) throw new AssertionError("the board was not laid");
+		sp = splint(ctx);
+		for (int i = 0; i < 3; i++) {
+			move(ctx, sp[4 + i], sp[7] - 12);
+			ctx.getInput().holdMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+			if (i == 2) {
+				move(ctx, sp[4 + i] + 6, (sp[7] + sp[8]) / 2);
+				Qa.shot(ctx, "health-6c-splint-tie");
+			}
+			move(ctx, sp[4 + i] + 2, sp[8] + 12);
+			ctx.getInput().releaseMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+			ctx.waitTicks(1);
+		}
 		ctx.waitTicks(8);
 		if (!read(world, b -> b.part(BodyPart.RIGHT_ARM).splint)) throw new AssertionError("splint not applied");
+		float q = read(world, b -> b.part(BodyPart.RIGHT_ARM).splintQ);
+		if (q < 0.65f) throw new AssertionError("a careful splint came out poor: " + q);
+		// a knit bone keeps its splint (stiff) until it is taken off, and the splint comes back
+		body(world, b -> b.part(BodyPart.RIGHT_ARM).boneHeal = 0.999f);
+		ctx.waitTicks(20);
+		if (read(world, b -> b.part(BodyPart.RIGHT_ARM).bone) != Part.OK || !read(world, b -> b.part(BodyPart.RIGHT_ARM).splint))
+			throw new AssertionError("the splint should stay on the knit arm");
+		if (read(world, b -> b.part(BodyPart.RIGHT_ARM).crooked)) throw new AssertionError("a well splinted break set crooked");
+		PaperDollScreen.selectPart(BodyPart.RIGHT_ARM);
+		ctx.waitTicks(3);
+		Qa.shot(ctx, "health-6d-knit-splint");
+		start(ctx, BodyPart.RIGHT_ARM, ItemStack.EMPTY, Treatment.UNSPLINT);
+		ctx.waitTicks(8);
+		if (read(world, b -> b.part(BodyPart.RIGHT_ARM).splint)) throw new AssertionError("the splint did not come off");
+		int splints = world.getServer().computeOnServer(server -> player(server).getInventory().countItem(BackroomsItems.SPLINT));
+		if (splints < 3) throw new AssertionError("taking the splint off did not give it back: " + splints);
+		// break it again for the rest of the walk (and a crooked knit: no splint)
+		body(world, b -> {
+			b.part(BodyPart.RIGHT_ARM).bone = Part.BROKEN;
+			b.part(BodyPart.RIGHT_ARM).boneHeal = 0.999f;
+		});
+		ctx.waitTicks(20);
+		if (!read(world, b -> b.part(BodyPart.RIGHT_ARM).crooked)) throw new AssertionError("an unsplinted break did not set crooked");
+		body(world, b -> b.part(BodyPart.RIGHT_ARM).splint = true);
+
+		// a dressing left on goes bad, shows soiled, and comes off by hand
+		body(world, b -> b.part(BodyPart.RIGHT_ARM).dressAge = com.yeyito.backrooms.health.Health.DRESSING_FRESH + 5);
+		ctx.waitTicks(15);
+		if (!read(world, b -> b.part(BodyPart.RIGHT_ARM).soiled())) throw new AssertionError("an old dressing should be soiled");
+		float inf0 = read(world, b -> b.part(BodyPart.RIGHT_ARM).infection);
+		ctx.waitTicks(60);
+		if (read(world, b -> b.part(BodyPart.RIGHT_ARM).infection) <= inf0) throw new AssertionError("a soiled dressing did not breed infection");
+		PaperDollScreen.selectPart(BodyPart.RIGHT_ARM);
+		ctx.waitTicks(3);
+		Qa.shot(ctx, "health-6e-soiled-dressing");
+		start(ctx, BodyPart.RIGHT_ARM, new ItemStack(BackroomsItems.BANDAGE), Treatment.WRAP);   // refused: the old one first
+		if (minigame(ctx) != null) throw new AssertionError("wrapping over a soiled dressing should be refused");
+		start(ctx, BodyPart.RIGHT_ARM, ItemStack.EMPTY, Treatment.UNDRESS);
+		ctx.waitTicks(8);
+		if (read(world, b -> b.part(BodyPart.RIGHT_ARM).dressed())) throw new AssertionError("the dressing did not come off");
+		body(world, b -> b.part(BodyPart.RIGHT_ARM).infection = 0);
+
 		PaperDollScreen.selectPart(BodyPart.RIGHT_ARM);
 		Qa.shot(ctx, "health-7-treated-arm");
 
@@ -291,7 +367,8 @@ final class HealthQa {
 			if (mc.gui.screen() instanceof PaperDollScreen s) s.treat(part, stack, action);
 		});
 		ctx.waitTicks(3);
-		boolean bodyWide = action == Treatment.SPLINT || action == Treatment.TOURNIQUET || action == Treatment.DISINFECT || action == Treatment.KIT;
+		boolean bodyWide = action == Treatment.TOURNIQUET || action == Treatment.DISINFECT || action == Treatment.KIT
+				|| action == Treatment.UNDRESS || action == Treatment.UNSPLINT || Treatment.refusal(read(ctx, part), part, action, stack) != null;
 		if (!bodyWide && minigame(ctx) == null) throw new AssertionError("no minigame for action " + action + " on " + part
 				+ ": " + ctx.computeOnClient(mc -> {
 					Body b = mc.player.getAttached(Health.BODY);
@@ -305,6 +382,18 @@ final class HealthQa {
 
 	private static int[] rect(ClientGameTestContext ctx) {
 		return ctx.computeOnClient(mc -> mc.gui.screen() instanceof PaperDollScreen s && s.minigame() != null ? s.minigame().limbRect() : new int[6]);
+	}
+
+	private static Body read(ClientGameTestContext ctx, BodyPart part) {
+		return ctx.computeOnClient(mc -> mc.player.getAttached(Health.BODY));
+	}
+
+	private static int[] splint(ClientGameTestContext ctx) {
+		return ctx.computeOnClient(mc -> ((PaperDollScreen) mc.gui.screen()).minigame().splintPoints());
+	}
+
+	private static int stage(ClientGameTestContext ctx) {
+		return ctx.computeOnClient(mc -> mc.gui.screen() instanceof PaperDollScreen s && s.minigame() != null ? s.minigame().splintStage() : -1);
 	}
 
 	private static int[] wrapTarget(ClientGameTestContext ctx) {

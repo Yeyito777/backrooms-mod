@@ -61,11 +61,14 @@ final class HealthCard {
 			int s = Math.max(1, stage(t.bleed));
 			String name = s >= 4 ? "Hemorrhaging" : s == 3 ? "Bleeding Heavily" : s == 2 ? "Bleeding" : "Grazed";
 			String how = t.tourniquet > 0 ? "Tied off." : t.stitched ? "Stitched shut." : bp.limb() ? "Dress, stitch or tie off." : "Dress or stitch it.";
-			out.add(new Tile("bleed_" + s + (t.dressing > 0.3f ? "_dressed" : ""), name, String.format("%.2f L/min. %s", t.effectiveBleed(), how), Treatment.NONE));
+			out.add(new Tile("bleed_" + s + (t.dressed() && t.dressing > 0.3f ? "_dressed" : ""), name, String.format("%.2f L/min. %s", t.effectiveBleed(), how), Treatment.NONE));
 		}
 		if (t.internal > 0) out.add(new Tile("internal", "Bleeding inside", "No dressing reaches it.", Treatment.NONE));
 		if (t.bone == Part.BROKEN) out.add(new Tile(t.boneHeal > 0.5f ? "fracture_healing" : "fracture", "Broken",
-				t.splint ? "Splinted. It knits faster." : "Splint it, or it sets crooked.", Treatment.NONE));
+				!t.splint ? "Splint it, or it sets crooked." : t.splintQ < 0.35f ? "Splinted badly. It may set crooked." : "Splinted. It knits faster.", Treatment.NONE));
+		if (t.soiled()) out.add(new Tile("dressed_soiled", "Soiled Dressing", "Take it off before it festers.", Treatment.UNDRESS));
+		if (t.splintStiff()) out.add(new Tile("splinted", "Knit", "The splint stiffens it now. Take it off.", Treatment.UNSPLINT));
+		if (t.crooked) out.add(new Tile("crooked", "Set Crooked", "It knit out of line. Weaker for good.", Treatment.NONE));
 		if (t.bone == Part.DISLOCATED) out.add(new Tile("dislocation", "Dislocated", "Set it by hand.", Treatment.SET));
 		for (int i = 0; i < t.shards; i++) out.add(new Tile("shard", "Shard", "Pull it out, or use tweezers.", Treatment.PULL));
 		if (t.rotting()) out.add(new Tile("rot", "Rotting", bp.limb() ? "Cut it off before it spreads." : "It spreads into the blood.", Treatment.NONE));
@@ -149,14 +152,16 @@ final class HealthCard {
 			int[] sz = HealthSprites.SIZE.getOrDefault(s, new int[]{16, 16});
 			if (mx >= ax && mx < ax + w && my >= TITLE_Y - 1 && my < TITLE_Y - 1 + sz[1]) {
 				String name = switch (s.replaceAll("_\\d$", "")) {
-					case "dressed" -> "Dressed";
-					case "splinted" -> "Splinted";
+					case "dressed" -> "Dressed. Click to take it off.";
+					case "dressed_soiled" -> "Dressing soiled. Click to take it off.";
+					case "splinted" -> t.bone == Part.OK ? "Splinted, knit. Click to take it off."
+							: t.splintQ >= 0.75f ? "Splinted well" : t.splintQ >= 0.35f ? "Splinted" : "Splinted badly";
 					case "tourniquet" -> {
 						int left = Math.max(0, Health.TOURNIQUET_SAFE - t.tourniquet) / 20;
 						yield left > 0 ? String.format("Tourniquet, %d:%02d left", left / 60, left % 60) : "Tourniquet, on too long";
 					}
 					case "sutured" -> "Stitched";
-					case "pegged" -> "Peg leg";
+					case "pegged" -> "Peg leg. Click to take it off.";
 					default -> "Disinfected";
 				};
 				g.setTooltipForNextFrame(f, net.minecraft.network.chat.Component.literal(name), mx, my);
@@ -232,7 +237,7 @@ final class HealthCard {
 
 	static List<String> applied(Part t) {
 		List<String> out = new ArrayList<>();
-		if (t.dressing > 0.05f) out.add("dressed");
+		if (t.dressed()) out.add(t.soiled() ? "dressed_soiled" : "dressed");
 		if (t.splint) out.add("splinted");
 		if (t.tourniquet > 0) {
 			float left = Math.max(0, 1 - t.tourniquet / (float) Health.TOURNIQUET_SAFE);
@@ -325,23 +330,30 @@ final class HealthCard {
 			return true;
 		}
 		if (button != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) return false;
-		// the tourniquet icon by the part's name: click to loosen it
+		// the treatment icons by the part's name: click to take one off (tourniquet, dressing, a knit bone's splint, a peg)
 		{
 			BodyPart bp = part(player);
 			net.minecraft.client.gui.Font f = net.minecraft.client.Minecraft.getInstance().font;
 			int ax = INNER_X + f.width(bold(bp.title())) + 8;
 			for (String s : applied(body(player).part(bp))) {
 				int[] sz = HealthSprites.SIZE.getOrDefault(s, new int[]{16, 16});
-				if (s.startsWith("tourniquet") && mx >= ax && mx < ax + sz[0] && my >= TITLE_Y - 1 && my < TITLE_Y - 1 + sz[1]) {
-					send(bp, Treatment.TOURNIQUET, new ItemStack(com.yeyito.backrooms.item.BackroomsItems.TOURNIQUET), 1, 0);
-					click();
-					return true;
-				}
-				// and the peg: click to take it off
-				if (s.equals("pegged") && mx >= ax && mx < ax + sz[0] && my >= TITLE_Y - 1 && my < TITLE_Y - 1 + sz[1]) {
-					send(bp, Treatment.FIT, new ItemStack(com.yeyito.backrooms.item.BackroomsItems.PEG_LEG), 1, 0);
-					click();
-					return true;
+				if (mx >= ax && mx < ax + sz[0] && my >= TITLE_Y - 1 && my < TITLE_Y - 1 + sz[1]) {
+					if (s.startsWith("tourniquet")) {
+						send(bp, Treatment.TOURNIQUET, new ItemStack(com.yeyito.backrooms.item.BackroomsItems.TOURNIQUET), 1, 0);
+						click();
+						return true;
+					}
+					if (s.equals("pegged")) {   // the peg comes off whole, back into the bag
+						send(bp, Treatment.FIT, new ItemStack(com.yeyito.backrooms.item.BackroomsItems.PEG_LEG), 1, 0);
+						click();
+						return true;
+					}
+					int off = s.startsWith("dressed") ? Treatment.UNDRESS : s.equals("splinted") ? Treatment.UNSPLINT : Treatment.NONE;
+					if (off != Treatment.NONE) {
+						start(screen, player, bp, ItemStack.EMPTY, off);
+						click();
+						return true;
+					}
 				}
 				ax += sz[0] + 3;
 			}
@@ -411,7 +423,7 @@ final class HealthCard {
 			}
 		}
 		switch (action) {
-			case Treatment.WRAP, Treatment.STITCH, Treatment.SET, Treatment.PULL, Treatment.SAW ->
+			case Treatment.WRAP, Treatment.STITCH, Treatment.SET, Treatment.PULL, Treatment.SAW, Treatment.SPLINT ->
 					screen.startMinigame(new Minigame(action, bp, stack, player));
 			case Treatment.FIT -> PegFit.begin(bp, stack);
 			default -> send(bp, action, stack, 1, 0);
