@@ -690,5 +690,11 @@
   "codex.backrooms.sightings.rare": "Seldom seen",
   "codex.backrooms.sightings.epic": "Few accounts",
   "codex.backrooms.sightings.legendary": "Fewer still",
-  "codex.backrooms.sightings.mythical": "One account"
+  "codex.backrooms.sightings.mythical": "One account",
+  "block.backrooms.carpet_stairs": "Carpet Stairs",
+  "block.backrooms.carpet_stairs.desc": "They go up into the ceiling and stop.",
+  "block.backrooms.lobby_tile": "Lobby Tile",
+  "block.backrooms.lobby_tile.desc": "Polished. Somebody kept this floor.",
+  "block.backrooms.front_door": "Front Door",
+  "block.backrooms.outside_light": "Daylight"
 }

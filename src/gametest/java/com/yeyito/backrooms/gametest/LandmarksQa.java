@@ -44,10 +44,11 @@ final class LandmarksQa {
 				}
 				case LAMP -> {
 					double[] far = lookFrom(marks, s, 9);
-					tp(ctx, world, far[0], 1, far[1], (float) far[2], 8);
+					double ly = marks.layout().floorY(s.ax(), s.az()) + 1;   // a lamp's hall may be raised
+					tp(ctx, world, far[0], ly, far[1], (float) far[2], 8);
 					Qa.shot(ctx, name + "-0");
 					double[] near = lookFrom(marks, s, 4);
-					tp(ctx, world, near[0], 1, near[1], (float) near[2], 22);
+					tp(ctx, world, near[0], ly, near[1], (float) near[2], 22);
 					Qa.shot(ctx, name + "-1");
 				}
 				case FLOODED -> {
@@ -67,8 +68,46 @@ final class LandmarksQa {
 					Qa.shot(ctx, name + "-1-through-the-crack");
 				}
 				case STAIRWELL -> stairwell(ctx, world, s, name, log);
+				case CAMP -> {
+					int[] d = Level0Landmarks.DIRS[s.dir()];
+					double fy = marks.layout().floorY(s.ax() + d[0] * 2, s.az() + d[1] * 2) + 1;
+					tp(ctx, world, s.ax() + 0.5 + d[0] * 2.5, fy, s.az() + 0.5 + d[1] * 2.5, yaw(-d[0], -d[1]), 12);
+					Qa.shot(ctx, name + "-0-way-in");
+					tp(ctx, world, s.ax() + 0.5 - d[0] * 1.2, marks.layout().floorY(s.centreX(), s.centreZ()) + 1, s.az() + 0.5 - d[1] * 1.2,
+							yawTo(s.ax() - d[0], s.az() - d[1], s.centreX(), s.centreZ()), 25);
+					Qa.shot(ctx, name + "-1-inside");
+				}
+				case DOORS -> {
+					boolean alongX = s.dir() == 3;
+					int sx = alongX ? s.x0() + 1 : s.x0() + 1, sz = alongX ? s.z0() + 1 : s.z0() + 1;
+					double fy = marks.layout().floorY(sx, sz) + 1;
+					tp(ctx, world, sx + 0.5, fy, sz + 0.5, alongX ? -90 : 0, 5);
+					Qa.shot(ctx, name + "-0-down-the-hall");
+					if (s.variant() == 1) {
+						int cx = alongX ? s.ax() : s.x0() + 1, cz = alongX ? s.z0() + 1 : s.az();
+						tp(ctx, world, cx + 0.5 + (alongX ? -1.5 : 0), fy, cz + 0.5 + (alongX ? 0 : -1.5), yawTo(cx + (alongX ? -1 : 0), cz + (alongX ? 0 : -1), s.ax(), s.az()), 5);
+						Qa.shot(ctx, name + "-1-exit");
+					}
+				}
+				case STAIRS -> {
+					int[] side = s.world(-3, 1);
+					int[] mid = s.world(1, 2);
+					tp(ctx, world, side[0] + 0.5, marks.layout().floorY(side[0], side[1]) + 1, side[1] + 0.5, yawTo(side[0], side[1], mid[0], mid[1]), 0);
+					Qa.shot(ctx, name + "-0-side");
+					int[] foot = s.world(0, -3);
+					tp(ctx, world, foot[0] + 0.5, marks.layout().floorY(foot[0], foot[1]) + 1, foot[1] + 0.5, s.dir() * 90, -25);
+					Qa.shot(ctx, name + "-1-up");
+				}
+				case RECEPTION -> reception(ctx, world, s, name);
 			}
 		}
+		int[] field = marks.layout().nearestField(spawn[0], spawn[1], 3);
+		if (field == null) throw new AssertionError("no pillar field within 3 field cells of the spawn");
+		log.append("PILLAR_FIELD at ").append(field[0]).append(' ').append(field[1]).append('\n');
+		tp(ctx, world, field[0] + 0.5, 1, field[1] + 0.5, 30, 2);
+		Qa.shot(ctx, "landmarks-pillar_field-0");
+		tp(ctx, world, field[0] + 0.5, 1, field[1] + 0.5, 210, 2);
+		Qa.shot(ctx, "landmarks-pillar_field-1");
 		System.out.println("[landmarks-qa]\n" + log);
 		ctx.runOnClient(mc -> { if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
 	}
@@ -124,6 +163,32 @@ final class LandmarksQa {
 		if (stand) world.getServer().runOnServer(srv -> unregister());
 		world.getServer().runCommand("execute in backrooms:level_0 run tp @p " + (s.centreX() + 0.5) + " 1 " + (s.centreZ() + 0.5));
 		ctx.waitTicks(40);
+	}
+
+	/** The reception: from the back looking to the glass front, at the desk, and at the doors. */
+	private static void reception(ClientGameTestContext ctx, TestSingleplayerContext world, Site s, String name) {
+		int[] f = Level0Landmarks.DIRS[s.dir()];
+		double cx = s.centreX() + 0.5, cz = s.centreZ() + 0.5;
+		int depth = Level0Landmarks.RECEPTION_D;
+		// local v runs from the front line inward: the back is about depth - 2 in, the desk 12, the doors 3
+		double bx = cx - f[0] * (depth / 2.0 - 2.5), bz = cz - f[1] * (depth / 2.0 - 2.5);
+		tp(ctx, world, bx, 1, bz, yaw(f[0], f[1]), 2);
+		Qa.shot(ctx, name + "-0-from-the-back");
+		double dx = cx + f[0] * (depth / 2.0 - 16), dz = cz + f[1] * (depth / 2.0 - 16);
+		tp(ctx, world, dx, 1, dz, yaw(-f[0], -f[1]) + 20, 18);
+		Qa.shot(ctx, name + "-1-desk");
+		double gx = cx + f[0] * (depth / 2.0 - 7), gz = cz + f[1] * (depth / 2.0 - 7);
+		tp(ctx, world, gx, 1, gz, yaw(f[0], f[1]), -5);
+		Qa.shot(ctx, name + "-2-front-doors");
+	}
+
+	/** Minecraft yaw looking along (dx, dz). */
+	private static float yaw(double dx, double dz) {
+		return (float) Math.toDegrees(Math.atan2(-dx, dz));
+	}
+
+	private static float yawTo(double x0, double z0, double x1, double z1) {
+		return yaw(x1 - x0, z1 - z0);
 	}
 
 	/** World {x, z} of a point in a stairwell's core-local block coordinates (u, v; block centres are at .5). */

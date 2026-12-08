@@ -42,6 +42,9 @@ client's Waking entry plays on any dimension change.
 - A note lies on the carpet 2-3 blocks from where you wake (`Level0Props.looseNote`, block `loose_note`; using it
   picks it up). The first note a player reads ends on the pencilled line THERE IS A WAY OUT. THE WALLS GO SOFT, so a
   run starts with a goal. Loose notes also lie about elsewhere, about two per 100 x 100 blocks.
+- Rarer ways out (design/rarity/WORLD.md): a hall of doors (epic) has a signed keycard door among its locked ones;
+  the reception (mythical, once per world, 1000-1400 blocks out) is the building's front lobby, and its glass front
+  doors let you out of the Backrooms altogether, the same ending as the Key to the Exit.
 - Sanity drains in 40 min in the light (was 2 h), 10 min in the dark, so a lost player crosses the reveal line on their
   own around 20 min in.
 

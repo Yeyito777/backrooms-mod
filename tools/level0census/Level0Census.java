@@ -17,9 +17,14 @@ public final class Level0Census {
 	private static void add(String k, long n) { count.merge(k, n, Long::sum); }
 
 	public static void main(String[] args) {
+		boolean sitesOnly = args[0].equals("sites");
+		if (sitesOnly) args = java.util.Arrays.copyOfRange(args, 1, args.length);
 		int radius = Integer.parseInt(args[0]);
 		int seeds = args.length - 1;
-		for (int a = 1; a < args.length; a++) census(Long.parseLong(args[a]), radius);
+		for (int a = 1; a < args.length; a++) {
+			if (sitesOnly) sites(new Level0Props(new Level0Layout(Long.parseLong(args[a]))), radius);
+			else census(Long.parseLong(args[a]), radius);
+		}
 		double area = (double) (2L * radius) * (2L * radius) * seeds;
 		List<Map.Entry<String, Long>> rows = new ArrayList<>(count.entrySet());
 		rows.sort(Comparator.comparingLong(e -> -e.getValue()));
@@ -37,7 +42,7 @@ public final class Level0Census {
 		int n = 2 * radius;
 		String[] cols = {"thin wall", "missing tile (Dangler)", "loose note", "leaking tile", "lone light", "standing water",
 				"locked door", "exit door (locked+sign)", "barricaded doorway", "exit sign", "fake doorway", "stray window",
-				"sealed-room window", "long corridor run", "wall outlet", "air vent", "wet floor sign", "fallen tile"};
+				"sealed-room window", "long corridor run", "wall outlet", "air vent", "wet floor sign", "fallen tile", "pillar field"};
 		boolean[][] g = new boolean[cols.length][n * n];
 		Map<Long, EnumSet<Level0Props.Kind>> rooms = new HashMap<>();
 		Map<Long, Level0Layout.Region> roomRegion = new HashMap<>();
@@ -51,6 +56,7 @@ public final class Level0Census {
 				if (w != null) g[w[2] < 0 ? 11 : 12][k] = true;
 				continue;
 			}
+			g[18][k] = l.pillarField(x, z);
 			g[1][k] = p.missingTile(x, z);
 			g[2][k] = p.looseNote(x, z) >= 0;
 			g[3][k] = p.regions().leaking(x, z);
@@ -101,14 +107,22 @@ public final class Level0Census {
 		for (var e : byKind.entrySet()) add(e.getKey(), rooms.values().stream().filter(s -> s.contains(e.getValue())).count());
 		add("room, office carpet", office.size());
 		for (var e : roomRegion.values()) add("region room: " + e, 1);
-		// landmarks
-		int cells = radius / Level0Landmarks.CELL + 1;
+		sites(p, radius);
+	}
+
+	/** Landmarks (the 256 grid), epic set pieces (the 128 grid) and the reception, by centre inside the square. */
+	private static void sites(Level0Props p, int radius) {
 		Level0Landmarks lm = p.landmarks();
-		for (int i = -cells; i < cells; i++) for (int j = -cells; j < cells; j++) {
-			Level0Landmarks.Site s = lm.site(i, j);
-			if (s == null || Math.abs(s.centreX()) >= radius || Math.abs(s.centreZ()) >= radius) continue;
-			add("landmark: " + s.kind(), 1);
+		for (int size : new int[] {Level0Landmarks.CELL, Level0Landmarks.MINOR}) {
+			int cells = radius / size + 1;
+			for (int i = -cells; i < cells; i++) for (int j = -cells; j < cells; j++) {
+				Level0Landmarks.Site s = size == Level0Landmarks.CELL ? lm.site(i, j) : lm.minor(i, j);
+				if (s == null || Math.abs(s.centreX()) >= radius || Math.abs(s.centreZ()) >= radius) continue;
+				add("landmark: " + s.kind(), 1);
+			}
 		}
+		Level0Landmarks.Site r = lm.reception();
+		if (r != null && Math.abs(r.centreX()) < radius && Math.abs(r.centreZ()) < radius) add("landmark: RECEPTION", 1);
 	}
 
 	/** Level0ExitFinder.exitDoor without its Minecraft imports: a locked door with an exit sign within 3 blocks. */

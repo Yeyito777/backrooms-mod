@@ -42,7 +42,13 @@ A Fabric mod for Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, 
   down (the dimension reaches y -32 for it; six flights into the dark, the bottom takes you a level deeper; one is
   always 450-600 blocks out, others never nearer than 400); a flooded office sunk two blocks (murky water, drowned
   desks, floating papers); a walled-up room seen through a crack (a made bed, or a chair facing the crack, under the one
-  light). `BACKROOMS_QA=landmarks` finds and shoots each and walks the stairwell down.
+  light). Epic set pieces on a 128-block grid beside them: a boarded-up camp (lamp on a stocked crate, medical box,
+  bedroll, note), stairs to nowhere (carpet steps into a hole in the ceiling), a hall of doors (a lit stretch of long
+  corridor lined with locked doors, one a signed keycard exit). Pillar fields (`Level0Layout.pillarField`): patches
+  where the walls fall away to pillars. The reception (mythical, once per world, 1000-1400 out): the front lobby,
+  whose glass front doors are a way out of the Backrooms (FrontDoorBlock -> Run.escape). Tiers and rates:
+  design/rarity/WORLD.md. `BACKROOMS_QA=landmarks` finds and shoots each and walks the stairwell down; headless
+  checks in WorldRarityTests.
   Regions (`Level0Layout.region`, rules in world/Level0Regions, blocks in block/level0/Level0RegionBlocks, art by
   `tools/level0regions/gen.py`): jittered ~192-block cells, each PLAIN, OFFICE, STORAGE, FLOODED, DEAD or OLD; biases
   scale with `regionWeight` (0 on a border, 1 from ~18 blocks in), so regions meet through a strip of ordinary Level 0.

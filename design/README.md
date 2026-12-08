@@ -10,6 +10,8 @@ screenshots as backgrounds.
   Common = vanilla (no slot tint, white name, plain tooltip; the plain tooltip has the dark panel frame since the UI finish). Others: slot fills with the tier colour from the bottom,
   tooltip frame in the tier colour, "<Tier> Item" line under the name, divider; legendary+ add corner studs.
   Rejected alternatives in `rarity/alternatives/`.
+- **World rarity (Dec 8 2026)** — `rarity/WORLD.md`: the same six tiers for generated features, by how far apart they
+  generate (one per N blocks); places show in the Codex with the creatures' sightings words, never loot colours.
 
 - **Inventory UI: Paper Doll v2 — APPROVED as the inventory design (Dec 7 2026)** — `inventory/paper-doll/` (v1 in `paper-doll/v1/`).
   **Lighting states (Dec 7 2026, approved):** one design whose colours follow the light where the player stands.

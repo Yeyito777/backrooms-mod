@@ -268,6 +268,8 @@ public final class Level0Props {
 	 */
 	public boolean thin(int x, int z) {
 		if (l.decay(x, z) <= THIN_DECAY || l.roll(21, x, z) >= thinOdds(x, z) || (long) x * x + (long) z * z < 48 * 48 || !l.wall(x, z)) return false;
+		Level0Landmarks.Site r = landmarks.reception();
+		if (r != null && (r.ring(x, z) || r.interior(x, z))) return false;   // the reception is built over the maze
 		boolean alongZ = !l.wall(x - 1, z) && !l.wall(x + 1, z) && l.wall(x, z - 1) && l.wall(x, z + 1);
 		boolean alongX = !l.wall(x, z - 1) && !l.wall(x, z + 1) && l.wall(x - 1, z) && l.wall(x + 1, z);
 		if (!alongZ && !alongX) return false;
@@ -313,7 +315,7 @@ public final class Level0Props {
 		// Only at the usual height: a Dangler's arms reach the floor from a ceiling five above it.
 		if (l.ceilingY(x, z) - l.floorY(x, z) != Level0Layout.CEILING_Y - Level0Layout.FLOOR_Y) return false;
 		for (int ox = -1; ox <= 1; ox++) for (int oz = -1; oz <= 1; oz++) if (l.wall(x + ox, z + oz) || l.doorway(x + ox, z + oz) != null) return false;
-		return clear(x, z);
+		return !landmarks.claims(x, z) && clear(x, z);
 	}
 
 	/** No light in the ceiling within 2 blocks: in lit parts that only happens under a dead light. */
@@ -376,6 +378,13 @@ public final class Level0Props {
 	// ---- room features ----
 
 	private void roomFeature(Prop[] out, int x, int z, int[] room) {
+		if (l.pillarField(x, z)) {
+			// a pillar field is bare: now and then an office chair left standing on its own in the open
+			int cx = room[0] + room[1] / 2, cz = room[2] + room[3] / 2;
+			if (x == cx && z == cz && l.roll(130, room[0], room[2]) < 0.08 && !l.wall(x, z))
+				out[1] = new Prop(Kind.CHAIR, Dir.HORIZONTAL[(int) (l.roll(131, x, z) * 4)], 0);
+			return;
+		}
 		if (regions.roomFeature(out, x, z, room)) return;
 		int x0 = room[0], xl = room[1], z0 = room[2], zl = room[3];
 		double r = l.roll(1, x0, z0);

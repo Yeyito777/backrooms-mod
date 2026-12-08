@@ -111,9 +111,56 @@ public final class Level0Layout {
 		return r < 1.0 / 110 + 0.09 * f ? Floor.PUDDLE : Floor.CARPET;
 	}
 
-	/** In a pillar field (a sub-biome patch of open floor and pillars; design/rarity/WORLD.md). */
+	/**
+	 * Pillar fields (an epic sub-biome, design/rarity/WORLD.md): patches {@value #FIELD_R_MIN}-{@value #FIELD_R_MAX}
+	 * blocks in radius where the walls between rooms fall away, leaving open carpet with a pillar at every lattice
+	 * corner, level floors and the lights on. At most one per {@value #FIELD_CELL}-block cell, held well inside it, none
+	 * within {@value #FIELD_CLEAR} of the origin. Whole lattice rooms are in or out (by their centre), so the edge is ragged.
+	 */
+	public static final int FIELD_CELL = 384, FIELD_R_MIN = 36, FIELD_R_MAX = 52, FIELD_CLEAR = 220;
+	private static final double FIELD_ODDS = 0.6;
+
+	/** In a pillar field: an open column of a field room or a lattice column with field rooms on every side. */
 	public boolean pillarField(int x, int z) {
-		return false;
+		Span xs = span(0, x), zs = span(1, z);
+		Span xb = x == xs.start ? span(0, x - 1) : xs, zb = z == zs.start ? span(1, z - 1) : zs;
+		return fieldCell(xs, zs) && fieldCell(xb, zs) && fieldCell(xs, zb) && fieldCell(xb, zb);
+	}
+
+	/** {centre x, centre z, radius} of field cell (i, j)'s patch, or null when it has none. */
+	private int @org.jspecify.annotations.Nullable [] field(int i, int j) {
+		if (unit(hash(90, i, j)) >= FIELD_ODDS) return null;
+		int r = FIELD_R_MIN + (int) (unit(hash(91, i, j)) * (FIELD_R_MAX - FIELD_R_MIN + 1));
+		int room = FIELD_CELL - 2 * (r + 24);
+		int cx = i * FIELD_CELL + r + 24 + (int) (unit(hash(92, i, j)) * room), cz = j * FIELD_CELL + r + 24 + (int) (unit(hash(93, i, j)) * room);
+		if ((long) cx * cx + (long) cz * cz < (long) (FIELD_CLEAR + r) * (FIELD_CLEAR + r)) return null;
+		return new int[] {cx, cz, r};
+	}
+
+	/** A lattice room in a pillar field (its centre inside a patch). */
+	private boolean fieldCell(Span xs, Span zs) {
+		int cx = xs.start + xs.length / 2, cz = zs.start + zs.length / 2;
+		int[] f = field(Math.floorDiv(cx, FIELD_CELL), Math.floorDiv(cz, FIELD_CELL));
+		if (f == null) return false;
+		long dx = cx - f[0], dz = cz - f[1];
+		return dx * dx + dz * dz <= (long) f[2] * f[2];
+	}
+
+	/** The nearest pillar field's centre {x, z} to (x, z), looking {@code cells} field cells around; null if none. */
+	public int @org.jspecify.annotations.Nullable [] nearestField(int x, int z, int cells) {
+		int ci = Math.floorDiv(x, FIELD_CELL), cj = Math.floorDiv(z, FIELD_CELL);
+		int[] best = null;
+		long bestD = Long.MAX_VALUE;
+		for (int i = ci - cells; i <= ci + cells; i++) for (int j = cj - cells; j <= cj + cells; j++) {
+			int[] f = field(i, j);
+			if (f == null) continue;
+			long dx = f[0] - x, dz = f[1] - z, d = dx * dx + dz * dz;
+			if (d < bestD) {
+				bestD = d;
+				best = new int[] {f[0], f[1]};
+			}
+		}
+		return best;
 	}
 
 	/** Dead regions keep a lone light burning here and there among the dark ones. */
@@ -137,7 +184,9 @@ public final class Level0Layout {
 
 	/** Patches where the lights are out; in dead regions, nearly everywhere. */
 	public boolean dark(int x, int z) {
-		return noise(40, x, z, 36) > 0.8 - 0.66 * weight(Region.DEAD, x, z);
+		double dead = weight(Region.DEAD, x, z);
+		if (dead < 0.5 && pillarField(x, z)) return false;   // a pillar field keeps its lights on, unless the region is dead
+		return noise(40, x, z, 36) > 0.8 - 0.66 * dead;
 	}
 
 	// ---- heights ----
@@ -256,6 +305,7 @@ public final class Level0Layout {
 	private final ThreadLocal<Caches> caches = ThreadLocal.withInitial(Caches::new);
 
 	private Cell computeCell(Span xs, Span zs) {
+		if (fieldCell(xs, zs)) return new Cell(FLOOR_Y, CEILING_Y, false);   // a pillar field is level
 		int base = raised(xs, zs) ? 1 : 0;
 		int level = base;
 		if (xs.length >= 6 && zs.length >= 6) {
@@ -283,7 +333,7 @@ public final class Level0Layout {
 		Span[][] around = {
 				{span(0, xs.start - 1), zs}, {span(0, xs.start + xs.length), zs}, {xs, span(1, zs.start - 1)}, {xs, span(1, zs.start + zs.length)},
 		};
-		for (Span[] n : around) if (!raised(n[0], n[1]) || pit(n[0], n[1])) return false;
+		for (Span[] n : around) if (!raised(n[0], n[1]) || pit(n[0], n[1]) || fieldCell(n[0], n[1])) return false;
 		return true;
 	}
 
@@ -665,6 +715,7 @@ public final class Level0Layout {
 
 	private boolean corner(int x, int z) {
 		Span zBefore = span(1, z - 1), zAfter = span(1, z), xBefore = span(0, x - 1), xAfter = span(0, x);
+		if (fieldCell(xBefore, zBefore) && fieldCell(xAfter, zBefore) && fieldCell(xBefore, zAfter) && fieldCell(xAfter, zAfter)) return true;
 		if (segment(0, x, zBefore).wallAt(zBefore.length - 1) || segment(0, x, zAfter).wallAt(1)
 				|| segment(1, z, xBefore).wallAt(xBefore.length - 1) || segment(1, z, xAfter).wallAt(1)) return true;
 		return unit(hash(31, x, z)) < 0.12 + 0.4 * openness(x, z);
@@ -722,6 +773,9 @@ public final class Level0Layout {
 	}
 
 	private Segment computeSegment(int orient, int line, Span along) {
+		int perp0 = orient == 0 ? 0 : 1;
+		Span b0 = span(perp0, line - 1), a0 = span(perp0, line);
+		if (orient == 0 ? fieldCell(b0, along) && fieldCell(a0, along) : fieldCell(along, b0) && fieldCell(along, a0)) return Segment.NONE;
 		Segment base = baseSegment(orient, line, along);
 		if (base.kind != FULL && base.kind != FAKE) return base;
 		int perp = orient == 0 ? 0 : 1;
