@@ -18,7 +18,10 @@ public final class Level1Props {
 	public enum Kind {
 		PILLAR, PILLAR_BASE, WALL, WALL_BASE, SHUTTER, SHUTTER_HOUSING, LAMP, CHAIN, SHELF, STOCKED_SHELF, PALLET,
 		PALLET_CRATE, PALLET_GOODS, CRATE, BOX, FENCE, BREAKER, EMERGENCY_LIGHT, FREIGHT_SIGN, LIFT_CAGE, LIFT_POST,
-		LIFT_GATE, LIFT_HEADER, LIFT_ROOF, LIFT_CALL, LIFT_PANEL, BEACON, NOTE
+		LIFT_GATE, LIFT_HEADER, LIFT_ROOF, LIFT_CALL, LIFT_PANEL, BEACON, NOTE,
+		// regions and space shapes (Level1Regions)
+		GRATING, RAILING, STEEL_STAIR, POST, CURTAIN, FREEZER, MACHINE, MACHINE_PANEL, OFFICE_WALL, OFFICE_WINDOW, OFFICE_DOOR,
+		PIPE, CONTAINER, CONTAINER_DOOR, CONTAINER_LAMP
 	}
 
 	/** Loot themes for containers (Level1Loot picks the table). */
@@ -38,10 +41,12 @@ public final class Level1Props {
 	public static final int[] DX = {0, -1, 0, 1}, DZ = {1, 0, -1, 0};
 
 	private final Level1Layout l;
+	private final Level1Regions regions;
 
 	public Level1Props(Level1Layout layout) {
 		this.l = layout;
 		this.landmarks = new Level1Landmarks(layout);
+		this.regions = new Level1Regions(layout);
 	}
 
 	public Level1Layout layout() { return l; }
@@ -50,6 +55,7 @@ public final class Level1Props {
 
 	/** The level's landmarks (world/Level1Landmarks): other props skip columns they cover ({@link Level1Landmarks#covers}). */
 	public Level1Landmarks landmarks() { return landmarks; }
+	public Level1Regions regions() { return regions; }
 
 	/**
 	 * Props in column (x, z), indexed by height over the column's floor ({@code out[i]} is at y = floorY + i; 0 only for
@@ -68,13 +74,16 @@ public final class Level1Props {
 		}
 		if (l.onWallLine(x, z)) {
 			wall(out, x, z);
+			regions.doorway(out, x, z);
 			return out;
 		}
+		boolean taken = regions.column(out, x, z);
 		if (l.lamp(x, z)) {
 			int lamp = l.lampY(x, z) - l.floorY(x, z);
 			out[lamp] = new Prop(Kind.LAMP, 0, 0);
 			for (int y = lamp + 1; y <= (out.length - 1); y++) out[y] = new Prop(Kind.CHAIN, 0, 0);
 		}
+		if (taken) return out;
 		int dx = Level1Layout.district(x), dz = Level1Layout.district(z);
 		if (l.rack(x, z)) rack(out, x, z, dx, dz);
 		else if (l.cageFence(x, z)) for (int y = 1; y <= Level1Layout.CAGE_TOP; y++) out[y] = new Prop(Kind.FENCE, 0, 0);
@@ -95,7 +104,7 @@ public final class Level1Props {
 	// ---- walls ----
 
 	private void wall(Prop[] out, int x, int z) {
-		int axis = Level1Layout.local(x) == 0 ? 1 : 0; // a wall on an x = const line runs along z
+		int axis = l.wallAxis(x, z);
 		Level1Layout.Door door = l.door(x, z);
 		for (int y = 1; y <= (out.length - 1); y++) {
 			if (y <= Level1Layout.DOOR_TOP && door == Level1Layout.Door.UP) continue;
@@ -110,7 +119,7 @@ public final class Level1Props {
 
 	private void rack(Prop[] out, int x, int z, int dx, int dz) {
 		int axis = l.racksAlongX(dx, dz) ? 0 : 1;
-		for (int y = 1; y <= Level1Layout.RACK_TOP; y++) {
+		for (int y = 1; y <= l.rackTop(dx, dz) && y < out.length; y++) {
 			double r = l.roll(200 + y, x, z);
 			if (y <= 2 && r < 0.05) out[y] = new Prop(Kind.STOCKED_SHELF, axis, 0, Stock.SHELF);
 			else {
@@ -137,6 +146,14 @@ public final class Level1Props {
 		int ox = lx % 6, oz = lz % 6;
 		if (ox < 1 || ox > 2 || oz < 1 || oz > 2 || lx < 3 || lz < 3 || lx > 45 || lz > 45) return;
 		int bx = x - ox, bz = z - oz;
+		// none on parking decks, ramps, in water or in a machine's cell; a stack stands only where all four cells are clear
+		int dx = Level1Layout.district(x), dz = Level1Layout.district(z);
+		if (l.shape(dx, dz) == Level1Layout.Shape.DECK || regions.machineCell(x, z) != null) return;
+		for (int i = 1; i <= 2; i++) for (int j = 1; j <= 2; j++) {
+			int cx = bx + i, cz = bz + j;
+			if (l.stairs(cx, cz) >= 0 || l.waterY(cx, cz) != Integer.MIN_VALUE || l.wellRail(cx, cz) || l.mezzanine(cx, cz) != 0
+					|| l.mezzaninePost(cx, cz) || l.floorY(cx, cz) != l.floorY(bx + 1, bz + 1)) return;
+		}
 		if (l.roll(230, bx, bz) >= 0.15 || near(lx, lz, 24, 24, 3)) return;
 		if (l.roll(231, x, z) < 0.25) return; // a gap in the stack
 		double r = l.roll(232, x, z);

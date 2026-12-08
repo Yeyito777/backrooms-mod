@@ -1,0 +1,88 @@
+{
+  "variants": {
+    "axis=z,color=0,level=0": {
+      "model": "backrooms:block/shipping_container_0_0"
+    },
+    "axis=x,color=0,level=0": {
+      "model": "backrooms:block/shipping_container_0_0",
+      "y": 90
+    },
+    "axis=z,color=0,level=1": {
+      "model": "backrooms:block/shipping_container_0_1"
+    },
+    "axis=x,color=0,level=1": {
+      "model": "backrooms:block/shipping_container_0_1",
+      "y": 90
+    },
+    "axis=z,color=0,level=2": {
+      "model": "backrooms:block/shipping_container_0_2"
+    },
+    "axis=x,color=0,level=2": {
+      "model": "backrooms:block/shipping_container_0_2",
+      "y": 90
+    },
+    "axis=z,color=1,level=0": {
+      "model": "backrooms:block/shipping_container_1_0"
+    },
+    "axis=x,color=1,level=0": {
+      "model": "backrooms:block/shipping_container_1_0",
+      "y": 90
+    },
+    "axis=z,color=1,level=1": {
+      "model": "backrooms:block/shipping_container_1_1"
+    },
+    "axis=x,color=1,level=1": {
+      "model": "backrooms:block/shipping_container_1_1",
+      "y": 90
+    },
+    "axis=z,color=1,level=2": {
+      "model": "backrooms:block/shipping_container_1_2"
+    },
+    "axis=x,color=1,level=2": {
+      "model": "backrooms:block/shipping_container_1_2",
+      "y": 90
+    },
+    "axis=z,color=2,level=0": {
+      "model": "backrooms:block/shipping_container_2_0"
+    },
+    "axis=x,color=2,level=0": {
+      "model": "backrooms:block/shipping_container_2_0",
+      "y": 90
+    },
+    "axis=z,color=2,level=1": {
+      "model": "backrooms:block/shipping_container_2_1"
+    },
+    "axis=x,color=2,level=1": {
+      "model": "backrooms:block/shipping_container_2_1",
+      "y": 90
+    },
+    "axis=z,color=2,level=2": {
+      "model": "backrooms:block/shipping_container_2_2"
+    },
+    "axis=x,color=2,level=2": {
+      "model": "backrooms:block/shipping_container_2_2",
+      "y": 90
+    },
+    "axis=z,color=3,level=0": {
+      "model": "backrooms:block/shipping_container_3_0"
+    },
+    "axis=x,color=3,level=0": {
+      "model": "backrooms:block/shipping_container_3_0",
+      "y": 90
+    },
+    "axis=z,color=3,level=1": {
+      "model": "backrooms:block/shipping_container_3_1"
+    },
+    "axis=x,color=3,level=1": {
+      "model": "backrooms:block/shipping_container_3_1",
+      "y": 90
+    },
+    "axis=z,color=3,level=2": {
+      "model": "backrooms:block/shipping_container_3_2"
+    },
+    "axis=x,color=3,level=2": {
+      "model": "backrooms:block/shipping_container_3_2",
+      "y": 90
+    }
+  }
+}

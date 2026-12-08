@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "backrooms:block/freezer_panel",
+        "weight": 3
+      },
+      {
+        "model": "backrooms:block/freezer_panel_b",
+        "weight": 1
+      }
+    ]
+  }
+}

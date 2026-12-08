@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "backrooms:block/drain_pipe"
+    },
+    "axis=x": {
+      "model": "backrooms:block/drain_pipe",
+      "y": 90
+    }
+  }
+}

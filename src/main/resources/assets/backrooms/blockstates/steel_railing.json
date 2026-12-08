@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "backrooms:block/steel_railing"
+    },
+    "axis=x": {
+      "model": "backrooms:block/steel_railing",
+      "y": 90
+    }
+  }
+}

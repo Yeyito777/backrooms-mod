@@ -56,8 +56,8 @@ public final class Level1Layout {
 	 * </ul>
 	 */
 	public enum Region { LOADING, COLD_STORAGE, DRAINAGE, MACHINE_HALL, PARKING, OFFICES }
-	public enum Floor { CONCRETE, PUDDLE, LINE_X, LINE_Z }
-	public enum Edge { OPEN, WALL }
+	public enum Floor { CONCRETE, PUDDLE, LINE_X, LINE_Z, FROST, BAY_X, BAY_Z }
+	public enum Edge { OPEN, WALL, CORRIDOR }
 	/** What fills a doorway slot in a dock wall. */
 	public enum Door { NONE, UP, DOWN }
 
@@ -71,19 +71,386 @@ public final class Level1Layout {
 
 	// ---- heights (per column; the generator, lamps, spawns and props read these, never the constants) ----
 
-	/** The floor block's y at a column: you stand at floorY + 1. */
+	/** A high bay's, a catwalk hall's and the container yard's ceiling. */
+	public static final int HIGH_CEILING = 17;
+	/** Over a mezzanine district. */
+	public static final int MEZZANINE_CEILING = 13;
+	/** A parking deck's or service corridor's headroom: 4 blocks of air. */
+	public static final int LOW = 5;
+	/** A sunk dock's well and a parking deck's lower deck. */
+	public static final int WELL_Y = -3, LOWER_DECK_Y = -4, CHANNEL_Y = -4, WET_Y = -1;
+	/** Catwalk decks (y) in a catwalk hall, mezzanine decks in an offices district. */
+	public static final int CATWALK_Y = 8, MEZZANINE_Y = 5;
+
+	/** The floor block's y at a column: you stand at floorY + 1 (a ramp's stair block is its floor). */
 	public int floorY(int x, int z) {
-		return FLOOR_Y;
+		if (corridor(x, z)) return FLOOR_Y;
+		District d = info(district(x), district(z));
+		int lx = local(x), lz = local(z);
+		switch (d.shape) {
+			case SUNK_DOCK -> {
+				int a = across(d, lx, lz), b = along(d, lx, lz);
+				if (a >= 1 && a <= 10 && b >= 6 && b <= 41) return WELL_Y;
+				if (dockRamp(a, b)) return FLOOR_Y + 1 - (b - 2);
+			}
+			case DECK -> {
+				int a = across(d, lx, lz), b = along(d, lx, lz);
+				if (a >= 28 && a <= 41 && b >= 4 && b <= 43) return LOWER_DECK_Y;
+				if (deckRamp(a, b)) return FLOOR_Y + 1 - (a - 23);
+			}
+			case WET -> {
+				if (channel(d, lx, lz)) return CHANNEL_Y;
+			}
+			default -> {}
+		}
+		return wet(x, z) ? WET_Y : FLOOR_Y;
 	}
 
 	/** The ceiling block's y at a column: open air is floorY + 1 .. ceilingY - 1. */
 	public int ceilingY(int x, int z) {
-		return CEILING_Y;
+		if (corridor(x, z)) return FLOOR_Y + LOW;
+		District d = info(district(x), district(z));
+		return switch (d.shape) {
+			case HIGH_BAY, CATWALKS, YARD -> HIGH_CEILING;
+			case MEZZANINE -> MEZZANINE_CEILING;
+			case DECK -> floorY(x, z) + LOW;
+			default -> CEILING_Y;
+		};
 	}
 
-	/** Where a lamp over this column hangs (its chain runs up to the ceiling). */
+	/** Where a lamp over this column hangs (its chain runs up to the ceiling): right under a low ceiling, at y 7 in a tall hall. */
 	public int lampY(int x, int z) {
-		return ceilingY(x, z) - LAMP_DROP;
+		int c = ceilingY(x, z), f = floorY(x, z);
+		if (c - f <= 6) return c - 1;
+		if (c > CEILING_Y) return 7;
+		return c - LAMP_DROP;
+	}
+
+	/**
+	 * Ramp stairs: the facing (0 south, 1 west, 2 north, 3 east) a ramp's stair block climbs toward, or -1 when the
+	 * column's floor is not a stair. Ramps lead down into a sunk dock's well and a parking deck's lower deck.
+	 */
+	public int stairs(int x, int z) {
+		if (corridor(x, z)) return -1;
+		District d = info(district(x), district(z));
+		int lx = local(x), lz = local(z);
+		int a = across(d, lx, lz), b = along(d, lx, lz);
+		if (d.shape == Shape.SUNK_DOCK && dockRamp(a, b)) return dir(d, false, false);
+		if (d.shape == Shape.DECK && deckRamp(a, b)) return dir(d, true, false);
+		return -1;
+	}
+
+	/** The top water block's y over a column (it fills floorY + 1 .. waterY), or Integer.MIN_VALUE for a dry column. */
+	public int waterY(int x, int z) {
+		if (corridor(x, z)) return Integer.MIN_VALUE;
+		District d = info(district(x), district(z));
+		if (d.shape == Shape.WET && channel(d, local(x), local(z))) return FLOOR_Y;
+		return wet(x, z) ? FLOOR_Y : Integer.MIN_VALUE;
+	}
+
+	/**
+	 * Ankle water: in Drainage, a column sunk one block with water to the old floor's level, in patches that cover more
+	 * of the floor deeper in. Never on district edges, walls, pillars or in districts with wells and decks.
+	 */
+	public boolean wet(int x, int z) {
+		double w = weight(Region.DRAINAGE, x, z);
+		if (w <= 0) return false;
+		int lx = local(x), lz = local(z);
+		if (lx < 2 || lz < 2 || lx > 45 || lz > 45) return false;
+		District d = info(district(x), district(z));
+		if (d.special || !(d.shape == Shape.FLAT || d.shape == Shape.WET)) return false;
+		if (pillar(x, z) || corridorWall(x, z) || (Math.abs(lx - 24) <= 3 && Math.abs(lz - 24) <= 3)) return false;
+		return noise(180, x, z, 12) < 0.1 + 0.5 * w;
+	}
+
+	// ---- district shapes ----
+
+	/**
+	 * How a district's space is shaped (its region picks it). FLAT is the plain floor; HIGH_BAY a 16-high hall;
+	 * CATWALKS a high bay with steel catwalks overhead; MEZZANINE a steel deck along one side with site offices on it;
+	 * SUNK_DOCK a well three deep along a dock wall, with a ramp down; DECK a parking deck, 4 high, with a lower deck
+	 * down two ramps; WET a Drainage district with a deep channel across it; YARD the container yard; AISLES long
+	 * racked aisles with one gap per row.
+	 */
+	public enum Shape { FLAT, HIGH_BAY, CATWALKS, MEZZANINE, SUNK_DOCK, DECK, WET, YARD, AISLES }
+
+	/** A district's region, shape and orientation, worked out once per district. */
+	private record District(Region region, double weight, Shape shape, Kind kind, int side, boolean flip, boolean special) {}
+
+	public Shape shape(int dx, int dz) {
+		return info(dx, dz).shape;
+	}
+
+	/** The side (0 west, 1 north, 2 east, 3 south) a district's shape is laid against: a sunk dock's wall, a mezzanine's back. */
+	public int shapeSide(int dx, int dz) {
+		return info(dx, dz).side;
+	}
+
+	private final ThreadLocal<long[]> districtKeys = ThreadLocal.withInitial(() -> {
+		long[] k = new long[64];
+		java.util.Arrays.fill(k, Long.MIN_VALUE);
+		return k;
+	});
+	private final ThreadLocal<District[]> districtVals = ThreadLocal.withInitial(() -> new District[64]);
+
+	private District info(int dx, int dz) {
+		long key = key(dx, dz);
+		int slot = (int) (mix(key) & 63);
+		long[] keys = districtKeys.get();
+		District[] vals = districtVals.get();
+		if (keys[slot] == key) return vals[slot];
+		District d = computeDistrict(dx, dz);
+		keys[slot] = key;
+		vals[slot] = d;
+		return d;
+	}
+
+	private District computeDistrict(int dx, int dz) {
+		int cx = dx * DISTRICT + DISTRICT / 2, cz = dz * DISTRICT + DISTRICT / 2;
+		Region region = region(cx, cz);
+		double w = regionWeight(cx, cz);
+		boolean special = landing(dx, dz) || lift(dx, dz);
+		double kr = unit(hash(100, dx, dz));
+		Kind kind = kr < 0.38 ? Kind.OPEN : kr < 0.72 ? Kind.RACKS : Kind.CAGES;
+		int side = (int) Long.remainderUnsigned(hash(104, dx, dz), 4);
+		boolean flip = unit(hash(105, dx, dz)) < 0.5;
+		if (special) return new District(region, w, Shape.FLAT, Kind.OPEN, side, flip, true);
+		if (yardDistrict(dx, dz)) return new District(region, w, Shape.YARD, Kind.OPEN, side, flip, false);
+		double r = unit(hash(106, dx, dz));
+		Shape shape = Shape.FLAT;
+		if (w >= 0.3) {
+			shape = switch (region) {
+				case LOADING -> r < 0.25 ? Shape.SUNK_DOCK : r < 0.42 ? Shape.HIGH_BAY : r < 0.57 ? Shape.AISLES : Shape.FLAT;
+				case COLD_STORAGE -> r < 0.35 ? Shape.AISLES : r < 0.5 ? Shape.SUNK_DOCK : r < 0.6 ? Shape.HIGH_BAY : Shape.FLAT;
+				case DRAINAGE -> r < 0.8 ? Shape.WET : Shape.FLAT;
+				case MACHINE_HALL -> r < 0.6 ? Shape.CATWALKS : r < 0.88 ? Shape.HIGH_BAY : Shape.FLAT;
+				case PARKING -> r < 0.85 ? Shape.DECK : Shape.FLAT;
+				case OFFICES -> r < 0.7 ? Shape.MEZZANINE : r < 0.85 ? Shape.HIGH_BAY : Shape.FLAT;
+			};
+		}
+		if (shape == Shape.SUNK_DOCK) {
+			// against one of its walled edges; none walled: plain floor
+			int found = -1;
+			for (int i = 0; i < 4 && found < 0; i++) {
+				int s2 = (side + i) % 4;
+				if (sideEdge(dx, dz, s2) == Edge.WALL) found = s2;
+			}
+			if (found < 0) shape = Shape.FLAT;
+			else side = found;
+		}
+		if (shape == Shape.AISLES) kind = Kind.RACKS;
+		else if (shape == Shape.MEZZANINE || shape == Shape.DECK || shape == Shape.SUNK_DOCK) kind = Kind.OPEN;
+		else if (shape == Shape.WET && kind == Kind.CAGES) kind = Kind.OPEN;
+		return new District(region, w, shape, kind, side, flip, false);
+	}
+
+	/** The edge on side s (0 west, 1 north, 2 east, 3 south) of district (dx, dz). */
+	public Edge sideEdge(int dx, int dz, int s) {
+		return switch (s) {
+			case 0 -> edge(0, dx, dz);
+			case 1 -> edge(1, dx, dz);
+			case 2 -> edge(0, dx + 1, dz);
+			default -> edge(1, dx, dz + 1);
+		};
+	}
+
+	/** Distance in from the shape's side: 0 on that side's edge line (side 0/1) or the column beside it (2/3 count from 48). */
+	private static int across(District d, int lx, int lz) {
+		return switch (d.side) {
+			case 0 -> lx;
+			case 1 -> lz;
+			case 2 -> DISTRICT - lx;
+			default -> DISTRICT - lz;
+		};
+	}
+
+	/** Position along the shape's side, 0..47, mirrored when the district is flipped. */
+	private static int along(District d, int lx, int lz) {
+		int b = d.side % 2 == 0 ? lz : lx;
+		return d.flip ? DISTRICT - 1 - b : b;
+	}
+
+	/**
+	 * The facing a stair climbs toward: toward the side's edge (across shrinking) when {@code acrossUp}, else toward
+	 * along shrinking; {@code reverse} turns it round.
+	 */
+	private static int dir(District d, boolean acrossUp, boolean reverse) {
+		int f;
+		if (acrossUp) f = switch (d.side) { case 0 -> 1; case 1 -> 2; case 2 -> 3; default -> 0; };
+		else {
+			boolean neg = !d.flip;   // along shrinking = toward local 0 unless flipped
+			f = d.side % 2 == 0 ? (neg ? 2 : 0) : (neg ? 1 : 3);
+		}
+		return reverse ? (f + 2) % 4 : f;
+	}
+
+	/** A sunk dock's ramp: 4 wide, three stairs down along the well's side into its near end. */
+	private static boolean dockRamp(int a, int b) {
+		return a >= 4 && a <= 7 && b >= 3 && b <= 5;
+	}
+
+	/** A parking deck's two ramps: 4 wide, four stairs down from the upper deck to the lower one. */
+	private static boolean deckRamp(int a, int b) {
+		return a >= 24 && a <= 27 && ((b >= 5 && b <= 8) || (b >= 40 && b <= 43));
+	}
+
+	/** A Drainage district's channel: 2 wide, 4 deep, across the district, water to the floor's level. */
+	private static boolean channel(District d, int lx, int lz) {
+		int a = across(d, lx, lz), b = along(d, lx, lz);
+		return (a == 30 || a == 31) && b >= 4 && b <= 43;
+	}
+
+	/** A grate bridge over a channel (every 12 blocks, 2 wide). */
+	public boolean channelBridge(int x, int z) {
+		District d = info(district(x), district(z));
+		if (d.shape != Shape.WET || !channel(d, local(x), local(z))) return false;
+		int b = along(d, local(x), local(z));
+		return b % 12 == 6 || b % 12 == 7;
+	}
+
+	/** True on a sunk dock's well edge or a channel's banks where a guard rail stands (not at a ramp). */
+	public boolean wellRail(int x, int z) {
+		District d = info(district(x), district(z));
+		int lx = local(x), lz = local(z);
+		if (d.shape != Shape.SUNK_DOCK) return false;
+		int a = across(d, lx, lz), b = along(d, lx, lz);
+		if (a == 11 && b >= 5 && b <= 42) return !pillar(x, z);
+		if ((b == 5 || b == 42) && a >= 1 && a <= 10) return !(b == 5 && a >= 4 && a <= 7) && !pillar(x, z);
+		return false;
+	}
+
+	// ---- catwalks and mezzanines (things above the floor) ----
+
+	/**
+	 * What is at a catwalk column in a catwalk hall: 0 nothing, 1 deck, 2 deck with a rail on it (running along
+	 * {@link #catwalkAxis}), 3 a stair up to the deck (its height over the floor from {@link #catwalkStair}).
+	 */
+	public int catwalk(int x, int z) {
+		District d = info(district(x), district(z));
+		if (d.shape != Shape.CATWALKS) return 0;
+		int lx = local(x), lz = local(z);
+		int a = across(d, lx, lz), b = along(d, lx, lz);
+		for (int c : new int[] {5, 29}) {
+			if (a >= c && a <= c + 3 && b >= 11 && b <= 43) {
+				boolean rail = a == c || a == c + 3;
+				if (rail && b >= 18 && b <= 19 && ((c == 5 && a == 8) || (c == 29 && a == 29))) rail = false;   // the cross walk joins
+				return rail ? 2 : 1;
+			}
+		}
+		if (b >= 17 && b <= 20 && a >= 9 && a <= 28) return b == 17 || b == 20 ? 2 : 1;
+		if (b >= 3 && b <= 10 && (a == 6 || a == 7)) return 3;
+		return 0;
+	}
+
+	/** The axis a catwalk column's rail runs along: 0 x, 1 z. */
+	public int catwalkAxis(int x, int z) {
+		District d = info(district(x), district(z));
+		int a = across(d, local(x), local(z)), b = along(d, local(x), local(z));
+		boolean alongRail = !(b >= 17 && b <= 20 && a >= 9 && a <= 28);   // the main walks' rails run along the side
+		boolean sideX = d.side % 2 == 1;   // side 1/3: along is x
+		return alongRail == sideX ? 0 : 1;
+	}
+
+	/** A catwalk stair's height over the floor (1 .. CATWALK_Y) and the facing it climbs toward; null if not a stair. */
+	public int[] catwalkStair(int x, int z) {
+		District d = info(district(x), district(z));
+		if (catwalk(x, z) != 3) return null;
+		int b = along(d, local(x), local(z));
+		return new int[] {b - 2, dir(d, false, true)};
+	}
+
+	/**
+	 * A mezzanine column (offices district): 0 nothing, 1 deck (walkway), 2 deck with the rail at its open edge,
+	 * 3 deck under a site office's floor area, 4 a site office wall, 5 its window wall (facing the floor), 6 its door,
+	 * 7 a stair up, 8 a post under the deck's edge.
+	 */
+	public int mezzanine(int x, int z) {
+		District d = info(district(x), district(z));
+		if (d.shape != Shape.MEZZANINE) return 0;
+		int lx = local(x), lz = local(z);
+		int a = across(d, lx, lz), b = along(d, lx, lz);
+		if (b >= 22 && b <= 23 && a >= 14 && a <= 18) return 7;
+		if (a < 2 || a > 13 || b < 2 || b > 45) return 0;
+		if (a <= 8) {
+			int r = (b - 2) % 8;
+			if (a == 2 || (r == 0 && b < 42) || b == 45) return 4;   // the last room runs 35..44
+			if (a == 8) return r == 4 ? 6 : 5;
+			return 3;
+		}
+		if (a == 13) return b == 22 || b == 23 ? 1 : 2;
+		return 1;
+	}
+
+	/** True where a post holds the mezzanine's deck up (under its open edge and its office fronts, every 6 blocks). */
+	public boolean mezzaninePost(int x, int z) {
+		District d = info(district(x), district(z));
+		if (d.shape != Shape.MEZZANINE) return false;
+		int a = across(d, local(x), local(z)), b = along(d, local(x), local(z));
+		return (a == 13 || a == 8) && b >= 2 && b <= 45 && (b - 2) % 6 == 0 && !pillar(x, z);
+	}
+
+	/** The facing an office's window/door wall looks out to (toward the floor) and the axis the deck edge runs along. */
+	public int mezzanineFacing(int dx, int dz) {
+		return switch (info(dx, dz).side) { case 0 -> 3; case 1 -> 0; case 2 -> 1; default -> 2; };
+	}
+
+	/** A mezzanine stair's height over the floor (1 .. MEZZANINE_Y) and the facing it climbs toward; null if not one. */
+	public int[] mezzanineStair(int x, int z) {
+		if (mezzanine(x, z) != 7) return null;
+		District d = info(district(x), district(z));
+		int a = across(d, local(x), local(z));
+		return new int[] {19 - a, dir(d, true, false)};
+	}
+
+	// ---- service corridors ----
+
+	/**
+	 * True inside a service corridor: a walled edge built as two walls 5 apart with a 3-wide corridor between them
+	 * (ceiling 4 high), running the edge from 3 to 44 and closed at both ends, with doorways into both districts.
+	 */
+	public boolean corridor(int x, int z) {
+		int lx = local(x), lz = local(z);
+		if ((lx <= 1 || lx == 47) && corridorEdge(0, x, z) && corridorSpan(lz)) return true;
+		return (lz <= 1 || lz == 47) && corridorEdge(1, x, z) && corridorSpan(lx);
+	}
+
+	/** True on a corridor's side walls (across offset 2) or its end walls. */
+	public boolean corridorWall(int x, int z) {
+		return corridorWallAt(x, z) != null;
+	}
+
+	/** {orient of the corridor's line, side -1/+1 or 0 for an end wall, district x, district z of the line} at a corridor wall. */
+	private int[] corridorWallAt(int x, int z) {
+		int lx = local(x), lz = local(z);
+		// a corridor on the x = const line of district dx (orient 0): walls at lx 2 and lx 46 of the district to its west
+		if (lx == 2 || lx == 46 || lx <= 1 || lx == 47) {
+			int lineDx = lx >= 46 ? district(x) + 1 : district(x);
+			if (edge(0, lineDx, district(z)) == Edge.CORRIDOR) {
+				if ((lx == 2 || lx == 46) && corridorSpan(lz)) return new int[] {0, lx == 2 ? 1 : -1, lineDx, district(z)};
+				if (lz == 2 || lz == 45) return new int[] {0, 0, lineDx, district(z)};
+			}
+		}
+		if (lz == 2 || lz == 46 || lz <= 1 || lz == 47) {
+			int lineDz = lz >= 46 ? district(z) + 1 : district(z);
+			if (edge(1, district(x), lineDz) == Edge.CORRIDOR) {
+				if ((lz == 2 || lz == 46) && corridorSpan(lx)) return new int[] {1, lz == 2 ? 1 : -1, district(x), lineDz};
+				if (lx == 2 || lx == 45) return new int[] {1, 0, district(x), lineDz};
+			}
+		}
+		return null;
+	}
+
+	private static boolean corridorSpan(int along) {
+		return along >= 3 && along <= 44;
+	}
+
+	private boolean corridorEdge(int orient, int x, int z) {
+		if (orient == 0) {
+			int lineDx = local(x) == 47 ? district(x) + 1 : district(x);
+			return edge(0, lineDx, district(z)) == Edge.CORRIDOR;
+		}
+		int lineDz = local(z) == 47 ? district(z) + 1 : district(z);
+		return edge(1, district(x), lineDz) == Edge.CORRIDOR;
 	}
 
 	// ---- districts ----
@@ -94,10 +461,9 @@ public final class Level1Layout {
 	public static int keyX(long key) { return (int) (key >> 32); }
 	public static int keyZ(long key) { return (int) key; }
 
+	/** What fills a district's floor; a shape can force it (long aisles are racks, decks and mezzanines open floor). */
 	public Kind kind(int dx, int dz) {
-		if (landing(dx, dz) || lift(dx, dz)) return Kind.OPEN;
-		double r = unit(hash(100, dx, dz));
-		return r < 0.38 ? Kind.OPEN : r < 0.72 ? Kind.RACKS : Kind.CAGES;
+		return info(dx, dz).kind;
 	}
 
 	/** Racks run along x (true) or z in a RACKS district. */
@@ -166,18 +532,23 @@ public final class Level1Layout {
 	public boolean pillar(int x, int z) {
 		int lx = local(x), lz = local(z);
 		if (Math.floorMod(lx, PILLARS) > 1 || Math.floorMod(lz, PILLARS) > 1) return false;
+		if (corridor(x, z)) return false;
+		if (info(district(x), district(z)).shape == Shape.YARD && !(lx >= 24 && lx <= 25 && lz >= 24 && lz <= 25)) return false;
 		return !inLift(x, z);
 	}
 
 	/** Lamps hang over every 6th column, offset 3, in the open (not over a pillar). */
 	public boolean lamp(int x, int z) {
 		int lx = local(x), lz = local(z);
-		return lx % LAMPS == 3 && lz % LAMPS == 3 && !inLift(x, z);
+		if (lx % LAMPS != 3 || lz % LAMPS != 3 || inLift(x, z)) return false;
+		if (mezzanine(x, z) != 0 || container(x, z) != null) return false;
+		int[] ship = containerYard(x, z) ? shipmentSlot() : null;
+		return ship == null || x < ship[0] || x > ship[2] || z < ship[1] || z > ship[3];
 	}
 
 	/** True where a dock wall (or a closed roll-up door, or the wall above a doorway) fills y from 1 to the ceiling. */
 	public boolean dockWall(int x, int z) {
-		return edgeAt(x, z) != null && door(x, z) == Door.NONE;
+		return onWallLine(x, z) && door(x, z) == Door.NONE;
 	}
 
 	/** {orient, edge district x, edge district z} when (x, z) lies on a district edge line that is walled. */
@@ -189,9 +560,19 @@ public final class Level1Layout {
 		return null;
 	}
 
-	/** True on a district's walled edge line (wall or doorway). */
+	/** True on a district's walled edge line or a service corridor's wall (wall or doorway). */
 	public boolean onWallLine(int x, int z) {
-		return edgeAt(x, z) != null;
+		return edgeAt(x, z) != null || corridorWallAt(x, z) != null;
+	}
+
+	/** The axis a wall column runs along: 0 x, 1 z. */
+	public int wallAxis(int x, int z) {
+		int[] e = edgeAt(x, z);
+		if (e != null) return e[0] == 0 ? 1 : 0;
+		int[] c = corridorWallAt(x, z);
+		if (c == null) return 0;
+		boolean side = c[1] != 0;
+		return (c[0] == 0) == side ? 1 : 0;   // side walls run along the line; end walls across it
 	}
 
 	/**
@@ -199,7 +580,20 @@ public final class Level1Layout {
 	 * (dx, dz).
 	 */
 	public Edge edge(int orient, int dx, int dz) {
-		return unit(hash(120 + orient, dx, dz)) < 0.55 ? Edge.WALL : Edge.OPEN;
+		int ox = orient == 0 ? dx - 1 : dx, oz = orient == 0 ? dz : dz - 1;   // the district on the other side
+		if (yardDistrict(dx, dz) && yardDistrict(ox, oz)) return Edge.OPEN;
+		if (unit(hash(120 + orient, dx, dz)) >= 0.55) return Edge.OPEN;
+		if (special(dx, dz) || special(ox, oz)) return Edge.WALL;
+		// Service corridors: commoner where Parking and Machine Hall meet the rest
+		int mx = orient == 0 ? dx * DISTRICT : dx * DISTRICT + DISTRICT / 2, mz = orient == 0 ? dz * DISTRICT + DISTRICT / 2 : dz * DISTRICT;
+		Region r = region(mx, mz);
+		double odds = r == Region.PARKING || r == Region.MACHINE_HALL ? 0.45 : 0.2;
+		return unit(hash(125 + orient, dx, dz)) < odds ? Edge.CORRIDOR : Edge.WALL;
+	}
+
+	/** A landing or lift district. */
+	private boolean special(int dx, int dz) {
+		return landing(dx, dz) || lift(dx, dz);
 	}
 
 	/** Doorway slots along a walled edge, as local start positions; each is 4 wide, between the pillars. */
@@ -208,7 +602,15 @@ public final class Level1Layout {
 	/** Up (open), down (closed shutter) or none, for the doorway column at (x, z) on a walled edge. */
 	public Door door(int x, int z) {
 		int[] e = edgeAt(x, z);
-		if (e == null) return Door.NONE;
+		if (e == null) {
+			int[] c = corridorWallAt(x, z);
+			if (c == null || c[1] == 0) return Door.NONE;
+			int along = c[0] == 0 ? local(z) : local(x);
+			for (int i = 0; i < SLOTS.length; i++) {
+				if (along >= SLOTS[i] && along < SLOTS[i] + 4) return corridorSlot(c[0], c[1], c[2], c[3], i);
+			}
+			return Door.NONE;
+		}
 		int along = e[0] == 0 ? local(z) : local(x);
 		for (int i = 0; i < SLOTS.length; i++) {
 			if (along >= SLOTS[i] && along < SLOTS[i] + 4) return slot(e[0], e[1], e[2], i);
@@ -224,6 +626,15 @@ public final class Level1Layout {
 		return r < 0.35 ? Door.UP : r < 0.65 ? Door.DOWN : Door.NONE;
 	}
 
+	/** A corridor wall's doorway slot: up 40%, down 20%, wall otherwise; one slot per wall always up. */
+	public Door corridorSlot(int orient, int side, int dx, int dz, int i) {
+		int salt = 180 + orient * 2 + (side > 0 ? 1 : 0);
+		int forced = (int) Long.remainderUnsigned(hash(salt, dx, dz), SLOTS.length);
+		if (i == forced) return Door.UP;
+		double r = unit(hash(salt + 8 + i * 4, dx, dz));
+		return r < 0.4 ? Door.UP : r < 0.6 ? Door.DOWN : Door.NONE;
+	}
+
 	/** Columns nobody can walk through from floor to door height: pillars and walls (not doorways that are up). */
 	public boolean solid(int x, int z) {
 		if (pillar(x, z)) return true;
@@ -234,6 +645,17 @@ public final class Level1Layout {
 	public Floor floor(int x, int z) {
 		int lx = local(x), lz = local(z);
 		if (!onWallLine(x, z) && (lx == 0 || lz == 0)) return lx == 0 ? Floor.LINE_Z : Floor.LINE_X;
+		District d = info(district(x), district(z));
+		if (d.shape == Shape.DECK && !corridor(x, z) && stairs(x, z) < 0) {
+			// parking bays: 3-long stripes every 3 blocks, two rows back to back between driving aisles
+			int a = across(d, lx, lz), b = along(d, lx, lz), am = Math.floorMod(a, 12);
+			if (b % 3 == 0 && b >= 3 && b <= 44 && ((am >= 3 && am <= 5) || (am >= 7 && am <= 9))) {
+				boolean aIsX = d.side % 2 == 0;
+				return aIsX ? Floor.BAY_X : Floor.BAY_Z;
+			}
+		}
+		double cold = weight(Region.COLD_STORAGE, x, z);
+		if (cold > 0 && noise(153, x, z, 6) < 1.3 * cold - 0.1) return Floor.FROST;
 		if (noise(150, x, z, 18) > 0.8 && unit(hash(151, x, z)) < 0.35) return Floor.PUDDLE;
 		if (unit(hash(152, x, z)) < 1.0 / 160) return Floor.PUDDLE;
 		return Floor.CONCRETE;
@@ -267,18 +689,38 @@ public final class Level1Layout {
 		if (kind(dx, dz) != Kind.RACKS) return false;
 		int lx = local(x), lz = local(z);
 		int along = racksAlongX(dx, dz) ? lx : lz, across = racksAlongX(dx, dz) ? lz : lx;
-		if (along < 8 || along > 40 || across < 4 || across > 43) return false;
 		if (Math.abs(lx - 24) <= 3 && Math.abs(lz - 24) <= 3) return false; // room around the breaker pillar
+		if (info(dx, dz).shape == Shape.AISLES) {
+			// long aisles: racks run nearly wall to wall, each pair of rows with one 3-wide gap somewhere along it
+			if (along < 4 || along > 43 || across < 4 || across > 43) return false;
+			int m = across % LAMPS;
+			if (m != 5 && m != 0) return false;
+			int row = (across + 1) / LAMPS;
+			int gap = 6 + (int) Long.remainderUnsigned(hash(107, dx * 64 + row, dz), 32);
+			return along < gap || along > gap + 2;
+		}
+		if (along < 8 || along > 40 || across < 4 || across > 43) return false;
 		int m = across % LAMPS;
 		if (m != 5 && m != 0) return false;
 		int a = along % PILLARS;
 		return a < 5 || a > 7;
 	}
 
+	/** Shelves a rack holds: 4, or 7 under a high bay's ceiling. */
+	public int rackTop(int dx, int dz) {
+		return info(dx, dz).shape == Shape.HIGH_BAY ? 7 : RACK_TOP;
+	}
+
 	/** Where a rack cell's uprights stand: 0 none, 1 low end, 2 high end, 3 both (a post every 3 cells, and at each run's end). */
 	public int rackPosts(int x, int z) {
 		int dx = district(x), dz = district(z);
 		int along = racksAlongX(dx, dz) ? local(x) : local(z);
+		if (info(dx, dz).shape == Shape.AISLES) {
+			int across = racksAlongX(dx, dz) ? local(z) : local(x);
+			int gap = 6 + (int) Long.remainderUnsigned(hash(107, dx * 64 + (across + 1) / LAMPS, dz), 32);
+			int start = along < gap ? 4 : gap + 3;
+			return ((along - start) % 3 == 0 ? 1 : 0) | (along == gap - 1 || along == 43 ? 2 : 0);
+		}
 		int i = (along - 8) % PILLARS;
 		return (i % 3 == 0 ? 1 : 0) | (i == 8 ? 2 : 0);
 	}
@@ -344,11 +786,6 @@ public final class Level1Layout {
 		return region(dx * DISTRICT + DISTRICT / 2, dz * DISTRICT + DISTRICT / 2);
 	}
 
-	/** {@link #regionWeight} at a district's middle. */
-	public double districtWeight(int dx, int dz) {
-		return regionWeight(dx * DISTRICT + DISTRICT / 2, dz * DISTRICT + DISTRICT / 2);
-	}
-
 	/**
 	 * The air temperature (C) at a column: 14 in the warehouse, down to -4 deep in COLD_STORAGE (sleep/Warmth reads
 	 * it through its per-position hook).
@@ -359,17 +796,177 @@ public final class Level1Layout {
 
 	// ---- the container yard (sub-biome) ----
 
-	/** True inside the container yard, the epic sub-biome where containers stack in a maze. (Not placed yet.) */
+	/** Yard cells: one chance per this many districts square of a 2 x 2-district yard. */
+	private static final int YARD_CELL = 7;
+	public static final int YARD = 2 * DISTRICT;
+
+	/** True inside the container yard, the epic sub-biome where shipping containers stack in a maze under a high roof. */
 	public boolean containerYard(int x, int z) {
+		return yardDistrict(district(x), district(z));
+	}
+
+	/** True for the districts of a container yard. */
+	public boolean yardDistrict(int dx, int dz) {
+		int[] o = yardOrigin(Math.floorDiv(dx, YARD_CELL), Math.floorDiv(dz, YARD_CELL));
+		return o != null && dx >= o[0] && dx <= o[0] + 1 && dz >= o[1] && dz <= o[1] + 1;
+	}
+
+	/** {dx, dz} of the north-west district of the yard of the yard cell holding (dx, dz), or null. */
+	public int[] yardOf(int dx, int dz) {
+		int[] o = yardOrigin(Math.floorDiv(dx, YARD_CELL), Math.floorDiv(dz, YARD_CELL));
+		return o != null && dx >= o[0] && dx <= o[0] + 1 && dz >= o[1] && dz <= o[1] + 1 ? o : null;
+	}
+
+	private final java.util.concurrent.ConcurrentHashMap<Long, int[]> yards = new java.util.concurrent.ConcurrentHashMap<>();
+	private static final int[] NO_YARD = new int[0];
+
+	/**
+	 * The yard of cell (i, j): 85 in 100 cells try for one, 2 x 2 districts placed where neither is a landing or a
+	 * lift and no landing is beside it.
+	 */
+	public int[] yardOrigin(int i, int j) {
+		int[] o = yards.computeIfAbsent(key(i, j), k -> {
+			if (unit(hash(190, i, j)) >= 0.85) return NO_YARD;
+			for (int t = 0; t < 8; t++) {
+				long h = hash(191 + t, i, j);
+				int ox = i * YARD_CELL + 1 + (int) Long.remainderUnsigned(h, YARD_CELL - 3), oz = j * YARD_CELL + 1 + (int) Long.remainderUnsigned(h >>> 20, YARD_CELL - 3);
+				if (yardFits(ox, oz)) return new int[] {ox, oz};
+			}
+			return NO_YARD;
+		});
+		return o.length == 0 ? null : o;
+	}
+
+	private boolean yardFits(int ox, int oz) {
+		for (int a = ox - 1; a <= ox + 2; a++) {
+			for (int b = oz - 1; b <= oz + 2; b++) {
+				boolean inside = a >= ox && a <= ox + 1 && b >= oz && b <= oz + 1;
+				if (landing(a, b) || (inside && lift(a, b))) return false;
+			}
+		}
+		return true;
+	}
+
+	/** One shipping container: its footprint {x0, z0, x1, z1} (inclusive), tiers stacked, colour 0..3, door end. */
+	public record Container(int x0, int z0, int x1, int z1, int tiers, int color, boolean alongX, boolean doorsLow, boolean open, boolean lit) {
+		public int tierOf(int y) { return (y - FLOOR_Y - 1) / 3; }
+	}
+
+	/** Containers of a yard row run along x (true) or z. */
+	private boolean yardAlongX(int[] o) {
+		return unit(hash(195, o[0], o[1])) < 0.5;
+	}
+
+	/**
+	 * The container standing on column (x, z), or null (aisle). Rows of 3-wide containers 4 apart, in 12-block slots:
+	 * a gap (a cross aisle), two 6-long containers or one 12-long; stacked 1-3 high (3 blocks a tier). Ground containers
+	 * are now and then open at one end and hollow, a few with a light inside. The breaker pillars keep a clear square
+	 * and the Shipment's slot is left empty for it.
+	 */
+	public Container container(int x, int z) {
+		int[] o = yardOf(district(x), district(z));
+		if (o == null) return null;
+		int u = x - o[0] * DISTRICT, v = z - o[1] * DISTRICT;
+		boolean ax = yardAlongX(o);
+		int along = ax ? u : v, across = ax ? v : u;
+		if (across < 2 || across > 93 || along < 2 || along > 85) return null;
+		int row = (across - 2) / 7, ra = (across - 2) % 7;
+		if (ra > 2) return null;
+		int slot = (along - 2) / 12, sa = (along - 2) % 12;
+		long h = hash(196, o[0] * 97 + row, o[1] * 97 + slot);
+		double r = unit(h);
+		if (r < 0.2) return null;
+		int start, len;
+		if (r < 0.5) {
+			int half = sa / 6;
+			if (unit(mix(h + half)) < 0.15) return null;
+			start = 2 + slot * 12 + half * 6;
+			len = 6;
+		} else {
+			start = 2 + slot * 12;
+			len = 12;
+		}
+		int rowStart = 2 + row * 7;
+		if (overlapsBreaker(start, start + len - 1, rowStart, rowStart + 2)) return null;
+		long c = mix(h * 31 + start);
+		double t = unit(c);
+		int tiers = t < 0.3 ? 1 : t < 0.75 ? 2 : 3;
+		int color = (int) Long.remainderUnsigned(c >>> 8, 4);
+		boolean doorsLow = unit(mix(c + 1)) < 0.5;
+		boolean open = unit(mix(c + 2)) < 0.14;
+		boolean lit = open && unit(mix(c + 3)) < 0.4;
+		int a0 = start, a1 = start + len - 1, c0 = rowStart, c1 = rowStart + 2;
+		int bx = o[0] * DISTRICT, bz = o[1] * DISTRICT;
+		Container k = ax ? new Container(bx + a0, bz + c0, bx + a1, bz + c1, tiers, color, true, doorsLow, open, lit)
+				: new Container(bx + c0, bz + a0, bx + c1, bz + a1, tiers, color, false, doorsLow, open, lit);
+		int[] ship = shipmentSlot();
+		if (ship != null && k.x0 <= ship[2] && k.x1 >= ship[0] && k.z0 <= ship[3] && k.z1 >= ship[1]) return null;
+		return k;
+	}
+
+	/** True when the rectangle (yard-local along a0..a1, across c0..c1) comes within 3 of a breaker pillar. */
+	private static boolean overlapsBreaker(int a0, int a1, int c0, int c1) {
+		for (int pa : new int[] {24, 72}) {
+			for (int pc : new int[] {24, 72}) {
+				if (a1 >= pa - 3 && a0 <= pa + 4 && c1 >= pc - 3 && c0 <= pc + 4) return true;
+			}
+		}
 		return false;
+	}
+
+	private volatile int[] shipment;
+
+	/**
+	 * The Shipment's slot, once per world: {x0, z0, x1, z1, facing of its door end (0 south, 1 west, 2 north, 3 east)}:
+	 * a 3 x 12 ground slot left empty in the container yard whose middle is 450-1100 blocks from the origin (the
+	 * lowest-hashed such yard), for the Shipment's own container. Null if no yard qualifies (practically never).
+	 */
+	public int[] shipmentSlot() {
+		int[] s = shipment;
+		if (s != null) return s.length == 0 ? null : s;
+		int[] best = null;
+		long bestH = Long.MAX_VALUE;
+		for (int i = -3; i <= 3; i++) {
+			for (int j = -3; j <= 3; j++) {
+				int[] o = yardOrigin(i, j);
+				if (o == null) continue;
+				double cx = (o[0] + 1) * DISTRICT, cz = (o[1] + 1) * DISTRICT;
+				double d = Math.sqrt(cx * cx + cz * cz);
+				if (d < 450 || d > 1100) continue;
+				long h = hash(197, i, j);
+				if (Long.compareUnsigned(h, bestH) < 0) { bestH = h; best = o; }
+			}
+		}
+		if (best == null) {
+			shipment = new int[0];
+			return null;
+		}
+		// the second row's second 12-block slot (yard-local along 14..25, across 9..11), doors toward the slot's low end
+		boolean ax = yardAlongX(best);
+		int bx = best[0] * DISTRICT, bz = best[1] * DISTRICT;
+		int[] r = ax ? new int[] {bx + 14, bz + 9, bx + 25, bz + 11, 1} : new int[] {bx + 9, bz + 14, bx + 11, bz + 25, 2};
+		shipment = r;
+		return r;
 	}
 
 	/**
 	 * True when every column of district (dx, dz) has the ordinary floor and ceiling (FLOOR_Y, CEILING_Y) and no space
-	 * shape (mezzanine, pit, ramp, container yard) cuts into it: landmarks go only in these.
+	 * shape (mezzanine, pit, ramp, corridor, container yard, ankle water) cuts into it: landmarks go only in these.
 	 */
 	public boolean plainDistrict(int dx, int dz) {
+		District d = info(dx, dz);
+		if (d.shape != Shape.FLAT && d.shape != Shape.AISLES) return false;
+		for (int s = 0; s < 4; s++) if (sideEdge(dx, dz, s) == Edge.CORRIDOR) return false;
+		int x0 = dx * DISTRICT, z0 = dz * DISTRICT;
+		for (int i = 0; i <= 4; i++) {
+			for (int j = 0; j <= 4; j++) if (weight(Region.DRAINAGE, x0 + i * 12, z0 + j * 12) > 0) return false;
+		}
 		return true;
+	}
+
+	/** {@link #regionWeight} at a district's middle. */
+	public double districtWeight(int dx, int dz) {
+		return regionWeight(dx * DISTRICT + DISTRICT / 2, dz * DISTRICT + DISTRICT / 2);
 	}
 
 	private record RegionAt(Region region, double weight) {}

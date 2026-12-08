@@ -93,6 +93,14 @@ A Fabric mod for Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, 
   district's breaker; the call button opens the gate, riders step in, the gate closes and it goes down
   (`Levels.descend`); with no level below it stalls and reopens. Its beacons put it in the Level tab's exits.
   `BACKROOMS_QA=level1` descends, checks the landing, powers the lift's district and rides it.
+  Regions and shapes (design/levels/level1/PLAN.md, "As built"): six ~240-block regions (Loading, Cold Storage, Drainage,
+  Machine Hall, Parking, Mezzanine Offices) pick each district's shape: high bay, catwalks, mezzanine with site
+  offices, sunk dock, split-level parking deck, wet floor, racked aisles, or the container yard (epic sub-biome);
+  walled edges may be service corridors. Floors and ceilings vary per column (y -16..31). Furnishing in
+  `world/Level1Regions`, blocks in `block/level1/Level1WorldBlocks` (`tools/level1world/gen.py`); Cold Storage's cold
+  through `Warmth.setAmbient`. Map: `tools/level1map` (`stats` for the census). Spawns: `entity/Level1Spawner`.
+  QA modes `level1shapes`, `level1regions`; headless `Level1WorldTests` (bounds, water, walking every landing to its
+  lift and to every shape's decks).
   Creature: the Burnout (`entity/Burnout`, design/creatures/burnout/), a cable-wound figure with a dead lamp for a head.
   It walks only where the light is 5 or less, stalks players through the dark, waits at the edge of light, and burns
   out in light of 7 or more, so throwing a breaker kills every one in the district. It spawns only in Level 1's dark.

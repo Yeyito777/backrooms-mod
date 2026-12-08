@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "backrooms:block/frosted_concrete"
+      },
+      {
+        "model": "backrooms:block/frosted_concrete",
+        "y": 90
+      },
+      {
+        "model": "backrooms:block/frosted_concrete",
+        "y": 180
+      },
+      {
+        "model": "backrooms:block/frosted_concrete",
+        "y": 270
+      },
+      {
+        "model": "backrooms:block/frosted_concrete_b"
+      },
+      {
+        "model": "backrooms:block/frosted_concrete_b",
+        "y": 90
+      },
+      {
+        "model": "backrooms:block/frosted_concrete_b",
+        "y": 180
+      },
+      {
+        "model": "backrooms:block/frosted_concrete_b",
+        "y": 270
+      }
+    ]
+  }
+}

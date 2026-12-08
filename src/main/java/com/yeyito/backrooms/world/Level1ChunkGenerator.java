@@ -5,6 +5,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.yeyito.backrooms.block.level0.Level0Storage;
 import com.yeyito.backrooms.block.level1.AxisBlock;
 import com.yeyito.backrooms.block.level1.Level1Blocks;
+import com.yeyito.backrooms.block.level1.Level1WorldBlocks;
+import net.minecraft.world.level.block.StairBlock;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -134,17 +136,31 @@ public final class Level1ChunkGenerator extends ChunkGenerator {
 		BlockState[] column = new BlockState[Level1Layout.MAX_Y - Level1Layout.MIN_Y + 1];
 		java.util.Arrays.fill(column, Blocks.AIR.defaultBlockState());
 		int floor = l.floorY(x, z), ceiling = l.ceilingY(x, z), o = -Level1Layout.MIN_Y;
-		for (int y = Level1Layout.LOWEST_FLOOR; y < floor; y++) column[y + o] = Level1Blocks.CONCRETE_FLOOR.defaultBlockState();
-		column[floor + o] = here[0] != null ? Level1PropStates.state(props, here[0], x, 0, z) : switch (l.floor(x, z)) {
+		// cast concrete under the floor and painted block wall over the ceiling: what a sunk or a taller neighbour sees
+		for (int y = Level1Layout.LOWEST_FLOOR; y < floor; y++) column[y + o] = Level1Blocks.CONCRETE_PILLAR.defaultBlockState();
+		int stair = l.stairs(x, z);
+		column[floor + o] = here[0] != null ? Level1PropStates.state(props, here[0], x, 0, z)
+				: stair >= 0 ? Level1WorldBlocks.CONCRETE_RAMP.defaultBlockState().setValue(StairBlock.FACING, Direction.from2DDataValue(stair))
+				: switch (l.floor(x, z)) {
 			case PUDDLE -> l.solid(x, z) ? Level1Blocks.CONCRETE_FLOOR.defaultBlockState() : Level1Blocks.CONCRETE_PUDDLE.defaultBlockState();
 			case LINE_X -> Level1Blocks.FLOOR_LINE.defaultBlockState().setValue(AxisBlock.AXIS, Direction.Axis.X);
 			case LINE_Z -> Level1Blocks.FLOOR_LINE.defaultBlockState().setValue(AxisBlock.AXIS, Direction.Axis.Z);
 			case CONCRETE -> Level1Blocks.CONCRETE_FLOOR.defaultBlockState();
+			case FROST -> Level1WorldBlocks.FROSTED_CONCRETE.defaultBlockState();
+			case BAY_X -> Level1WorldBlocks.BAY_LINE.defaultBlockState().setValue(AxisBlock.AXIS, Direction.Axis.X);
+			case BAY_Z -> Level1WorldBlocks.BAY_LINE.defaultBlockState().setValue(AxisBlock.AXIS, Direction.Axis.Z);
 		};
 		for (int h = 1; h < here.length; h++) {
 			if (here[h] != null) column[floor + h + o] = Level1PropStates.state(props, here[h], x, h, z);
 		}
-		for (int y = ceiling; y <= Level1Layout.HIGHEST_CEILING; y++) column[y + o] = Level1Blocks.WAREHOUSE_CEILING.defaultBlockState();
+		int water = l.waterY(x, z);
+		for (int y = floor + 1; y <= water; y++) {
+			if (column[y + o].isAir()) column[y + o] = Blocks.WATER.defaultBlockState();
+		}
+		BlockState deck = l.corridor(x, z) || l.shape(Level1Layout.district(x), Level1Layout.district(z)) == Level1Layout.Shape.DECK
+				? Level1WorldBlocks.DECK_CEILING.defaultBlockState() : Level1Blocks.WAREHOUSE_CEILING.defaultBlockState();
+		column[ceiling + o] = deck;
+		for (int y = ceiling + 1; y <= Level1Layout.HIGHEST_CEILING; y++) column[y + o] = Level1Blocks.WAREHOUSE_WALL.defaultBlockState();
 		return Level1LandmarkBlocks.column(props, x, z, column);
 	}
 

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "backrooms:block/shipping_container_1_0",
+    "top": "backrooms:block/shipping_container_1_roof",
+    "bottom": "backrooms:block/shipping_container_1_roof"
+  }
+}

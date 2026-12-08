@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "backrooms:block/strip_curtain"
+    },
+    "axis=x": {
+      "model": "backrooms:block/strip_curtain",
+      "y": 90
+    }
+  }
+}

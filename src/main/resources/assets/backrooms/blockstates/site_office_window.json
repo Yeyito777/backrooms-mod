@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "backrooms:block/site_office_window"
+    },
+    "axis=x": {
+      "model": "backrooms:block/site_office_window",
+      "y": 90
+    }
+  }
+}

@@ -49,6 +49,28 @@ maze, some open, a few lit inside.
 dock, sumps and pits, high bays (ceiling 16+), low service corridors (ceiling 4) between districts, container walls,
 long racked aisles with one way through.
 
+**As built (world lane, Dec 8)**: `world/Level1Layout` (regions, shapes, heights, yards), `world/Level1Regions`
+(region and shape furnishing), `block/level1/Level1WorldBlocks` (18 shell blocks, `tools/level1world/gen.py`), map
+`tools/level1map` (picture, or `stats` for region shares, shape counts and yard spacing).
+
+- Regions: the six above. Loading takes ~28% of the area (it also rings every landing), the other five 10-18% each.
+  Cold Storage runs to -4 C deep inside (`Level1Layout.warmth`, Loading 14 C), with frosted floor patches, strip
+  curtains in its doorways and freezer rooms in place of cages. Drainage has ankle water in patches, channels and drip
+  pipes. Machine Hall has machine casings with lit panels across its open floors.
+- Space shapes (9, plus corridors): plain floor; high bay (ceiling 17); catwalks (steel decks at y 8 with stairs up,
+  Machine Hall); mezzanine (a steel deck at y 5 along one side, site offices on it with doors and windows over the
+  floor, Offices); sunk dock (ramp down to a well at -3 against a walled edge); parking deck (ceiling 5, split level:
+  a lower deck at -4 with ramps, painted bays); wet floor (Drainage: water, a channel with bridges); racked aisles
+  (rows of racks with one 3-wide gap each); container yard. Service corridors: 0.45 of walled edges in Parking and
+  Machine Hall and 0.2 elsewhere become two walls with a 3-wide corridor between them, ceiling 5, doors into both
+  districts.
+- Container yard (epic): 2 x 2 districts, one per 7 x 7-district cell (85% try, never by a landing or a lift); rows
+  of containers 1-3 high, some open, a few lit inside. Map census over 8 seeds at 2048 x 2048: 132 yards, one per
+  512 blocks (seeds 440-582). The Shipment's slot (`shipmentSlot`) is an empty spot in a yard 450-1100 out.
+- Changed from the plan: no ladders (stairs only, they walk better for mobs too); "sumps and pits" are the sunk dock's
+  well and Drainage's channels (the sump exit is places'); Machine Hall's conveyors are things' sorting line, the hall
+  has machines and catwalks instead.
+
 **Details and furnishings** (aim at the tiers; the census decides): Common: oil stains, cardboard heaps, hanging
 chains, pallets, floor drains, puddles. Uncommon: dead forklift, pallet jack, fire-extinguisher cabinet, swinging
 lamp, conveyor segment, site trailer, scissor lift, locked tool cage. Rare: vending machine (powered: gives

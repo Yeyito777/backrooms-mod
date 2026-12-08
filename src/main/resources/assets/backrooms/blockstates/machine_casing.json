@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "backrooms:block/machine_casing",
+        "weight": 3
+      },
+      {
+        "model": "backrooms:block/machine_casing_vent",
+        "weight": 1
+      },
+      {
+        "model": "backrooms:block/machine_casing_vent",
+        "y": 90,
+        "weight": 1
+      }
+    ]
+  }
+}

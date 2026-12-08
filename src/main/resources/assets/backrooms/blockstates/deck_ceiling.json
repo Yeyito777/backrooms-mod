@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "backrooms:block/deck_ceiling"
+      },
+      {
+        "model": "backrooms:block/deck_ceiling",
+        "y": 180
+      }
+    ]
+  }
+}

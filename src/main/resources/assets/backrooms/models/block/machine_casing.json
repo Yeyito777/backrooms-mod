@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "backrooms:block/machine_casing_top",
+    "bottom": "backrooms:block/machine_casing_top",
+    "side": "backrooms:block/machine_casing"
+  }
+}

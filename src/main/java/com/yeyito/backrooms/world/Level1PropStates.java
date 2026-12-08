@@ -18,6 +18,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.StairBlock;
+import com.yeyito.backrooms.block.level1.Level1WorldBlocks;
 
 /** Turns a {@link Level1Props.Prop} into the block state the generator writes. */
 final class Level1PropStates {
@@ -68,6 +72,24 @@ final class Level1PropStates {
 			case BEACON -> facing(Level1Blocks.WARNING_BEACON, f);
 			case NOTE -> com.yeyito.backrooms.block.level0.Level0Exits.LOOSE_NOTE.defaultBlockState()
 					.setValue(com.yeyito.backrooms.block.level0.LooseNoteBlock.FACING, f);
+			case GRATING -> com.yeyito.backrooms.block.level1.Level1PlaceBlocks.STEEL_GRATING.defaultBlockState();
+			case RAILING -> axis(Level1WorldBlocks.STEEL_RAILING, p.variant());
+			case STEEL_STAIR -> com.yeyito.backrooms.block.level1.Level1PlaceBlocks.STEEL_STAIRS.defaultBlockState().setValue(StairBlock.FACING, f);
+			case POST -> com.yeyito.backrooms.block.level1.Level1PlaceBlocks.STEEL_POST.defaultBlockState();
+			case CURTAIN -> axis(Level1WorldBlocks.STRIP_CURTAIN, p.variant());
+			case FREEZER -> Level1WorldBlocks.FREEZER_PANEL.defaultBlockState();
+			case MACHINE -> Level1WorldBlocks.MACHINE_CASING.defaultBlockState();
+			case MACHINE_PANEL -> facing(Level1WorldBlocks.MACHINE_PANEL, f);
+			case OFFICE_WALL -> Level1WorldBlocks.SITE_OFFICE_WALL.defaultBlockState();
+			case OFFICE_WINDOW -> axis(Level1WorldBlocks.SITE_OFFICE_WINDOW, p.variant());
+			case OFFICE_DOOR -> Level1WorldBlocks.SITE_OFFICE_DOOR.defaultBlockState().setValue(DoorBlock.FACING, f)
+					.setValue(DoorBlock.HALF, p.variant() == 0 ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER);
+			case PIPE -> axis(Level1WorldBlocks.DRAIN_PIPE, p.variant());
+			case CONTAINER -> axis(Level1WorldBlocks.SHIPPING_CONTAINER, p.facing())
+					.setValue(Level1WorldBlocks.COLOR, p.variant() / 3).setValue(Level1WorldBlocks.LEVEL, p.variant() % 3);
+			case CONTAINER_DOOR -> facing(Level1WorldBlocks.CONTAINER_DOORS, f).setValue(Level1WorldBlocks.COLOR, p.variant() / 9)
+					.setValue(Level1WorldBlocks.LEVEL, p.variant() / 3 % 3).setValue(Level1WorldBlocks.SLOT, p.variant() % 3);
+			case CONTAINER_LAMP -> Level1Blocks.INDUSTRIAL_LAMP.defaultBlockState().setValue(IndustrialLampBlock.LIT, true);
 		};
 	}
 
