@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "backrooms:battery",
+    "backrooms:fluorescent_tube",
+    "backrooms:scrap_metal",
+    "backrooms:wire_spool"
+  ],
+  "result": {
+    "id": "backrooms:work_light",
+    "count": 1
+  }
+}

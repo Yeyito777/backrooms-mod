@@ -118,6 +118,33 @@
     },
     {
       "when": {
+        "facing": "north",
+        "master": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/breaker_box_master"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "jumped": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/breaker_box_cables"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "faulty": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/breaker_box_soot"
+      }
+    },
+    {
+      "when": {
         "facing": "east"
       },
       "apply": {
@@ -242,6 +269,36 @@
       },
       "apply": {
         "model": "backrooms:block/breaker_box_led_off",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "master": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/breaker_box_master",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "jumped": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/breaker_box_cables",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "faulty": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/breaker_box_soot",
         "y": 90
       }
     },
@@ -376,6 +433,36 @@
     },
     {
       "when": {
+        "facing": "south",
+        "master": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/breaker_box_master",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "jumped": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/breaker_box_cables",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "faulty": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/breaker_box_soot",
+        "y": 180
+      }
+    },
+    {
+      "when": {
         "facing": "west"
       },
       "apply": {
@@ -500,6 +587,36 @@
       },
       "apply": {
         "model": "backrooms:block/breaker_box_led_off",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "master": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/breaker_box_master",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "jumped": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/breaker_box_cables",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "faulty": "true"
+      },
+      "apply": {
+        "model": "backrooms:block/breaker_box_soot",
         "y": 270
       }
     }

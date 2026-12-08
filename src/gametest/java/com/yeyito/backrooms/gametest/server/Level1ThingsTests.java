@@ -1,0 +1,413 @@
+package com.yeyito.backrooms.gametest.server;
+
+import com.yeyito.backrooms.block.level0.ChainLinkFenceBlock;
+import com.yeyito.backrooms.block.level0.Level0Barriers;
+import com.yeyito.backrooms.block.level1.BreakerBoxBlock;
+import com.yeyito.backrooms.block.level1.ConveyorBlock;
+import com.yeyito.backrooms.block.level1.Level1Things;
+import com.yeyito.backrooms.block.level1.PortableGeneratorBlock;
+import com.yeyito.backrooms.block.level1.ToolCageBlock;
+import com.yeyito.backrooms.block.level1.VendingMachineBlock;
+import com.yeyito.backrooms.block.level1.WorkLightBlock;
+import com.yeyito.backrooms.item.BackroomsItems;
+import com.yeyito.backrooms.item.Level1Items;
+import com.yeyito.backrooms.item.Lights;
+import com.yeyito.backrooms.item.RoadFlareItem;
+import com.yeyito.backrooms.world.Level1;
+import com.yeyito.backrooms.world.Level1Details;
+import com.yeyito.backrooms.world.Level1Layout;
+import com.yeyito.backrooms.world.Level1Loot;
+import com.yeyito.backrooms.world.Level1Power;
+import com.yeyito.backrooms.world.Level1Props;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Level 1's things (the things lane): the items at a breaker box (master fuse, jumper cables, a faulty box's shock and
+ * work gloves, multimeter), the fixtures (portable generator, vending machine, tool cage and bolt cutters, conveyor,
+ * work light), the road flare's light, the details plan's tiers and the loot tables. Screens and pictures:
+ * ThingsQa (scripts/qa things).
+ */
+public class Level1ThingsTests {
+	/** A dark district beside the first sector's landing (lit), not a lift: {dx, dz, landing dx, landing dz}. */
+	/** The nth dark district beside a landing: each test its own, since the tests run at once and power is per district. */
+	static int[] darkBesideLanding(Level1Layout l, int nth) {
+		for (int sx = 0; sx < 6; sx++) {
+			for (int sz = 0; sz < 6; sz++) {
+				int[] s = l.sector(sx * Level1Layout.SECTOR, sz * Level1Layout.SECTOR);
+				int[][] n = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+				for (int[] d : n) {
+					int dx = s[0] + d[0], dz = s[1] + d[1];
+					if (!l.litAtStart(dx, dz) && !l.lift(dx, dz) && !l.landing(dx, dz) && nth-- == 0) return new int[] {dx, dz, s[0], s[1]};
+				}
+			}
+		}
+		return null;
+	}
+
+	static BlockPos breaker(ServerLevel level, Level1Props props, int dx, int dz) {
+		int[] b = props.breaker(dx, dz);
+		Headless.loadChunks(level, b[0], b[2], 20);
+		return new BlockPos(b[0], props.layout().floorY(b[0], b[2]) + b[1], b[2]);
+	}
+
+	static BlockHitResult hit(BlockPos p) {
+		return new BlockHitResult(Vec3.atCenterOf(p), Direction.UP, p, false);
+	}
+
+	/** A fresh box (no fuses, needs 2, off) at {@code pos}, and its district's power reset to the box's. */
+	static BlockState freshBox(ServerLevel level, BlockPos pos, boolean faulty) {
+		BlockState s = level.getBlockState(pos).setValue(BreakerBoxBlock.FUSES, 0).setValue(BreakerBoxBlock.NEED, 2)
+				.setValue(BreakerBoxBlock.POWERED, false).setValue(BreakerBoxBlock.MASTER, false).setValue(BreakerBoxBlock.JUMPED, false)
+				.setValue(BreakerBoxBlock.FAULTY, faulty);
+		level.setBlock(pos, s, Block.UPDATE_ALL);
+		Level1Power.get(level).jump(level, Level1Layout.district(pos.getX()), Level1Layout.district(pos.getZ()), null, pos);
+		Level1Power.get(level).set(level, Level1Layout.district(pos.getX()), Level1Layout.district(pos.getZ()), false, pos);
+		return s;
+	}
+
+	/** Burns over every part of the body: a shock burns the arm that touched the box. */
+	private static float burns(ServerPlayer p) {
+		var b = com.yeyito.backrooms.health.Health.body(p);
+		float sum = 0;
+		for (var bp : com.yeyito.backrooms.health.BodyPart.values()) sum += b.part(bp).burn;
+		return sum;
+	}
+
+	static void use(ServerLevel level, ServerPlayer p, BlockPos pos, ItemStack stack) {
+		p.setItemInHand(InteractionHand.MAIN_HAND, stack);
+		BlockState s = level.getBlockState(pos);
+		var r = s.useItemOn(stack, level, p, InteractionHand.MAIN_HAND, hit(pos));
+		if (r instanceof net.minecraft.world.InteractionResult.TryEmptyHandInteraction) s.useWithoutItem(level, p, hit(pos));
+	}
+
+	/** Master fuse, jumper cables, multimeter, a faulty box and work gloves, all at one district's breaker box. */
+	@GameTest
+	public void breakerItems(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerLevel level = Headless.server(helper).getLevel(Level1.LEVEL);
+		Level1Props props = Level1.props(level.getSeed());
+		Level1Layout l = props.layout();
+		int[] d = darkBesideLanding(l, 0);
+		c.check(d != null, "things: a dark district beside a landing");
+		if (d == null) { c.done(); return; }
+		BlockPos box = breaker(level, props, d[0], d[1]);
+		BlockPos landingBox = breaker(level, props, d[2], d[3]);
+		c.check(level.getBlockState(box).getBlock() instanceof BreakerBoxBlock, "things: the district's breaker box is where Level1Props says");
+		ServerPlayer p = Headless.player(helper, level, box.getX() + 0.5, box.getY() - 1, box.getZ() + 0.5);
+		p.hasChangedDimension();   // what a client's first move does: until then a player arriving in a level can't be hurt
+		Level1Power power = Level1Power.get(level);
+
+		// master fuse: one fills a box that needs two; thrown on, the district lights; pulled, the master comes back
+		freshBox(level, box, false);
+		use(level, p, box, new ItemStack(Level1Items.MASTER_FUSE));
+		BlockState s = level.getBlockState(box);
+		c.check(s.getValue(BreakerBoxBlock.MASTER) && BreakerBoxBlock.full(s), "things: a master fuse fills a box that needs 2");
+		use(level, p, box, ItemStack.EMPTY);
+		c.check(power.powered(l, d[0], d[1]), "things: thrown on with the master fuse in, the district has power");
+		ItemStack out = BreakerBoxBlock.pull(level, box);
+		c.check(out.is(Level1Items.MASTER_FUSE) && !power.powered(l, d[0], d[1]), "things: pull() turns it off and gives the master fuse back");
+		c.check(BreakerBoxBlock.pull(level, box).isEmpty(), "things: pull() on an empty box gives nothing");
+
+		// jumper cables: powered off the lit landing next door, for as long as the landing is
+		freshBox(level, box, false);
+		c.check(power.powered(l, d[2], d[3]), "things: the landing next door is lit");
+		use(level, p, box, new ItemStack(Level1Items.JUMPER_CABLES));
+		c.check(level.getBlockState(box).getValue(BreakerBoxBlock.JUMPED) && power.powered(l, d[0], d[1]),
+				"things: jumper cables clipped on a dark box beside a lit district power it");
+		c.check(p.getMainHandItem().isEmpty(), "things: the cables stay on the box");
+		BlockState lb = level.getBlockState(landingBox);
+		BreakerBoxBlock.turn(level, landingBox, lb, false);
+		c.check(!power.powered(l, d[0], d[1]), "things: the lit neighbour thrown off, the cabled district goes dark too");
+		BreakerBoxBlock.turn(level, landingBox, level.getBlockState(landingBox), true);
+		c.check(power.powered(l, d[0], d[1]), "things: and comes back with it");
+		p.setShiftKeyDown(true);
+		use(level, p, box, ItemStack.EMPTY);
+		p.setShiftKeyDown(false);
+		c.check(!level.getBlockState(box).getValue(BreakerBoxBlock.JUMPED) && !power.powered(l, d[0], d[1])
+				&& p.getInventory().contains(new ItemStack(Level1Items.JUMPER_CABLES)), "things: sneak-use takes the cables back and the district is dark");
+		p.getInventory().clearContent();
+
+		// multimeter: reads without changing anything
+		BlockState before = freshBox(level, box, true);
+		use(level, p, box, new ItemStack(Level1Items.MULTIMETER));
+		c.check(level.getBlockState(box) == before, "things: the multimeter reads a box without changing it");
+
+		// a faulty box shocks bare hands (more often than not), never with work gloves in the other hand
+		int shocked = 0;
+		for (int i = 0; i < 12; i++) {
+			freshBox(level, box, true);
+			p.damageCooldownTime = 0;
+			float was = burns(p);
+			use(level, p, box, new ItemStack(BackroomsItems.FUSE));
+			if (burns(p) > was) shocked++;
+		}
+		c.check(shocked >= 3 && shocked <= 12, "things: a faulty box shocked a bare hand " + shocked + " times in 12");
+		c.check(level.getBlockState(box).getValue(BreakerBoxBlock.FUSES) == 1, "things: the fuse still went in through the shock");
+		ItemStack gloves = new ItemStack(Level1Items.WORK_GLOVES);
+		p.setItemInHand(InteractionHand.OFF_HAND, gloves);
+		int hurt = 0;
+		for (int i = 0; i < 12; i++) {
+			freshBox(level, box, true);
+			p.damageCooldownTime = 0;
+			float was = burns(p);
+			use(level, p, box, new ItemStack(BackroomsItems.FUSE));
+			if (burns(p) > was) hurt++;
+		}
+		c.check(hurt == 0, "things: with work gloves in the off hand, no shocks (" + hurt + ")");
+		c.check(p.getOffhandItem().getDamageValue() > 0, "things: the gloves wear");
+		p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+		freshBox(level, box, false);
+		Headless.leave(p);
+		c.done();
+	}
+
+	/** A portable generator powers its district while it runs; a vending machine works only with power. */
+	@GameTest
+	public void poweredFixtures(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerLevel level = Headless.server(helper).getLevel(Level1.LEVEL);
+		Level1Props props = Level1.props(level.getSeed());
+		Level1Layout l = props.layout();
+		int[] d = darkBesideLanding(l, 1);
+		if (d == null) { c.check(false, "things: a dark district beside a landing"); c.done(); return; }
+		int x0 = d[0] * Level1Layout.DISTRICT + 30, z0 = d[1] * Level1Layout.DISTRICT + 30;
+		Headless.loadChunks(level, x0, z0, 16);
+		int y = l.floorY(x0, z0) + 1;
+		Level1Power power = Level1Power.get(level);
+		BlockPos box = breaker(level, props, d[0], d[1]);
+		freshBox(level, box, false);
+
+		BlockPos gen = new BlockPos(x0, y, z0);
+		level.setBlock(gen, Level1Things.PORTABLE_GENERATOR.defaultBlockState().setValue(PortableGeneratorBlock.FUEL, 2), Block.UPDATE_ALL);
+		BlockPos vend = gen.offset(3, 0, 0);
+		BlockState v = Level1Things.VENDING_MACHINE.defaultBlockState().setValue(VendingMachineBlock.STOCK, 2);
+		level.setBlock(vend, v, Block.UPDATE_ALL);
+		level.setBlock(vend.above(), v.setValue(VendingMachineBlock.HALF, DoubleBlockHalf.UPPER), Block.UPDATE_ALL);
+		c.check(VendingMachineBlock.press(level, vend) == null, "things: a dark vending machine gives nothing");
+
+		PortableGeneratorBlock.start(level, gen, level.getBlockState(gen));
+		c.check(power.powered(l, d[0], d[1]), "things: a running generator powers its dark district");
+		Headless.settle(level);
+		// powered followers get a scheduled tick; run it now
+		((VendingMachineBlock) Level1Things.VENDING_MACHINE).follow(level, vend, level.getBlockState(vend), true);
+		c.check(level.getBlockState(vend).getValue(VendingMachineBlock.LIT), "things: the vending machine lights with the district");
+		new Steps(helper, c)
+				.waitFor(20, () -> level.getBrightness(LightLayer.BLOCK, vend.relative(Direction.NORTH)) >= VendingMachineBlock.LIGHT - 1,
+						ok -> c.check(ok, "things: its front gives real light (" + level.getBrightness(LightLayer.BLOCK, vend.relative(Direction.NORTH)) + ")"))
+				.then(() -> {
+					ItemStack a = VendingMachineBlock.press(level, vend), b = VendingMachineBlock.press(level, vend), e = VendingMachineBlock.press(level, vend);
+					c.check(a != null && b != null && e == null, "things: a lit machine with 2 in stock gives 2 drinks, then nothing");
+					c.check(a != null && (a.is(BackroomsItems.BOTTLED_WATER) || a.is(BackroomsItems.ENERGY_DRINK) || a.is(BackroomsItems.ALMOND_WATER)),
+							"things: what drops is a drink");
+					PortableGeneratorBlock.stop(level, gen, level.getBlockState(gen));
+					c.check(!power.powered(l, d[0], d[1]), "things: stopped, the district falls back to its own (dark) breaker");
+				})
+				.run(() -> {
+					for (BlockPos q : List.of(gen, vend, vend.above())) level.setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+					for (ItemEntity it : level.getEntitiesOfClass(ItemEntity.class, new AABB(vend).inflate(4))) it.discard();
+				});
+	}
+
+	/** Bolt cutters: a locked tool cage only rattles until they snip it; they cut chain-link fast. */
+	@GameTest
+	public void boltCutters(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerLevel level = Headless.server(helper).getLevel(Level1.LEVEL);
+		Level1Layout l = Level1.layout(level);
+		int[] d = darkBesideLanding(l, 2);
+		int x0 = d[0] * Level1Layout.DISTRICT + 33, z0 = d[1] * Level1Layout.DISTRICT + 33;
+		Headless.loadChunks(level, x0, z0, 8);
+		BlockPos pos = new BlockPos(x0, l.floorY(x0, z0) + 1, z0);
+		level.setBlock(pos, Level1Things.TOOL_CAGE.defaultBlockState(), Block.UPDATE_ALL);
+		ServerPlayer p = Headless.player(helper, level, x0 + 0.5, pos.getY(), z0 - 1.5);
+		use(level, p, pos, ItemStack.EMPTY);
+		c.check(level.getBlockState(pos).getValue(ToolCageBlock.LOCKED), "things: a locked tool cage stays shut to a bare hand");
+		use(level, p, pos, new ItemStack(BackroomsItems.CROWBAR));
+		c.check(level.getBlockState(pos).getValue(ToolCageBlock.LOCKED), "things: a crowbar doesn't open it");
+		ItemStack cutters = new ItemStack(Level1Items.BOLT_CUTTERS);
+		use(level, p, pos, cutters);
+		c.check(!level.getBlockState(pos).getValue(ToolCageBlock.LOCKED), "things: bolt cutters snip the padlock");
+		c.check(cutters.getDamageValue() == 1, "things: the cutters wear by one");
+		BlockState fence = Level0Barriers.CHAIN_LINK_FENCE.defaultBlockState();
+		c.check(cutters.getDestroySpeed(fence) > 5 && new ItemStack(BackroomsItems.CROWBAR).getDestroySpeed(fence) <= 1,
+				"things: bolt cutters cut chain-link fast (" + cutters.getDestroySpeed(fence) + ")");
+		level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		Headless.leave(p);
+		c.done();
+	}
+
+	/** Work light: lit, real light; runs down step by step and goes out; a battery fills it. Conveyor: carries things. */
+	@GameTest(maxTicks = 900)
+	public void workLightAndConveyor(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerLevel level = Headless.server(helper).getLevel(Level1.LEVEL);
+		Level1Layout l = Level1.layout(level);
+		int[] d = darkBesideLanding(l, 3);
+		int x0 = d[0] * Level1Layout.DISTRICT + 32, z0 = d[1] * Level1Layout.DISTRICT + 40;
+		Headless.loadChunks(level, x0, z0, 16);
+		int y = l.floorY(x0, z0) + 1;
+		BlockPos lamp = new BlockPos(x0, y, z0);
+		level.setBlock(lamp, Level1Things.WORK_LIGHT.defaultBlockState().setValue(WorkLightBlock.CHARGE, 1), Block.UPDATE_ALL);
+		ServerPlayer p = Headless.player(helper, level, x0 + 0.5, y, z0 - 1.5);
+		use(level, p, lamp, ItemStack.EMPTY);
+		c.check(level.getBlockState(lamp).getValue(WorkLightBlock.LIT), "things: the work light switches on");
+		// a conveyor 3 long, running east on its district's power, with a dropped thing on it
+		BlockPos belt = new BlockPos(x0 - 6, y, z0);
+		Level1Power.get(level).set(level, d[0], d[1], true, belt);
+		// a clear strip for it, whatever the district put here (a rack, a pillar)
+		for (int dx = -1; dx <= 4; dx++) for (int dz = -1; dz <= 1; dz++) for (int dy = 0; dy < 3; dy++)
+			level.setBlock(belt.offset(dx, dy, dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		for (int i = 0; i < 3; i++) {
+			level.setBlock(belt.east(i), Level1Things.CONVEYOR.defaultBlockState().setValue(ConveyorBlock.FACING, Direction.EAST)
+					.setValue(ConveyorBlock.RUNNING, true), Block.UPDATE_ALL);
+		}
+		ItemEntity item = new ItemEntity(level, belt.getX() + 0.5, y + 0.7, belt.getZ() + 0.5, new ItemStack(BackroomsItems.SCRAP_METAL));
+		item.setPickUpDelay(32767);
+		level.addFreshEntity(item);
+		double startX = item.getX();
+		new Steps(helper, c)
+				.waitFor(20, () -> level.getBrightness(LightLayer.BLOCK, lamp.above()) >= WorkLightBlock.DIM - 1,
+						ok -> c.check(ok, "things: a lit work light is real block light (" + level.getBrightness(LightLayer.BLOCK, lamp.above()) + ")"))
+				.waitFor(800, () -> !level.getBlockState(lamp).getValue(WorkLightBlock.LIT), ok ->
+						c.check(ok && level.getBlockState(lamp).getValue(WorkLightBlock.CHARGE) == 0, "things: on its last step of charge it goes out in 30 s"))
+				.then(() -> {
+					c.check(item.getX() - startX > 1.5, "things: the running conveyor carried a dropped thing " + String.format("%.1f", item.getX() - startX) + " blocks east");
+					ItemStack battery = new ItemStack(BackroomsItems.BATTERY);
+					use(level, p, lamp, battery);
+					c.check(level.getBlockState(lamp).getValue(WorkLightBlock.CHARGE) == 8 && battery.isEmpty(), "things: a battery fills it");
+				})
+				.run(() -> {
+					item.discard();
+					for (int i = 0; i < 3; i++) level.setBlock(belt.east(i), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+					level.setBlock(lamp, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+					Level1Power.get(level).set(level, d[0], d[1], false, belt);
+					Headless.leave(p);
+				});
+	}
+
+	/** A struck road flare is light 15 held and where it lands when thrown, and burns out. */
+	@GameTest(maxTicks = 400)
+	public void roadFlare(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerLevel level = Headless.server(helper).getLevel(Level1.LEVEL);
+		Level1Layout l = Level1.layout(level);
+		int[] d = darkBesideLanding(l, 4);
+		int x0 = d[0] * Level1Layout.DISTRICT + 34, z0 = d[1] * Level1Layout.DISTRICT + 34;
+		Headless.loadChunks(level, x0, z0, 16);
+		ServerPlayer p = Headless.player(helper, level, x0 + 0.5, l.floorY(x0, z0) + 1, z0 + 0.5);
+		ItemStack flares = new ItemStack(Level1Items.ROAD_FLARE, 3);
+		p.setItemInHand(InteractionHand.MAIN_HAND, flares);
+		Level1Items.ROAD_FLARE.use(level, p, InteractionHand.MAIN_HAND);
+		ItemStack lit = p.getMainHandItem();
+		c.check(Lights.lit(lit) && lit.getCount() == 1 && p.getInventory().countItem(Level1Items.ROAD_FLARE) == 3,
+				"things: striking one flare lights just that one; the rest go back to the inventory");
+		final ItemEntity[] thrown = new ItemEntity[1];
+		new Steps(helper, c)
+				.waitFor(40, () -> level.getBrightness(LightLayer.BLOCK, BlockPos.containing(p.getEyePosition())) >= Lights.FLARE_LEVEL - 1,
+						ok -> c.check(ok, "things: a held struck flare lights its holder's head at " + Lights.FLARE_LEVEL))
+				.then(() -> {
+					p.setYRot(0);
+					p.setXRot(10);
+					Level1Items.ROAD_FLARE.use(level, p, InteractionHand.MAIN_HAND);
+					var found = level.getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(3), e -> e.getItem().is(Level1Items.ROAD_FLARE));
+					thrown[0] = found.isEmpty() ? null : found.get(0);
+					c.check(thrown[0] != null && !p.getMainHandItem().is(Level1Items.ROAD_FLARE), "things: using a lit flare throws it");
+				})
+				.waitFor(80, () -> thrown[0] != null && thrown[0].onGround()
+						&& level.getBrightness(LightLayer.BLOCK, thrown[0].blockPosition()) >= Lights.FLARE_LEVEL - 1,
+						ok -> c.check(ok, "things: the thrown flare lies burning, light " + Lights.FLARE_LEVEL + " where it lands ("
+								+ (thrown[0] == null ? "none" : thrown[0].onGround() + " " + thrown[0].blockPosition() + " "
+								+ level.getBrightness(LightLayer.BLOCK, thrown[0].blockPosition())) + ")"))
+				.then(() -> {
+					if (thrown[0] != null) thrown[0].getItem().setDamageValue(Level1Items.FLARE_SECONDS - 2);
+				})
+				.waitFor(120, () -> thrown[0] == null || !thrown[0].isAlive(), ok -> c.check(ok, "things: a flare burns out and is gone"))
+				.run(() -> {
+					p.getInventory().clearContent();
+					Headless.leave(p);
+				});
+	}
+
+	/**
+	 * The details plan over 48 x 48 districts: each furnishing's spacing (one per N blocks, sqrt(area / count)) sits in
+	 * its tier (design/rarity/WORLD.md), and a generated chunk holds what the plan says.
+	 */
+	@GameTest
+	public void detailTiers(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerLevel level = Headless.server(helper).getLevel(Level1.LEVEL);
+		Level1Props props = Level1.props(level.getSeed());
+		Level1Layout l = props.layout();
+		Map<Level1Details.Furnishing, Integer> count = new EnumMap<>(Level1Details.Furnishing.class);
+		int n = 48;
+		int[] firstForklift = null;
+		for (int dx = -n / 2; dx < n / 2; dx++) {
+			for (int dz = -n / 2; dz < n / 2; dz++) {
+				for (var pl : Level1Details.plan(l, dx, dz)) {
+					count.merge(pl.what(), 1, Integer::sum);
+					if (pl.what() == Level1Details.Furnishing.FORKLIFT && firstForklift == null) firstForklift = new int[] {pl.x0(), pl.z0()};
+				}
+			}
+		}
+		double area = (double) n * n * Level1Layout.DISTRICT * Level1Layout.DISTRICT;
+		Object[][] tiers = {
+				{Level1Details.Furnishing.CARDBOARD, 24.0, 64.0}, {Level1Details.Furnishing.PALLET_JACK, 24.0, 64.0},
+				{Level1Details.Furnishing.FORKLIFT, 24.0, 64.0}, {Level1Details.Furnishing.SCISSOR_LIFT, 24.0, 64.0},
+				{Level1Details.Furnishing.CONVEYOR, 24.0, 64.0}, {Level1Details.Furnishing.TRAILER, 24.0, 64.0},
+				{Level1Details.Furnishing.GENERATOR, 64.0, 160.0}, {Level1Details.Furnishing.VENDING, 64.0, 160.0}};
+		for (Object[] t : tiers) {
+			int k = count.getOrDefault((Level1Details.Furnishing) t[0], 0);
+			double spacing = k == 0 ? Double.POSITIVE_INFINITY : Math.sqrt(area / k);
+			c.check(spacing >= (double) t[1] && spacing <= (double) t[2], "things: " + t[0] + " one per " + Math.round(spacing)
+					+ " blocks (" + t[1] + "-" + t[2] + ", " + k + " in " + n + "x" + n + " districts)");
+		}
+		c.check(firstForklift != null, "things: the plan holds a forklift");
+		if (firstForklift != null) {
+			Headless.loadChunks(level, firstForklift[0], firstForklift[1], 4);
+			BlockPos at = new BlockPos(firstForklift[0], l.floorY(firstForklift[0], firstForklift[1]) + 1, firstForklift[1]);
+			c.check(level.getBlockState(at).is(Level1Things.FORKLIFT), "things: the generated world has the forklift where the plan put it (" + at.toShortString() + ")");
+		}
+		c.done();
+	}
+
+	/** Every Level 1 container table rolls something real, and the tool cage's is never empty. */
+	@GameTest
+	public void lootTables(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerLevel level = Headless.server(helper).getLevel(Level1.LEVEL);
+		for (Level1Loot.Table t : Level1Loot.Table.values()) {
+			var table = level.getServer().reloadableRegistries().getLootTable(t.key);
+			int empty = 0, total = 0;
+			for (int i = 0; i < 200; i++) {
+				LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.ZERO).create(LootContextParamSets.CHEST);
+				var items = table.getRandomItems(params, i);
+				if (items.isEmpty()) empty++;
+				total += items.size();
+			}
+			c.check(total > 0, "things: loot table " + t.name().toLowerCase() + " gives something (" + total + " stacks in 200 rolls)");
+			if (t == Level1Loot.Table.TOOL_CAGE || t == Level1Loot.Table.TOOL_CAGE_MACHINE) c.check(empty == 0, "things: a tool cage is never empty");
+		}
+		c.done();
+	}
+}

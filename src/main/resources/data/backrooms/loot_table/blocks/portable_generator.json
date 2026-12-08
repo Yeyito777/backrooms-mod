@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:portable_generator",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "backrooms:portable_generator",
+              "properties": [
+                "fuel"
+              ]
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "backrooms:blocks/portable_generator"
+}

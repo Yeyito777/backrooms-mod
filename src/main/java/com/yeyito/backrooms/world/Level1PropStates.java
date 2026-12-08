@@ -54,7 +54,8 @@ final class Level1PropStates {
 				boolean lit = l.litAtStart(dx, dz);
 				int need = l.fusesNeeded(dx, dz);
 				yield facing(Level1Blocks.BREAKER_BOX, f).setValue(BreakerBoxBlock.NEED, need)
-						.setValue(BreakerBoxBlock.FUSES, lit ? need : 0).setValue(BreakerBoxBlock.POWERED, lit);
+						.setValue(BreakerBoxBlock.FUSES, lit ? need : 0).setValue(BreakerBoxBlock.POWERED, lit)
+						.setValue(BreakerBoxBlock.FAULTY, Level1DetailStates.faulty(l, dx, dz));
 			}
 			case EMERGENCY_LIGHT -> facing(Level1Blocks.EMERGENCY_LIGHT, f);
 			case FREIGHT_SIGN -> facing(Level1Blocks.FREIGHT_SIGN, f)
@@ -90,6 +91,7 @@ final class Level1PropStates {
 			case CONTAINER_DOOR -> facing(Level1WorldBlocks.CONTAINER_DOORS, f).setValue(Level1WorldBlocks.COLOR, p.variant() / 9)
 					.setValue(Level1WorldBlocks.LEVEL, p.variant() / 3 % 3).setValue(Level1WorldBlocks.SLOT, p.variant() % 3);
 			case CONTAINER_LAMP -> Level1Blocks.INDUSTRIAL_LAMP.defaultBlockState().setValue(IndustrialLampBlock.LIT, true);
+			case DETAIL -> Level1DetailStates.state(props, p, x, y, z);
 		};
 	}
 

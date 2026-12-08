@@ -1,0 +1,274 @@
+{
+  "variants": {
+    "facing=north,lit=false,charge=0": {
+      "model": "backrooms:block/work_light_off"
+    },
+    "facing=north,lit=false,charge=1": {
+      "model": "backrooms:block/work_light_off"
+    },
+    "facing=north,lit=false,charge=2": {
+      "model": "backrooms:block/work_light_off"
+    },
+    "facing=north,lit=false,charge=3": {
+      "model": "backrooms:block/work_light_off"
+    },
+    "facing=north,lit=false,charge=4": {
+      "model": "backrooms:block/work_light_off"
+    },
+    "facing=north,lit=false,charge=5": {
+      "model": "backrooms:block/work_light_off"
+    },
+    "facing=north,lit=false,charge=6": {
+      "model": "backrooms:block/work_light_off"
+    },
+    "facing=north,lit=false,charge=7": {
+      "model": "backrooms:block/work_light_off"
+    },
+    "facing=north,lit=false,charge=8": {
+      "model": "backrooms:block/work_light_off"
+    },
+    "facing=north,lit=true,charge=0": {
+      "model": "backrooms:block/work_light_on"
+    },
+    "facing=north,lit=true,charge=1": {
+      "model": "backrooms:block/work_light_on"
+    },
+    "facing=north,lit=true,charge=2": {
+      "model": "backrooms:block/work_light_on"
+    },
+    "facing=north,lit=true,charge=3": {
+      "model": "backrooms:block/work_light_on"
+    },
+    "facing=north,lit=true,charge=4": {
+      "model": "backrooms:block/work_light_on"
+    },
+    "facing=north,lit=true,charge=5": {
+      "model": "backrooms:block/work_light_on"
+    },
+    "facing=north,lit=true,charge=6": {
+      "model": "backrooms:block/work_light_on"
+    },
+    "facing=north,lit=true,charge=7": {
+      "model": "backrooms:block/work_light_on"
+    },
+    "facing=north,lit=true,charge=8": {
+      "model": "backrooms:block/work_light_on"
+    },
+    "facing=east,lit=false,charge=0": {
+      "model": "backrooms:block/work_light_off",
+      "y": 90
+    },
+    "facing=east,lit=false,charge=1": {
+      "model": "backrooms:block/work_light_off",
+      "y": 90
+    },
+    "facing=east,lit=false,charge=2": {
+      "model": "backrooms:block/work_light_off",
+      "y": 90
+    },
+    "facing=east,lit=false,charge=3": {
+      "model": "backrooms:block/work_light_off",
+      "y": 90
+    },
+    "facing=east,lit=false,charge=4": {
+      "model": "backrooms:block/work_light_off",
+      "y": 90
+    },
+    "facing=east,lit=false,charge=5": {
+      "model": "backrooms:block/work_light_off",
+      "y": 90
+    },
+    "facing=east,lit=false,charge=6": {
+      "model": "backrooms:block/work_light_off",
+      "y": 90
+    },
+    "facing=east,lit=false,charge=7": {
+      "model": "backrooms:block/work_light_off",
+      "y": 90
+    },
+    "facing=east,lit=false,charge=8": {
+      "model": "backrooms:block/work_light_off",
+      "y": 90
+    },
+    "facing=east,lit=true,charge=0": {
+      "model": "backrooms:block/work_light_on",
+      "y": 90
+    },
+    "facing=east,lit=true,charge=1": {
+      "model": "backrooms:block/work_light_on",
+      "y": 90
+    },
+    "facing=east,lit=true,charge=2": {
+      "model": "backrooms:block/work_light_on",
+      "y": 90
+    },
+    "facing=east,lit=true,charge=3": {
+      "model": "backrooms:block/work_light_on",
+      "y": 90
+    },
+    "facing=east,lit=true,charge=4": {
+      "model": "backrooms:block/work_light_on",
+      "y": 90
+    },
+    "facing=east,lit=true,charge=5": {
+      "model": "backrooms:block/work_light_on",
+      "y": 90
+    },
+    "facing=east,lit=true,charge=6": {
+      "model": "backrooms:block/work_light_on",
+      "y": 90
+    },
+    "facing=east,lit=true,charge=7": {
+      "model": "backrooms:block/work_light_on",
+      "y": 90
+    },
+    "facing=east,lit=true,charge=8": {
+      "model": "backrooms:block/work_light_on",
+      "y": 90
+    },
+    "facing=south,lit=false,charge=0": {
+      "model": "backrooms:block/work_light_off",
+      "y": 180
+    },
+    "facing=south,lit=false,charge=1": {
+      "model": "backrooms:block/work_light_off",
+      "y": 180
+    },
+    "facing=south,lit=false,charge=2": {
+      "model": "backrooms:block/work_light_off",
+      "y": 180
+    },
+    "facing=south,lit=false,charge=3": {
+      "model": "backrooms:block/work_light_off",
+      "y": 180
+    },
+    "facing=south,lit=false,charge=4": {
+      "model": "backrooms:block/work_light_off",
+      "y": 180
+    },
+    "facing=south,lit=false,charge=5": {
+      "model": "backrooms:block/work_light_off",
+      "y": 180
+    },
+    "facing=south,lit=false,charge=6": {
+      "model": "backrooms:block/work_light_off",
+      "y": 180
+    },
+    "facing=south,lit=false,charge=7": {
+      "model": "backrooms:block/work_light_off",
+      "y": 180
+    },
+    "facing=south,lit=false,charge=8": {
+      "model": "backrooms:block/work_light_off",
+      "y": 180
+    },
+    "facing=south,lit=true,charge=0": {
+      "model": "backrooms:block/work_light_on",
+      "y": 180
+    },
+    "facing=south,lit=true,charge=1": {
+      "model": "backrooms:block/work_light_on",
+      "y": 180
+    },
+    "facing=south,lit=true,charge=2": {
+      "model": "backrooms:block/work_light_on",
+      "y": 180
+    },
+    "facing=south,lit=true,charge=3": {
+      "model": "backrooms:block/work_light_on",
+      "y": 180
+    },
+    "facing=south,lit=true,charge=4": {
+      "model": "backrooms:block/work_light_on",
+      "y": 180
+    },
+    "facing=south,lit=true,charge=5": {
+      "model": "backrooms:block/work_light_on",
+      "y": 180
+    },
+    "facing=south,lit=true,charge=6": {
+      "model": "backrooms:block/work_light_on",
+      "y": 180
+    },
+    "facing=south,lit=true,charge=7": {
+      "model": "backrooms:block/work_light_on",
+      "y": 180
+    },
+    "facing=south,lit=true,charge=8": {
+      "model": "backrooms:block/work_light_on",
+      "y": 180
+    },
+    "facing=west,lit=false,charge=0": {
+      "model": "backrooms:block/work_light_off",
+      "y": 270
+    },
+    "facing=west,lit=false,charge=1": {
+      "model": "backrooms:block/work_light_off",
+      "y": 270
+    },
+    "facing=west,lit=false,charge=2": {
+      "model": "backrooms:block/work_light_off",
+      "y": 270
+    },
+    "facing=west,lit=false,charge=3": {
+      "model": "backrooms:block/work_light_off",
+      "y": 270
+    },
+    "facing=west,lit=false,charge=4": {
+      "model": "backrooms:block/work_light_off",
+      "y": 270
+    },
+    "facing=west,lit=false,charge=5": {
+      "model": "backrooms:block/work_light_off",
+      "y": 270
+    },
+    "facing=west,lit=false,charge=6": {
+      "model": "backrooms:block/work_light_off",
+      "y": 270
+    },
+    "facing=west,lit=false,charge=7": {
+      "model": "backrooms:block/work_light_off",
+      "y": 270
+    },
+    "facing=west,lit=false,charge=8": {
+      "model": "backrooms:block/work_light_off",
+      "y": 270
+    },
+    "facing=west,lit=true,charge=0": {
+      "model": "backrooms:block/work_light_on",
+      "y": 270
+    },
+    "facing=west,lit=true,charge=1": {
+      "model": "backrooms:block/work_light_on",
+      "y": 270
+    },
+    "facing=west,lit=true,charge=2": {
+      "model": "backrooms:block/work_light_on",
+      "y": 270
+    },
+    "facing=west,lit=true,charge=3": {
+      "model": "backrooms:block/work_light_on",
+      "y": 270
+    },
+    "facing=west,lit=true,charge=4": {
+      "model": "backrooms:block/work_light_on",
+      "y": 270
+    },
+    "facing=west,lit=true,charge=5": {
+      "model": "backrooms:block/work_light_on",
+      "y": 270
+    },
+    "facing=west,lit=true,charge=6": {
+      "model": "backrooms:block/work_light_on",
+      "y": 270
+    },
+    "facing=west,lit=true,charge=7": {
+      "model": "backrooms:block/work_light_on",
+      "y": 270
+    },
+    "facing=west,lit=true,charge=8": {
+      "model": "backrooms:block/work_light_on",
+      "y": 270
+    }
+  }
+}

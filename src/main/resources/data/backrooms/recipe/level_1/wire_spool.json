@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "backrooms:scrap_metal",
+    "backrooms:scrap_metal",
+    "backrooms:fluorescent_tube"
+  ],
+  "result": {
+    "id": "backrooms:wire_spool",
+    "count": 1
+  }
+}

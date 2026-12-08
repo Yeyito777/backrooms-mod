@@ -6,7 +6,6 @@ import com.yeyito.backrooms.inventory.Gear;
 import com.yeyito.backrooms.inventory.PlayerStorage;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -82,6 +81,8 @@ public final class Lights {
 	/** Block light where the beam lands, and the dim spill around whoever holds it. */
 	public static final int BEAM_LEVEL = 14, SPILL_LEVEL = 6;
 	public static final int GLOW_LEVEL = 10, LIGHTER_LEVEL = 8;
+	/** A struck road flare: as bright as light gets (Level1Items). */
+	public static final int FLARE_LEVEL = 15;
 	/** Brightest a worn or held torch or lantern gets (a lantern; a torch is one less, soul ones dimmer). */
 	public static final int LANTERN_LEVEL = 13;
 	/** The Watchman's Lantern, open: brighter than any lantern, and it never runs out. */
@@ -197,6 +198,7 @@ public final class Lights {
 		if (stack.isEmpty()) return 0;
 		if (stack.is(BackroomsItems.GLOWSTICK)) return lit(stack) ? GLOW_LEVEL : 0;
 		if (stack.is(BackroomsItems.LIGHTER)) return lit(stack) ? LIGHTER_LEVEL : 0;
+		if (stack.is(Level1Items.ROAD_FLARE)) return lit(stack) ? FLARE_LEVEL : 0;
 		if (stack.is(BackroomsItems.FLASHLIGHT)) return 0;
 		if (stack.is(BackroomsItems.WATCHMANS_LANTERN)) return lit(stack) ? WATCHMANS_LEVEL : 0;
 		return blockLight(stack);
@@ -229,24 +231,47 @@ public final class Lights {
 			releaseAll(e.getValue());
 			return true;
 		});
-		Iterator<Map.Entry<ItemEntity, Carrier>> it = DROPS.entrySet().iterator();
-		while (it.hasNext()) {
-			Map.Entry<ItemEntity, Carrier> e = it.next();
+		// a copy: discarding a burnt-out drop unloads it, and the unload handler takes it out of DROPS
+		for (Map.Entry<ItemEntity, Carrier> e : new java.util.ArrayList<>(DROPS.entrySet())) {
 			ItemEntity item = e.getKey();
 			ItemStack stack = item.getItem();
 			if (second && item.isAlive() && lit(stack) && !spend(stack, 1)) {
 				item.discard();
 			}
-			if (!item.isAlive() || !stack.is(BackroomsItems.GLOWSTICK) || !lit(stack)) {
+			if (!item.isAlive() || !lights(stack)) {
 				releaseAll(e.getValue());
-				it.remove();
+				DROPS.remove(item);
 				continue;
 			}
 			ServerLevel level = (ServerLevel) item.level();
 			BlockPos at = item.blockPosition();
 			if (!free(level, at)) at = at.above();
-			set(e.getValue(), level, GLOW, free(level, at) ? at : null, GLOW_LEVEL);
+			set(e.getValue(), level, GLOW, free(level, at) ? at : null, glow(stack));
+			if (stack.is(Level1Items.ROAD_FLARE)) flareSmoke(level, item.position(), server.getTickCount());
 		}
+		if (server.getTickCount() % 3 == 0) {
+			for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+				for (InteractionHand h : InteractionHand.values()) {
+					if (p.getItemInHand(h).is(Level1Items.ROAD_FLARE) && lit(p.getItemInHand(h))) {
+						Vec3 side = p.getViewVector(1.0F).yRot(h == InteractionHand.MAIN_HAND ? -0.6F : 0.6F).scale(0.5);
+						flareSmoke(p.level(), p.position().add(side.x, 1.0, side.z), server.getTickCount());
+					}
+				}
+			}
+		}
+	}
+
+	/** Lying on the floor, a lit glowstick or flare keeps its light (and a flare its glow cell's level). */
+	private static boolean lights(ItemStack stack) {
+		return lit(stack) && (stack.is(BackroomsItems.GLOWSTICK) || stack.is(Level1Items.ROAD_FLARE));
+	}
+
+	/** A burning flare's sparks and red smoke, and its hiss now and then. */
+	private static void flareSmoke(ServerLevel level, Vec3 at, int tick) {
+		level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(0xFF3020, 1.2F), at.x, at.y + 0.15, at.z, 2, 0.05, 0.05, 0.05, 0.0);
+		if (tick % 6 == 0) level.sendParticles(net.minecraft.core.particles.ParticleTypes.SMALL_FLAME, at.x, at.y + 0.1, at.z, 1, 0.03, 0.02, 0.03, 0.01);
+		if (tick % 9 == 0) level.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE, at.x, at.y + 0.3, at.z, 1, 0.05, 0.05, 0.05, 0.01);
+		if (tick % 40 == 0) level.playSound(null, at.x, at.y, at.z, Level1Items.FLARE_HISS, SoundSource.PLAYERS, 0.5F, 0.9F + level.getRandom().nextFloat() * 0.2F);
 	}
 
 	/** Once a second: lit glowsticks anywhere in the inventory burn down, flashlights in use drain, lighters burn fuel. */
@@ -257,7 +282,7 @@ public final class Lights {
 		for (int i = 0; i < inv.getContainerSize(); i++) {
 			ItemStack s = inv.getItem(i);
 			if (s.isEmpty() || !lit(s)) continue;
-			if (s.is(BackroomsItems.GLOWSTICK)) {
+			if (s.is(BackroomsItems.GLOWSTICK) || s.is(Level1Items.ROAD_FLARE)) {
 				if (!spend(s, 1)) inv.setItem(i, ItemStack.EMPTY);
 			} else if (s.is(BackroomsItems.LIGHTER)) {
 				if (s != main && s != off) {
@@ -365,7 +390,7 @@ public final class Lights {
 		if (!(entity instanceof ItemEntity item)) return;
 		ItemStack s = item.getItem();
 		if (s.is(BackroomsItems.LIGHTER) && lit(s)) s.remove(LIT);   // let go of, it shuts
-		if (s.is(BackroomsItems.GLOWSTICK) && lit(s)) DROPS.computeIfAbsent(item, i -> new Carrier());
+		if (lights(s)) DROPS.computeIfAbsent(item, i -> new Carrier());
 	}
 
 	// ------------------------------------------------------------------ other carriers

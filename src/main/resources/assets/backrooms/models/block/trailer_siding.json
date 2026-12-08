@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "backrooms:block/trailer_siding",
+    "north": "backrooms:block/trailer_siding",
+    "south": "backrooms:block/trailer_siding",
+    "east": "backrooms:block/trailer_siding",
+    "west": "backrooms:block/trailer_siding",
+    "up": "backrooms:block/trailer_roof",
+    "down": "backrooms:block/trailer_roof"
+  }
+}

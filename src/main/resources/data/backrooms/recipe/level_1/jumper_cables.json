@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "backrooms:wire_spool",
+    "backrooms:wire_spool",
+    "backrooms:scrap_metal",
+    "backrooms:scrap_metal"
+  ],
+  "result": {
+    "id": "backrooms:jumper_cables",
+    "count": 1
+  }
+}

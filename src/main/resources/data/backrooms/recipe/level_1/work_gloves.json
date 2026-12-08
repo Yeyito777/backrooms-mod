@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "backrooms:cloth_scrap",
+    "backrooms:cloth_scrap",
+    "backrooms:cloth_scrap",
+    "backrooms:duct_tape"
+  ],
+  "result": {
+    "id": "backrooms:work_gloves",
+    "count": 1
+  }
+}

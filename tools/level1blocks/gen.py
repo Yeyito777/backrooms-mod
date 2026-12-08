@@ -521,6 +521,40 @@ def gen_breaker():
         model('breaker_box_led_' + ('on' if on else 'off'), {'parent': 'minecraft:block/block', 'textures': tex, 'elements': [
             box((5, 12, 11), (7, 14, 12), 'led_on' if on else 'led_off', glow=True, skip=('south',)),
         ]})
+    # The master fuse (Level1Items): one long red-banded cartridge across all three sockets.
+    t = Tex()
+    for y in range(16):
+        for x in range(16):
+            t.set(x, y, '#c9a43a' if y < 2 or y > 13 else ('#c43a2a' if 6 <= y <= 9 else ('#e9e4d8' if x % 4 != 3 else '#cfc8b8')))
+    t.save('breaker_box_master')
+    tex['master'] = T('breaker_box_master')
+    model('breaker_box_master', {'parent': 'minecraft:block/block', 'textures': tex, 'elements': [
+        box((2.5, 6, 10), (10.5, 9, 12), 'master', uvs={d: (0, 2, 8, 14) if d in ('north', 'south') else (0, 6, 2, 9)
+                                                          for d in ('north', 'south', 'east', 'west', 'up', 'down')}),
+        box((3, 5, 10.5), (4, 10, 11.5), 'master', uvs={d: (0, 0, 1, 2) for d in ('north', 'south', 'east', 'west', 'up', 'down')}),
+        box((9, 5, 10.5), (10, 10, 11.5), 'master', uvs={d: (0, 0, 1, 2) for d in ('north', 'south', 'east', 'west', 'up', 'down')}),
+    ]})
+    # Jumper cables clipped on: a red and a black lead from copper clamps on the cabinet's lip, hanging out of sight.
+    t = Tex(fill='#a82a1f'); t.rect(0, 0, 15, 0, '#c43a2a'); t.save('breaker_box_cable_red')
+    t = Tex(fill='#242527'); t.rect(0, 0, 15, 0, '#37393b'); t.save('breaker_box_cable_black')
+    t = Tex(fill='#a8622f'); t.rect(0, 0, 15, 0, '#d9964e'); t.save('breaker_box_clamp')
+    tex.update({'cred': T('breaker_box_cable_red'), 'cblack': T('breaker_box_cable_black'), 'clamp': T('breaker_box_clamp')})
+    U = lambda w, h: {d: (0, 0, w, h) for d in ('north', 'south', 'east', 'west', 'up', 'down')}
+    model('breaker_box_cables', {'parent': 'minecraft:block/block', 'textures': tex, 'elements': [
+        box((3, 13, 10.5), (5, 15.5, 12.5), 'clamp', uvs=U(2, 2)), box((7, 13, 10.5), (9, 15.5, 12.5), 'clamp', uvs=U(2, 2)),
+        box((3.5, -4, 10), (4.5, 13, 11), 'cred', uvs=U(1, 16)), box((7.5, -4, 10), (8.5, 13, 11), 'cblack', uvs=U(1, 16)),
+    ]})
+    # A faulty box: soot blown up the cabinet's face round a burnt socket.
+    t = Tex()
+    for x, y in [(0, 0), (1, 0), (0, 1), (2, 1), (1, 2), (3, 0), (2, 3)]:
+        t.set(x, y, '#141414')
+    for x, y in [(4, 1), (3, 2), (1, 4), (5, 0)]:
+        t.set(x, y, '#2a2a2a')
+    t.save('breaker_box_soot')
+    tex['soot'] = T('breaker_box_soot')
+    model('breaker_box_soot', {'parent': 'minecraft:block/block', 'textures': tex, 'elements': [
+        el((1, 10, 11.98), (7, 15, 11.98), {'north': fc('soot', (0, 0, 6, 5))}),
+    ]})
     parts = []
     for d in ('north', 'east', 'south', 'west'):
         y = rot_y(d)
@@ -543,6 +577,9 @@ def gen_breaker():
         P('breaker_box_handle_off', {'powered': 'false'})
         P('breaker_box_led_on', {'powered': 'true'})
         P('breaker_box_led_off', {'powered': 'false'})
+        P('breaker_box_master', {'master': 'true'})
+        P('breaker_box_cables', {'jumped': 'true'})
+        P('breaker_box_soot', {'faulty': 'true'})
     blockstate('breaker_box', {'multipart': parts})
     # Item: the body with three sockets, handle down.
     model('breaker_box_item', {'parent': 'minecraft:block/block', 'textures': tex, 'elements': [

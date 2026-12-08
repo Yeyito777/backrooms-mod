@@ -125,6 +125,7 @@ public final class Damage {
 		if (aim != null && aim.kind() != null && s.getEntity() != null) return aim.kind();
 		if (s.is(DamageTypeTags.IS_FALL) || s.is(DamageTypes.FLY_INTO_WALL)) return s.is(DamageTypes.FLY_INTO_WALL) ? Kind.BLUNT : Kind.FALL;
 		if (s.is(DamageTypeTags.IS_EXPLOSION) || s.is(DamageTypes.SONIC_BOOM)) return Kind.BLAST;
+		if (s.is(com.yeyito.backrooms.block.level1.BreakerBoxBlock.SHOCK_DAMAGE)) return Kind.BURN;   // a live breaker's bite
 		if (s.is(DamageTypeTags.IS_FIRE) || s.is(DamageTypes.HOT_FLOOR) || s.is(DamageTypes.LIGHTNING_BOLT) || s.is(DamageTypes.DRAGON_BREATH)) return Kind.BURN;
 		if (s.is(DamageTypeTags.IS_FREEZING)) return Kind.FROST;
 		if (s.is(DamageTypeTags.IS_DROWNING) || s.is(DamageTypes.IN_WALL) || s.is(DamageTypes.CRAMMING)) return Kind.BREATH;

@@ -8,6 +8,11 @@
     "backrooms:chain_link_fence",
     "backrooms:office_fridge",
     "backrooms:mini_fridge",
-    "backrooms:toolbox"
+    "backrooms:toolbox",
+    "backrooms:portable_generator",
+    "backrooms:conveyor",
+    "backrooms:pallet_jack",
+    "backrooms:metal_shelf",
+    "backrooms:work_light"
   ]
 }

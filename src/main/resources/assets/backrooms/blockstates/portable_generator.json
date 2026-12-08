@@ -1,0 +1,154 @@
+{
+  "variants": {
+    "facing=north,running=false,fuel=0": {
+      "model": "backrooms:block/portable_generator"
+    },
+    "facing=north,running=false,fuel=1": {
+      "model": "backrooms:block/portable_generator"
+    },
+    "facing=north,running=false,fuel=2": {
+      "model": "backrooms:block/portable_generator"
+    },
+    "facing=north,running=false,fuel=3": {
+      "model": "backrooms:block/portable_generator"
+    },
+    "facing=north,running=false,fuel=4": {
+      "model": "backrooms:block/portable_generator"
+    },
+    "facing=north,running=true,fuel=0": {
+      "model": "backrooms:block/portable_generator_running"
+    },
+    "facing=north,running=true,fuel=1": {
+      "model": "backrooms:block/portable_generator_running"
+    },
+    "facing=north,running=true,fuel=2": {
+      "model": "backrooms:block/portable_generator_running"
+    },
+    "facing=north,running=true,fuel=3": {
+      "model": "backrooms:block/portable_generator_running"
+    },
+    "facing=north,running=true,fuel=4": {
+      "model": "backrooms:block/portable_generator_running"
+    },
+    "facing=east,running=false,fuel=0": {
+      "model": "backrooms:block/portable_generator",
+      "y": 90
+    },
+    "facing=east,running=false,fuel=1": {
+      "model": "backrooms:block/portable_generator",
+      "y": 90
+    },
+    "facing=east,running=false,fuel=2": {
+      "model": "backrooms:block/portable_generator",
+      "y": 90
+    },
+    "facing=east,running=false,fuel=3": {
+      "model": "backrooms:block/portable_generator",
+      "y": 90
+    },
+    "facing=east,running=false,fuel=4": {
+      "model": "backrooms:block/portable_generator",
+      "y": 90
+    },
+    "facing=east,running=true,fuel=0": {
+      "model": "backrooms:block/portable_generator_running",
+      "y": 90
+    },
+    "facing=east,running=true,fuel=1": {
+      "model": "backrooms:block/portable_generator_running",
+      "y": 90
+    },
+    "facing=east,running=true,fuel=2": {
+      "model": "backrooms:block/portable_generator_running",
+      "y": 90
+    },
+    "facing=east,running=true,fuel=3": {
+      "model": "backrooms:block/portable_generator_running",
+      "y": 90
+    },
+    "facing=east,running=true,fuel=4": {
+      "model": "backrooms:block/portable_generator_running",
+      "y": 90
+    },
+    "facing=south,running=false,fuel=0": {
+      "model": "backrooms:block/portable_generator",
+      "y": 180
+    },
+    "facing=south,running=false,fuel=1": {
+      "model": "backrooms:block/portable_generator",
+      "y": 180
+    },
+    "facing=south,running=false,fuel=2": {
+      "model": "backrooms:block/portable_generator",
+      "y": 180
+    },
+    "facing=south,running=false,fuel=3": {
+      "model": "backrooms:block/portable_generator",
+      "y": 180
+    },
+    "facing=south,running=false,fuel=4": {
+      "model": "backrooms:block/portable_generator",
+      "y": 180
+    },
+    "facing=south,running=true,fuel=0": {
+      "model": "backrooms:block/portable_generator_running",
+      "y": 180
+    },
+    "facing=south,running=true,fuel=1": {
+      "model": "backrooms:block/portable_generator_running",
+      "y": 180
+    },
+    "facing=south,running=true,fuel=2": {
+      "model": "backrooms:block/portable_generator_running",
+      "y": 180
+    },
+    "facing=south,running=true,fuel=3": {
+      "model": "backrooms:block/portable_generator_running",
+      "y": 180
+    },
+    "facing=south,running=true,fuel=4": {
+      "model": "backrooms:block/portable_generator_running",
+      "y": 180
+    },
+    "facing=west,running=false,fuel=0": {
+      "model": "backrooms:block/portable_generator",
+      "y": 270
+    },
+    "facing=west,running=false,fuel=1": {
+      "model": "backrooms:block/portable_generator",
+      "y": 270
+    },
+    "facing=west,running=false,fuel=2": {
+      "model": "backrooms:block/portable_generator",
+      "y": 270
+    },
+    "facing=west,running=false,fuel=3": {
+      "model": "backrooms:block/portable_generator",
+      "y": 270
+    },
+    "facing=west,running=false,fuel=4": {
+      "model": "backrooms:block/portable_generator",
+      "y": 270
+    },
+    "facing=west,running=true,fuel=0": {
+      "model": "backrooms:block/portable_generator_running",
+      "y": 270
+    },
+    "facing=west,running=true,fuel=1": {
+      "model": "backrooms:block/portable_generator_running",
+      "y": 270
+    },
+    "facing=west,running=true,fuel=2": {
+      "model": "backrooms:block/portable_generator_running",
+      "y": 270
+    },
+    "facing=west,running=true,fuel=3": {
+      "model": "backrooms:block/portable_generator_running",
+      "y": 270
+    },
+    "facing=west,running=true,fuel=4": {
+      "model": "backrooms:block/portable_generator_running",
+      "y": 270
+    }
+  }
+}

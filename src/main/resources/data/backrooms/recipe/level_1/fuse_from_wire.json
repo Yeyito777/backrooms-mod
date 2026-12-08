@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    "backrooms:wire_spool",
+    "backrooms:empty_bottle",
+    "backrooms:duct_tape"
+  ],
+  "result": {
+    "id": "backrooms:fuse",
+    "count": 1
+  }
+}

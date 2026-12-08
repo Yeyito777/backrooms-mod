@@ -1111,6 +1111,227 @@
     ],
     "subtitle": "subtitles.backrooms.block.breaker_box.fuse_in"
   },
+  "item.road_flare.strike": {
+    "sounds": [
+      {
+        "name": "backrooms:item/road_flare/strike",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.backrooms.item.road_flare.strike"
+  },
+  "item.road_flare.hiss": {
+    "sounds": [
+      {
+        "name": "backrooms:item/road_flare/hiss_1",
+        "volume": 0.6
+      },
+      {
+        "name": "backrooms:item/road_flare/hiss_2",
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.backrooms.item.road_flare.hiss"
+  },
+  "item.road_flare.throw": {
+    "sounds": [
+      {
+        "name": "backrooms:item/road_flare/throw",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.backrooms.item.road_flare.throw"
+  },
+  "item.multimeter.beep": {
+    "sounds": [
+      {
+        "name": "backrooms:item/multimeter/beep",
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.backrooms.item.multimeter.beep"
+  },
+  "item.multimeter.buzz": {
+    "sounds": [
+      {
+        "name": "backrooms:item/multimeter/buzz",
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.backrooms.item.multimeter.buzz"
+  },
+  "item.bolt_cutters.snap": {
+    "sounds": [
+      {
+        "name": "backrooms:item/bolt_cutters/snap",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.backrooms.item.bolt_cutters.snap"
+  },
+  "block.breaker_box.clamp": {
+    "sounds": [
+      {
+        "name": "backrooms:block/breaker_box/clamp",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.breaker_box.clamp"
+  },
+  "block.breaker_box.shock": {
+    "sounds": [
+      {
+        "name": "backrooms:block/breaker_box/shock",
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.breaker_box.shock"
+  },
+  "block.breaker_box.crackle": {
+    "sounds": [
+      {
+        "name": "backrooms:block/breaker_box/crackle_1",
+        "volume": 0.5
+      },
+      {
+        "name": "backrooms:block/breaker_box/crackle_2",
+        "volume": 0.5
+      },
+      {
+        "name": "backrooms:block/breaker_box/crackle_3",
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.breaker_box.crackle"
+  },
+  "block.tool_cage.rattle": {
+    "sounds": [
+      {
+        "name": "backrooms:block/tool_cage/rattle",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.tool_cage.rattle"
+  },
+  "block.vending_machine.dispense": {
+    "sounds": [
+      {
+        "name": "backrooms:block/vending_machine/dispense",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.vending_machine.dispense"
+  },
+  "block.vending_machine.thump": {
+    "sounds": [
+      {
+        "name": "backrooms:block/vending_machine/thump",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.vending_machine.thump"
+  },
+  "block.vending_machine.empty": {
+    "sounds": [
+      {
+        "name": "backrooms:block/vending_machine/empty",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.vending_machine.empty"
+  },
+  "block.vending_machine.hum": {
+    "sounds": [
+      {
+        "name": "backrooms:block/vending_machine/hum",
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.vending_machine.hum"
+  },
+  "block.conveyor.run": {
+    "sounds": [
+      {
+        "name": "backrooms:block/conveyor/run_1",
+        "volume": 0.4
+      },
+      {
+        "name": "backrooms:block/conveyor/run_2",
+        "volume": 0.4
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.conveyor.run"
+  },
+  "block.portable_generator.pull": {
+    "sounds": [
+      {
+        "name": "backrooms:block/portable_generator/pull_1",
+        "volume": 0.9
+      },
+      {
+        "name": "backrooms:block/portable_generator/pull_2",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.portable_generator.pull"
+  },
+  "block.portable_generator.start": {
+    "sounds": [
+      {
+        "name": "backrooms:block/portable_generator/start",
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.portable_generator.start"
+  },
+  "block.portable_generator.run": {
+    "sounds": [
+      {
+        "name": "backrooms:block/portable_generator/run_1",
+        "volume": 0.8
+      },
+      {
+        "name": "backrooms:block/portable_generator/run_2",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.portable_generator.run"
+  },
+  "block.portable_generator.stop": {
+    "sounds": [
+      {
+        "name": "backrooms:block/portable_generator/stop",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.portable_generator.stop"
+  },
+  "block.forklift.horn": {
+    "sounds": [
+      {
+        "name": "backrooms:block/forklift/horn",
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.forklift.horn"
+  },
+  "block.floor_drain.drip": {
+    "sounds": [
+      {
+        "name": "backrooms:block/floor_drain/drip_1",
+        "volume": 0.4
+      },
+      {
+        "name": "backrooms:block/floor_drain/drip_2",
+        "volume": 0.4
+      },
+      {
+        "name": "backrooms:block/floor_drain/drip_3",
+        "volume": 0.4
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.floor_drain.drip"
+  },
   "block.breaker_box.fuse_out": {
     "sounds": [
       {

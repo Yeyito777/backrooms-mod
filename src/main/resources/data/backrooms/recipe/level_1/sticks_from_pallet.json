@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "backrooms:pallet"
+  ],
+  "result": {
+    "id": "minecraft:stick",
+    "count": 4
+  }
+}

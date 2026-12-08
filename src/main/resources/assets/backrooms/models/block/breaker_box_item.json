@@ -10,7 +10,12 @@
     "handle": "backrooms:block/breaker_box_handle",
     "grip": "backrooms:block/breaker_box_grip",
     "led_off": "backrooms:block/breaker_box_led_off",
-    "led_on": "backrooms:block/breaker_box_led_on"
+    "led_on": "backrooms:block/breaker_box_led_on",
+    "master": "backrooms:block/breaker_box_master",
+    "cred": "backrooms:block/breaker_box_cable_red",
+    "cblack": "backrooms:block/breaker_box_cable_black",
+    "clamp": "backrooms:block/breaker_box_clamp",
+    "soot": "backrooms:block/breaker_box_soot"
   },
   "elements": [
     {

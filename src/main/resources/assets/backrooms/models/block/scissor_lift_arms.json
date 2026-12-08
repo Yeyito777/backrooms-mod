@@ -1,0 +1,146 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "chassis": "backrooms:block/scissor_lift_chassis",
+    "side": "backrooms:block/scissor_lift_chassis_side",
+    "arms": "backrooms:block/scissor_lift_arms",
+    "deck": "backrooms:block/scissor_lift_deck",
+    "rail": "backrooms:block/generator_frame",
+    "wheel": "backrooms:block/forklift_wheel",
+    "particle": "backrooms:block/scissor_lift_chassis"
+  },
+  "elements": [
+    {
+      "from": [
+        1.5,
+        0,
+        0
+      ],
+      "to": [
+        1.5,
+        16,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#arms",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#arms",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        14.5,
+        0,
+        0
+      ],
+      "to": [
+        14.5,
+        16,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#arms",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#arms",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1.5,
+        7.5,
+        7.5
+      ],
+      "to": [
+        14.5,
+        8.5,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rail",
+          "uv": [
+            1.5,
+            7.5,
+            14.5,
+            8.5
+          ]
+        },
+        "south": {
+          "texture": "#rail",
+          "uv": [
+            1.5,
+            7.5,
+            14.5,
+            8.5
+          ]
+        },
+        "east": {
+          "texture": "#rail",
+          "uv": [
+            7.5,
+            7.5,
+            8.5,
+            8.5
+          ]
+        },
+        "west": {
+          "texture": "#rail",
+          "uv": [
+            7.5,
+            7.5,
+            8.5,
+            8.5
+          ]
+        },
+        "up": {
+          "texture": "#rail",
+          "uv": [
+            1.5,
+            7.5,
+            14.5,
+            8.5
+          ]
+        },
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            1.5,
+            7.5,
+            14.5,
+            8.5
+          ]
+        }
+      }
+    }
+  ]
+}

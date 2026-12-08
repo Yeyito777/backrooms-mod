@@ -21,11 +21,13 @@ public final class Level1Props {
 		LIFT_GATE, LIFT_HEADER, LIFT_ROOF, LIFT_CALL, LIFT_PANEL, BEACON, NOTE,
 		// regions and space shapes (Level1Regions)
 		GRATING, RAILING, STEEL_STAIR, POST, CURTAIN, FREEZER, MACHINE, MACHINE_PANEL, OFFICE_WALL, OFFICE_WINDOW, OFFICE_DOOR,
-		PIPE, CONTAINER, CONTAINER_DOOR, CONTAINER_LAMP
+		PIPE, CONTAINER, CONTAINER_DOOR, CONTAINER_LAMP,
+		/** A detail or furnishing (Level1Details: the variant names which). */
+		DETAIL
 	}
 
 	/** Loot themes for containers (Level1Loot picks the table). */
-	public enum Stock { NONE, CAMP, CAGE, PALLET, SHELF }
+	public enum Stock { NONE, CAMP, CAGE, PALLET, SHELF, TOOL_CAGE, SAFETY, MEDICAL, OFFICE }
 
 	/**
 	 * One prop. {@code facing}: 0 south, 1 west, 2 north, 3 east (the way its front looks; away from the pillar or wall
@@ -92,6 +94,7 @@ public final class Level1Props {
 		else if (l.kind(dx, dz) == Level1Layout.Kind.OPEN) pallets(out, x, z);
 		liftFront(out, x, z, dx, dz);
 		mounts(out, x, z);
+		Level1Details.column(this, out, x, z);
 		return out;
 	}
 
@@ -318,6 +321,7 @@ public final class Level1Props {
 	private void pillarMount(Prop[] out, int px, int pz, int f, int i) {
 		int[] cell = faceCell(px, pz, f, i);
 		if (!free(cell[0], cell[1])) return;
+		Level1Details.mount(l, out, px, pz, f, i);
 		int dx = Level1Layout.district(px), dz = Level1Layout.district(pz);
 		int[] mid = Level1Layout.middlePillar(dx, dz);
 		if (px == mid[0] && pz == mid[1] && !l.lift(dx, dz)) {

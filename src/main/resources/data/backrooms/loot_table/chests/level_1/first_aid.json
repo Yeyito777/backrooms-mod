@@ -1,0 +1,79 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "backrooms:chests/level_1/first_aid",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 4
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:bandage",
+          "weight": 12,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 3
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:antiseptic",
+          "weight": 6,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:painkillers",
+          "weight": 6,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:splint",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:tourniquet",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:suture_kit",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:first_aid_kit",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:tweezers",
+          "weight": 2
+        }
+      ]
+    }
+  ]
+}

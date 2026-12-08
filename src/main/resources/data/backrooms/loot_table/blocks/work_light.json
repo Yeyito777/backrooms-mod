@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:work_light",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "backrooms:work_light",
+              "properties": [
+                "charge"
+              ]
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "backrooms:blocks/work_light"
+}

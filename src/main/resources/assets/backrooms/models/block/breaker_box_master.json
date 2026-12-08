@@ -1,0 +1,222 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "backrooms:block/breaker_box_body",
+    "body": "backrooms:block/breaker_box_body",
+    "front": "backrooms:block/breaker_box_front",
+    "socket": "backrooms:block/breaker_box_socket",
+    "blank": "backrooms:block/breaker_box_blank",
+    "fuse": "backrooms:block/breaker_box_fuse",
+    "handle": "backrooms:block/breaker_box_handle",
+    "grip": "backrooms:block/breaker_box_grip",
+    "led_off": "backrooms:block/breaker_box_led_off",
+    "led_on": "backrooms:block/breaker_box_led_on",
+    "master": "backrooms:block/breaker_box_master"
+  },
+  "elements": [
+    {
+      "from": [
+        2.5,
+        6,
+        10
+      ],
+      "to": [
+        10.5,
+        9,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#master",
+          "uv": [
+            0,
+            2,
+            8,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#master",
+          "uv": [
+            0,
+            2,
+            8,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#master",
+          "uv": [
+            0,
+            6,
+            2,
+            9
+          ]
+        },
+        "west": {
+          "texture": "#master",
+          "uv": [
+            0,
+            6,
+            2,
+            9
+          ]
+        },
+        "up": {
+          "texture": "#master",
+          "uv": [
+            0,
+            6,
+            2,
+            9
+          ]
+        },
+        "down": {
+          "texture": "#master",
+          "uv": [
+            0,
+            6,
+            2,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        5,
+        10.5
+      ],
+      "to": [
+        4,
+        10,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#master",
+          "uv": [
+            0,
+            0,
+            1,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#master",
+          "uv": [
+            0,
+            0,
+            1,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#master",
+          "uv": [
+            0,
+            0,
+            1,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#master",
+          "uv": [
+            0,
+            0,
+            1,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#master",
+          "uv": [
+            0,
+            0,
+            1,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#master",
+          "uv": [
+            0,
+            0,
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        5,
+        10.5
+      ],
+      "to": [
+        10,
+        10,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#master",
+          "uv": [
+            0,
+            0,
+            1,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#master",
+          "uv": [
+            0,
+            0,
+            1,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#master",
+          "uv": [
+            0,
+            0,
+            1,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#master",
+          "uv": [
+            0,
+            0,
+            1,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#master",
+          "uv": [
+            0,
+            0,
+            1,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#master",
+          "uv": [
+            0,
+            0,
+            1,
+            2
+          ]
+        }
+      }
+    }
+  ]
+}

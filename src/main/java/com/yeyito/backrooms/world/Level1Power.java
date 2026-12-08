@@ -34,18 +34,27 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 public final class Level1Power extends SavedData {
 	private static final Codec<Level1Power> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.LONG.listOf().fieldOf("on").forGetter(p -> new ArrayList<>(p.on)),
-			Codec.LONG.listOf().fieldOf("off").forGetter(p -> new ArrayList<>(p.off))).apply(i, Level1Power::new));
+			Codec.LONG.listOf().fieldOf("off").forGetter(p -> new ArrayList<>(p.off)),
+			Codec.unboundedMap(Codec.STRING, Codec.LONG).optionalFieldOf("jumped", java.util.Map.of())
+					.forGetter(p -> { java.util.Map<String, Long> m = new java.util.HashMap<>(); p.jumped.forEach((k, v) -> m.put(Long.toString(k), v)); return m; }),
+			Codec.LONG.listOf().optionalFieldOf("fed", List.of()).forGetter(p -> new ArrayList<>(p.fed))).apply(i, Level1Power::new));
 	public static final SavedDataType<Level1Power> TYPE = new SavedDataType<>(
 			Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "level_1_power"), Level1Power::new, CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
 
 	private final Set<Long> on = new HashSet<>(), off = new HashSet<>();
+	/** Jumper cables: dark district -> the lit neighbour it draws from (BreakerBoxBlock). */
+	private final java.util.Map<Long, Long> jumped = new java.util.HashMap<>();
+	/** Districts a running portable generator feeds (PortableGeneratorBlock). */
+	private final Set<Long> fed = new HashSet<>();
 	private static final ConcurrentLinkedQueue<ChunkPos> LOADED = new ConcurrentLinkedQueue<>();
 
 	private Level1Power() {}
 
-	private Level1Power(List<Long> on, List<Long> off) {
+	private Level1Power(List<Long> on, List<Long> off, java.util.Map<String, Long> jumped, List<Long> fed) {
 		this.on.addAll(on);
 		this.off.addAll(off);
+		jumped.forEach((k, v) -> this.jumped.put(Long.parseLong(k), v));
+		this.fed.addAll(fed);
 	}
 
 	public static Level1Power get(ServerLevel level) {
@@ -59,9 +68,50 @@ public final class Level1Power extends SavedData {
 
 	public boolean powered(Level1Layout l, int dx, int dz) {
 		long k = Level1Layout.key(dx, dz);
+		if (own(l, k) || fed.contains(k)) return true;
+		Long src = jumped.get(k);
+		return src != null && (own(l, src) || fed.contains(src));
+	}
+
+	/** Power from the district's own breaker (thrown on, or lit from the start and never thrown off). */
+	private boolean own(Level1Layout l, long k) {
 		if (on.contains(k)) return true;
 		if (off.contains(k)) return false;
-		return l.litAtStart(dx, dz);
+		return l.litAtStart(Level1Layout.keyX(k), Level1Layout.keyZ(k));
+	}
+
+	/** Whether the district's own breaker is on (not counting cables or a generator). */
+	public boolean ownPower(Level1Layout l, int dx, int dz) {
+		return own(l, Level1Layout.key(dx, dz));
+	}
+
+	/** The district a jumped district draws from, or null. */
+	public @org.jspecify.annotations.Nullable Long jumpedFrom(int dx, int dz) {
+		return jumped.get(Level1Layout.key(dx, dz));
+	}
+
+	/** Clips (source != null) or unclips jumper cables on district (dx, dz); its lamps follow. */
+	public void jump(ServerLevel level, int dx, int dz, @org.jspecify.annotations.Nullable Long source, BlockPos from) {
+		long k = Level1Layout.key(dx, dz);
+		if (source == null) jumped.remove(k);
+		else jumped.put(k, source);
+		setDirty();
+		refresh(level, dx, dz, from);
+	}
+
+	/** A generator starting (true) or stopping on district (dx, dz); its lamps and anything cabled to it follow. */
+	public void feed(ServerLevel level, int dx, int dz, boolean running, BlockPos from) {
+		long k = Level1Layout.key(dx, dz);
+		if (running ? !fed.add(k) : !fed.remove(k)) return;
+		setDirty();
+		refresh(level, dx, dz, from);
+		refreshJumpedFrom(level, k, from);
+	}
+
+	private void refreshJumpedFrom(ServerLevel level, long source, BlockPos from) {
+		for (var e : List.copyOf(jumped.entrySet())) {
+			if (e.getValue() == source) refresh(level, Level1Layout.keyX(e.getKey()), Level1Layout.keyZ(e.getKey()), from);
+		}
 	}
 
 	/** Switches a district on or off; its loaded lamps follow in a sweep out from {@code from}. */
@@ -72,6 +122,23 @@ public final class Level1Power extends SavedData {
 		off.remove(k);
 		if (power != l.litAtStart(dx, dz)) (power ? on : off).add(k);
 		setDirty();
+		refresh(level, dx, dz, from);
+		refreshJumpedFrom(level, k, from);
+	}
+
+	/**
+	 * Something that follows its district's power besides the lamps (a vending machine, a conveyor): when the power
+	 * changes it gets a scheduled tick, in which it reads {@link #powered} and matches it; chunks loading in a district
+	 * whose power changed set it at once.
+	 */
+	public interface Follower {
+		void follow(ServerLevel level, BlockPos pos, BlockState state, boolean power);
+	}
+
+	/** Lamps sweep to the district's power from {@code from}; its loaded followers get a tick. */
+	private void refresh(ServerLevel level, int dx, int dz, BlockPos from) {
+		Level1Layout l = Level1.layout(level);
+		boolean power = powered(l, dx, dz);
 		int x0 = dx * Level1Layout.DISTRICT, z0 = dz * Level1Layout.DISTRICT;
 		for (int x = x0 + 3; x < x0 + Level1Layout.DISTRICT; x += 6) {
 			for (int z = z0 + 3; z < z0 + Level1Layout.DISTRICT; z += 6) {
@@ -81,6 +148,16 @@ public final class Level1Power extends SavedData {
 				double d = Math.sqrt(p.distSqr(from));
 				int delay = power ? 4 + (int) (d * 1.2) : 1 + (int) (d * 0.3);
 				level.scheduleTick(p, Level1Blocks.INDUSTRIAL_LAMP, delay);
+			}
+		}
+		BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
+		for (int cx = x0; cx < x0 + Level1Layout.DISTRICT; cx += 16) {
+			for (int cz = z0; cz < z0 + Level1Layout.DISTRICT; cz += 16) {
+				if (!level.hasChunk(cx >> 4, cz >> 4)) continue;
+				for (int x = cx; x < cx + 16; x++) for (int z = cz; z < cz + 16; z++) for (int y = l.floorY(x, z) + 1; y < l.ceilingY(x, z); y++) {
+					BlockState s = level.getBlockState(q.set(x, y, z));
+					if (s.getBlock() instanceof Follower) level.scheduleTick(q.immutable(), s.getBlock(), 2 + (int) (Math.sqrt(q.distSqr(from)) * 1.2));
+				}
 			}
 		}
 	}
@@ -93,10 +170,13 @@ public final class Level1Power extends SavedData {
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 		for (int x = chunk.getMinBlockX(); x <= chunk.getMaxBlockX(); x++) {
 			for (int z = chunk.getMinBlockZ(); z <= chunk.getMaxBlockZ(); z++) {
-				if (!l.lamp(x, z)) continue;
 				BlockState s = level.getBlockState(p.set(x, l.lampY(x, z), z));
-				if (s.is(Level1Blocks.INDUSTRIAL_LAMP) && s.getValue(IndustrialLampBlock.LIT) != power) {
+				if (l.lamp(x, z) && s.is(Level1Blocks.INDUSTRIAL_LAMP) && s.getValue(IndustrialLampBlock.LIT) != power) {
 					level.setBlock(p, s.setValue(IndustrialLampBlock.LIT, power), Block.UPDATE_CLIENTS);
+				}
+				for (int y = l.floorY(x, z) + 1; y < l.ceilingY(x, z); y++) {
+					BlockState f = level.getBlockState(p.set(x, y, z));
+					if (f.getBlock() instanceof Follower follower) follower.follow(level, p.immutable(), f, power);
 				}
 			}
 		}

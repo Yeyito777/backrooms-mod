@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,part=0": {
+      "model": "backrooms:block/scissor_lift_base"
+    },
+    "facing=north,part=1": {
+      "model": "backrooms:block/scissor_lift_arms"
+    },
+    "facing=north,part=2": {
+      "model": "backrooms:block/scissor_lift_deck"
+    },
+    "facing=north,part=3": {
+      "model": "backrooms:block/scissor_lift_deck"
+    },
+    "facing=east,part=0": {
+      "model": "backrooms:block/scissor_lift_base",
+      "y": 90
+    },
+    "facing=east,part=1": {
+      "model": "backrooms:block/scissor_lift_arms",
+      "y": 90
+    },
+    "facing=east,part=2": {
+      "model": "backrooms:block/scissor_lift_deck",
+      "y": 90
+    },
+    "facing=east,part=3": {
+      "model": "backrooms:block/scissor_lift_deck",
+      "y": 90
+    },
+    "facing=south,part=0": {
+      "model": "backrooms:block/scissor_lift_base",
+      "y": 180
+    },
+    "facing=south,part=1": {
+      "model": "backrooms:block/scissor_lift_arms",
+      "y": 180
+    },
+    "facing=south,part=2": {
+      "model": "backrooms:block/scissor_lift_deck",
+      "y": 180
+    },
+    "facing=south,part=3": {
+      "model": "backrooms:block/scissor_lift_deck",
+      "y": 180
+    },
+    "facing=west,part=0": {
+      "model": "backrooms:block/scissor_lift_base",
+      "y": 270
+    },
+    "facing=west,part=1": {
+      "model": "backrooms:block/scissor_lift_arms",
+      "y": 270
+    },
+    "facing=west,part=2": {
+      "model": "backrooms:block/scissor_lift_deck",
+      "y": 270
+    },
+    "facing=west,part=3": {
+      "model": "backrooms:block/scissor_lift_deck",
+      "y": 270
+    }
+  }
+}

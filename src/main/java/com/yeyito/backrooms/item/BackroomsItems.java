@@ -102,7 +102,7 @@ public final class BackroomsItems {
 		return item(id, rarity, stack, Item::new);
 	}
 
-	private static Item item(String id, LootRarity rarity, int stack, java.util.function.Function<Item.Properties, Item> factory) {
+	static Item item(String id, LootRarity rarity, int stack, java.util.function.Function<Item.Properties, Item> factory) {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, id));
 		Item item = Registry.register(BuiltInRegistries.ITEM, key,
 				factory.apply(new Item.Properties().setId(key).stacksTo(stack).component(BackroomsComponents.RARITY, rarity)));
@@ -124,7 +124,7 @@ public final class BackroomsItems {
 	 * A tool item ({@link PryToolItem}): fast on {@code mineable} at the material's speed, a weak weapon (1 + damage +
 	 * the material's bonus, 4 + speed attacks a second), worn down by use.
 	 */
-	private static Item tool(String id, LootRarity rarity, TagKey<Block> mineable, SoundEvent sound, ToolMaterial material, float damage, float speed) {
+	static Item tool(String id, LootRarity rarity, TagKey<Block> mineable, SoundEvent sound, ToolMaterial material, float damage, float speed) {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, id));
 		Item item = Registry.register(BuiltInRegistries.ITEM, key, new PryToolItem(new Item.Properties().setId(key)
 				.tool(material, mineable, damage, speed, 0.0F).component(BackroomsComponents.RARITY, rarity), mineable, sound));
@@ -132,7 +132,7 @@ public final class BackroomsItems {
 		return item;
 	}
 
-	private static SoundEvent sound(String name) {
+	static SoundEvent sound(String name) {
 		Identifier id = Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, name);
 		return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
 	}

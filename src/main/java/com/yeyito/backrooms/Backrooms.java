@@ -26,6 +26,8 @@ public final class Backrooms implements ModInitializer {
 		com.yeyito.backrooms.block.level1.Level1WorldBlocks.init();
 		com.yeyito.backrooms.block.level1.Level1Blocks.init();
 		com.yeyito.backrooms.block.level1.Level1PlaceBlocks.init();
+		com.yeyito.backrooms.block.level1.Level1Things.init();
+		com.yeyito.backrooms.item.Level1Items.init();
 		com.yeyito.backrooms.entity.BackroomsEntities.init();
 		com.yeyito.backrooms.world.Level0.init();
 		com.yeyito.backrooms.world.Level1.init();

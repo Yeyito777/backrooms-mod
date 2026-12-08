@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,locked=false": {
+      "model": "backrooms:block/tool_cage"
+    },
+    "facing=north,locked=true": {
+      "model": "backrooms:block/tool_cage_locked"
+    },
+    "facing=east,locked=false": {
+      "model": "backrooms:block/tool_cage",
+      "y": 90
+    },
+    "facing=east,locked=true": {
+      "model": "backrooms:block/tool_cage_locked",
+      "y": 90
+    },
+    "facing=south,locked=false": {
+      "model": "backrooms:block/tool_cage",
+      "y": 180
+    },
+    "facing=south,locked=true": {
+      "model": "backrooms:block/tool_cage_locked",
+      "y": 180
+    },
+    "facing=west,locked=false": {
+      "model": "backrooms:block/tool_cage",
+      "y": 270
+    },
+    "facing=west,locked=true": {
+      "model": "backrooms:block/tool_cage_locked",
+      "y": 270
+    }
+  }
+}
