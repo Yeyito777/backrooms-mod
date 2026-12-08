@@ -52,6 +52,14 @@ public class LevelsTests {
 					int[] camp = Level1Layout.CAMP[0];
 					BlockPos crate = new BlockPos(dx * Level1Layout.DISTRICT + camp[0], 1, dz * Level1Layout.DISTRICT + camp[1]);
 					c.check(level.getBlockState(crate).is(Level1Blocks.PALLET_CRATE), "level1: the camp's first pallet crate stands by the middle pillar");
+					int[] n = com.yeyito.backrooms.world.Level1Props.ARRIVAL_NOTE;
+					BlockPos note = new BlockPos(dx * Level1Layout.DISTRICT + n[0], Level1.props(seed).layout().floorY(dx * Level1Layout.DISTRICT + n[0],
+							dz * Level1Layout.DISTRICT + n[1]) + 1, dz * Level1Layout.DISTRICT + n[1]);
+					double d = Math.hypot(note.getX() + 0.5 - at.x, note.getZ() + 0.5 - at.z);
+					c.check(level.getBlockState(note).is(com.yeyito.backrooms.block.level0.Level0Exits.LOOSE_NOTE) && d >= 1.5 && d <= 3.5,
+							String.format("level1: a loose note lies %.1f blocks from where you land", d));
+					String first = com.yeyito.backrooms.codex.Codex.noteOf(p, new net.minecraft.world.item.ItemStack(com.yeyito.backrooms.item.BackroomsItems.NOTE));
+					c.check(first.equals("freight_lift"), "level1: the first note read on Level 1 is the freight lift's (" + first + ")");
 				})
 				.run(() -> Headless.leave(p));
 	}

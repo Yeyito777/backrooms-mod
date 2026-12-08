@@ -18,7 +18,7 @@ public final class Level1Props {
 	public enum Kind {
 		PILLAR, PILLAR_BASE, WALL, WALL_BASE, SHUTTER, SHUTTER_HOUSING, LAMP, CHAIN, SHELF, STOCKED_SHELF, PALLET,
 		PALLET_CRATE, PALLET_GOODS, CRATE, BOX, FENCE, BREAKER, EMERGENCY_LIGHT, FREIGHT_SIGN, LIFT_CAGE, LIFT_POST,
-		LIFT_GATE, LIFT_HEADER, LIFT_ROOF, LIFT_CALL, LIFT_PANEL, BEACON
+		LIFT_GATE, LIFT_HEADER, LIFT_ROOF, LIFT_CALL, LIFT_PANEL, BEACON, NOTE
 	}
 
 	/** Loot themes for containers (Level1Loot picks the table). */
@@ -144,9 +144,13 @@ public final class Level1Props {
 		if (out[2] != null && out[2].kind() != Kind.BOX && l.roll(236, x, z) < 0.25) out[3] = new Prop(Kind.BOX, 0, 0, stock);
 	}
 
-	/** The landing camp: supply pallets by the middle pillar, a crate on one of them. */
+	/** Where the arrival's note lies in a landing district (local {x, z}): two steps ahead of where you wake, by the camp. */
+	public static final int[] ARRIVAL_NOTE = {22, 25};
+
+	/** The landing camp: supply pallets by the middle pillar, a crate on one of them, a loose note in front of them. */
 	private void camp(Prop[] out, int x, int z, int dx, int dz) {
 		int lx = Level1Layout.local(x), lz = Level1Layout.local(z);
+		if (lx == ARRIVAL_NOTE[0] && lz == ARRIVAL_NOTE[1]) out[1] = new Prop(Kind.NOTE, 1, 0);
 		for (int[] c : Level1Layout.CAMP) {
 			if (c[0] != lx || c[1] != lz) continue;
 			out[1] = new Prop(Kind.PALLET_CRATE, 3, 0, Stock.CAMP);

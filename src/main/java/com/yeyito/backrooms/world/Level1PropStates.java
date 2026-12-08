@@ -66,6 +66,8 @@ final class Level1PropStates {
 			case LIFT_CALL -> facing(Level1Blocks.LIFT_CALL, f).setValue(LiftCallBlock.POWERED, false);
 			case LIFT_PANEL -> facing(Level1Blocks.LIFT_PANEL, f);
 			case BEACON -> facing(Level1Blocks.WARNING_BEACON, f);
+			case NOTE -> com.yeyito.backrooms.block.level0.Level0Exits.LOOSE_NOTE.defaultBlockState()
+					.setValue(com.yeyito.backrooms.block.level0.LooseNoteBlock.FACING, f);
 		};
 	}
 
