@@ -28,10 +28,10 @@ backrooms:glowstick | Glowstick | common | generated | tag backrooms:gear/light;
 backrooms:lighter | Lighter | common | generated | right click lit/shut: light 8 + 2 C warmth in hand, 5 min fuel (bar), shuts when put away; lights candles/campfires, fire on things that burn
 backrooms:fluorescent_tube | Fluorescent Tube | common | handheld | right click a dead or flickering fixture from below: new tube, steady for good 
 backrooms:fuse | Fuse | common | generated | 
-backrooms:walkie_talkie | Walkie-Talkie | rare | generated | source: office loot; supplies 1.5% per container
+backrooms:walkie_talkie | Walkie-Talkie | rare | generated | creature detector: static rises within 24 blocks of a hostile; use = key chirp (curio/Walkie); source: office loot; supplies 1.5% per container
 backrooms:keycard | Keycard | rare | generated | source: office loot; Dangler killed by a player 12%
-backrooms:noclip_compass | Noclip Compass | epic | generated | source: office 2.5% / maintenance 1% per container
-backrooms:stopped_clock | Stopped Clock | legendary | generated | source: office 0.6% per container
+backrooms:noclip_compass | Noclip Compass | epic | compass frames | needle on the nearest exit (world/LevelExits); 32 frames by src/curios/compass.py; source: office 2.5% / maintenance 1% per container
+backrooms:stopped_clock | Stopped Clock | legendary | generated | use: freezes hostiles within 32 blocks for 8 s, 10 min cooldown (curio/TimeStop); source: office 0.6% per container
 backrooms:exit_key | Key to the Exit | mythical | generated | 
 backrooms:crowbar | Crowbar | uncommon | handheld | 
 backrooms:box_cutter | Box Cutter | common | handheld | 
@@ -43,7 +43,7 @@ backrooms:cloth_scrap | Cloth Scrap | common | generated | source: Sop drop (1-3
 backrooms:wallpaper_scrap | Wallpaper Scrap | common | generated | source: Level 0 junk/maintenance; Tenant drop (2-5); box cutter or crowbar on peeling wallpaper
 backrooms:scrap_metal | Scrap Metal | common | generated | 
 backrooms:note | Note | common | generated | readable note; source: Tenant killed by a player 35%
-backrooms:backpack | Backpack | uncommon | generated | tag backrooms:gear/backpack; source: supplies 4% / junk 2% per container
+backrooms:backpack | Backpack | uncommon | generated | tag backrooms:gear/backpack; worn: a 13-slot row stored on the item (curio/Backpack); source: supplies 4% / junk 2% per container
 
 Sprites: `src/main/resources/assets/backrooms/{items,models/item,textures/item}/`, names in `lang/en_us.json`.
 `items.png`: all 40 at GUI 3x, vanilla items in the bottom row. `src/batch-*/` are the scripts (batch-E: tweezers, blood bag, painted straight into the mod) that painted them
