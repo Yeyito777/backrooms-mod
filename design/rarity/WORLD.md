@@ -118,43 +118,46 @@ are plain (one per 57 is not), and district-sized landmarks only go in plain one
 - Exits: `world/LevelExits`, the compass (`Level1ExitFinder`), the Level tab (`KnownExits`: seen within 10-16 blocks).
 - Tests: `Level1PlacesTests` (headless); pictures and the three exits walked: `scripts/qa level1places`.
 
-## Level 2 (Dec 9 2026 census, before the world lane's space shapes)
+## Level 2 (Dec 9 2026 census, with the space shapes and the manifold)
 
 Measured by `tools/level2census` (`sites`, 4 seeds, 4096 x 4096 each). The tunnels' own fabric (pipes, valves,
 gauge panels, bulbs, crates, gratings) is common to uncommon; each 128-block sector's boiler room and landing are
-guaranteed (one per 128). Landmarks only take whole free nodes (8 x 8, nothing of the world lane's in the column), so
-they must be re-tuned once the shapes and the manifold land (`Level2Census sites`, odds at the top of
-`Level2Landmarks`). The manifold is the world lane's sub-biome; its Place is here.
+guaranteed (one per 128). Landmarks only take whole free nodes (8 x 8: plain, no line on or out of it, nothing of the
+world lane's in the column or the runs out of it); with the shapes in, one node in 17 is free, a third of before, and
+the odds at the top of `Level2Landmarks` were raised about 1.3-3x to keep the tiers (`Level2Census sites`). The
+manifold is the world lane's sub-biome; its Place is here.
 
 **Rare**
-- Pump room 116 (Mains, Furnace works): a low concrete room, two rows of three pumps humming either side of a sump
+- Pump room 139 (Mains, Furnace works): a low concrete room, two rows of three pumps humming either side of a sump
   under grating. Now and then every pump in the room stops at once for half a minute and the level comes in.
-- Storm drain outfall 144 (Flooded sumps, Old brick): a dead end whose floor slopes down into black water, lined with
-  culvert. Under the wall a flooded passage, then a culvert running out to iron bars with daylight past them; the bars
-  are rusted through low in the middle. Swim through and you are out (`Run.escape`). An exit.
-- Flooded junction 147 (Flooded sumps): a crossing of three or more tunnels around a deep square pool, a dead grey
+- Flooded junction 155 (Flooded sumps): a crossing of three or more tunnels around a deep square pool, a dead grey
   line overhead.
 
 **Epic**
-- Furnace 288 (Furnace works): a firebrick mass with two fire doors still glowing, its flue up through the roof, ash
-  raked out before it and coal heaped in a corner. Nobody here; somebody keeps it lit.
-- Collapsed tunnel 324: a tunnel run choked with rubble to the roof, a one-wide, two-high way wandering through it.
+- Storm drain outfall 246 (Flooded sumps, Old brick): a dead end whose floor slopes down into black water, lined with
+  culvert. Under the wall a flooded passage, then a culvert running out to iron bars with daylight past them; the bars
+  are rusted through low in the middle. Swim through and you are out (`Run.escape`). An exit. Only dead ends
+  with two free nodes past them take one, so it stays epic however high its odds.
+- Furnace 302 (Furnace works): a firebrick mass faced in riveted cast iron, two fire doors still glowing over their ash
+  doors, a dial between them pinned high, its stack up into a taller roof, ash raked out before it and coal heaped in
+  a corner and trodden out toward it. Nobody here; somebody keeps it lit.
+- Collapsed tunnel 336: a tunnel run choked with rubble to the roof, a one-wide, two-high way wandering through it.
   Dust sifts down from the rubble over the way; now and then, out of sight, it settles.
-- Cistern 334 (Old brick): a brick chamber 14 high with a rim walkway and four pillars standing in deep water. Now and
+- Cistern 338 (Old brick): a brick chamber 14 high with a rim walkway and four pillars standing in deep water. Now and
   then one heavy splash out over the water, behind you.
-- Locker room 335 (Mains, Furnace works): tiled, lockers down both long walls (55% hold something), a bench, the
+- Locker room 334 (Mains, Furnace works): tiled, lockers down both long walls (55% hold something), a bench, the
   showers. A locker you left shut is open when you look back, or the one you opened is shut.
-- Gauge hall 354 (Cold mains): a long wall of dials, three of them live (one per line of the sector, needles on its
+- Gauge hall 373 (Cold mains): a long wall of dials, three of them live (one per line of the sector, needles on its
   pressure), the rest dead lines, a watchman's desk facing them. The dead dials don't read the same twice.
 
 **Legendary**
-- Overseer's office 847 (one in about seven sectors): a tiled office with windows either side of a narrow door, a
+- Overseer's office 861 (one in about seven sectors): a tiled office with windows either side of a narrow door, a
   desk with its lamp on, the chair pushed back, filing cabinets. On the back wall the master valve with the three
   lines going up from it: turned, it sets every line of the sector live, so its boiler room's door lifts and the key
   cage opens as if the plumbing were done. It won't turn back. An exit (the boiler room's).
 
 **Mythical**
-- Surface hatch, once per world, 1000-1400 blocks out: a node with a culvert-lined shaft going up 25 blocks, a steel
+- Surface hatch, once per world, 1000-1400 blocks out (1015-1183 in the census seeds): a node with a culvert-lined shaft going up 25 blocks, a steel
   ladder to the top, daylight falling down it and wind far up. Climb to the top and you're out.
 
 ### How they generate (`world/Level2Landmarks`, blocks in `Level2LandmarkBlocks`)

@@ -67,9 +67,10 @@ final class Level2PlacesQa {
 				log.append(place.id()).append(": none near the middle\n");
 				continue;
 			}
-			// the collapsed tunnel has no light of its own: as by a lamp in your hand (a light block at the eye)
+			// the dark ones (the collapsed tunnel has no light, the drain and the junction a bulb that may be dead): as by a lamp
+			// in your hand (a light block at the eye)
 			String lamp = "execute in backrooms:level_2 run setblock " + (int) Math.floor(v[0]) + " " + ((int) Math.floor(v[1]) + 1) + " " + (int) Math.floor(v[2]);
-			boolean dark = place == Place.COLLAPSED_TUNNEL;
+			boolean dark = place == Place.COLLAPSED_TUNNEL || place == Place.OUTFALL || place == Place.FLOODED_JUNCTION;
 			look(ctx, world, v);
 			if (dark) server.runCommand(lamp + " minecraft:light[level=13]");   // once its chunk is loaded
 			ctx.waitTicks(40);
@@ -140,7 +141,7 @@ final class Level2PlacesQa {
 		};
 	}
 
-	/** The nearest manifold column to the middle, looked at from a step back down its tunnel. */
+	/** The nearest manifold to the middle, from one end of its hall down the long axis. */
 	private static double @Nullable [] manifold(Level2Layout l) {
 		int G = Level2Layout.GRID;
 		for (int r = 0; r < 64; r++)
@@ -148,7 +149,13 @@ final class Level2PlacesQa {
 				for (int j = -r; j <= r; j++) {
 					if (Math.max(Math.abs(i), Math.abs(j)) != r) continue;
 					int x = i * G + 4, z = j * G + 4;
-					if (l.manifold(x, z)) return new double[] {x + 0.5, F + 1, z + 3.5, x + 0.5, F + 2.5, z - 3.5};
+					int[] m = l.manifoldRect(x, z);
+					if (!l.manifold(x, z) || m == null) continue;
+					// from one end of the hall, down its long axis and up toward the deck
+					boolean alongX = m[2] - m[0] >= m[3] - m[1];
+					int ex = alongX ? m[0] + 2 : (m[0] + m[2]) / 2, ez = alongX ? (m[1] + m[3]) / 2 : m[1] + 2;
+					int tx = alongX ? m[2] - 2 : ex, tz = alongX ? ez : m[3] - 2;
+					return new double[] {ex + 0.5, l.floorY(ex, ez) + 1, ez + 0.5, tx + 0.5, 6.5, tz + 0.5};
 				}
 		return null;
 	}

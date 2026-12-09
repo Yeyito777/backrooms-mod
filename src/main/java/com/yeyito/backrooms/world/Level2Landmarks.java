@@ -94,8 +94,8 @@ public final class Level2Landmarks {
 	// ---- odds (per sector; tuned by tools/level2census) ----
 
 	/** Mean placement attempts per sector by kind; each attempt also has to pass its region's weight and fit. */
-	private static final double PUMP_P = 1.6, JUNCTION_P = 2.6, OUTFALL_P = 7, LOCKER_P = 0.15, GAUGE_P = 0.14, CISTERN_P = 0.18,
-			COLLAPSED_P = 0.16, FURNACE_P = 0.45, OVERSEER_P = 0.022;
+	private static final double PUMP_P = 4.5, JUNCTION_P = 4.8, OUTFALL_P = 21, LOCKER_P = 0.2, GAUGE_P = 0.25, CISTERN_P = 0.48,
+			COLLAPSED_P = 0.24, FURNACE_P = 1.15, OVERSEER_P = 0.025;
 	/** The surface hatch's sector lies this far from the origin. */
 	static final int HATCH_MIN = 1000, HATCH_MAX = 1400;
 	/** Sites keep this many nodes (Chebyshev) from their sector's landing. */
