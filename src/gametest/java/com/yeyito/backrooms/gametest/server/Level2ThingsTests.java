@@ -113,7 +113,7 @@ public class Level2ThingsTests {
 		Checks c = new Checks(helper);
 		ServerLevel level = level(helper);
 		BlockPos at = roomCentre(level, 0, 1);
-		float[] took = new float[4];
+		float[] took = new float[4], body = new float[4];
 		float headWithMask = 0;
 		for (int kit = 0; kit < 4; kit++) {
 			ServerPlayer p = player(helper, level, at);
@@ -124,6 +124,7 @@ public class Level2ThingsTests {
 				Level2Pressure.scald(level, p, Level2Pressure.steam(level), 1.0F);
 			}
 			took[kit] = burns(p);
+			body[kit] = took[kit] - burns(p, BodyPart.HEAD);
 			if (kit == 1) headWithMask = burns(p, BodyPart.HEAD);
 			if (kit == 3) c.check(p.getItemBySlot(EquipmentSlot.HEAD).getDamageValue() > 0 && p.getItemBySlot(EquipmentSlot.CHEST).getDamageValue() > 0,
 					"things: the mask and the suit wear in steam");
@@ -132,7 +133,8 @@ public class Level2ThingsTests {
 		c.check(took[0] > 0, "things: bare, steam burns (" + took[0] + ")");
 		c.check(headWithMask == 0, "things: with the steam mask, never on the head");
 		c.check(took[1] < took[0] * 0.75F, "things: the steam mask takes a good part off (" + took[1] + " of " + took[0] + ")");
-		c.check(took[2] < took[0] * 0.5F, "things: the heat suit takes most of it (" + took[2] + " of " + took[0] + ")");
+		// the suit leaves the head bare, and which part a hit lands on is random: judge it on the body it covers
+		c.check(body[2] < body[0] * 0.5F, "things: the heat suit takes most of it off the body (" + body[2] + " of " + body[0] + ")");
 		c.check(took[3] < took[0] * 0.2F, "things: both: steam barely touches you (" + took[3] + " of " + took[0] + ")");
 		c.done();
 	}
