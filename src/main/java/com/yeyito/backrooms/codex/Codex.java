@@ -114,7 +114,7 @@ public final class Codex {
 	 * square blocks is ~79,000 blocks of walking, ~11 hours at 2 blocks a second, before reaching the ring at all. A
 	 * player who goes looking among the yards (the "sealed" note) finds it sooner; most players 10+ hours in, many never.
 	 * Shelf crawler (uncommon, Level 1): a try every 30 s per player at 35%, one within 64 blocks, only on a dark rack
-	 * top in a racks district without power (racks are 34% of districts), 32+ blocks from the arrival: 30 / 0.35 = one about
+	 * top in a racks district without power (about a third of districts are racks), 32+ blocks from the arrival: 30 / 0.35 = one about
 	 * within some 86 s of walking a dark racks district, never two; none in open floors, cages or lit districts.
 	 * A creature not listed is common.
 	 */
