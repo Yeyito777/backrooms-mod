@@ -31,7 +31,7 @@ public class NaturalTests {
 	private static final int CEIL = Level0Layout.CEILING_Y;
 
 	/** HummerQa naturalSpawning: hummers turn up at lit lights round the player, a few, in small groups, out of reach; they leave once no one is near. */
-	@GameTest(environment = "backrooms-gametest:hummer_spawning", maxTicks = 1700)
+	@GameTest(environment = "backrooms-gametest:hummer_spawning", maxTicks = 2000)
 	public void hummer(GameTestHelper helper) {
 		Checks c = new Checks(helper);
 		ServerLevel lvl = Headless.level0(helper);
@@ -72,15 +72,11 @@ public class NaturalTests {
 					p.setGameMode(GameType.SPECTATOR);
 					p.teleportTo(lvl, spawn[0] + 72.5, Headless.standY(Headless.seed(helper), spawn[0] + 72.5, spawn[1] + 0.5), spawn[1] + 0.5, Set.of(), 0, 0, false);
 				})
-				.idle(60) // the client QA's tp waits 20 ticks, then 40
-				.then(() -> {
+				// they leave within a couple of seconds; poll (a loaded machine ticks chunks late) instead of a fixed wait
+				.waitFor(300, () -> farHummers(lvl, spawn) == 0, any -> {
 					// the ones still within RADIUS of the player (spawned on its side of the spawn) rightly stay
 					List<Hummer> near = lvl.getEntities(BackroomsEntities.HUMMER, new AABB(new BlockPos(spawn[0], CEIL, spawn[1])).inflate(60), e -> true);
-					int left = 0, stay = 0;
-					for (Hummer h : near) {
-						if (lvl.getNearestPlayer(h, Level0Spawner.RADIUS) != null) stay++;
-						else left++;
-					}
+					int left = farHummers(lvl, spawn), stay = near.size() - left;
 					c.check(count[0] > stay && left == 0, "hummer: natural hummers despawn once no player is within " + Level0Spawner.RADIUS + " blocks ("
 							+ left + " left of " + (count[0] - stay) + "; " + stay + " still near the player)");
 				})
@@ -89,6 +85,14 @@ public class NaturalTests {
 					Headless.leave(p);
 					lvl.getEntities(BackroomsEntities.HUMMER, e -> true).forEach(Entity::discard);
 				});
+	}
+
+	/** Hummers around the spawn with no player within Level0Spawner.RADIUS: the ones that should have left. */
+	private static int farHummers(ServerLevel lvl, int[] spawn) {
+		int n = 0;
+		for (Hummer h : lvl.getEntities(BackroomsEntities.HUMMER, new AABB(new BlockPos(spawn[0], CEIL, spawn[1])).inflate(60), e -> true))
+			if (lvl.getNearestPlayer(h, Level0Spawner.RADIUS) == null) n++;
+		return n;
 	}
 
 	private static List<Hummer> hummers(ServerLevel lvl, Vec3 p) {

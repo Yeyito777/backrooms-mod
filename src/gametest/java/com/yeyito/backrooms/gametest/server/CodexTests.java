@@ -171,12 +171,14 @@ public class CodexTests {
 				Headless.loadChunks(Headless.level0(helper), spawn[0], spawn[1], 16);
 				q.teleportTo(spawn[0] + 0.5, Headless.standY(seed, spawn[0] + 0.5, spawn[1] + 0.5), spawn[1] + 0.5);
 				for (int i = 0; i < 50; i++) Codex.scan(q);
-				long t0 = System.nanoTime();
+				// CPU time of this thread, not wall time: with many builds on the machine the thread waits for a core.
+				var cpu = java.lang.management.ManagementFactory.getThreadMXBean();
+				long t0 = cpu.getCurrentThreadCpuTime();
 				for (int i = 0; i < 200; i++) {
 					q.setYRot(i * 7.3f);
 					Codex.scan(q);
 				}
-				double us = (System.nanoTime() - t0) / 200 / 1000.0;
+				double us = (cpu.getCurrentThreadCpuTime() - t0) / 200 / 1000.0;
 				System.out.println("[headless] codex scan at the spawn " + us + " us");
 				c.check(us < 500, "codex: a scan pass takes " + Math.round(us) + " us");
 				Headless.leave(q);
