@@ -146,7 +146,7 @@ final class HealthQa {
 				move(ctx, t[0] - 10, r[1] + r[3] + 30);
 				Qa.shot(ctx, "health-5c-wrap-round-back");
 			}
-			move(ctx, t[0], t[1]);
+			wrapStroke(ctx, r);
 		}
 		ctx.getInput().releaseMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
 		ctx.waitTicks(8);
@@ -158,17 +158,11 @@ final class HealthQa {
 		ctx.waitTicks(3);
 		start(ctx, BodyPart.TORSO, new ItemStack(BackroomsItems.BANDAGE), Treatment.WRAP);
 		ctx.getInput().holdMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
-		for (int i = 0; i < 2; i++) {
-			int[] t = wrapTarget(ctx);
-			move(ctx, t[0], t[1]);
-		}
 		r = rect(ctx);
+		for (int i = 0; i < 2; i++) wrapStroke(ctx, r);
 		move(ctx, r[0] + r[2] / 3, r[1] + r[3] / 2 + 16);
 		Qa.shot(ctx, "health-5d-wrap-torso");
-		for (int i = 0; i < 8 && minigame(ctx) != null; i++) {
-			int[] t = wrapTarget(ctx);
-			move(ctx, t[0], t[1]);
-		}
+		for (int i = 0; i < 8 && minigame(ctx) != null; i++) wrapStroke(ctx, r);
 		ctx.getInput().releaseMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
 		ctx.waitTicks(8);
 		if (read(world, b -> b.part(BodyPart.TORSO).dressing) < 0.9f) throw new AssertionError("wrap did not dress the torso");
@@ -400,6 +394,27 @@ final class HealthQa {
 
 	private static int[] wrapTarget(ClientGameTestContext ctx) {
 		return ctx.computeOnClient(mc -> mc.gui.screen() instanceof PaperDollScreen s && s.minigame() != null ? s.minigame().wrapTarget() : new int[2]);
+	}
+
+	/**
+	 * Carries the band over the next edge: to the guide's point (10 px past the edge), then on out, a few px at a time,
+	 * until the pass registers. This body's pain and panic shake the hand by up to ~10 px, so the guide's point alone
+	 * sometimes falls short, and a cursor that stays put sends no more drags.
+	 */
+	private static void wrapStroke(ClientGameTestContext ctx, int[] r) {
+		int n0 = wrapPasses(ctx);
+		int[] t = wrapTarget(ctx);
+		boolean acrossY = t[1] < r[1] || t[1] > r[1] + r[3];   // the band crosses the limb's top/bottom edge (else its side)
+		int sign = acrossY ? (t[1] < r[1] + r[3] / 2 ? -1 : 1) : (t[0] < r[0] + r[2] / 2 ? -1 : 1);
+		for (int k = 0; k < 8; k++) {
+			int out = sign * 4 * k;
+			move(ctx, t[0] + (acrossY ? 0 : out), t[1] + (acrossY ? out : 0));
+			if (minigame(ctx) == null || wrapPasses(ctx) > n0) return;
+		}
+	}
+
+	private static int wrapPasses(ClientGameTestContext ctx) {
+		return ctx.computeOnClient(mc -> mc.gui.screen() instanceof PaperDollScreen s && s.minigame() != null ? s.minigame().wrapPasses() : -1);
 	}
 
 	private static int[] stitch(ClientGameTestContext ctx, int i) {
