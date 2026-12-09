@@ -109,8 +109,8 @@ public class BreakerBoxBlock extends MountedBlock {
 	}
 
 	/**
-	 * Sneak-use: take jumper cables back, else throw it off, else pull a fuse. Also reached through work gloves
-	 * (Level1Items: sneaking with something in hand never reaches the block).
+	 * Sneak-use: take jumper cables back, else throw it off, else pull a fuse. With something in either hand it comes
+	 * through Level1Things' UseBlockCallback (vanilla never lets that sneak reach the block).
 	 */
 	public static void sneak(ServerLevel server, BlockPos pos, BlockState state, Player player) {
 		if (state.getValue(JUMPED)) {

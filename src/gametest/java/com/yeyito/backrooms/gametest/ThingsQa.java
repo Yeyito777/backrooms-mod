@@ -183,7 +183,7 @@ final class ThingsQa {
 		ctx.waitTicks(3);
 		ctx.runOnClient(mc -> mc.options.keyShift.setDown(true));
 		ctx.waitTicks(3);
-		// what a right click does: the main hand (empty, sneaking: nothing), then the off hand's gloves
+		// what a right click does: the main hand (sneaking with the gloves on: the box), then the off hand
 		use(ctx, box, bf);
 		ctx.runOnClient(mc -> mc.gameMode.useItemOn(mc.player, InteractionHand.OFF_HAND,
 				new BlockHitResult(Vec3.atCenterOf(box).add(bf.getStepX() * 0.4, 0, bf.getStepZ() * 0.4), bf, box, false)));

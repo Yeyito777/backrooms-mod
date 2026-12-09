@@ -176,17 +176,17 @@ public class Level1ThingsTests {
 		}
 		c.check(hurt == 0, "things: with work gloves in the off hand, no shocks (" + hurt + ")");
 		c.check(p.getOffhandItem().getDamageValue() > 0, "things: the gloves wear");
-		// sneaking with gloves on still works a box (vanilla skips the block when a hand holds anything)
+		// sneaking with a flashlight in the off hand still works a box (vanilla skips the block when a hand holds anything)
 		freshBox(level, box, false);
 		level.setBlock(box, level.getBlockState(box).setValue(BreakerBoxBlock.FUSES, 1), Block.UPDATE_ALL);
 		p.getInventory().clearContent();
-		p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Level1Items.WORK_GLOVES));
+		p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(BackroomsItems.FLASHLIGHT));
 		p.setShiftKeyDown(true);
 		p.gameMode.useItemOn(p, level, ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(box), Direction.UP, box, false));
 		p.gameMode.useItemOn(p, level, p.getOffhandItem(), InteractionHand.OFF_HAND, new BlockHitResult(Vec3.atCenterOf(box), Direction.UP, box, false));
 		p.setShiftKeyDown(false);
 		c.check(level.getBlockState(box).getValue(BreakerBoxBlock.FUSES) == 0 && p.getInventory().countItem(BackroomsItems.FUSE) == 1,
-				"things: a sneak-use with gloves in the off hand pulls the fuse");
+				"things: a sneak-use with a flashlight in the off hand pulls the fuse");
 		p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
 		freshBox(level, box, false);
 		Headless.leave(p);

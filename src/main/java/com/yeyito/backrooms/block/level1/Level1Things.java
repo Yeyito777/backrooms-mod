@@ -122,6 +122,19 @@ public final class Level1Things {
 			}
 		});
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(server -> LATER.clear());
+		// sneak-use on a breaker box works whatever is in your hands (vanilla never lets a sneak with an item in hand
+		// reach the block): take the cables back, throw it off, pull a fuse
+		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+			if (!player.isSecondaryUseActive() || player.isSpectator() || hand != net.minecraft.world.InteractionHand.MAIN_HAND) return net.minecraft.world.InteractionResult.PASS;
+			if (player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty()) return net.minecraft.world.InteractionResult.PASS;
+			net.minecraft.world.level.block.state.BlockState state = level.getBlockState(hit.getBlockPos());
+			if (!(state.getBlock() instanceof BreakerBoxBlock)) return net.minecraft.world.InteractionResult.PASS;
+			if (level instanceof net.minecraft.server.level.ServerLevel server) {
+				BreakerBoxBlock.shock(server, hit.getBlockPos(), state, player, hand);
+				BreakerBoxBlock.sneak(server, hit.getBlockPos(), state, player);
+			}
+			return net.minecraft.world.InteractionResult.SUCCESS;
+		});
 		Level0Storage.STORAGE.addValidBlock(TOOL_CAGE);
 		Level0Storage.STORAGE.addValidBlock(EXTINGUISHER_CABINET);
 		Level0Storage.STORAGE.addValidBlock(FIRST_AID_STATION);
