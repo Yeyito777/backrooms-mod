@@ -1,7 +1,15 @@
 # What a level must have
 
-The foundation every level is built to, taken from Level 0 (`LEVEL0.md`). Numbers are minimums for a full level; a
-level can go over them. Tiers are the six item tiers (Common .. Mythical); world features get theirs from spacing
+The foundation every level is built to, taken from Level 0 (`LEVEL0.md`). The numbers are a guide to how full a level
+should feel, not quotas: cut or swap anything that doesn't serve the north star below.
+
+## North star
+
+Owner, Dec 9 2026, after playing Level 0 through ("a masterclass"): constant dread you can never pin on anything
+specific, even knowing every feature; threats you suspect more than see (the Tenant had him crafting with his back in a
+corner); ambience that carries it; items whose help costs you comfort (the walkie warns of creatures but sounds
+horrible, so carrying it is a choice). Level 0 got there on designers' judgement, without bot play-throughs or rigid
+rules: build every level to that feel, the same way. Tiers are the six item tiers (Common .. Mythical); world features get theirs from spacing
 (`design/rarity/WORLD.md`), creatures from spawn rates (`Codex.CREATURE_RARITY`).
 
 ## 0. Identity
