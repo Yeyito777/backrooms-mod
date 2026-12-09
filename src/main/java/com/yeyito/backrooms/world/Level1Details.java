@@ -304,6 +304,7 @@ public final class Level1Details {
 				if (l.floorY(x, z) != floor || l.ceilingY(x, z) - floor < headroom(p.what())) return false;
 				if (l.pillar(x, z) || l.onWallLine(x, z) || l.inLift(x, z) || l.rack(x, z) || l.cageFence(x, z) || l.inCage(x, z)) return false;
 				if (l.waterY(x, z) > floor || l.stairs(x, z) >= 0 || l.corridor(x, z)) return false;
+				if (props.landmarks().covers(x, z)) return false;
 				if (props.regions().column(new Prop[l.ceilingY(x, z) - floor], x, z)) return false;
 			}
 		}
@@ -317,7 +318,7 @@ public final class Level1Details {
 	public static List<Placed> plan(Level1Props props, int dx, int dz) {
 		Level1Layout l = props.layout();
 		List<Placed> out = new ArrayList<>(4);
-		if (l.landing(dx, dz) || l.lift(dx, dz)) return List.of();
+		if (l.landing(dx, dz) || l.lift(dx, dz) || l.shape(dx, dz) == Level1Layout.Shape.YARD) return List.of();
 		Level1Layout.Kind kind = l.kind(dx, dz);
 		for (int ci = 0; ci < 4; ci++) {
 			for (int cj = 0; cj < 4; cj++) {
