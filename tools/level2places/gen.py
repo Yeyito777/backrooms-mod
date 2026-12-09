@@ -269,30 +269,33 @@ item("culvert", NS + "culvert")
 
 
 # ---------------------------------------------------------------- rubble, ash, coal
-RUB = ["#55564f", "#62635c", "#6f706a", "#7d7e77", "#8b8c85"]
+RUB = ["#69695f", "#717168", "#797970", "#818177", "#89887e"]
 
 
 def rubble(seed):
-    """Broken concrete: angular chunks 3-5 px, a light top-left edge and a dark bottom-right one, dark gaps between."""
+    """Broken concrete under dust: chunks 4-7 px a shade or two apart, soft edges (a step lighter on top, a step darker
+    below), dusty grey gaps rather than black ones, a single rusty rebar texel."""
     rng = random.Random(seed)
-    img = Image.new("RGBA", (16, 16), hexc("#3c3d38"))
-    for _ in range(22):
-        w, h = rng.randrange(3, 6), rng.randrange(2, 5)
+    img = Image.new("RGBA", (16, 16), hexc("#5f5e56"))
+    for _ in range(14):
+        w, h = rng.randrange(4, 8), rng.randrange(3, 6)
         x0, y0 = rng.randrange(16), rng.randrange(16)
         shade = rng.randrange(1, 4)
         for y in range(h):
             for x in range(w):
-                if (x == w - 1 and y == 0) or (x == 0 and y == h - 1):
+                if (x == w - 1 and y == 0) or (x == 0 and y == h - 1) or (x == w - 1 and y == h - 1):
                     continue
                 c = RUB[shade]
-                if x == 0 or y == 0:
+                if y == 0:
                     c = RUB[shade + 1]
-                elif x == w - 1 or y == h - 1:
+                elif y == h - 1:
                     c = RUB[shade - 1]
                 img.putpixel(((x0 + x) % 16, (y0 + y) % 16), hexc(c))
-    for _ in range(4):  # a bent rebar end
+    for _ in range(10):  # settled dust
         x, y = rng.randrange(16), rng.randrange(16)
-        img.putpixel((x, y), hexc("#5b3d2a"))
+        img.putpixel((x, y), hexc("#8a877b"))
+    x, y = rng.randrange(16), rng.randrange(16)
+    img.putpixel((x, y), hexc("#6b5040"))
     return img
 
 
@@ -802,5 +805,48 @@ for axis, y in (("x", 0), ("z", 90)):
         bs["variants"][f"axis={axis},broken={broken}"] = m
 blockstate("outfall_bars", bs)
 item("outfall_bars", NS + "outfall_bars")
+
+# ---------------------------------------------------------------- the furnace's cast-iron front
+IRON = ["#2b2926", "#33302c", "#3a3732", "#423e38"]
+
+
+def iron_plate(seed, rivets=True):
+    """Cast iron, sooty and dull: blotched dark greys, a rivet every 4 px round the edge (lit top-left, shadow below)."""
+    rng = random.Random(seed)
+    img = blotches(rng, IRON, [2, 4, 3, 1])
+    if rivets:
+        for k in range(2, 16, 4):
+            for (x, y) in ((k, 1), (k, 14), (1, k), (14, k)):
+                img.putpixel((x, y), hexc("#5a554c"))
+                img.putpixel((x, min(15, y + 1)), hexc("#1f1d1a"))
+    return img
+
+
+save(iron_plate(380), "furnace_iron")
+front = iron_plate(381)
+for x in range(16):  # a seam across the middle, soot streaks rising from it
+    front.putpixel((x, 8), hexc("#1d1b18"))
+rng = random.Random(382)
+for _ in range(6):
+    x, y = rng.randrange(2, 14), rng.randrange(2, 7)
+    front.putpixel((x, y), hexc("#24221f"))
+save(front, "furnace_front")
+ash = iron_plate(383)
+for y in range(3, 14):  # the ash door: a frame, louvres, the coals' dull red showing under it
+    for x in range(3, 13):
+        edge = x in (3, 12) or y in (3, 13)
+        ash.putpixel((x, y), hexc("#4c4740" if edge else "#35322d"))
+for y in (6, 8, 10):
+    for x in range(5, 11):
+        ash.putpixel((x, y), hexc("#141210"))
+for x in range(4, 12):
+    ash.putpixel((x, 12), hexc("#6e2a14" if x % 3 else "#9a3a18"))
+for (x, y) in ((11, 7), (11, 8)):
+    ash.putpixel((x, y), hexc("#6a645a"))  # the latch
+save(ash, "furnace_ash_door")
+for name, fr in (("furnace_front", "furnace_front"), ("furnace_ash_door", "furnace_ash_door")):
+    model(name, {"parent": "minecraft:block/orientable", "textures": {"front": NS + fr, "side": NS + "furnace_iron", "top": NS + "furnace_iron"}})
+    blockstate(name, {"variants": facing_variants(NS + name)})
+    item(name, NS + name)
 
 print("level 2 place blocks written")

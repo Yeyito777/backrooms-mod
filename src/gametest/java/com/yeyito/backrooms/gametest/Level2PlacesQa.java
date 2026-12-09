@@ -67,12 +67,14 @@ final class Level2PlacesQa {
 				log.append(place.id()).append(": none near the middle\n");
 				continue;
 			}
-			// the collapsed tunnel has no light of its own: as if by a torch
-			if (place == Place.COLLAPSED_TUNNEL) server.runCommand("effect give @p minecraft:night_vision 30 0 true");
+			// the collapsed tunnel has no light of its own: as by a lamp in your hand (a light block at the eye)
+			String lamp = "execute in backrooms:level_2 run setblock " + (int) Math.floor(v[0]) + " " + ((int) Math.floor(v[1]) + 1) + " " + (int) Math.floor(v[2]);
+			boolean dark = place == Place.COLLAPSED_TUNNEL;
 			look(ctx, world, v);
+			if (dark) server.runCommand(lamp + " minecraft:light[level=13]");   // once its chunk is loaded
 			ctx.waitTicks(40);
 			Qa.shot(ctx, "places-" + place.id());
-			server.runCommand("effect clear @p minecraft:night_vision");
+			if (dark) server.runCommand(lamp + " minecraft:air");
 			shot++;
 			log.append(place.id()).append(" (").append(l.region((int) v[0], (int) v[2])).append("), shot from ")
 					.append(Math.round(v[0])).append(' ').append(Math.round(v[1])).append(' ').append(Math.round(v[2])).append('\n');
@@ -126,8 +128,8 @@ final class Level2PlacesQa {
 			// from the rim walkway's corner, out over the water between the pillars
 			case CISTERN -> frame(s, 1, 1, F + 1, 10, 10, F - 1);
 			case COLLAPSED_TUNNEL -> collapsed(l, marks, s);
-			// from the corner across from the coal, at the fire doors and the flue going up
-			case FURNACE -> frame(s, (s.variant() & 1) == 0 ? L - 2 : 1, 1, F + 1, 7, 9, F + 2.5);
+			// from off to the side away from the coal, up at the iron front, its doors and the stack
+			case FURNACE -> frame(s, (s.variant() & 1) == 0 ? L - 4 : 3, 2, F + 1, 7, 8, F + 3);
 			// from the desk's far side, at the master valve on its back wall
 			case OVERSEER_OFFICE -> {
 				int[] vu = Level2LandmarkBlocks.valveUV(s);

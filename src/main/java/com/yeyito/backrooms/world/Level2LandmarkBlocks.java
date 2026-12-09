@@ -42,7 +42,7 @@ public final class Level2LandmarkBlocks {
 	private static final Direction[] DIRS = {Direction.WEST, Direction.NORTH, Direction.EAST, Direction.SOUTH};
 
 	/** Room heights (the roof block's y) by kind. */
-	public static final int CISTERN_ROOF = 14, FURNACE_ROOF = 7, PUMP_ROOF = 6, GAUGE_ROOF = 6;
+	public static final int CISTERN_ROOF = 14, FURNACE_ROOF = 10, PUMP_ROOF = 6, GAUGE_ROOF = 6;
 	/** Cistern pool floor and the top of its water. */
 	public static final int CISTERN_BED = -8, CISTERN_WATER = 0;
 	/** Flooded junction pool floor. */
@@ -514,17 +514,28 @@ public final class Level2LandmarkBlocks {
 		int[] uv = s.uv(x, z);
 		int u = uv[0], v = uv[1];
 		BlockState brick = Level2PlaceBlocks.FIREBRICK.defaultBlockState();
-		// the furnace: firebrick 8 x 5, four high, two fire doors in its front, its flue up through the roof
+		Direction out = dir(s, 0, -1);
+		// the furnace: firebrick 8 x 5, four high, faced in riveted cast iron between brick cheeks; two fire doors at
+		// chest height over their ash doors, a dial between them pinned high; a stepped crown and a stack to the roof
 		if (u >= 4 && u <= 11 && v >= 8 && v <= 12) {
 			fill(col, F + 1, F + 4, brick);
-			if (v == 8 && (u == 6 || u == 9)) set(col, F + 1, facing(Level2Blocks.FIREBOX, dir(s, 0, -1)));
-			if (u >= 7 && u <= 8 && v == 10) {
-				for (int y = F + 5; y <= FURNACE_ROOF; y++)
-					set(col, y, Level2Blocks.LARGE_STEAM_PIPE.defaultBlockState().setValue(LineColour.PROPERTY, LineColour.GREY)
-							.setValue(SteamPipeBlock.SIDES.get(Direction.UP), true).setValue(SteamPipeBlock.SIDES.get(Direction.DOWN), true));
+			if (v == 8 && u >= 5 && u <= 10) {
+				fill(col, F + 1, F + 4, facing(Level2PlaceBlocks.FURNACE_FRONT, out));
+				if (u == 6 || u == 9) {
+					set(col, F + 1, facing(Level2PlaceBlocks.FURNACE_ASH_DOOR, out));
+					set(col, F + 2, facing(Level2Blocks.FIREBOX, out));
+				}
+			}
+			if (u >= 5 && u <= 10 && v >= 9) set(col, F + 5, brick);
+			if (u >= 7 && u <= 8 && v >= 10 && v <= 11) {
+				fill(col, F + 6, FURNACE_ROOF - 2, brick);
+				set(col, FURNACE_ROOF - 1, facing(Level2PlaceBlocks.FURNACE_FRONT, out));
 			}
 			return;
 		}
+		if (v == 7 && u == 7)
+			set(col, F + 3, Level2PlaceBlocks.LINE_GAUGE.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, out)
+					.setValue(LineColour.PROPERTY, LineColour.GREY).setValue(LineGaugeBlock.NEEDLE, 4));
 		// ash raked out in front of the doors
 		if (v >= 6 && v <= 7 && u >= 5 && u <= 10 && l.roll(776, x, z) < 0.7) set(col, F + 1, Level2PlaceBlocks.ASH.defaultBlockState());
 		// the coal bunker in a corner, heaped highest at the back
@@ -538,6 +549,11 @@ public final class Level2LandmarkBlocks {
 				if (d == 0) set(col, F + 2, Level2PlaceBlocks.COAL_HEAP.defaultBlockState().setValue(PileBlock.LAYERS, 2));
 			}
 		}
+		// coal trodden out from the bunker toward the doors
+		boolean bunkerLeft = (s.variant() & 1) == 0;
+		int toward = bunkerLeft ? u : 15 - u;
+		if (v >= 4 && v <= 7 && toward >= 2 && toward <= 7 && col[F + 1 + O] == null && l.roll(777, x, z) < 0.3 - 0.03 * toward)
+			set(col, F + 1, Level2PlaceBlocks.COAL_HEAP.defaultBlockState().setValue(PileBlock.LAYERS, 1));
 	}
 
 	// ---- the overseer's office (2x1) ----

@@ -47,6 +47,9 @@ public final class Level2PlaceBlocks {
 	/** Broken concrete where a tunnel came down. */
 	public static final Block RUBBLE = register("rubble", StirringBlock::new, shell(MapColor.STONE, SoundType.STONE));
 	public static final Block RUBBLE_PILE = register("rubble_pile", PileBlock::new, loose(MapColor.STONE, SoundType.GRAVEL, 1.5F));
+	/** The furnace's cast-iron front: riveted plate, and the ash doors under its fire doors, the coals' glow under them. */
+	public static final Block FURNACE_FRONT = register("furnace_front", IronFaceBlock::new, shell(MapColor.COLOR_BLACK, SoundType.IRON));
+	public static final Block FURNACE_ASH_DOOR = register("furnace_ash_door", IronFaceBlock::new, shell(MapColor.COLOR_BLACK, SoundType.IRON).lightLevel(s -> 4));
 	public static final Block COAL_HEAP = register("coal_heap", PileBlock::new, loose(MapColor.COLOR_BLACK, SoundType.GRAVEL, 1.0F));
 	public static final Block ASH = register("ash", AshBlock::new, loose(MapColor.COLOR_GRAY, SoundType.SAND, 0.2F).noOcclusion());
 	/** A worker's locker (one row of slots) and the louvred top half that stands on it. */
