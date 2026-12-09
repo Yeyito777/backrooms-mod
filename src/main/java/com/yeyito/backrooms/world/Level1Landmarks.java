@@ -162,8 +162,8 @@ public final class Level1Landmarks {
 	// ---- odds ----
 
 	/** Chance per district of a candidate of each kind before neighbours give way (tuned by tools/level1census). */
-	private static final double BREAK_ROOM_P = 0.025, TRAILER_P = 0.025, SORTING_P = 0.012, SORTING_HALL_P = 0.07,
-			OVERFLOW_P = 0.016, OVERFLOW_LOADING_P = 0.08, COLLAPSED_RACKS_P = 0.07, CONTROL_P = 0.0036;
+	private static final double BREAK_ROOM_P = 0.14, TRAILER_P = 0.14, SORTING_P = 0.09, SORTING_HALL_P = 0.35,
+			OVERFLOW_P = 0.1, OVERFLOW_LOADING_P = 0.4, COLLAPSED_RACKS_P = 0.3, CONTROL_P = 0.016;
 	/** Chance a Drainage district (off the landmark districts) has a sump. */
 	private static final double SUMP_P = 0.8;
 	/** The dispatch bay's district middle lies this far from the origin. */
@@ -243,10 +243,7 @@ public final class Level1Landmarks {
 	}
 
 	private @Nullable Kind computeCandidate(int dx, int dz) {
-		if (l.landing(dx, dz) || l.lift(dx, dz) || nearLanding(dx, dz)) return null;
-		Site d = dispatch();
-		if (d != null && Math.abs(d.dx - dx) <= 1 && Math.abs(d.dz - dz) <= 1) return null;
-		if (!plain(dx, dz)) return null;
+		if (!eligible(dx, dz)) return null;
 		Level1Layout.Region region = l.districtRegion(dx, dz);
 		boolean racks = l.kind(dx, dz) == Level1Layout.Kind.RACKS;
 		double r = l.roll(300, dx, dz);
@@ -267,8 +264,16 @@ public final class Level1Landmarks {
 		double mine = l.roll(300, dx, dz);
 		for (int i = 0; i < Level1Layout.SECTOR; i++)
 			for (int j = 0; j < Level1Layout.SECTOR; j++)
-				if ((sx + i != dx || sz + j != dz) && l.roll(300, sx + i, sz + j) < mine) return false;
+				if ((sx + i != dx || sz + j != dz) && l.roll(300, sx + i, sz + j) < mine && eligible(sx + i, sz + j)) return false;
 		return true;
+	}
+
+	/** A district a district-sized set piece may take: plain, not a landing's, a lift's or the dispatch bay's. */
+	private boolean eligible(int dx, int dz) {
+		if (l.landing(dx, dz) || l.lift(dx, dz) || nearLanding(dx, dz)) return false;
+		Site d = dispatch();
+		if (d != null && Math.abs(d.dx - dx) <= 1 && Math.abs(d.dz - dz) <= 1) return false;
+		return plain(dx, dz);
 	}
 
 	private double priority(int dx, int dz) {
@@ -280,14 +285,22 @@ public final class Level1Landmarks {
 	private boolean sumpDistrict(int dx, int dz) {
 		if (l.landing(dx, dz) || l.lift(dx, dz)) return false;
 		if (l.districtRegion(dx, dz) != Level1Layout.Region.DRAINAGE) return false;
-		return l.roll(310, dx, dz) < SUMP_P && plainCell(dx, dz, sumpCell(dx, dz));
+		return l.roll(310, dx, dz) < SUMP_P && sumpCell(dx, dz) != null;
 	}
 
-	/** The sump's pillar cell {ci, cj} in its district: any but the four round the middle pillar. */
-	private int[] sumpCell(int dx, int dz) {
+	/**
+	 * The sump's pillar cell {ci, cj} in its district: any but the four round the middle pillar, the first that's flat
+	 * enough (plainCell) from a rolled start, or null.
+	 */
+	private int @Nullable [] sumpCell(int dx, int dz) {
 		int[] cells = {0, 1, 2, 3, 4, 7, 8, 11, 12, 13, 14, 15};
-		int c = cells[(int) (l.roll(311, dx, dz) * cells.length)];
-		return new int[] {c % 4, c / 4};
+		int start = (int) (l.roll(311, dx, dz) * cells.length);
+		for (int i = 0; i < cells.length; i++) {
+			int c = cells[(start + i) % cells.length];
+			int[] cell = {c % 4, c / 4};
+			if (plainCell(dx, dz, cell)) return cell;
+		}
+		return null;
 	}
 
 	/** A landing district or one of the four beside it. */
@@ -328,7 +341,7 @@ public final class Level1Landmarks {
 		int variant = (int) (l.roll(321, dx, dz) * 1024);
 		return switch (kind) {
 			case SUMP -> {
-				int[] c = sumpCell(dx, dz);
+				int[] c = java.util.Objects.requireNonNull(sumpCell(dx, dz));
 				int cx = c[0] * 12 + 6, cz = c[1] * 12 + 6;
 				yield box(kind, dx, dz, 0, c[0] + c[1] * 4, cx - SUMP_R, cz - SUMP_R, cx + SUMP_R, cz + SUMP_R);
 			}

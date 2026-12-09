@@ -3,7 +3,7 @@
 
 For each shot: textures/gui/codex/places/<id>.png, the entry's picture (5:3 from the middle, 240 x 144, drawn at
 80 x 48 GUI pixels), and <id>_icon.png, the grid's (a square from the middle, 48 x 48, drawn at 16 x 16).
-A few places look better in one of LandmarksQa's set-up shots (scripts/qa landmarks): those win when present (LANDMARK).
+A few places look better in another mode's set-up shot (scripts/qa landmarks, level1shapes): those win when present (LANDMARK).
 Usage: python3 tools/codex_places.py [QA_DIR...]   (default build/qa); only places with a shot are written.
 """
 import glob
@@ -23,6 +23,7 @@ LANDMARK = {
     "camp": "landmarks-camp-1-inside",
     "hall_of_doors": "landmarks-doors-0-down-the-hall",
     "reception": "landmarks-reception-0-from-the-back",
+    "container_yard": "level1world-shape-yard",   # scripts/qa level1shapes
 }
 
 

@@ -133,7 +133,7 @@ final class Level1PlacesQa {
 			int x0 = d[0] * Level1Layout.DISTRICT, z0 = d[1] * Level1Layout.DISTRICT;
 			return frame(l, x0 + 6, z0 + 6, 2.6, x0 + 30, z0 + 30, 2, x0 + 24, z0 + 24);
 		}
-		if (kind == null) return null;   // the container yard: the world lane hasn't placed it yet
+		if (kind == null) return null;   // the container yard: scripts/qa level1shapes shoots it (level1world-shape-yard)
 		Site s = marks.nearest(kind, 0, 0, RINGS);
 		if (s == null) return null;
 		switch (kind) {

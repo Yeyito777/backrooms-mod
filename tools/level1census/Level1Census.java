@@ -16,8 +16,10 @@ import java.util.*;
  * <li>Landmarks ({@link Level1Landmarks}): by kind, counted by the district they sit in; the dispatch bay once per world.</li>
  * </ul>
  *
- * <p>Usage: {@code javac -cp JSPECIFY_JAR -d /tmp/l1c src/main/java/com/yeyito/backrooms/world/{Level1Layout,Level1Props,Level1Landmarks}.java
- * tools/level1census/Level1Census.java && java -cp /tmp/l1c Level1Census RADIUS SEED...} ({@code sites} first: landmarks only, fast).
+ * <p>Usage: {@code javac -cp JSPECIFY_JAR -sourcepath src/main/java -implicit:class -d /tmp/l1c
+ * src/main/java/com/yeyito/backrooms/world/{Level1Layout,Level1Props,Level1Landmarks}.java tools/level1census/Level1Census.java
+ * && java -cp /tmp/l1c:JSPECIFY_JAR Level1Census RADIUS SEED...} ({@code sites} first: landmarks and plain districts only, seconds;
+ * the full run takes ~15 min at RADIUS 4096 x 8 seeds).
  */
 public final class Level1Census {
 	private static final Map<String, Long> count = new TreeMap<>();
