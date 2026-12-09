@@ -107,7 +107,27 @@ final class StowawayQa {
 		Qa.shot(ctx, "stowaway-2-scatter");
 		boolean away = poll(ctx, 600, () -> server.computeOnServer(s -> nest.stream().allMatch(id -> get(s, id) == null
 				|| get(s, id).nested() && get(s, id).distanceToSqr(lamp.getX() + 0.5, lamp.getY(), lamp.getZ() + 0.5) > 36)));
-		check(away, "they nest again away from the light");
+		String where = server.computeOnServer(s -> {
+			StringBuilder b = new StringBuilder();
+			for (UUID id : nest) {
+				Stowaway st = get(s, id);
+				if (st == null) b.append(" gone");
+				else b.append(String.format(" [%s %.1f from the light, light %d, leaving %b, player %.1f]", st.nested() ? "nested" : "running",
+						Math.sqrt(st.distanceToSqr(lamp.getX() + 0.5, lamp.getY(), lamp.getZ() + 0.5)), level(s).getMaxLocalRawBrightness(st.blockPosition()),
+						st.leaving(), st.distanceTo(player(s))));
+				if (st != null && !st.nested()) {
+					var nav = st.getNavigation();
+					BlockPos at = st.blockPosition();
+					b.append(String.format(" {at %.2f %.2f %.2f, in %s, below %s, ground %b, hcol %b, wall %b, nav done %b, path %s, motion %s}",
+							st.getX(), st.getY(), st.getZ(), level(s).getBlockState(at).getBlock(), level(s).getBlockState(at.below()).getBlock(),
+							st.onGround(), st.horizontalCollision, st.isInWall(), nav.isDone(),
+							nav.getPath() == null ? "none" : nav.getPath().getTarget() + " " + nav.getPath().getNextNodeIndex() + "/" + nav.getPath().getNodeCount(),
+							st.getDeltaMovement()));
+				}
+			}
+			return b.toString();
+		});
+		check(away, "they nest again away from the light" + (away ? "" : where));
 		server.computeOnServer(s -> {
 			level(s).removeBlock(lamp, false);
 			level(s).getEntities(BackroomsEntities.STOWAWAY, e -> true).forEach(Entity::discard);

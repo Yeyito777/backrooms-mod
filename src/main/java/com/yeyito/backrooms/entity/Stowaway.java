@@ -33,6 +33,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.HitResult;
@@ -82,6 +83,7 @@ public class Stowaway extends PathfinderMob {
 	private int running, litTries;
 	/** No dark left nearby: it is leaving the district, and goes once nobody can see it. */
 	private boolean leaving;
+	private @Nullable Vec3 lastSpot;
 	private @Nullable Vec3 fleeFrom;
 	private int scuttleIn;
 	/** For the QA: times it bolted. */
@@ -184,6 +186,15 @@ public class Stowaway extends PathfinderMob {
 		}
 		running++;
 		scuttle();
+		// wedged (on a crate's edge, against a heap): a hop and a new way out
+		if (running % 40 == 0) {
+			if (lastSpot != null && lastSpot.distanceToSqr(this.position()) < 0.09 && !this.getNavigation().isDone()) {
+				this.getJumpControl().jump();
+				this.getNavigation().stop();
+				flee(level);
+			}
+			lastSpot = this.position();
+		}
 		if (leaving) {
 			if (!seenByAnyone(level, this.blockPosition()) && nearestPlayer(level, 12) == null) {
 				this.discard();
@@ -273,13 +284,16 @@ public class Stowaway extends PathfinderMob {
 			double turn = (this.random.nextDouble() - 0.5) * (i < 12 ? 1.4 : 2.6);
 			double r = 10 + this.random.nextDouble() * 10;
 			Vec3 dir = away.yRot((float) turn);
-			BlockPos c = BlockPos.containing(this.getX() + dir.x * r, this.getY(), this.getZ() + dir.z * r);
-			if (!level.hasChunkAt(c) || !standable(level, c)) continue;
+			int x = Mth.floor(this.getX() + dir.x * r), z = Mth.floor(this.getZ() + dir.z * r);
+			// Level 1's floor rises and falls by column: stand on that column's floor
+			int y = level.dimension().equals(Level1.LEVEL) ? Level1Spawner.floorY(level, x, z) : this.getBlockY();
+			BlockPos c = new BlockPos(x, y, z);
+			if (!level.hasChunkAt(c) || !standable(level, c) || !reachable(c)) continue;
 			if (any == null) any = c;
 			if (light(level, c) > NEST_LIGHT) continue;
 			// a heap within a step or two is better
 			for (BlockPos n : BlockPos.betweenClosed(c.offset(-2, 0, -2), c.offset(2, 0, 2))) {
-				if (nestSpot(level, n)) {
+				if (nestSpot(level, n) && reachable(n)) {
 					dark = n.immutable();
 					break;
 				}
@@ -293,6 +307,17 @@ public class Stowaway extends PathfinderMob {
 			return;
 		}
 		this.getNavigation().moveTo(dark.getX() + 0.5, dark.getY(), dark.getZ() + 0.5, 1.0);
+	}
+
+	/** For the QA: no dark left nearby, it is leaving. */
+	public boolean leaving() {
+		return leaving;
+	}
+
+	/** Whether it can run all the way to C (a cell behind a wall or up a ledge is no refuge). */
+	private boolean reachable(BlockPos c) {
+		Path path = this.getNavigation().createPath(c, 0);
+		return path != null && path.canReach();
 	}
 
 	/** Folds down where it is, facing out from the heap beside it. */
