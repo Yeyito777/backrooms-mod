@@ -58,8 +58,12 @@ public class LaggerTests {
 		for (int l = 0; l < 3; l++) p.set(s, l, live[l], live[l] ? Level2Pressure.FULL : 0);
 	}
 
-	/** Natural placement: under live pipe only, 12-40 off, out of sight; nothing while every line is dead. */
-	@GameTest(environment = "backrooms-gametest:creature_behaviour", maxTicks = 400)
+	/**
+	 * Natural placement: under live pipe only, 12-40 off, out of sight; nothing while every line is dead. Its own
+	 * environment (the same rules as creature_behaviour) puts it in a batch of its own: it turns the landing sector's
+	 * lines dead and back, which would pull the behaviour test's laggers off their pipe if the two ran side by side.
+	 */
+	@GameTest(environment = "backrooms-gametest:lagger_spawning", maxTicks = 400)
 	public void spawning(GameTestHelper helper) {
 		Checks c = new Checks(helper);
 		Down d = down(helper, c);
