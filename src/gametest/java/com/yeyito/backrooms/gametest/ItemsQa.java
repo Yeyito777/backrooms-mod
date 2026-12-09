@@ -16,9 +16,13 @@ final class ItemsQa {
 		world.getServer().runOnServer(server -> {
 			var inv = server.getPlayerList().getPlayers().get(0).getInventory();
 			for (int i = 9; i < 36; i++) inv.setItem(i, ItemStack.EMPTY);
-			for (int i = 0; i < 27; i++) inv.setItem(9 + i, new ItemStack(BackroomsItems.ALL.get(i)));
-			for (int i = 27; i < 39; i++) inv.setItem(PlayerStorage.EXTRA_START + i - 27, new ItemStack(BackroomsItems.ALL.get(i)));
-			for (int i = 39; i < BackroomsItems.ALL.size(); i++) inv.setItem(3 + i - 39, new ItemStack(BackroomsItems.ALL.get(i)));
+			// the flashlight and backpack first (they go to the gear slots below), then the rest while slots last: the grid,
+			// the extra rows, hotbar slots 3-8 (past 8 they would overwrite the grid); the creative tab check covers every item
+			var all = new java.util.ArrayList<net.minecraft.world.item.Item>(java.util.List.of(BackroomsItems.FLASHLIGHT, BackroomsItems.BACKPACK));
+			for (var item : BackroomsItems.ALL) if (!all.contains(item)) all.add(item);
+			for (int i = 0; i < 27; i++) inv.setItem(9 + i, new ItemStack(all.get(i)));
+			for (int i = 27; i < 39; i++) inv.setItem(PlayerStorage.EXTRA_START + i - 27, new ItemStack(all.get(i)));
+			for (int i = 39; i < all.size() && 3 + i - 39 < 9; i++) inv.setItem(3 + i - 39, new ItemStack(all.get(i)));
 			inv.setItem(PlayerStorage.LIGHT, ItemStack.EMPTY);
 			inv.setItem(PlayerStorage.BACKPACK, ItemStack.EMPTY);
 		});

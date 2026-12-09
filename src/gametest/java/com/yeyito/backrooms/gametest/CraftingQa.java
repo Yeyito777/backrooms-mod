@@ -32,7 +32,8 @@ final class CraftingQa {
 		});
 		ctx.waitFor(mc -> mc.gui.screen() instanceof PaperDollScreen s && s.bench() != null, 100);
 		List<String> shown = ctx.computeOnClient(mc -> bench(mc).shown());
-		List<String> want = List.of("[General]", "Bandage", "Crafting Backpack", "First Aid Kit", "Peg Leg", "Splint", "[Level 2]", "Pipe Patch", "Valve Key");
+		List<String> want = List.of("[General]", "Bandage", "Crafting Backpack", "First Aid Kit", "Peg Leg", "Splint", "[Level 2]", "Heat Suit", "Pipe Patch", "Pipe Patch",
+				"Pipe Wrench", "Plumber's Tape", "Portable Valve Handle", "Pressure Gauge", "Rag", "Steam Mask", "Valve Key", "Wet Rag");
 		if (!shown.equals(want)) throw new AssertionError("workbench list " + shown + ", wanted " + want);
 
 		// hover state: Splint ghosted, the player has put the duct tape in themselves
