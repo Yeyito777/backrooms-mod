@@ -8,6 +8,7 @@ import com.yeyito.backrooms.block.level1.Level1Blocks;
 import com.yeyito.backrooms.block.level1.MountedBlock;
 import com.yeyito.backrooms.codex.Codex;
 import com.yeyito.backrooms.item.BackroomsItems;
+import com.yeyito.backrooms.item.Level1Items;
 import com.yeyito.backrooms.player.Vitals;
 import com.yeyito.backrooms.world.Level1;
 import com.yeyito.backrooms.world.Level1Layout;
@@ -30,6 +31,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
@@ -50,12 +52,18 @@ import net.minecraft.world.phys.Vec3;
  * FREIGHT arrows), and every note it finds after (one of them says fuses can be pulled back out of a breaker). What it
  * sees: things in line of sight within 40 blocks when they stand in light (light over 5 around them), the amber
  * beacons on a lift's roof from 64, anything within 7 blocks in the dark. What it does, in order: gets away from
- * something hurting it (back to the nearest light it knows, sprinting); picks up a note it sees; when sanity is under
- * 0.3 goes back to light and waits there until it is 0.7; with the lift known and enough fuses, fuses the lift's box,
- * throws it, calls the car, gets in; goes through the containers it can see (3 s each); with the lift known but short
- * of fuses and the spare-fuses note read, pulls fuses from a lit district it knows; lights the district it is in when
- * its sanity runs low and it can spare the fuses; follows the last FREIGHT arrow it saw; otherwise wanders toward
- * districts it hasn't been to.
+ * something hurting it (to the nearest light it knows, sprinting); picks up a note it sees; when sanity is under 0.3
+ * goes back to light (well inside a pool, where a Burnout can't follow) and waits there until it is 0.7; with the lift
+ * known and enough fuses (or a master fuse), fuses the lift's box, throws it, calls the car, gets in; with the lift
+ * known but short and the spare-fuses note read, pulls fuses from a lit district it knows; goes through the containers
+ * it can see, nearest first (racking and tool cages count as nearer once the breakers note has said fuses are parts;
+ * a kind that has mostly been empty only when it is passing right by); lights the district it is in when its sanity
+ * runs low and it can spare the fuses; follows the last FREIGHT arrow it saw; otherwise wanders toward districts it
+ * hasn't been to, near the lift once it knows it, further afield the longer it goes without a find. In the dark it
+ * holds a light if it has one (a flashlight, batteries swapped in, else a glowstick; a road flare when a Burnout is
+ * near). It steps back from a Burnout winding up once it knows the tell (the crackle note, or three of its hits). Out
+ * of a fight it bandages a deep burn or a bleeding part; it drinks when thirsty and eats when hungry. It takes from containers what it has a use for
+ * (fuses, lights, flares, batteries, bandages, water, food, notes) and leaves the rest.
  *
  * <p>Moves by teleporting a walking step each tick (0.215 blocks, 4.3 blocks a second; 3 in the dark, where people
  * creep; sprinting 0.28) along an A* path over the floor, so the server sees it walk. At a person's pace, not a
@@ -68,6 +76,8 @@ public final class FirstTimer {
 	/** Human pace: seconds to go through a container, to read a note, and how often (s) and how long (s) it stops to look around. */
 	static final int LOOT_TICKS = 100, READ_TICKS = 160, LOOK_EVERY = 12 * 20, LOOK_FOR = 2 * 20;
 	static final int SEE_LIT = 40, SEE_DARK = 7, SEE_BEACON = 64, LIT = Vitals.DARK_LIGHT;
+	/** Light to run to or rest in: well inside a pool, where a Burnout burns (the edge of one doesn't). */
+	static final int SAFE = com.yeyito.backrooms.entity.Burnout.BURN_AT + 2;
 
 	public record Event(int tick, String what) {
 		@Override
@@ -89,8 +99,10 @@ public final class FirstTimer {
 	private String why = "";
 
 	// what it knows
-	private final Set<Long> opened = new HashSet<>(), visitedDistricts = new HashSet<>(), litCells = new HashSet<>();
+	private final Set<Long> opened = new HashSet<>(), emptied = new HashSet<>(), visitedDistricts = new HashSet<>(), litCells = new HashSet<>();
 	private final Map<Long, BlockPos> containers = new LinkedHashMap<>(), breakers = new LinkedHashMap<>();
+	/** What it has learnt of each kind of container: {opened, empty}. */
+	private final Map<net.minecraft.world.level.block.Block, int[]> yields = new HashMap<>();
 	private BlockPos note, liftCentre, liftBox, liftCall;
 	private int[] heading;
 	private BlockPos headingFrom;
@@ -109,8 +121,9 @@ public final class FirstTimer {
 	private int containersOpened, fusesFound, darkTicks, hurtTicks, liftSeenAt = -1, fusedAt = -1, restTicks, flees, lit, pulled;
 	private float minSanity = 1;
 	private double walked;
-	private int lastHurtTime, hits, lightFailUntil;
-	private float minBlood = Float.MAX_VALUE;
+	private int lastHurtTime, hits, lightFailUntil, lastOpened;
+	private float minBlood = Float.MAX_VALUE, maxBurn;
+	private int dressed, dodges, burnoutHits;
 
 	public FirstTimer(ServerPlayer p, int limitTicks, long seed, Consumer<Event> onEvent) {
 		this.p = p;
@@ -175,13 +188,15 @@ public final class FirstTimer {
 		if (p.hurtTime > lastHurtTime) {
 			hits++;
 			Entity by = p.getLastHurtByMob();
+			if (by instanceof com.yeyito.backrooms.entity.Burnout) burnoutHits++;
 			float blood = com.yeyito.backrooms.health.Health.body(p).blood;
-			event(String.format("hurt by %s (%s), blood %.2f L", by == null ? "?" : by.getType().toShortString(),
-					p.getLastDamageSource() == null ? "?" : p.getLastDamageSource().getMsgId(), blood));
+			event(String.format("hurt by %s (%s), blood %.2f L, worst burn %.0f", by == null ? "?" : by.getType().toShortString(),
+					p.getLastDamageSource() == null ? "?" : p.getLastDamageSource().getMsgId(), blood, burn()));
 			if (fleeUntil < t) flee(by);
 		}
 		lastHurtTime = p.hurtTime;
 		minBlood = Math.min(minBlood, com.yeyito.backrooms.health.Health.body(p).blood);
+		maxBurn = Math.max(maxBurn, burn());
 		if (p.hurtTime > 0) hurtTicks++;
 		visitedDistricts.add(Level1Layout.key(Level1Layout.district(p.getBlockX()), Level1Layout.district(p.getBlockZ())));
 		if (t % 2400 == 0) {
@@ -192,6 +207,9 @@ public final class FirstTimer {
 					count(BackroomsItems.FUSE), near));
 		}
 		if (t % 20 == 5 && dark) carryLight();
+		dodge();
+		if (t % 20 == 10 && t >= fleeUntil && busy == 0) dress();
+		if (t % 200 == 15 && t >= fleeUntil && busy == 0) provisions();
 		if (t - perceived >= 20) {
 			perceived = t;
 			perceive();
@@ -243,7 +261,7 @@ public final class FirstTimer {
 				event(String.format("resting in the light at sanity %.2f", Vitals.sanity(p)));
 			})) return;
 		}
-		int fuses = count(BackroomsItems.FUSE);
+		int fuses = count(BackroomsItems.FUSE) + (count(Level1Items.MASTER_FUSE) > 0 ? 3 : 0);
 		// the lift
 		if (liftBox != null) {
 			BlockState box = level.getBlockState(liftBox);
@@ -256,14 +274,16 @@ public final class FirstTimer {
 				}
 			}
 		}
-		// containers in sight
-		BlockPos c = nearestContainer();
-		if (c != null && goNear(c, 2.5, "opening a container", () -> open(c))) return;
 		// short at the lift: pull fuses from a lit district, if a note said you can
 		if (liftBox != null && notesRead.contains("spare_fuses")) {
 			BlockPos from = poweredBreaker();
 			if (from != null && goNear(from, 2.5, "pulling fuses from a lit district's breaker", () -> pull(from))) return;
 		}
+		// enough fuses but the lift too far for one path: head that way, a stretch at a time
+		if (liftCentre != null && fuses >= 3 && hopToward(liftCentre, "heading for the lift with the fuses")) return;
+		// containers in sight
+		BlockPos c = nearestContainer();
+		if (c != null && goNear(c, 2.5, "opening a container", () -> open(c))) return;
 		// light where it stands when sanity runs low and it can spare the fuses
 		if (s < 0.45f && dark) {
 			BlockPos here = breakerOfDistrict(p.getBlockX(), p.getBlockZ());
@@ -283,15 +303,17 @@ public final class FirstTimer {
 			heading = null;
 			if (goTo(to.getX(), to.getZ(), 6, "following a FREIGHT arrow", null)) return;
 		}
-		if (liftCentre != null && dist(liftCentre) > 30 && fuses < 3 && containers.isEmpty()) {
+		if (liftCentre != null && dist(liftCentre) > reach() && fuses < 3 && containers.isEmpty()) {
 			// go back toward the lift and search around it
-			if (goTo(liftCentre.getX(), liftCentre.getZ(), 20, "heading back toward the lift", null)) return;
+			if (goTo(liftCentre.getX(), liftCentre.getZ(), 20, "heading back toward the lift", null)
+					|| hopToward(liftCentre, "heading back toward the lift")) return;
 		}
 		explore();
 	}
 
 	private boolean goToLight(String what, int radius, Runnable then) {
-		long[] cell = nearestLit(radius);
+		long[] cell = nearestLit(radius, SAFE);
+		if (cell == null) cell = nearestLit(radius, LIT + 1);
 		if (cell != null) return route(cell, what, then);
 		if (t < lightFailUntil) return false;
 		// light remembered from before, nearest first; a cell that can't be reached (or has gone dark: a Hauler, a
@@ -309,6 +331,20 @@ public final class FirstTimer {
 		return false;
 	}
 
+	/**
+	 * The Burnout's tell: its crackle turns to a hiss as it winds up to reach. Once the crackle note is read, or after
+	 * three of its hits, a winding one within reach is stepped back from (it grabs air).
+	 */
+	private void dodge() {
+		if (t < fleeUntil || !(notesRead.contains("crackle") || burnoutHits >= 3)) return;
+		for (com.yeyito.backrooms.entity.Burnout b : level.getEntitiesOfClass(com.yeyito.backrooms.entity.Burnout.class, p.getBoundingBox().inflate(4))) {
+			if (b.state() != com.yeyito.backrooms.entity.Burnout.WINDING || b.distanceTo(p) > com.yeyito.backrooms.entity.Burnout.REACH + 1) continue;
+			dodges++;
+			flee(b);
+			return;
+		}
+	}
+
 	private void flee(Entity by) {
 		flees++;
 		fleeUntil = t + 100;
@@ -317,7 +353,8 @@ public final class FirstTimer {
 		busy = 0;
 		restUntil = -1;
 		speed = SPRINT;
-		long[] cell = nearestLit(48);
+		long[] cell = nearestLit(48, SAFE);
+		if (cell == null) cell = nearestLit(48, LIT + 1);
 		if (cell != null && route(cell, "running for the light", null)) {
 			speed = SPRINT;
 			return;
@@ -328,18 +365,28 @@ public final class FirstTimer {
 		}
 	}
 
+	/**
+	 * How far from the lift it is willing to search: 30 blocks while it keeps finding containers, then another 30 for
+	 * every minute it goes without opening one (a searched-out neighbourhood sends it further).
+	 */
+	private double reach() {
+		return 30 + 30 * Math.max(0, t - lastOpened - 1200) / 1200.0;
+	}
+
 	private void explore() {
 		int px = p.getBlockX(), pz = p.getBlockZ();
 		double bestScore = -1e9;
 		int[] best = null;
 		for (int i = 0; i < 24; i++) {
-			double a = random.nextDouble() * Math.PI * 2, d = 20 + random.nextDouble() * 22;
+			// a searched-out neighbourhood: strike out further, 30 blocks more for every minute without a find
+			double far = Math.min(90, 22 + Math.max(0, t - lastOpened - 1200) / 40.0);
+			double a = random.nextDouble() * Math.PI * 2, d = 20 + random.nextDouble() * far;
 			int x = px + (int) (Math.cos(a) * d), z = pz + (int) (Math.sin(a) * d);
 			if (!walkable(x, z)) continue;
 			double score = random.nextDouble();
 			long dk = Level1Layout.key(Level1Layout.district(x), Level1Layout.district(z));
 			if (!visitedDistricts.contains(dk)) score += 3;
-			if (liftCentre != null) score -= Math.hypot(x - liftCentre.getX(), z - liftCentre.getZ()) / 30.0; // stay near the lift
+			if (liftCentre != null) score -= Math.hypot(x - liftCentre.getX(), z - liftCentre.getZ()) / reach(); // stay near the lift
 			if (score > bestScore) {
 				bestScore = score;
 				best = new int[] {x, z};
@@ -373,6 +420,51 @@ public final class FirstTimer {
 		}
 	}
 
+	private static final Set<Item> KEEP = Set.of(BackroomsItems.FUSE, Level1Items.MASTER_FUSE, BackroomsItems.FLASHLIGHT,
+			BackroomsItems.BATTERY, BackroomsItems.GLOWSTICK, BackroomsItems.NOTE, BackroomsItems.BANDAGE,
+			BackroomsItems.BOTTLED_WATER, BackroomsItems.ALMOND_WATER, BackroomsItems.CANNED_FOOD, BackroomsItems.ENERGY_BAR,
+			Level1Items.ROAD_FLARE);
+
+	/** Drinks when thirsty and eats when hungry, from what it carries (the item's own effect, as if drunk to the end). */
+	private void provisions() {
+		Item drink = Vitals.thirst(p) <= 10 ? first(BackroomsItems.BOTTLED_WATER, BackroomsItems.ALMOND_WATER) : null;
+		Item food = p.getFoodData().getFoodLevel() <= 10 ? first(BackroomsItems.CANNED_FOOD, BackroomsItems.ENERGY_BAR) : null;
+		Item it = drink != null ? drink : food;
+		if (it == null) return;
+		hold(it);
+		ItemStack left = p.getMainHandItem().finishUsingItem(level, p);
+		p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, left);
+		event(String.format("%s %s (thirst %d, food %d)", it == drink ? "drank" : "ate", it.toString().replace("backrooms:", ""),
+				Vitals.thirst(p), p.getFoodData().getFoodLevel()));
+		busy = 40;
+	}
+
+	private Item first(Item... items) {
+		for (Item i : items) if (count(i) > 0) return i;
+		return null;
+	}
+
+	/**
+	 * First aid a first-timer manages: a deep burn (over 50: it weeps blood) or a bleeding part gets a bandage, if it
+	 * has one, once it is out of a fight; a soaked one is changed. Done through the same packet the body card sends.
+	 */
+	private void dress() {
+		if (count(BackroomsItems.BANDAGE) == 0) return;
+		var b = com.yeyito.backrooms.health.Health.body(p);
+		for (com.yeyito.backrooms.health.BodyPart bp : com.yeyito.backrooms.health.BodyPart.ALL) {
+			com.yeyito.backrooms.health.Part part = b.part(bp);
+			if (part.lost() || (part.burn <= 50 && part.bleed <= 0) || (part.dressed() && !part.soiled())) continue;
+			if (com.yeyito.backrooms.health.Treatment.refusal(b, bp, com.yeyito.backrooms.health.Treatment.WRAP,
+					new ItemStack(BackroomsItems.BANDAGE)) != null) continue;
+			com.yeyito.backrooms.health.Treatment.receive(p, new com.yeyito.backrooms.health.Treatment.Treat(bp.ordinal(),
+					com.yeyito.backrooms.health.Treatment.WRAP, net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(BackroomsItems.BANDAGE), 1f, 1));
+			dressed++;
+			event(String.format("bandaged %s (burn %.0f, blood %.2f L)", bp.name().toLowerCase(), part.burn, b.blood));
+			busy = 60;
+			return;
+		}
+	}
+
 	private void open(BlockPos c) {
 		opened.add(c.asLong());
 		containers.remove(c.asLong());
@@ -387,11 +479,17 @@ public final class FirstTimer {
 			ItemStack s = box.getItem(i);
 			if (s.isEmpty()) continue;
 			got.add(s.getCount() + " " + s.getItem().toString().replace("backrooms:", "").replace("minecraft:", ""));
+			// it takes what it has a use for (a pack full of tins would drop the fuses on the floor) and leaves the rest
+			if (!KEEP.contains(s.getItem())) continue;
 			ItemStack copy = s.copy();
 			p.getInventory().add(copy);
 			box.setItem(i, copy);
 		}
 		containersOpened++;
+		lastOpened = t;
+		int[] y = yields.computeIfAbsent(level.getBlockState(c).getBlock(), b -> new int[2]);
+		y[0]++;
+		if (got.isEmpty()) y[1]++;
 		int fuses = count(BackroomsItems.FUSE) - before;
 		fusesFound += fuses;
 		event("opened " + level.getBlockState(c).getBlock().getName().getString() + ": " + (got.isEmpty() ? "empty" : String.join(", ", got))
@@ -402,10 +500,16 @@ public final class FirstTimer {
 
 	private void fuseLift() {
 		Direction f = level.getBlockState(liftBox).getValue(MountedBlock.FACING);
+		if (count(Level1Items.MASTER_FUSE) > 0) {
+			// the master fuse takes the whole row by itself
+			hold(Level1Items.MASTER_FUSE);
+			use(liftBox, f, false);
+		}
 		int n = 0;
 		while (n++ < 4) {
 			BlockState b = level.getBlockState(liftBox);
-			if (b.getValue(BreakerBoxBlock.FUSES) >= b.getValue(BreakerBoxBlock.NEED) || count(BackroomsItems.FUSE) == 0) break;
+			if (b.getValue(BreakerBoxBlock.MASTER) || b.getValue(BreakerBoxBlock.FUSES) >= b.getValue(BreakerBoxBlock.NEED)
+					|| count(BackroomsItems.FUSE) == 0) break;
 			hold(BackroomsItems.FUSE);
 			use(liftBox, f, false);
 		}
@@ -452,13 +556,17 @@ public final class FirstTimer {
 	private void pull(BlockPos box) {
 		Direction f = level.getBlockState(box).getValue(MountedBlock.FACING);
 		hold(null);
-		BlockState b = level.getBlockState(box);
-		if (b.getValue(BreakerBoxBlock.POWERED)) use(box, f, true);
-		int n = 0;
-		while (n++ < 4 && level.getBlockState(box).getValue(BreakerBoxBlock.FUSES) > 0) use(box, f, true);
+		// sneak-use with anything in either hand uses the item, not the box: put the light away first, as a player must
+		ItemStack off = p.getOffhandItem();
+		p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+		int before = count(BackroomsItems.FUSE), n = 0;
+		while (n++ < 5 && level.getBlockState(box).getValue(BreakerBoxBlock.FUSES) > 0) use(box, f, true);
+		p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, off);
 		breakers.remove(box.asLong());
-		pulled++;
-		event("pulled fuses from a breaker  [fuses held " + count(BackroomsItems.FUSE) + "]");
+		emptied.add(box.asLong());
+		int got = count(BackroomsItems.FUSE) - before;
+		pulled += got;
+		event("pulled " + got + " fuses from a lit district's breaker  [fuses held " + count(BackroomsItems.FUSE) + "]");
 		busy = 60;
 	}
 
@@ -472,19 +580,22 @@ public final class FirstTimer {
 		if (com.yeyito.backrooms.item.Lights.lit(off)) return;
 		lightOn = false;
 		var inv = p.getInventory();
-		int flash = -1, glow = -1;
+		int flash = -1, glow = -1, flare = -1;
 		for (int i = 0; i < inv.getContainerSize(); i++) {
 			ItemStack it = inv.getItem(i);
 			if (it.is(BackroomsItems.FLASHLIGHT) && flash < 0 && (com.yeyito.backrooms.item.Lights.left(it) > 0 || count(BackroomsItems.BATTERY) > 0)) flash = i;
 			if (it.is(BackroomsItems.GLOWSTICK) && glow < 0) glow = i;
+			if (it.is(Level1Items.ROAD_FLARE) && flare < 0) flare = i;
 		}
-		int pick = flash >= 0 ? flash : glow;
+		// a flare burns a minute: kept for when something is coming
+		if (flare >= 0 && level.getEntitiesOfClass(com.yeyito.backrooms.entity.Burnout.class, p.getBoundingBox().inflate(10)).isEmpty()) flare = -1;
+		int pick = flash >= 0 ? flash : glow >= 0 ? glow : flare;
 		if (pick < 0) return;
 		ItemStack it = inv.getItem(pick);
 		inv.setItem(pick, off);
 		p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, it);
 		p.getOffhandItem().use(level, p, InteractionHand.OFF_HAND);
-		if (com.yeyito.backrooms.item.Lights.lit(p.getOffhandItem()) && !lightOn) event("took out a " + (flash >= 0 ? "flashlight" : "glowstick"));
+		if (com.yeyito.backrooms.item.Lights.lit(p.getOffhandItem()) && !lightOn) event(flash >= 0 ? "took out a flashlight" : glow >= 0 ? "took out a glowstick" : "struck a road flare");
 		lightOn = com.yeyito.backrooms.item.Lights.lit(p.getOffhandItem());
 	}
 
@@ -502,10 +613,15 @@ public final class FirstTimer {
 		var inv = p.getInventory();
 		int sel = inv.getSelectedSlot();
 		if (item == null) {
+			// into another free slot of the main inventory (Inventory.add would put it straight back in the hand)
 			ItemStack h = inv.getItem(sel);
-			if (!h.isEmpty()) {
-				inv.setItem(sel, ItemStack.EMPTY);
-				if (!inv.add(h)) inv.setItem(sel, h);
+			if (h.isEmpty()) return;
+			for (int i = 0; i < Inventory.INVENTORY_SIZE; i++) {
+				if (i != sel && inv.getItem(i).isEmpty()) {
+					inv.setItem(i, h);
+					inv.setItem(sel, ItemStack.EMPTY);
+					return;
+				}
 			}
 			return;
 		}
@@ -549,7 +665,10 @@ public final class FirstTimer {
 					if (s.is(Level0Exits.LOOSE_NOTE)) {
 						if (note == null && visible(eye, m, dxz)) note = m.immutable();
 					} else if (s.is(Level1Blocks.BREAKER_BOX)) {
-						if (!breakers.containsKey(k) && visible(eye, m, dxz)) breakers.put(k, m.immutable());
+						if (!breakers.containsKey(k) && !emptied.contains(k) && visible(eye, m, dxz)) {
+							breakers.put(k, m.immutable());
+							if (s.getValue(BreakerBoxBlock.POWERED)) event("saw a lit district's breaker, " + s.getValue(BreakerBoxBlock.FUSES) + " fuses in it");
+						}
 					} else if (s.is(Level1Blocks.FREIGHT_SIGN)) {
 						if (visible(eye, m, dxz)) arrow(m.immutable(), s);
 					} else if (s.hasBlockEntity() && !opened.contains(k) && !containers.containsKey(k)) {
@@ -642,8 +761,15 @@ public final class FirstTimer {
 	private BlockPos nearestContainer() {
 		BlockPos best = null;
 		double bd = 30;
+		// once the breakers note has said fuses are parts, the racking and the tool cages are worth a longer walk
+		boolean parts = notesRead.contains("breakers");
 		for (BlockPos c : containers.values()) {
 			double d = dist(c);
+			BlockState st = level.getBlockState(c);
+			if (parts && (st.is(Level1Blocks.STOCKED_SHELF) || st.is(com.yeyito.backrooms.block.level1.Level1Things.TOOL_CAGE))) d *= 0.5;
+			// a kind that has mostly been empty is only worth it when passing right by
+			int[] y = yields.get(st.getBlock());
+			if (y != null && y[0] >= 6 && y[1] >= 0.75 * y[0] && d > 2.5) continue;
 			if (d < bd) {
 				bd = d;
 				best = c;
@@ -699,6 +825,20 @@ public final class FirstTimer {
 		doing = what;
 		arrive = then;
 		return true;
+	}
+
+	/** A path toward a far point: the furthest walkable spot on the way, 64 blocks off at most, that a path reaches. */
+	private boolean hopToward(BlockPos to, String what) {
+		double dx = to.getX() - p.getX(), dz = to.getZ() - p.getZ(), d = Math.hypot(dx, dz);
+		if (d < 8) return false;
+		for (double r : new double[] {64, 48, 32, 20}) {
+			double k = Math.min(1, r / d);
+			for (int[] o : new int[][] {{0, 0}, {6, 0}, {-6, 0}, {0, 6}, {0, -6}}) {
+				int x = (int) (p.getX() + dx * k) + o[0], z = (int) (p.getZ() + dz * k) + o[1];
+				if (walkable(x, z) && goTo(x, z, 3, what, null)) return true;
+			}
+		}
+		return false;
 	}
 
 	private boolean route(long[] cell, String what, Runnable then) {
@@ -810,7 +950,7 @@ public final class FirstTimer {
 	}
 
 	/** The nearest walkable lit cell by path, within {@code radius} steps (breadth-first). */
-	private long[] nearestLit(int radius) {
+	private long[] nearestLit(int radius, int light) {
 		int sx = p.getBlockX(), sz = p.getBlockZ();
 		ArrayDeque<long[]> q = new ArrayDeque<>();
 		Set<Long> seen = new HashSet<>();
@@ -819,7 +959,7 @@ public final class FirstTimer {
 		while (!q.isEmpty()) {
 			long[] c = q.poll();
 			int x = (int) c[0], z = (int) c[1];
-			if (c[2] > 0 && standLight(x, z) > LIT && (litCells.contains(key(x, z)) || Math.hypot(x - sx, z - sz) < SEE_LIT)) return c;
+			if (c[2] > 0 && standLight(x, z) >= light && (litCells.contains(key(x, z)) || Math.hypot(x - sx, z - sz) < SEE_LIT)) return c;
 			if (c[2] >= radius) continue;
 			for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
 				int nx = x + d[0], nz = z + d[1];
@@ -843,13 +983,20 @@ public final class FirstTimer {
 
 	// ---------------------------------------------------------------- results
 
+	/** The worst burn on any body part, 0-100 (a Burnout's touch and a live breaker burn; they don't bleed). */
+	private float burn() {
+		float w = 0;
+		for (com.yeyito.backrooms.health.Part part : com.yeyito.backrooms.health.Health.body(p).parts) w = Math.max(w, part.burn);
+		return w;
+	}
+
 	/** The numbers of the run, one line. */
 	public String summary() {
 		return String.format("%s after %d:%02d; lift seen at %s, powered at %s; %d containers, %d fuses found, %d pulled from breakers, "
 						+ "%d districts lit; %d notes read; walked %.0f blocks over %d districts; %.0f%% of the time in the dark, rested %d s, "
-						+ "lowest sanity %.2f; hit %d times (lowest blood %.2f L), fled %d times",
+						+ "lowest sanity %.2f; hit %d times (lowest blood %.2f L, worst burn %.0f, %d bandages), fled %d times, stepped back from %d reaches",
 				out ? "OUT" : dead ? "DEAD" : "STUCK", t / 1200, t / 20 % 60, mmss(liftSeenAt), mmss(fusedAt), containersOpened, fusesFound, pulled,
-				lit, notesRead.size(), walked, visitedDistricts.size(), 100.0 * darkTicks / Math.max(1, t), restTicks / 20, minSanity, hits, minBlood, flees);
+				lit, notesRead.size(), walked, visitedDistricts.size(), 100.0 * darkTicks / Math.max(1, t), restTicks / 20, minSanity, hits, minBlood, maxBurn, dressed, flees, dodges);
 	}
 
 	public Map<String, Object> numbers() {
@@ -871,6 +1018,9 @@ public final class FirstTimer {
 		m.put("minSanity", Math.round(minSanity * 100) / 100.0);
 		m.put("hits", hits);
 		m.put("minBlood", minBlood == Float.MAX_VALUE ? -1 : Math.round(minBlood * 100) / 100.0);
+		m.put("maxBurn", Math.round(maxBurn));
+		m.put("bandaged", dressed);
+		m.put("dodged", dodges);
 		m.put("flees", flees);
 		return m;
 	}

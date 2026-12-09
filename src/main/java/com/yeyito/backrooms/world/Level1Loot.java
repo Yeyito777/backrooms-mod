@@ -9,7 +9,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * What a generated Level 1 container holds (tables in data/backrooms/loot_table/chests/level_1/, written by
- * tools/level1loot/gen.py). Level 1 is where you catch your breath: more water, food and fuses than Level 0. The
+ * tools/level1loot/gen.py). Level 1 is where you catch your breath: more water and food than Level 0, and few fuses. The
  * landing camp's first pallet always holds a fuse; cages hold the best stores; stocked shelves hold parts.
  */
 public final class Level1Loot {

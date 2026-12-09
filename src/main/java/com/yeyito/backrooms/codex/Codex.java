@@ -171,7 +171,7 @@ public final class Codex {
 	public static final Map<String, List<String>> NOTES_BY_LEVEL = Map.of(
 			"level_0", List.of("first_day", "the_hum", "doors", "almond_water", "puddles", "bleeding", "wallpaper",
 					"carpet", "ceiling", "moths", "dark", "stairwell", "count", "last"),
-			"level_1", List.of("freight_lift", "breakers", "lamplight", "amber_light", "cable_man", "spare_fuses", "top_shelves",
+			"level_1", List.of("freight_lift", "breakers", "lamplight", "crackle", "amber_light", "cable_man", "spare_fuses", "top_shelves",
 					"empty_box", "lamps_out", "floor_drains", "lantern", "control_room", "sealed", "daylight"),
 			"level_2", List.of("three_lines", "valve_wheels", "boiler_cage", "hissing_joints"));
 	public static final List<String> NOTE_IDS = LEVEL_IDS.stream()

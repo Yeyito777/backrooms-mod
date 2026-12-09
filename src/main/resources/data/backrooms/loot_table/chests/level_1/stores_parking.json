@@ -25,13 +25,13 @@
         {
           "type": "minecraft:item",
           "name": "backrooms:battery",
-          "weight": 8,
+          "weight": 4,
           "modifier": {
             "type": "minecraft:set_count",
             "count": {
               "type": "minecraft:uniform",
               "min": 1,
-              "max": 3
+              "max": 2
             }
           }
         },
@@ -90,13 +90,22 @@
           "weight": 1
         },
         {
+          "type": "minecraft:empty",
+          "weight": 6
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
           "type": "minecraft:item",
           "name": "backrooms:fuse",
-          "weight": 4
+          "weight": 15
         },
         {
           "type": "minecraft:empty",
-          "weight": 6
+          "weight": 985
         }
       ]
     }

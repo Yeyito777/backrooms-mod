@@ -76,6 +76,10 @@ scripts/test --seed 12345    # another world seed (default 0); --random-seed pic
   its chunk tickets along wherever it goes (a client's movement packets would). `SpawnTests.freshChunks` guards the
   harness itself.
 - Seeds: run `scripts/test --seed N` for a few seeds after changing generation or spawning; seeds 0-7 pass.
+- The Level 1 play-through, `scripts/test playthrough` (a few minutes; skipped unless named): 12 scripted first-timers
+  play from the arrival to the freight lift; run it on a few seeds after changing Level 1's loot, spawning, light or
+  layout. Timelines in `build/playthrough/`; what it measures and the tuning so far in
+  `design/levels/level1/PLAYTHROUGH.md`. `scripts/qa playthrough` plays one in a real client with screenshots.
 
 ### What belongs where
 

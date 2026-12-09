@@ -24,7 +24,7 @@ import net.minecraft.server.level.ServerPlayer;
  * build/playthrough/seed-S-bot-N.txt and a line each to build/playthrough/runs.jsonl.
  */
 public class PlaythroughTests {
-	static final int BOTS = 6, LIMIT = 40 * 1200;
+	static final int BOTS = 12, LIMIT = 40 * 1200;
 	static final String ENV = "backrooms-gametest:playthrough";
 
 	@GameTest(environment = ENV, maxTicks = LIMIT + 400)
@@ -93,7 +93,8 @@ public class PlaythroughTests {
 				throw new RuntimeException(e);
 			}
 			times.sort(null);
-			double median = times.isEmpty() ? -1 : times.get(times.size() / 2) / 1200.0;
+			// over every bot, one that never got out counting as slowest
+			double median = times.size() <= bots.size() / 2 ? -1 : times.get(bots.size() / 2) / 1200.0;
 			String line = String.format("%d of %d out, %d dead, median %.1f min, times %s", outN, bots.size(), deadN, median,
 					times.stream().map(t -> String.format("%.1f", t / 1200.0)).toList());
 			c.check(outN * 3 >= bots.size() * 2, "playthrough: most first-timers get out (" + line + ")");

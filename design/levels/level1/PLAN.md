@@ -132,6 +132,7 @@ Loot: a sixth table (tool cage) and the rest re-themed per region. Recipes: `rec
   breaker clunking, chains, drips, something on the racks), biased by region and sanity; region loops for Cold
   Storage, Drainage, Machine Hall.
 - Notes: 10+, hinting at each exit, in story order.
+- Play-through: arrival to lift in 15-25 min, measured by scripted first-timers (PLAYTHROUGH.md).
 
 ## Lanes
 

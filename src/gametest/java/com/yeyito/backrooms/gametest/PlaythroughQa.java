@@ -71,7 +71,7 @@ final class PlaythroughQa {
 						: w.startsWith("hurt") ? "hurt"
 						: w.startsWith("resting") ? "resting"
 						: w.startsWith("lit a district") ? "lit-a-district"
-						: w.startsWith("pulled fuses") ? "pulled-fuses"
+						: w.startsWith("pulled") ? "pulled-fuses"
 						: w.startsWith("[") ? "at-" + e.tick() / 1200 + "min" : null;
 				if (name != null) {
 					SHOTS.add(String.format("playthrough-%02d%02d-%s", e.tick() / 1200, e.tick() / 20 % 60, name));
