@@ -33,8 +33,8 @@ export). Sounds: `tools/creaturesounds/linesman.py`. Code: `entity/Linesman.java
   (throw the breaker back on after it trips, or off and on while it is still popping) runs the current through it.
   It locks up and convulses for 1.5 s, lets go, falls and dies, and the kill is the player nearest the box's.
   Weapons reach it too (health 60, armour 6), mostly when it lowers itself.
-- Drops 2-3 fuses (loot_table/entities/linesman) and 30 experience. The epic-tier reward is the things lane's
-  master fuse once it is on main.
+- Drops the master fuse (epic: fills every socket of a box on its own) and 1-2 fuses
+  (loot_table/entities/linesman), and 30 experience.
 - Never in peaceful.
 
 ## Spawning (Level1Spawner rule, Linesman.RULE)
@@ -54,7 +54,7 @@ hurt (a porcelain knock, a buzz hiccup), death (the glass bell breaking on the c
 - Headless `LinesmanTests.behaviour`: natural spawning (outside the district, at the ceiling, on the player's lamp
   line; never for creative; never a landing's district); every lit lamp pops, row after row toward the player, over
   ~20 s; the breaker trips at the far side; over a still player it buzzes 22 ticks then burns the head or torso, not
-  deadly; moving off during the buzz isn't hit; the breaker back on fries it, it falls, dies, drops its fuses and the
+  deadly; moving off during the buzz isn't hit; the breaker back on fries it, it falls, dies, drops the master fuse and the
   experience (the kill is the thrower's); the district has power again; with nobody in its district it leaves and
   is gone. `LinesmanTests.odds`: the rarity arithmetic.
 - In game `scripts/qa linesman` (LinesmanQa): on the ceiling of a lit district with the dark behind it (picture), the

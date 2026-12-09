@@ -202,9 +202,10 @@ public class LinesmanTests {
 				.waitFor(200, () -> !ln[0].isAlive(), dead -> {
 					c.check(dead, "linesman: it convulses, lets go, falls and dies");
 					AABB around = ln[0].getBoundingBox().inflate(6, 8, 6);
-					int fuses = 0;
+					int fuses = 0, master = 0;
 					for (ItemEntity e : l.getEntities(ITEMS, around, e -> e.getItem().is(BackroomsItems.FUSE))) fuses += e.getItem().getCount();
-					c.check(fuses >= 2, "linesman: it drops its reward where it fell (" + fuses + " fuses)");
+					for (ItemEntity e : l.getEntities(ITEMS, around, e -> e.getItem().is(com.yeyito.backrooms.item.Level1Items.MASTER_FUSE))) master += e.getItem().getCount();
+					c.check(master == 1 && fuses >= 1, "linesman: it drops its reward where it fell (" + master + " master fuse, " + fuses + " fuses)");
 					c.check(!l.getEntities(ORBS, around, e -> true).isEmpty(), "linesman: the kill counts as the thrower's (experience dropped)");
 					c.check(Level1Power.get(l).powered(lay, dx, dz), "linesman: the district has its power back");
 				});

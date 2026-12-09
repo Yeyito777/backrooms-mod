@@ -306,9 +306,9 @@ public class Hauler extends Monster {
 	}
 
 	/**
-	 * Takes one thing out of a breaker box: if its handle is on, throws it off (the district goes dark) and takes
-	 * nothing yet; else one fuse. EMPTY when there is nothing to take. (Same contract as the things lane's
-	 * BreakerBoxBlock.pull; this one goes once that is on main.)
+	 * Takes one thing out of a breaker box: if its handle is on, throws it off (the district goes dark, a loud clunk)
+	 * and takes nothing yet, so the dark comes a beat before the first fuse goes; else what BreakerBoxBlock.pull takes
+	 * (the master fuse if one is seated, else a fuse). EMPTY when there is nothing to take.
 	 */
 	public static ItemStack pull(ServerLevel level, BlockPos pos) {
 		BlockState s = level.getBlockState(pos);
@@ -319,11 +319,7 @@ public class Hauler extends Monster {
 			level.playSound(null, pos, Level1Blocks.BREAKER_OFF, SoundSource.HOSTILE, 3.0F, 0.9F);
 			return ItemStack.EMPTY;
 		}
-		int fuses = s.getValue(BreakerBoxBlock.FUSES);
-		if (fuses <= 0) return ItemStack.EMPTY;
-		level.setBlock(pos, s.setValue(BreakerBoxBlock.FUSES, fuses - 1), net.minecraft.world.level.block.Block.UPDATE_ALL);
-		level.playSound(null, pos, Level1Blocks.FUSE_OUT, SoundSource.BLOCKS, 1.0F, 1.0F);
-		return new ItemStack(BackroomsItems.FUSE);
+		return BreakerBoxBlock.pull(level, pos);
 	}
 
 	/** With a full sack, or nothing left near: off into the dark, away from players, and gone when far from all. */
@@ -440,7 +436,7 @@ public class Hauler extends Monster {
 	static boolean hasFuses(ServerLevel level, BlockPos pos) {
 		if (!level.isLoaded(pos)) return false;
 		BlockState s = level.getBlockState(pos);
-		return s.getBlock() instanceof BreakerBoxBlock && (s.getValue(BreakerBoxBlock.FUSES) > 0 || s.getValue(BreakerBoxBlock.POWERED));
+		return s.getBlock() instanceof BreakerBoxBlock && (s.getValue(BreakerBoxBlock.FUSES) > 0 || s.getValue(BreakerBoxBlock.MASTER) || s.getValue(BreakerBoxBlock.POWERED));
 	}
 
 	/** A player near the box: it waits for another time. */
