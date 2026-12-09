@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "backrooms:block/bolt_seal"
+    },
+    "facing=east": {
+      "model": "backrooms:block/bolt_seal",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "backrooms:block/bolt_seal",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "backrooms:block/bolt_seal",
+      "y": 270
+    }
+  }
+}

@@ -66,14 +66,15 @@ public final class Codex {
 			BackroomsEntities.CUSTODIAN, BackroomsEntities.VACANCY, BackroomsEntities.LOOKALIKE, BackroomsEntities.NIGHT_WATCHMAN,
 			BackroomsEntities.STOWAWAY,
 			BackroomsEntities.HAULER,
-			BackroomsEntities.LINESMAN);
+			BackroomsEntities.LINESMAN,
+			BackroomsEntities.SHIPMENT);
 	/** The creatures each level holds (the Codex's per-level Entities grid). */
 	public static final Map<String, List<EntityType<?>>> CREATURES_BY_LEVEL = Map.of(
 			"level_0", List.of(BackroomsEntities.TENANT, BackroomsEntities.SOP, BackroomsEntities.DANGLER, BackroomsEntities.HUMMER,
 					BackroomsEntities.CUSTODIAN, BackroomsEntities.VACANCY, BackroomsEntities.LOOKALIKE),
 			"level_1", List.of(BackroomsEntities.BURNOUT, BackroomsEntities.NIGHT_WATCHMAN, BackroomsEntities.STOWAWAY,
 					BackroomsEntities.HAULER,
-					BackroomsEntities.LINESMAN),
+					BackroomsEntities.LINESMAN, BackroomsEntities.SHIPMENT),
 			"level_2", List.of(BackroomsEntities.KNOCKER));
 	/**
 	 * How seldom a creature turns up, on the items' tiers (LootRarity): from its spawn rule's try period, chance and
@@ -106,6 +107,11 @@ public final class Codex {
 	 * play spent in such districts. Lit at the world's start they are 10% of Level 1 (LinesmanTests.odds): s = 0.1 gives
 	 * one every 90 minutes; a player who works the breakers and keeps to districts they lit (s = 0.2-0.3) meets one
 	 * every 50-60 minutes: about one an hour.
+	 * Shipment (mythical, Level 1): once per world, never again (ShipmentData). Its one container stands in a yard whose
+	 * middle is 450-1100 blocks from the origin (Level1Layout.shipmentSlot()); its knocking is heard within 20 blocks,
+	 * so it is found by passing within ~20 of it: a sweep 40 blocks wide over a ring of pi (1100^2 - 450^2) = 3.2 million
+	 * square blocks is ~79,000 blocks of walking, ~11 hours at 2 blocks a second, before reaching the ring at all. A
+	 * player who goes looking among the yards (the "sealed" note) finds it sooner; most players 10+ hours in, many never.
 	 * A creature not listed is common.
 	 */
 	public static final Map<EntityType<?>, LootRarity> CREATURE_RARITY = Map.ofEntries(
@@ -121,7 +127,8 @@ public final class Codex {
 			Map.entry(BackroomsEntities.LOOKALIKE, LootRarity.EPIC),
 			Map.entry(BackroomsEntities.NIGHT_WATCHMAN, LootRarity.LEGENDARY),
 			Map.entry(BackroomsEntities.HAULER, LootRarity.RARE),
-			Map.entry(BackroomsEntities.LINESMAN, LootRarity.EPIC));
+			Map.entry(BackroomsEntities.LINESMAN, LootRarity.EPIC),
+			Map.entry(BackroomsEntities.SHIPMENT, LootRarity.MYTHICAL));
 
 	public static LootRarity rarity(EntityType<?> type) {
 		return CREATURE_RARITY.getOrDefault(type, LootRarity.COMMON);

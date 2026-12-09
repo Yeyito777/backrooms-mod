@@ -1,0 +1,214 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "seal": "backrooms:block/bolt_seal",
+    "particle": "backrooms:block/bolt_seal"
+  },
+  "elements": [
+    {
+      "from": [
+        7.5,
+        6,
+        13
+      ],
+      "to": [
+        8.5,
+        11,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1,
+            5
+          ],
+          "texture": "#seal"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1,
+            5
+          ],
+          "texture": "#seal"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1,
+            5
+          ],
+          "texture": "#seal"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1,
+            5
+          ],
+          "texture": "#seal"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1,
+            5
+          ],
+          "texture": "#seal"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1,
+            5
+          ],
+          "texture": "#seal"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        10,
+        12
+      ],
+      "to": [
+        9.5,
+        13,
+        15.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            8,
+            7,
+            11
+          ],
+          "texture": "#seal"
+        },
+        "south": {
+          "uv": [
+            4,
+            8,
+            7,
+            11
+          ],
+          "texture": "#seal"
+        },
+        "east": {
+          "uv": [
+            4,
+            8,
+            7.5,
+            11
+          ],
+          "texture": "#seal"
+        },
+        "west": {
+          "uv": [
+            4,
+            8,
+            7.5,
+            11
+          ],
+          "texture": "#seal"
+        },
+        "up": {
+          "uv": [
+            4,
+            0,
+            7,
+            3.5
+          ],
+          "texture": "#seal"
+        },
+        "down": {
+          "uv": [
+            7,
+            8,
+            10,
+            11.5
+          ],
+          "texture": "#seal"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        3,
+        14.5
+      ],
+      "to": [
+        10,
+        9,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10,
+            2,
+            14,
+            8
+          ],
+          "texture": "#seal"
+        },
+        "south": {
+          "uv": [
+            10,
+            2,
+            14,
+            8
+          ],
+          "texture": "#seal"
+        },
+        "east": {
+          "uv": [
+            10,
+            2,
+            10.5,
+            8
+          ],
+          "texture": "#seal"
+        },
+        "west": {
+          "uv": [
+            10,
+            2,
+            10.5,
+            8
+          ],
+          "texture": "#seal"
+        },
+        "up": {
+          "uv": [
+            10,
+            0,
+            14,
+            0.5
+          ],
+          "texture": "#seal"
+        },
+        "down": {
+          "uv": [
+            10,
+            0,
+            14,
+            0.5
+          ],
+          "texture": "#seal"
+        }
+      }
+    }
+  ]
+}

@@ -1940,5 +1940,98 @@
       "backrooms:entity/linesman/death"
     ],
     "subtitle": "subtitles.backrooms.entity.linesman.death"
+  },
+  "entity.shipment.knock": {
+    "sounds": [
+      "backrooms:entity/shipment/knock1",
+      "backrooms:entity/shipment/knock2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.shipment.knock"
+  },
+  "entity.shipment.shift": {
+    "sounds": [
+      "backrooms:entity/shipment/shift1",
+      "backrooms:entity/shipment/shift2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.shipment.shift"
+  },
+  "entity.shipment.seal_tug": {
+    "sounds": [
+      "backrooms:entity/shipment/seal_tug"
+    ],
+    "subtitle": "subtitles.backrooms.entity.shipment.seal_tug"
+  },
+  "entity.shipment.seal_snap": {
+    "sounds": [
+      "backrooms:entity/shipment/seal_snap"
+    ],
+    "subtitle": "subtitles.backrooms.entity.shipment.seal_snap"
+  },
+  "entity.shipment.doors": {
+    "sounds": [
+      "backrooms:entity/shipment/doors"
+    ],
+    "subtitle": "subtitles.backrooms.entity.shipment.doors"
+  },
+  "entity.shipment.tear": {
+    "sounds": [
+      "backrooms:entity/shipment/tear"
+    ],
+    "subtitle": "subtitles.backrooms.entity.shipment.tear"
+  },
+  "entity.shipment.step": {
+    "sounds": [
+      "backrooms:entity/shipment/step1",
+      "backrooms:entity/shipment/step2",
+      "backrooms:entity/shipment/step3",
+      "backrooms:entity/shipment/step4"
+    ],
+    "subtitle": "subtitles.backrooms.entity.shipment.step"
+  },
+  "entity.shipment.crinkle": {
+    "sounds": [
+      "backrooms:entity/shipment/crinkle1",
+      "backrooms:entity/shipment/crinkle2",
+      "backrooms:entity/shipment/crinkle3"
+    ],
+    "subtitle": "subtitles.backrooms.entity.shipment.crinkle"
+  },
+  "entity.shipment.windup": {
+    "sounds": [
+      "backrooms:entity/shipment/windup"
+    ],
+    "subtitle": "subtitles.backrooms.entity.shipment.windup"
+  },
+  "entity.shipment.strike": {
+    "sounds": [
+      "backrooms:entity/shipment/strike"
+    ],
+    "subtitle": "subtitles.backrooms.entity.shipment.strike"
+  },
+  "entity.shipment.hurt": {
+    "sounds": [
+      "backrooms:entity/shipment/hurt1",
+      "backrooms:entity/shipment/hurt2",
+      "backrooms:entity/shipment/hurt3"
+    ],
+    "subtitle": "subtitles.backrooms.entity.shipment.hurt"
+  },
+  "entity.shipment.death": {
+    "sounds": [
+      "backrooms:entity/shipment/death"
+    ],
+    "subtitle": "subtitles.backrooms.entity.shipment.death"
+  },
+  "entity.shipment.delivered": {
+    "sounds": [
+      "backrooms:entity/shipment/delivered"
+    ],
+    "subtitle": "subtitles.backrooms.entity.shipment.delivered"
+  },
+  "item.waybill.unfold": {
+    "sounds": [
+      "backrooms:item/waybill/unfold"
+    ],
+    "subtitle": "subtitles.backrooms.item.waybill.unfold"
   }
 }

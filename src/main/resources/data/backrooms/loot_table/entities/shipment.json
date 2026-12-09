@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:waybill"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "backrooms:entities/shipment"
+}

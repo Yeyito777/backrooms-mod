@@ -36,6 +36,8 @@ public final class BackroomsEntityRenderers {
 				com.yeyito.backrooms.client.entity.lookalike.LookalikeModel::createBodyLayer);
 		ModelLayerRegistry.registerModelLayer(com.yeyito.backrooms.client.entity.night_watchman.NightWatchmanModel.LAYER,
 				com.yeyito.backrooms.client.entity.night_watchman.NightWatchmanModel::createBodyLayer);
+		ModelLayerRegistry.registerModelLayer(com.yeyito.backrooms.client.entity.shipment.ShipmentModel.LAYER,
+				com.yeyito.backrooms.client.entity.shipment.ShipmentModel::createBodyLayer);
 		EntityRendererRegistry.register(BackroomsEntities.TENANT, TenantRenderer::new);
 		EntityRendererRegistry.register(BackroomsEntities.SOP, SopRenderer::new);
 		EntityRendererRegistry.register(BackroomsEntities.DANGLER, DanglerRenderer::new);
@@ -53,5 +55,6 @@ public final class BackroomsEntityRenderers {
 		ModelLayerRegistry.registerModelLayer(com.yeyito.backrooms.client.entity.linesman.LinesmanModel.LAYER,
 				com.yeyito.backrooms.client.entity.linesman.LinesmanModel::createBodyLayer);
 		EntityRendererRegistry.register(BackroomsEntities.LINESMAN, com.yeyito.backrooms.client.entity.linesman.LinesmanRenderer::new);
+		EntityRendererRegistry.register(BackroomsEntities.SHIPMENT, com.yeyito.backrooms.client.entity.shipment.ShipmentRenderer::new);
 	}
 }

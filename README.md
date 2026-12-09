@@ -114,6 +114,11 @@ A Fabric mod for Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, 
   nobody has walked yet (`world/Level1Visits`); light of 6+ on one, a player within 3.5 blocks or a hit sends the
   whole nest scuttling to the dark; a district whose lamps come on empties. Harmless. Headless `scripts/test
   stowaway`, `BACKROOMS_QA=stowaway`.
+  The Shipment (mythical, once per world, `entity/Shipment`, design/creatures/shipment/): sealed in a container in the
+  container yard 450-1100 blocks out; it knocks when you walk past. Snap the seal and a figure wrapped in film and
+  strapping tears itself free and comes for whoever opened it, slow, ignoring light; left far behind it is redelivered
+  out of sight behind you. Drops the Waybill (delivers you and whoever stands with you to the dispatch bay).
+  `scripts/qa shipment`, `scripts/test shipment`.
 
 - **Level 2 ("Pipe Dreams")** — dimension `backrooms:level_2`: hot, dim maintenance tunnels 3 wide and 3 tall
   (subfloor y=0, floor y=1, ceiling y=5), concrete over a dark grey painted band, service pipes along most walls, grating over pipes, caged bulbs

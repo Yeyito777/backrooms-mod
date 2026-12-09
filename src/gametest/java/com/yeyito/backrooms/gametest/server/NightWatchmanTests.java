@@ -138,12 +138,9 @@ public class NightWatchmanTests {
 		steps.then(() -> {
 			w[0] = summon(level, x0 + 6.5, y, z0 + 18.5, -90);
 			w[0].setRound(d[0], d[1]);
-		}).idle(10).then(() -> {
-			BlockPos at = BlockPos.containing(w[0].lanternPos());
-			int glow = 0;
-			for (BlockPos cell : Lights.cells(level)) if (cell.distSqr(at) <= 4) glow = Math.max(glow, level.getBrightness(LightLayer.BLOCK, cell));
-			int beam = 0;
-			for (BlockPos cell : Lights.cells(level)) if (cell.distSqr(at) > 9) beam = Math.max(beam, level.getBrightness(LightLayer.BLOCK, cell));
+		}).waitFor(80, () -> lit(level, w[0], false) >= NightWatchman.GLOW_LEVEL - 1 && lit(level, w[0], true) >= NightWatchman.BEAM_LEVEL - 1, ok -> {
+			// waits for the light engine (slow on a loaded machine) rather than reading after a fixed few ticks
+			int glow = lit(level, w[0], false), beam = lit(level, w[0], true);
 			c.check(glow >= NightWatchman.GLOW_LEVEL - 1, "night watchman: its lantern lights the cells round it (block light " + glow + ")");
 			c.check(beam >= NightWatchman.BEAM_LEVEL - 1, "night watchman: its beam lights where it points (block light " + beam + ")");
 		}).waitFor(900, () -> {
@@ -224,6 +221,16 @@ public class NightWatchmanTests {
 			level.getEntities(BackroomsEntities.NIGHT_WATCHMAN, e -> true).forEach(Entity::discard);
 			level.getEntities(BackroomsEntities.BURNOUT, new AABB(x0 - 64, -32, z0 - 64, x0 + 112, 64, z0 + 112), e -> true).forEach(Entity::discard);
 		});
+	}
+
+	/** The brightest block light among its carried cells: round the lantern, or (beam) further off down the beam. */
+	private static int lit(ServerLevel level, NightWatchman w, boolean beam) {
+		BlockPos at = BlockPos.containing(w.lanternPos());
+		int best = 0;
+		for (BlockPos cell : Lights.cells(level)) {
+			if (beam ? cell.distSqr(at) > 9 : cell.distSqr(at) <= 4) best = Math.max(best, level.getBrightness(LightLayer.BLOCK, cell));
+		}
+		return best;
 	}
 
 	private static NightWatchman summon(ServerLevel level, double x, double y, double z, float yaw) {

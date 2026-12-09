@@ -67,3 +67,4 @@ with Level 0 lighting and fog).
 | Stowaway (common) | pallet stacks and crates in dark, unwalked districts | ambient: a box-crab nest that scatters from light and footsteps; harmless; a sign of new ground (`stowaway/NOTES.md`) |
 | Hauler (rare) | the breaker boxes | thief: throws a lit district's breaker and carries its fuses off; runs, drops fuses when chased or hit (`hauler/NOTES.md`) |
 | Linesman (epic) | the power cables in the ceiling of a lit district | the lamps pop row by row toward you and the breaker trips; it hunts the dark from above and lowers itself to discharge: keep moving, or throw the breaker back on to fry it (`linesman/NOTES.md`) |
+| The Shipment (mythical) | a sealed container in the container yard, once per world | knocks when you pass; opened, it tears free and comes for whoever opened it, slow and endless, redelivered behind you when left far behind (`shipment/NOTES.md`). Drops the Waybill (mythical: delivers you to the dispatch bay) |

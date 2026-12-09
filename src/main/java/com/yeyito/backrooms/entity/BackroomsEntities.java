@@ -60,6 +60,10 @@ public final class BackroomsEntities {
 	public static final EntityType<Linesman> LINESMAN = register("linesman",
 			EntityType.Builder.of(Linesman::new, MobCategory.MONSTER).sized(1.0F, Linesman.HEIGHT).eyeHeight(0.4F).clientTrackingRange(12).notInPeaceful());
 
+	/** Level 1's mythical one: something wrapped and strapped, sealed in a container in the yard, once per world. */
+	public static final EntityType<Shipment> SHIPMENT = register("shipment",
+			EntityType.Builder.of(Shipment::new, MobCategory.MONSTER).sized(0.8F, 1.9F).eyeHeight(1.6F).clientTrackingRange(10).notInPeaceful());
+
 	private static final ResourceKey<EntityType<?>> SEAT_KEY = ResourceKey.create(Registries.ENTITY_TYPE,
 			Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "seat"));
 	/** What a player sits on in an office chair; no size, no model. */
@@ -76,6 +80,7 @@ public final class BackroomsEntities {
 	public static final Item LOOKALIKE_SPAWN_EGG = egg("lookalike", LOOKALIKE);
 	/** Level 1's eggs: listed in the Level 1 tab (Level1Blocks.init), not here. */
 	public static final Item NIGHT_WATCHMAN_SPAWN_EGG = level1Egg("night_watchman", NIGHT_WATCHMAN);
+	public static final Item SHIPMENT_SPAWN_EGG = level1Egg("shipment", SHIPMENT);
 
 	private BackroomsEntities() {}
 
@@ -114,6 +119,8 @@ public final class BackroomsEntities {
 		FabricDefaultAttributeRegistry.register(NIGHT_WATCHMAN, NightWatchman.createAttributes());
 		FabricDefaultAttributeRegistry.register(HAULER, Hauler.createAttributes());
 		FabricDefaultAttributeRegistry.register(LINESMAN, Linesman.createAttributes());
+		FabricDefaultAttributeRegistry.register(SHIPMENT, Shipment.createAttributes());
+		ShipmentData.init();
 		Level0Spawner.init();
 		Level1Spawner.init();
 		Knocker.init();
