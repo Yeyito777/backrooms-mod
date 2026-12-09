@@ -52,7 +52,7 @@ public class ShelfCrawlerTests {
 		for (int i = 8; i < 40; i++) {
 			for (int j = 8; j < 40; j++) {
 				int x = x0 + i, z = z0 + j;
-				BlockPos top = new BlockPos(x, l.floorY(x, z) + Level1Layout.RACK_TOP + 1, z);
+				BlockPos top = new BlockPos(x, l.floorY(x, z) + l.rackTop(d[0], d[1]) + 1, z);
 				if (!ShelfCrawler.top(level, top)) continue;
 				for (Direction side : Direction.Plane.HORIZONTAL) {
 					if (side.getAxis() == along.getAxis()) continue;
@@ -122,6 +122,25 @@ public class ShelfCrawlerTests {
 				c.check(!lit && (open == null || !ShelfCrawler.ground(level, open)), "shelf crawler: none in a racks district with power or outside the racks");
 			}
 		}
+		// a high bay's racks are 7 shelves high: their tops still have a drop spot on the aisle floor 8 below
+		int[] hb = null;
+		int hx = Level1Layout.district(p.getBlockX()), hz = Level1Layout.district(p.getBlockZ());
+		for (int r = 1; r <= 12 && hb == null; r++) {
+			for (int dx = hx - r; dx <= hx + r && hb == null; dx++) {
+				for (int dz = hz - r; dz <= hz + r; dz++) {
+					if (Math.max(Math.abs(dx - hx), Math.abs(dz - hz)) != r || l.shape(dx, dz) != Level1Layout.Shape.HIGH_BAY
+							|| l.kind(dx, dz) != Level1Layout.Kind.RACKS || l.lift(dx, dz) || l.landing(dx, dz)) continue;
+					hb = new int[] {dx, dz};
+					break;
+				}
+			}
+		}
+		if (hb != null) {
+			Headless.loadChunks(level, hb[0] * 48 + 24, hb[1] * 48 + 24, 40);
+			Aisle a = aisle(level, hb);
+			c.check(a != null && a.top().getY() - a.drop().getY() >= 7,
+					"shelf crawler: a high bay's 7-shelf racks have drop spots (" + (a == null ? "none" : (a.top().getY() - a.drop().getY()) + " up") + ")");
+		} else System.out.println("[headless] shelf crawler: no high bay racks district within 12 of the landing");
 		Headless.leave(p);
 		c.done();
 	}

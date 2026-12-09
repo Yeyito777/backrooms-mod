@@ -188,11 +188,12 @@ public class ShelfCrawler extends Monster {
 		return level.hasChunkAt(c) && shelf(level.getBlockState(c.below())) && empty(level, c) && empty(level, c.above());
 	}
 
-	/** The aisle floor cell it would drop to from top cell C going side D: open over the aisle, floor within 7 below; or null. */
+	/** The aisle floor cell it would drop to from top cell C going side D: open over the aisle, floor within 9 below; or null. */
 	public static @Nullable BlockPos dropFloor(Level level, BlockPos c, Direction d) {
 		BlockPos side = c.relative(d);
 		if (!empty(level, side) || shelf(level.getBlockState(side.below()))) return null;
-		for (int dy = 1; dy <= 7; dy++) {
+		// a high bay's racks are 7 shelves: their tops are 8 over the aisle floor
+		for (int dy = 1; dy <= 9; dy++) {
 			BlockPos p = side.below(dy);
 			if (!empty(level, p)) {
 				BlockPos floor = p.above();

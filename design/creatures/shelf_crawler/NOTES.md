@@ -45,7 +45,9 @@ Tests: `ShelfCrawlerTests` (headless), `ShelfCrawlerQa` (pictures, Codex).
 ## Spawning (Level1Spawner)
 A try every 600 ticks (30 s) per player, 35% of the time, while none is within 64 blocks (cap 1). It looks 16-32
 blocks off for a dark (5 or less) rack top in a RACKS district without power, 32+ blocks from the arrival point.
-Headless: 29 of 30 tries from a dark racks district found a top. Racks are 34% of districts (`Level1Layout.kind`).
+Headless: 29 of 30 tries from a dark racks district found a top. Racks are about a third of districts (`Level1Layout.kind`; the AISLES shape always racks).
+A high bay's racks are 7 shelves: their tops are 8 over the aisle floor and it drops from there too (a fall of about
+13 ticks; same 5 damage).
 So in a dark racks district you have one somewhere near within about 30 / 0.35 = 86 s on average, and never more
 than one; open floors, cages, lit districts and the arrival never have one. Uncommon: most rack walks meet one,
 you rarely see two in a session's hour unless you live in the racks.
