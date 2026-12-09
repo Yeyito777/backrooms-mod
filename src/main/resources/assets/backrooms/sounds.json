@@ -2971,5 +2971,55 @@
       "backrooms:entity/stoker/death"
     ],
     "subtitle": "subtitles.backrooms.entity.stoker.death"
+  },
+  "entity.boilerman.heartbeat": {
+    "sounds": [
+      "backrooms:entity/boilerman/heartbeat1",
+      "backrooms:entity/boilerman/heartbeat2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.boilerman.heartbeat"
+  },
+  "entity.boilerman.wake": {
+    "sounds": [
+      "backrooms:entity/boilerman/wake"
+    ],
+    "subtitle": "subtitles.backrooms.entity.boilerman.wake"
+  },
+  "entity.boilerman.inhale": {
+    "sounds": [
+      "backrooms:entity/boilerman/inhale"
+    ],
+    "subtitle": "subtitles.backrooms.entity.boilerman.inhale"
+  },
+  "entity.boilerman.breath": {
+    "sounds": [
+      "backrooms:entity/boilerman/breath"
+    ],
+    "subtitle": "subtitles.backrooms.entity.boilerman.breath"
+  },
+  "entity.boilerman.spent": {
+    "sounds": [
+      "backrooms:entity/boilerman/spent"
+    ],
+    "subtitle": "subtitles.backrooms.entity.boilerman.spent"
+  },
+  "entity.boilerman.hurt": {
+    "sounds": [
+      "backrooms:entity/boilerman/hurt1",
+      "backrooms:entity/boilerman/hurt2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.boilerman.hurt"
+  },
+  "entity.boilerman.death": {
+    "sounds": [
+      "backrooms:entity/boilerman/death"
+    ],
+    "subtitle": "subtitles.backrooms.entity.boilerman.death"
+  },
+  "entity.boilerman.rush": {
+    "sounds": [
+      "backrooms:entity/boilerman/rush"
+    ],
+    "subtitle": "subtitles.backrooms.entity.boilerman.rush"
   }
 }

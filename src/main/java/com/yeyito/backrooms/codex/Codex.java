@@ -71,7 +71,8 @@ public final class Codex {
 			BackroomsEntities.SHELF_CRAWLER,
 			BackroomsEntities.LAGGER,
 			BackroomsEntities.PLUMBER, BackroomsEntities.UNDERTOW,
-			BackroomsEntities.STOKER);
+			BackroomsEntities.STOKER,
+			BackroomsEntities.BOILERMAN);
 	/** The creatures each level holds (the Codex's per-level Entities grid). */
 	public static final Map<String, List<EntityType<?>>> CREATURES_BY_LEVEL = Map.of(
 			"level_0", List.of(BackroomsEntities.TENANT, BackroomsEntities.SOP, BackroomsEntities.DANGLER, BackroomsEntities.HUMMER,
@@ -80,7 +81,7 @@ public final class Codex {
 					BackroomsEntities.HAULER,
 					BackroomsEntities.LINESMAN, BackroomsEntities.SHIPMENT, BackroomsEntities.SHELF_CRAWLER),
 			"level_2", List.of(BackroomsEntities.KNOCKER, BackroomsEntities.LAGGER,
-					BackroomsEntities.PLUMBER, BackroomsEntities.UNDERTOW, BackroomsEntities.STOKER));
+					BackroomsEntities.PLUMBER, BackroomsEntities.UNDERTOW, BackroomsEntities.STOKER, BackroomsEntities.BOILERMAN));
 	/**
 	 * How seldom a creature turns up, on the items' tiers (LootRarity): from its spawn rule's try period, chance and
 	 * cap. Hummer: a try every 4 s, up to 6 at the lights. Sop: a coin flip every 20 s, 2. Dangler: only under the
@@ -135,6 +136,12 @@ public final class Codex {
 	 * not yet open), placed on that line's route 20-64 blocks off and out of sight. Lines stand changed for about s =
 	 * 0.6 of Level 2 play (from the first valve a player turns to the boiler opening) and a spot is found at 0.79 of
 	 * tries (StokerTests.odds): 60 / 20 x 0.6 x 0.79 = about 1.4 an hour, none before the first valve.
+	 * Boilerman (mythical, Level 2): one in the world, in the boiler room of one sector 450-900 blocks from where the
+	 * first player came down into Level 2 (Boilerman.Data, picked from the seed). That ring is pi x (900^2 - 450^2) =
+	 * 1.9M blocks^2, about 116 sectors; its heartbeat carries 200 blocks (about 8 sectors' worth of ground), so a player
+	 * wandering out there first hears it after combing half the ring, ~7 such patches of ~8 sectors at ~7 min a
+	 * sector: ~7 h, plus getting 450+ blocks out and filling that sector's three lines to open its boiler room: 10 h or
+	 * more, and never again once it is dead.
 	 * A creature not listed is common.
 	 */
 	public static final Map<EntityType<?>, LootRarity> CREATURE_RARITY = Map.ofEntries(
@@ -156,7 +163,8 @@ public final class Codex {
 			Map.entry(BackroomsEntities.LINESMAN, LootRarity.EPIC),
 			Map.entry(BackroomsEntities.SHIPMENT, LootRarity.MYTHICAL),
 			Map.entry(BackroomsEntities.PLUMBER, LootRarity.LEGENDARY),
-			Map.entry(BackroomsEntities.STOKER, LootRarity.RARE));
+			Map.entry(BackroomsEntities.STOKER, LootRarity.RARE),
+			Map.entry(BackroomsEntities.BOILERMAN, LootRarity.MYTHICAL));
 
 	public static LootRarity rarity(EntityType<?> type) {
 		return CREATURE_RARITY.getOrDefault(type, LootRarity.COMMON);

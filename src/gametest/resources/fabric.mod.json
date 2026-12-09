@@ -38,7 +38,8 @@
 			"com.yeyito.backrooms.gametest.server.ShelfCrawlerTests",
 			"com.yeyito.backrooms.gametest.server.LaggerTests",
 			"com.yeyito.backrooms.gametest.server.PlumberTests",
-			"com.yeyito.backrooms.gametest.server.UndertowTests"
+			"com.yeyito.backrooms.gametest.server.UndertowTests",
+			"com.yeyito.backrooms.gametest.server.BoilermanTests"
     ]
   },
   "mixins": [

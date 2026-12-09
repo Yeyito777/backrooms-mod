@@ -1187,5 +1187,19 @@
   "codex.backrooms.entities.stoker": "Something soot-black in a scorched apron and an iron mask, keeping the lines the way they were. It walks a line you have turned, rapping the pipe overhead with its key, and turns the valve back. It won't touch a wheel while you stand at it, and it only fights when struck.",
   "item.backrooms.valve_chain": "Valve Chain",
   "item.backrooms.valve_chain.desc": "Locks a valve wheel where it is. Sneak to take it off.",
-  "codex.backrooms.items.valve_chain": "Locked round a valve wheel, nothing can turn it. Sneak to take it back off."
+  "codex.backrooms.items.valve_chain": "Locked round a valve wheel, nothing can turn it. Sneak to take it back off.",
+  "entity.backrooms.boilerman": "Boilerman",
+  "item.backrooms.boilerman_spawn_egg": "Boilerman Spawn Egg",
+  "codex.backrooms.entities.boilerman": "A hunched giant of riveted boiler plate, grown into the firebox of one boiler in all of Level 2. Asleep it passes for more of the boiler; under that boiler's rumble something beats. Woken, it draws the fire's breath and breathes it out across the room, then sags, spent. It never leaves the fire.",
+  "item.backrooms.boilermans_heart": "Boilerman's Heart",
+  "item.backrooms.boilermans_heart.desc": "Press it to a live line's pipe to go through the line to its far end. The line is left dead.",
+  "codex.backrooms.items.boilermans_heart": "A little furnace door the size of a fist, still warm, still beating. Pressed to a live line it takes the line's whole head of steam, and you with it, out at the far end. What's left is a dead pipe, and a rush the whole line heard.",
+  "subtitles.backrooms.entity.boilerman.heartbeat": "Something beats in the boiler",
+  "subtitles.backrooms.entity.boilerman.wake": "Iron groans awake",
+  "subtitles.backrooms.entity.boilerman.inhale": "Something draws breath",
+  "subtitles.backrooms.entity.boilerman.breath": "Steam roars",
+  "subtitles.backrooms.entity.boilerman.spent": "Steam dies away",
+  "subtitles.backrooms.entity.boilerman.hurt": "Boiler plate clangs",
+  "subtitles.backrooms.entity.boilerman.death": "The fire goes out",
+  "subtitles.backrooms.entity.boilerman.rush": "Steam rushes through a pipe"
 }

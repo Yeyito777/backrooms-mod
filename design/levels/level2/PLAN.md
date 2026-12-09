@@ -81,8 +81,8 @@ breath matters), overseer's master valve (legendary), surface hatch (mythical). 
 | Uncommon | something in the flooded sumps | pulls you under; ties to breath |
 | Rare | Stoker | tends the lines and turns valves back, undoing your routing |
 | Epic | lane's design, about one per hour | tied to steam or pressure |
-| Legendary | the Plumber (working name) | follows the lines, mends or breaks; drops a legendary tool |
-| Mythical | lane's design, once per world | tied to the boilers |
+| Legendary | the Plumber (built: design/creatures/plumber/) | walks one line by touch, tapping; hears you under its line and comes along it; drops the Plumber's Wrench (turns a line from any of its pipe; the knock rings the line) |
+| Mythical | the Boilerman (built: design/creatures/boilerman/), once per world | rooted in one boiler's firebox 450-900 out, a heartbeat under that boiler's rumble; breathes steam across its room; drops the Boilerman's Heart (rides a live line to its far end, leaving it dead) |
 
 ## Items (8+ of its own)
 

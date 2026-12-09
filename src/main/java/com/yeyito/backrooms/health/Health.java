@@ -272,7 +272,7 @@ public final class Health {
 		};
 	}
 
-	static void damageOrgan(Body b, int organ, float amount, ResourceKey<DamageType> cause) {
+	public static void damageOrgan(Body b, int organ, float amount, ResourceKey<DamageType> cause) {
 		if (amount <= 0) return;
 		b.organs[organ] = Math.max(0, b.organs[organ] - amount);
 		ORGAN_CAUSE[organ] = cause;

@@ -35,6 +35,7 @@ final class CreaturesQa {
 		EACH.put("plumber", PlumberQa::run);
 		EACH.put("undertow", UndertowQa::run);
 		EACH.put("stoker", StokerQa::run);
+		EACH.put("boilerman", BoilermanQa::run);
 	}
 
 	/** The lineup and every creature (mode creatures), or one creature (its id as the mode). */
