@@ -57,7 +57,7 @@ final class ThingsQa {
 			for (int dx = -r; dx <= r; dx++) {
 				for (int dz = -r; dz <= r; dz++) {
 					if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
-					for (var p : Level1Details.plan(l, dx, dz)) first.putIfAbsent(p.what(), p);
+					for (var p : Level1Details.plan(props, dx, dz)) first.putIfAbsent(p.what(), p);
 				}
 			}
 		}

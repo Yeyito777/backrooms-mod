@@ -14,27 +14,28 @@ districts, column things over 12 x 12 districts) and fails outside the band.
 
 | Thing | Where | Rate | Count (test) | N | Tier |
 |---|---|---|---|---|---|
-| Oil stain | open floor columns | 1/260 x region | 1121 / 331,776 cols | 17 | common |
-| Floor drain | cell offset (6, 6), 16 a district | 0.36 x region | 755 | 21 | common |
-| Hanging chain | open floor, off the lamp rows | 1/240 x region | 726 | 21 | common |
-| Cardboard heap | open floor columns | 1/450 x region | 749 | 21 | common |
-| Fire-extinguisher cabinet | one pillar face, y 2 | 7% of pillars x region | 136 | 49 | uncommon |
-| Locked tool cage | one pillar face, floor | 5% (12% cage districts) | 121 | 52 | uncommon |
-| Pallet jack | cell bay | 0.11 x region | 1770 / 2304 districts | 55 | uncommon |
-| Dead forklift | cell bay | 0.13 open, 0.08 else | 1592 | 58 | uncommon |
-| Scissor lift | cell bay | 0.09 x region | 1632 | 57 | uncommon |
-| Conveyor segment (4-6) | cell bay | 0.09 x region | 1801 | 54 | uncommon |
-| Site trailer (3 x 7) | open-floor cell bay | 0.16 x region | 1452 | 60 | uncommon |
-| Cardboard pile (furnishing) | cell bay | 0.10 | 1361 | 62 | uncommon |
-| First-aid station | one pillar face, y 2 | 1.6% (x3 on landings) | 37 / 12x12 | 95 | rare |
-| Security booth (3 x 4) | cell bay | 0.02 x region | 394 | 116 | rare |
-| Vending machine | cell bay | 0.018 x region | 359 | 122 | rare |
-| Portable generator kit | cell bay | 0.016 x region | 308 | 131 | rare |
+| Oil stain | open floor columns | 1/260 x region | 1066 / 331,776 cols | 18 | common |
+| Floor drain | cell offset (6, 6), 16 a district | 0.36 x region | 629 | 23 | common |
+| Hanging chain | open floor, off the lamp rows | 1/240 x region | 647 | 23 | common |
+| Cardboard heap | open floor columns | 1/450 x region | 675 | 22 | common |
+| Fire-extinguisher cabinet | one pillar face, y 2 | 7% of pillars x region | 121 | 52 | uncommon |
+| Locked tool cage | one pillar face, floor | 5% (12% cage districts) | 106 | 56 | uncommon |
+| Pallet jack | cell bay | 0.11 x region | 1808 / 2304 districts | 54 | uncommon |
+| Dead forklift | cell bay | 0.13 open, 0.08 else | 1714 | 56 | uncommon |
+| Scissor lift | cell bay | 0.09 x region | 1749 | 55 | uncommon |
+| Conveyor segment (4-6) | cell bay | 0.09 x region | 1592 | 58 | uncommon |
+| Site trailer (3 x 7) | open-floor cell bay | 0.16 x region | 1515 | 59 | uncommon |
+| Cardboard pile (furnishing) | cell bay | 0.10 | 1388 | 62 | uncommon |
+| First-aid station | one pillar face, y 2 | 1.6% (x3 on landings) | 33 / 12x12 | 100 | rare |
+| Security booth (3 x 4) | cell bay | 0.02 x region | 351 | 123 | rare |
+| Vending machine | cell bay | 0.018 x region | 345 | 124 | rare |
+| Portable generator kit | cell bay | 0.016 x region | 271 | 140 | rare |
 
 Per-cell chances look high because few cells qualify: the 4 middle cells round the breaker's pillar are skipped,
 landing and lift districts hold no furnishings, rack districts have only their end lanes, a furnishing must fit
-its bay, and one cell holds one thing. Arithmetic, pallet jack: 1770 in 2304 districts is 0.77 a district, so
-N = sqrt(2304 / 0.77) = 55.
+its bay, one cell holds one thing, and the whole footprint must fit the district as shaped (one floor, its
+headroom, dry, no stairs, decks, posts, offices or machines: `Level1Details.fits`). Arithmetic, pallet jack: 1808 in 2304 districts is 0.78 a district, so
+N = sqrt(2304 / 0.78) = 54.
 
 Region leanings (order Loading, Cold storage, Drainage, Machine hall, Parking, Offices): forklifts and pallet jacks
 to Loading; conveyors to the Machine hall (x3.5); scissor lifts to Parking and the Machine hall; trailers and

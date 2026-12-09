@@ -382,7 +382,7 @@ public class Level1ThingsTests {
 		int[] firstForklift = null;
 		for (int dx = -n / 2; dx < n / 2; dx++) {
 			for (int dz = -n / 2; dz < n / 2; dz++) {
-				for (var pl : Level1Details.plan(l, dx, dz)) {
+				for (var pl : Level1Details.plan(props, dx, dz)) {
 					count.merge(pl.what(), 1, Integer::sum);
 					if (pl.what() == Level1Details.Furnishing.FORKLIFT && firstForklift == null) firstForklift = new int[] {pl.x0(), pl.z0()};
 				}

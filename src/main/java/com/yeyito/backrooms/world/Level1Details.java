@@ -72,9 +72,14 @@ public final class Level1Details {
 			floor(l, out, x, z, dx, dz, true);
 			return;
 		}
-		for (Placed p : cachedPlan(l, dx, dz)) {
+		for (Placed p : cachedPlan(props, dx, dz)) {
 			if (p.covers(x, z)) {
-				p.fill(out, x, z);
+				// only into empty cells: where the district's shape stands in the way, this column of it is left out
+				Prop[] mine = new Prop[out.length];
+				p.fill(mine, x, z);
+				boolean clash = false;
+				for (int i = 0; i < out.length; i++) clash |= mine[i] != null && out[i] != null;
+				if (!clash) for (int i = 0; i < out.length; i++) if (mine[i] != null) out[i] = mine[i];
 				break;
 			}
 		}
@@ -86,6 +91,7 @@ public final class Level1Details {
 		if (out[0] != null || out[1] != null || l.onWallLine(x, z) || l.pillar(x, z)) return;
 		int lx = Level1Layout.local(x), lz = Level1Layout.local(z);
 		if (lx == 0 || lz == 0 || l.floor(x, z) != Level1Layout.Floor.CONCRETE) return;
+		if (l.waterY(x, z) > l.floorY(x, z) || l.stairs(x, z) >= 0) return;
 		// floor drains: one spot per 12x12 cell (offset 6, 6, between the lamps), about a third of the cells; Drainage most
 		if (lx % 12 == 6 && lz % 12 == 6) {
 			double p = odds(l, dx, dz, 0.36, 0.8, 0.5, 3.0, 1.0, 1.4, 0.6);
@@ -261,24 +267,52 @@ public final class Level1Details {
 		}
 	}
 
-	private record PlanKey(Level1Layout l, int dx, int dz) {}
-	private record CachedPlan(PlanKey key, List<Placed> plan) {}
+	private record CachedPlan(Level1Props props, int dx, int dz, List<Placed> plan) {}
 	/** Generation asks column by column, a chunk at a time: the last district's plan per thread. */
 	private static final ThreadLocal<CachedPlan> LAST = new ThreadLocal<>();
 
-	static List<Placed> cachedPlan(Level1Layout l, int dx, int dz) {
+	static List<Placed> cachedPlan(Level1Props props, int dx, int dz) {
 		CachedPlan c = LAST.get();
-		if (c != null && c.key().l() == l && c.key().dx() == dx && c.key().dz() == dz) return c.plan();
-		List<Placed> plan = plan(l, dx, dz);
-		LAST.set(new CachedPlan(new PlanKey(l, dx, dz), plan));
+		if (c != null && c.props() == props && c.dx() == dx && c.dz() == dz) return c.plan();
+		List<Placed> plan = plan(props, dx, dz);
+		LAST.set(new CachedPlan(props, dx, dz, plan));
 		return plan;
+	}
+
+	/** Headroom a furnishing needs over its floor (ceiling - floor). */
+	private static int headroom(Furnishing f) {
+		return switch (f) {
+			case TRAILER, BOOTH, SCISSOR_LIFT -> 5;
+			case VENDING, FORKLIFT -> 3;
+			default -> 2;
+		};
+	}
+
+	/**
+	 * Whether a furnishing fits where the plan put it: every column of its footprint on one floor with its headroom,
+	 * dry, no stairs, nothing of the warehouse's or the district's shape (decks, posts, offices, machines) in it.
+	 */
+	private static boolean fits(Level1Props props, Placed p) {
+		Level1Layout l = props.layout();
+		int floor = l.floorY(p.x0(), p.z0());
+		for (int a = 0; a < p.length(); a++) {
+			for (int c = 0; c < p.width(); c++) {
+				int x = p.alongX() ? p.x0() + a : p.x0() + c, z = p.alongX() ? p.z0() + c : p.z0() + a;
+				if (l.floorY(x, z) != floor || l.ceilingY(x, z) - floor < headroom(p.what())) return false;
+				if (l.pillar(x, z) || l.onWallLine(x, z) || l.inLift(x, z) || l.rack(x, z) || l.cageFence(x, z) || l.inCage(x, z)) return false;
+				if (l.waterY(x, z) > floor || l.stairs(x, z) >= 0 || l.corridor(x, z)) return false;
+				if (props.regions().column(new Prop[l.ceilingY(x, z) - floor], x, z)) return false;
+			}
+		}
+		return true;
 	}
 
 	/**
 	 * What district (dx, dz) holds, cell by cell: at most one furnishing per 12x12 cell, in its bay. Lifts and the
 	 * landing hold none (the lift's surroundings and the camp stay clear); the middle cell keeps the breaker clear.
 	 */
-	public static List<Placed> plan(Level1Layout l, int dx, int dz) {
+	public static List<Placed> plan(Level1Props props, int dx, int dz) {
+		Level1Layout l = props.layout();
 		List<Placed> out = new ArrayList<>(4);
 		if (l.landing(dx, dz) || l.lift(dx, dz)) return List.of();
 		Level1Layout.Kind kind = l.kind(dx, dz);
@@ -302,7 +336,8 @@ public final class Level1Details {
 				int z0 = dz * Level1Layout.DISTRICT + bay[1] + (alongX ? 0 : along);
 				int facing = (int) Long.remainderUnsigned(seed >>> 20, 4);
 				if (f == Furnishing.VENDING) facing = alongX ? 0 : 3;   // its front to the bay's open side
-				out.add(new Placed(f, x0, z0, alongX, facing, seed, l));
+				Placed placed = new Placed(f, x0, z0, alongX, facing, seed, l);
+				if (fits(props, placed)) out.add(placed);
 			}
 		}
 		return List.copyOf(out);
