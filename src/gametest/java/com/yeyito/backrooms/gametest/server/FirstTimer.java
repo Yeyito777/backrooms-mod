@@ -107,9 +107,10 @@ public final class FirstTimer {
 
 	// numbers
 	private int containersOpened, fusesFound, darkTicks, hurtTicks, liftSeenAt = -1, fusedAt = -1, restTicks, flees, lit, pulled;
-	private float minSanity = 1, hurt;
+	private float minSanity = 1;
 	private double walked;
-	private float lastHealth;
+	private int lastHurtTime, hits, lightFailUntil;
+	private float minBlood = Float.MAX_VALUE;
 
 	public FirstTimer(ServerPlayer p, int limitTicks, long seed, Consumer<Event> onEvent) {
 		this.p = p;
@@ -118,7 +119,6 @@ public final class FirstTimer {
 		this.random = RandomSource.create(seed);
 		this.limit = limitTicks;
 		this.onEvent = onEvent;
-		this.lastHealth = p.getHealth();
 	}
 
 	public boolean done() {
@@ -171,16 +171,17 @@ public final class FirstTimer {
 		boolean dark = Vitals.inDark(p);
 		if (dark) darkTicks++;
 		else litCells.add(key(p.getBlockX(), p.getBlockZ()));
-		if (p.getHealth() < lastHealth) {
-			hurt += lastHealth - p.getHealth();
-			if (fleeUntil < t) {
-				Entity by = p.getLastHurtByMob();
-				event(String.format("hurt (%.1f) by %s, health %.1f", lastHealth - p.getHealth(), by == null ? "?" : by.getType().toShortString(),
-						p.getHealth()));
-				flee(by);
-			}
+		// hurt: this mod's damage goes to blood and body parts, so watch the hurt animation, not vanilla health
+		if (p.hurtTime > lastHurtTime) {
+			hits++;
+			Entity by = p.getLastHurtByMob();
+			float blood = com.yeyito.backrooms.health.Health.body(p).blood;
+			event(String.format("hurt by %s (%s), blood %.2f L", by == null ? "?" : by.getType().toShortString(),
+					p.getLastDamageSource() == null ? "?" : p.getLastDamageSource().getMsgId(), blood));
+			if (fleeUntil < t) flee(by);
 		}
-		lastHealth = p.getHealth();
+		lastHurtTime = p.hurtTime;
+		minBlood = Math.min(minBlood, com.yeyito.backrooms.health.Health.body(p).blood);
 		if (p.hurtTime > 0) hurtTicks++;
 		visitedDistricts.add(Level1Layout.key(Level1Layout.district(p.getBlockX()), Level1Layout.district(p.getBlockZ())));
 		if (t % 2400 == 0) {
@@ -190,6 +191,7 @@ public final class FirstTimer {
 			event(String.format("[%d, %d] %s; sanity %.2f, health %.1f, fuses %d; within 48: %s", p.getBlockX(), p.getBlockZ(), doing, s, p.getHealth(),
 					count(BackroomsItems.FUSE), near));
 		}
+		if (t % 20 == 5 && dark) carryLight();
 		if (t - perceived >= 20) {
 			perceived = t;
 			perceive();
@@ -291,16 +293,20 @@ public final class FirstTimer {
 	private boolean goToLight(String what, int radius, Runnable then) {
 		long[] cell = nearestLit(radius);
 		if (cell != null) return route(cell, what, then);
-		BlockPos best = null;
-		double bd = Double.MAX_VALUE;
-		for (long k : litCells) {
-			double d = Math.hypot(keyX(k) - p.getX(), keyZ(k) - p.getZ());
-			if (d < bd) {
-				bd = d;
-				best = new BlockPos(keyX(k), 0, keyZ(k));
-			}
+		if (t < lightFailUntil) return false;
+		// light remembered from before, nearest first; a cell that can't be reached (or has gone dark: a Hauler, a
+		// Linesman) is forgotten, so it is tried once
+		List<Long> cells = new ArrayList<>(litCells);
+		cells.sort((a, b) -> Double.compare(Math.hypot(keyX(a) - p.getX(), keyZ(a) - p.getZ()), Math.hypot(keyX(b) - p.getX(), keyZ(b) - p.getZ())));
+		for (int i = 0; i < Math.min(6, cells.size()); i++) {
+			long k = cells.get(i);
+			litCells.remove(k);
+			if (standLight(keyX(k), keyZ(k)) <= LIT) continue;
+			if (goTo(keyX(k), keyZ(k), 1, what + " (remembered)", then)) return true;
 		}
-		return best != null && goTo(best.getX(), best.getZ(), 0, what + " (remembered)", then);
+		lightFailUntil = t + 1200; // nowhere: carry on for a minute before trying again
+		event("no light it can get back to");
+		return false;
 	}
 
 	private void flee(Entity by) {
@@ -455,6 +461,34 @@ public final class FirstTimer {
 		event("pulled fuses from a breaker  [fuses held " + count(BackroomsItems.FUSE) + "]");
 		busy = 60;
 	}
+
+	/**
+	 * In the dark, a person holds a light if they have one: a flashlight in the off hand (switched on, a battery put in
+	 * when flat), else a cracked glowstick. Both are real block light (item/Lights), so they light what it sees and
+	 * keep the dark off its sanity while they last.
+	 */
+	private void carryLight() {
+		ItemStack off = p.getOffhandItem();
+		if (com.yeyito.backrooms.item.Lights.lit(off)) return;
+		lightOn = false;
+		var inv = p.getInventory();
+		int flash = -1, glow = -1;
+		for (int i = 0; i < inv.getContainerSize(); i++) {
+			ItemStack it = inv.getItem(i);
+			if (it.is(BackroomsItems.FLASHLIGHT) && flash < 0 && (com.yeyito.backrooms.item.Lights.left(it) > 0 || count(BackroomsItems.BATTERY) > 0)) flash = i;
+			if (it.is(BackroomsItems.GLOWSTICK) && glow < 0) glow = i;
+		}
+		int pick = flash >= 0 ? flash : glow;
+		if (pick < 0) return;
+		ItemStack it = inv.getItem(pick);
+		inv.setItem(pick, off);
+		p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, it);
+		p.getOffhandItem().use(level, p, InteractionHand.OFF_HAND);
+		if (com.yeyito.backrooms.item.Lights.lit(p.getOffhandItem()) && !lightOn) event("took out a " + (flash >= 0 ? "flashlight" : "glowstick"));
+		lightOn = com.yeyito.backrooms.item.Lights.lit(p.getOffhandItem());
+	}
+
+	private boolean lightOn;
 
 	private void use(BlockPos pos, Direction face, boolean sneak) {
 		p.setShiftKeyDown(sneak);
@@ -813,9 +847,9 @@ public final class FirstTimer {
 	public String summary() {
 		return String.format("%s after %d:%02d; lift seen at %s, powered at %s; %d containers, %d fuses found, %d pulled from breakers, "
 						+ "%d districts lit; %d notes read; walked %.0f blocks over %d districts; %.0f%% of the time in the dark, rested %d s, "
-						+ "lowest sanity %.2f; hurt %.1f, fled %d times",
+						+ "lowest sanity %.2f; hit %d times (lowest blood %.2f L), fled %d times",
 				out ? "OUT" : dead ? "DEAD" : "STUCK", t / 1200, t / 20 % 60, mmss(liftSeenAt), mmss(fusedAt), containersOpened, fusesFound, pulled,
-				lit, notesRead.size(), walked, visitedDistricts.size(), 100.0 * darkTicks / Math.max(1, t), restTicks / 20, minSanity, hurt, flees);
+				lit, notesRead.size(), walked, visitedDistricts.size(), 100.0 * darkTicks / Math.max(1, t), restTicks / 20, minSanity, hits, minBlood, flees);
 	}
 
 	public Map<String, Object> numbers() {
@@ -835,7 +869,8 @@ public final class FirstTimer {
 		m.put("darkShare", Math.round(100.0 * darkTicks / Math.max(1, t)));
 		m.put("rested", restTicks / 20);
 		m.put("minSanity", Math.round(minSanity * 100) / 100.0);
-		m.put("hurt", Math.round(hurt * 10) / 10.0);
+		m.put("hits", hits);
+		m.put("minBlood", minBlood == Float.MAX_VALUE ? -1 : Math.round(minBlood * 100) / 100.0);
 		m.put("flees", flees);
 		return m;
 	}
