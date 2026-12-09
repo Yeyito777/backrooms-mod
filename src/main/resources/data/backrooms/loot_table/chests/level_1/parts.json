@@ -161,20 +161,6 @@
           "weight": 6
         }
       ]
-    },
-    {
-      "rolls": 1,
-      "entries": [
-        {
-          "type": "minecraft:item",
-          "name": "backrooms:fuse",
-          "weight": 30
-        },
-        {
-          "type": "minecraft:empty",
-          "weight": 970
-        }
-      ]
     }
   ]
 }

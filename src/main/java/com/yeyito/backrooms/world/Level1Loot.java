@@ -11,18 +11,61 @@ import org.jspecify.annotations.Nullable;
  * What a generated Level 1 container holds (tables in data/backrooms/loot_table/chests/level_1/, written by
  * tools/level1loot/gen.py). Level 1 is where you catch your breath: more water and food than Level 0, and few fuses. The
  * landing camp's first pallet always holds a fuse; cages hold the best stores; stocked shelves hold parts.
+ *
+ * <p>Fuses are found out in the dark: no container in a landing's district or the eight around it holds one (besides
+ * the camp's), and further out a table's odds ({@link Table#fuse}) grow with the distance ({@link #fuseChance}).
  */
 public final class Level1Loot {
 	public enum Table {
-		CAMP, STORES, CAGE, PARTS, EMPTIES, TOOL_CAGE, SAFETY, FIRST_AID, OFFICE,
+		CAMP(0), STORES(0.015), CAGE(0.04), PARTS(0.035), EMPTIES(0), TOOL_CAGE(0.04), SAFETY(0), FIRST_AID(0), OFFICE(0.03),
+		/** A trailer camp's crates: the camp's supplies without its sure fuse. */
+		CAMP_SUPPLIES(0.015),
 		/** Region themes (tools/level1loot): a container deep in a region uses its region's table. */
-		STORES_COLD, STORES_DRAINAGE, STORES_PARKING, STORES_OFFICES, PARTS_MACHINE, TOOL_CAGE_MACHINE;
+		STORES_COLD(0.018), STORES_DRAINAGE(0.018), STORES_PARKING(0.018), STORES_OFFICES(0.018), PARTS_MACHINE(0.1), TOOL_CAGE_MACHINE(0.11);
 
-		public final ResourceKey<LootTable> key = ResourceKey.create(Registries.LOOT_TABLE,
-				Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "chests/level_1/" + name().toLowerCase()));
+		public final ResourceKey<LootTable> key = key(name().toLowerCase());
+		/** The same table with one fuse more ("_fuse"), or null for a table that never holds one. */
+		public final @Nullable ResourceKey<LootTable> withFuse;
+		/** The chance of a fuse two districts from a landing (the first ring that has any). */
+		public final double fuse;
+
+		Table(double fuse) {
+			this.fuse = fuse;
+			this.withFuse = fuse > 0 ? key(name().toLowerCase() + "_fuse") : null;
+		}
+
+		private static ResourceKey<LootTable> key(String path) {
+			return ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "chests/level_1/" + path));
+		}
 	}
 
+	/** How much likelier a fuse is in each ring of districts out from the nearest landing (0 its own, 1 its neighbours). */
+	private static final double[] REACH = {0, 0, 1.3, 2};
+
 	private Level1Loot() {}
+
+	/** The chance a container with table {@code t} in district (dx, dz) holds a fuse. */
+	public static double fuseChance(Level1Layout l, Table t, int dx, int dz) {
+		if (t.fuse == 0) return 0;
+		return t.fuse * REACH[Math.min(l.landingRing(dx, dz), REACH.length - 1)];
+	}
+
+	/** The loot table of the container at (x, y, z) with table {@code t}: its "_fuse" copy when this one holds a fuse. */
+	public static @Nullable ResourceKey<LootTable> key(Level1Layout l, @Nullable Table t, int x, int y, int z) {
+		if (t == null) return null;
+		if (t.withFuse == null || l.roll(400 + y, x, z) >= fuseChance(l, t, Level1Layout.district(x), Level1Layout.district(z))) return t.key;
+		return t.withFuse;
+	}
+
+	/** {@link #key} of {@link #table}: what generation puts in a Level 1 container, or null. */
+	public static @Nullable ResourceKey<LootTable> key(Level1Layout l, Level1Props.Prop prop, int x, int y, int z) {
+		return key(l, table(l, prop, x, y, z), x, y, z);
+	}
+
+	/** Whether a container with this table holds a fuse for sure: the camp's, or a "_fuse" copy. */
+	public static boolean fuse(ResourceKey<LootTable> key) {
+		return key.equals(Table.CAMP.key) || key.identifier().getPath().endsWith("_fuse");
+	}
 
 	public static @Nullable Table table(Level1Layout l, Level1Props.Prop prop, int x, int y, int z) {
 		double r = l.roll(300 + y, x, z);

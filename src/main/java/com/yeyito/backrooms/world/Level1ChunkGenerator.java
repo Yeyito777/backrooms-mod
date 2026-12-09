@@ -114,14 +114,14 @@ public final class Level1ChunkGenerator extends ChunkGenerator {
 
 	/** A container's loot; {@code h} is its height over the column's floor (what Level1Loot rolls on). */
 	private static void loot(ChunkAccess chunk, Level1Layout l, Level1Props.Prop prop, int x, int y, int h, int z) {
-		Level1Loot.Table table = Level1Loot.table(l, prop, x, h, z);
+		var table = Level1Loot.key(l, prop, x, h, z);
 		if (table == null) return;
 		CompoundTag tag = new CompoundTag();
 		tag.putString("id", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(Level0Storage.STORAGE).toString());
 		tag.putInt("x", x);
 		tag.putInt("y", y);
 		tag.putInt("z", z);
-		tag.putString(RandomizableContainer.LOOT_TABLE_TAG, table.key.identifier().toString());
+		tag.putString(RandomizableContainer.LOOT_TABLE_TAG, table.identifier().toString());
 		tag.putLong(RandomizableContainer.LOOT_TABLE_SEED_TAG, Level1Loot.seed(l, x, h, z));
 		chunk.setBlockEntityNbt(tag);
 	}

@@ -512,6 +512,21 @@ public final class Level1Layout {
 		return s[2] == dx && s[3] == dz;
 	}
 
+	/**
+	 * Districts to the nearest landing, counted in rings (0 the landing, 1 its eight neighbours). A sector's own landing
+	 * is at most 3 away, so only the sectors next to this one can be nearer.
+	 */
+	public int landingRing(int dx, int dz) {
+		int sx = Math.floorDiv(dx, SECTOR), sz = Math.floorDiv(dz, SECTOR), best = Integer.MAX_VALUE;
+		for (int i = -1; i <= 1; i++) {
+			for (int j = -1; j <= 1; j++) {
+				int[] s = sector((sx + i) * SECTOR, (sz + j) * SECTOR);
+				best = Math.min(best, Math.max(Math.abs(s[0] - dx), Math.abs(s[1] - dz)));
+			}
+		}
+		return best;
+	}
+
 	/** The direction the lift's gate faces: 0 south (+z), 1 west, 2 north, 3 east. */
 	public int liftFacing(int dx, int dz) {
 		return (int) Long.remainderUnsigned(hash(111, dx, dz), 4);

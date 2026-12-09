@@ -15,6 +15,7 @@ import com.yeyito.backrooms.item.Lights;
 import com.yeyito.backrooms.item.RoadFlareItem;
 import com.yeyito.backrooms.world.Level1;
 import com.yeyito.backrooms.world.Level1Details;
+import com.yeyito.backrooms.world.Level1LandmarkBlocks;
 import com.yeyito.backrooms.world.Level1Layout;
 import com.yeyito.backrooms.world.Level1Loot;
 import com.yeyito.backrooms.world.Level1Power;
@@ -509,7 +510,81 @@ public class Level1ThingsTests {
 			}
 			c.check(total > 0, "things: loot table " + t.name().toLowerCase() + " gives something (" + total + " stacks in 200 rolls)");
 			if (t == Level1Loot.Table.TOOL_CAGE || t == Level1Loot.Table.TOOL_CAGE_MACHINE) c.check(empty == 0, "things: a tool cage is never empty");
+			if (t.withFuse != null) {
+				var fused = level.getServer().reloadableRegistries().getLootTable(t.withFuse);
+				LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.ZERO).create(LootContextParamSets.CHEST);
+				c.check(fused.getRandomItems(params, 7).stream().anyMatch(it -> it.is(BackroomsItems.FUSE)),
+						"things: loot table " + t.name().toLowerCase() + "_fuse holds a fuse");
+			}
 		}
 		c.done();
+	}
+
+	/**
+	 * No container in a landing's district or its eight neighbours holds a fuse, besides the camp's first pallet (one
+	 * per landing); further out some do. Every container the generator would fill, props and landmarks, around the
+	 * nine landings nearest the origin.
+	 */
+	@GameTest
+	public void fusesAwayFromLandings(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		Level1Props props = Level1.props(Headless.server(helper).getLevel(Level1.LEVEL).getSeed());
+		Level1Layout l = props.layout();
+		int near = 0, nearFuses = 0, far = 0, farFuses = 0;
+		for (int sx = -1; sx <= 1; sx++) {
+			for (int sz = -1; sz <= 1; sz++) {
+				int[] s = l.sector(sx * Level1Layout.SECTOR, sz * Level1Layout.SECTOR);
+				int camps = 0;
+				for (int dx = s[0] - 1; dx <= s[0] + 1; dx++) {
+					for (int dz = s[1] - 1; dz <= s[1] + 1; dz++) {
+						for (var key : containers(props, dx, dz)) {
+							near++;
+							if (key.equals(Level1Loot.Table.CAMP.key) && dx == s[0] && dz == s[1]) camps++;
+							else if (Level1Loot.fuse(key)) nearFuses++;
+						}
+					}
+				}
+				c.check(camps == 1, "loot: landing " + s[0] + "," + s[1] + " has one camp fuse (" + camps + ")");
+				if (sx == 0 && sz == 0) {
+					for (int dx = s[0] - 3; dx <= s[0] + 3; dx++) {
+						for (int dz = s[1] - 3; dz <= s[1] + 3; dz++) {
+							if (l.landingRing(dx, dz) < 2) continue;
+							for (var key : containers(props, dx, dz)) {
+								far++;
+								if (Level1Loot.fuse(key)) farFuses++;
+							}
+						}
+					}
+				}
+			}
+		}
+		c.check(near > 500 && nearFuses == 0, "loot: no fuses near a landing but the camp's (" + nearFuses + " in " + near + " containers)");
+		c.check(farFuses > 0, "loot: fuses further out (" + farFuses + " in " + far + " containers)");
+		c.done();
+	}
+
+	/** The loot tables of district (dx, dz)'s containers, as the chunk generator gives them. */
+	static List<net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable>> containers(Level1Props props, int dx, int dz) {
+		Level1Layout l = props.layout();
+		var out = new java.util.ArrayList<net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable>>();
+		for (int x = dx * Level1Layout.DISTRICT; x < (dx + 1) * Level1Layout.DISTRICT; x++) {
+			for (int z = dz * Level1Layout.DISTRICT; z < (dz + 1) * Level1Layout.DISTRICT; z++) {
+				int floor = l.floorY(x, z);
+				if (props.landmarks().covers(x, z)) {
+					for (int h = 0; h < l.ceilingY(x, z) - floor; h++) {
+						var key = Level1LandmarkBlocks.loot(props, x, floor + h, z);
+						if (key != null) out.add(key);
+					}
+					continue;
+				}
+				Level1Props.Prop[] col = props.column(x, z);
+				for (int h = 0; h < col.length; h++) {
+					if (col[h] == null || col[h].stock() == Level1Props.Stock.NONE) continue;
+					var key = Level1Loot.key(l, col[h], x, h, z);
+					if (key != null) out.add(key);
+				}
+			}
+		}
+		return out;
 	}
 }

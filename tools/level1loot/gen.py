@@ -4,7 +4,9 @@
 Which container gets which table (or none) is decided in world/Level1Loot.java. Entries: (item, weight, min, max);
 "empty" entries make the roll count uneven. A table may carry fixed entries (each always given, its own pool).
 Level 1 is where you catch your breath: more water, almond water and food than Level 0. Fuses are scarce on purpose
-(FUSE below) so each is a choice: light a district to rest, or keep three for the freight lift. Batteries and glowsticks come slowly enough that the dark still
+so each is a choice: light a district to rest, or keep three for the freight lift. A table in FUSE also gets a
+"<name>_fuse" copy holding one fuse more; Level1Loot picks the copy, by the table's odds and the distance from the
+nearest landing (none near a landing). Batteries and glowsticks come slowly enough that the dark still Batteries and glowsticks come slowly enough that the dark still
 counts. Tuned by the play-through (scripts/test playthrough, design/levels/level1/PLAYTHROUGH.md).
 """
 import json, os
@@ -17,6 +19,11 @@ M = lambda s: "minecraft:" + s
 TABLES = {
     # The landing camp's first pallet: always one fuse (the first breaker you meet), and something to drink and eat.
     "camp": ([(B("fuse"), 1, 1, 1)], (2, 3), [
+        (B("bottled_water"), 10, 1, 2), (B("almond_water"), 6, 1, 1), (B("canned_food"), 8, 1, 2), (B("energy_bar"), 6, 1, 2),
+        (B("bandage"), 5, 1, 2), (B("glowstick"), 3, 1, 2), (B("battery"), 3, 1, 2),
+        (B("road_flare"), 3, 1, 2), (B("work_gloves"), 2, 1, 1)]),
+    # A trailer camp's crates: the camp's supplies, without its sure fuse.
+    "camp_supplies": (None, (2, 3), [
         (B("bottled_water"), 10, 1, 2), (B("almond_water"), 6, 1, 1), (B("canned_food"), 8, 1, 2), (B("energy_bar"), 6, 1, 2),
         (B("bandage"), 5, 1, 2), (B("glowstick"), 3, 1, 2), (B("battery"), 3, 1, 2),
         (B("road_flare"), 3, 1, 2), (B("work_gloves"), 2, 1, 1)]),
@@ -88,13 +95,9 @@ TABLES = {
 }
 
 
-# The chance a container holds a fuse, its own pool so it reads as what it is (the camp's first pallet always has one).
-# About one container in forty overall; the Machine hall's parts and tool cages one in ten.
-FUSE = {
-    "stores": 0.012, "stores_cold": 0.015, "stores_drainage": 0.015, "stores_parking": 0.015, "stores_offices": 0.015,
-    "cage": 0.035, "parts": 0.03, "tool_cage": 0.035, "office": 0.025,
-    "parts_machine": 0.09, "tool_cage_machine": 0.1,
-}
+# Tables that come with a "_fuse" copy (one fuse more). The odds of the copy are Level1Loot.Table's, by distance.
+FUSE = {"stores", "stores_cold", "stores_drainage", "stores_parking", "stores_offices", "camp_supplies",
+        "cage", "parts", "tool_cage", "office", "parts_machine", "tool_cage_machine"}
 
 
 def entry(e):
@@ -108,16 +111,16 @@ def entry(e):
 
 
 os.makedirs(OUT, exist_ok=True)
+written = 0
 for name, (fixed, (lo, hi), entries) in TABLES.items():
     pools = []
     for e in fixed or []:
         pools.append({"rolls": 1, "entries": [entry(e)]})
     pools.append({"rolls": {"type": "minecraft:uniform", "min": lo, "max": hi}, "entries": [entry(e) for e in entries]})
-    if name in FUSE:
-        w = round(FUSE[name] * 1000)
-        pools.append({"rolls": 1, "entries": [entry((B("fuse"), w, 1, 1)), entry(("empty", 1000 - w))]})
-    table = {"type": "minecraft:chest", "random_sequence": f"backrooms:chests/level_1/{name}", "pools": pools}
-    with open(os.path.join(OUT, name + ".json"), "w") as f:
-        json.dump(table, f, indent=2)
-        f.write("\n")
-print("wrote", len(TABLES), "tables to", os.path.normpath(OUT))
+    for out, extra in [(name, [])] + ([(name + "_fuse", [{"rolls": 1, "entries": [entry((B("fuse"), 1, 1, 1))]}])] if name in FUSE else []):
+        table = {"type": "minecraft:chest", "random_sequence": f"backrooms:chests/level_1/{out}", "pools": pools + extra}
+        with open(os.path.join(OUT, out + ".json"), "w") as f:
+            json.dump(table, f, indent=2)
+            f.write("\n")
+        written += 1
+print("wrote", written, "tables to", os.path.normpath(OUT))

@@ -1,0 +1,162 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "backrooms:chests/level_1/cage_fuse",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 4
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:almond_water",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:bottled_water",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 3
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:canned_food",
+          "weight": 8,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 3
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:energy_drink",
+          "weight": 5,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:battery",
+          "weight": 4,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:flashlight",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:first_aid_kit",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:bandage",
+          "weight": 5,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:painkillers",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:splint",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:thermos",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:moth_jelly",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:crowbar",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:note",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:work_light",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:multimeter",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:bolt_cutters",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 4
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:fuse",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

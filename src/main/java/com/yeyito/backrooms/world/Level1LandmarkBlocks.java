@@ -497,22 +497,17 @@ public final class Level1LandmarkBlocks {
 				int[] ab = room(s, x, z);
 				yield ab[0] == 1 && ab[1] == 1 && h == 1 ? Level0Loot.Table.FRIDGE.key : ab[0] == 7 && ab[1] == 1 ? Level1Loot.Table.EMPTIES.key : null;
 			}
-			case OVERFLOW -> {
-				Level1Loot.Table t = h >= 1 ? Level1Loot.table(l, goods(l, x, z, h), x, h, z) : null;
-				yield t == null ? null : t.key;
-			}
-			case COLLAPSED_AISLE -> {
-				Level1Loot.Table t = Level1Loot.table(l, new Level1Props.Prop(Level1Props.Kind.CRATE, 0, 0, Level1Props.Stock.SHELF), x, h, z);
-				yield t == null ? null : t.key;
-			}
-			case CONTROL_ROOM -> h == DECK_Y + 1 ? Level0Loot.Table.OFFICE.key : null;
+			case OVERFLOW -> h >= 1 ? Level1Loot.key(l, goods(l, x, z, h), x, h, z) : null;
+			case COLLAPSED_AISLE -> Level1Loot.key(l, new Level1Props.Prop(Level1Props.Kind.CRATE, 0, 0, Level1Props.Stock.SHELF), x, h, z);
+			case CONTROL_ROOM -> h == DECK_Y + 1 ? Level1Loot.key(l, Level1Loot.Table.OFFICE, x, h, z) : null;
 			case TRAILER_CAMP -> {
 				int[] ab = camp(s, x, z);
 				int c = across(ab[1]);
-				// the desk's drawer an office's; the crates inside and out the camp's supplies
-				yield h != 1 ? null : c == 1 && ab[0] == TRAILER_U1 - TRAILER_U0 - 1 ? Level0Loot.Table.OFFICE.key : Level1Loot.Table.CAMP.key;
+				// the desk's drawer an office's; the crates inside and out the camp's supplies (its sure fuse is the landing's)
+				yield h != 1 ? null : c == 1 && ab[0] == TRAILER_U1 - TRAILER_U0 - 1 ? Level1Loot.key(l, Level1Loot.Table.OFFICE, x, h, z)
+						: Level1Loot.key(l, Level1Loot.Table.CAMP_SUPPLIES, x, h, z);
 			}
-			case SORTING_LINE -> h == 1 ? Level1Loot.Table.STORES.key : null;
+			case SORTING_LINE -> h == 1 ? Level1Loot.key(l, Level1Loot.Table.STORES, x, h, z) : null;
 			default -> null;
 		};
 	}

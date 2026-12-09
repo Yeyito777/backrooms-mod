@@ -1,0 +1,107 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "backrooms:chests/level_1/tool_cage_fuse",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 3
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:wire_spool",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 3
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:work_gloves",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:multimeter",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:work_light",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:jumper_cables",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:road_flare",
+          "weight": 6,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:duct_tape",
+          "weight": 5,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:battery",
+          "weight": 3,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:crowbar",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:master_fuse",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:fuse",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}
