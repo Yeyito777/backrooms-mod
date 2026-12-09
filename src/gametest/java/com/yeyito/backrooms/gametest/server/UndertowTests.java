@@ -267,7 +267,14 @@ public class UndertowTests {
 		Steps steps = new Steps(helper, c);
 		steps.waitFor(200, () -> level.isPositionEntityTicking(at), ready -> {
 			int dryTries = 0;
-			for (int i = 0; i < 10; i++) if (Undertow.spawnNear(level, p, level.getRandom()) != null) dryTries++;
+			for (int i = 0; i < 10; i++) {
+				Undertow u = Undertow.spawnNear(level, p, level.getRandom());
+				if (u == null) continue;
+				dryTries++;
+				u.discard();
+			}
+			System.out.println("[headless] undertow tries " + dryTries + " of 10 in the sumps' own water");
+			c.check(dryTries >= 5, "undertow: the generated sumps hold water it can lie in (" + dryTries + " of 10, before any flooding)");
 			// the sumps' own water may already be there once the world lane fills them; flood the tunnels round anyway
 			water.addAll(flood(level, l, at.getX(), at.getZ(), 30));
 			int found = 0;
