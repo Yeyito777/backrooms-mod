@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/slab",
+ "textures": {
+  "bottom": "backrooms:block/level2/old_brick",
+  "top": "backrooms:block/level2/old_brick",
+  "side": "backrooms:block/level2/old_brick"
+ }
+}

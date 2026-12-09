@@ -1,0 +1,45 @@
+{
+ "variants": {
+  "axis=x": [
+   {
+    "model": "backrooms:block/level2/rusted_main",
+    "weight": 4,
+    "y": 90
+   },
+   {
+    "model": "backrooms:block/level2/rusted_main_b",
+    "weight": 3,
+    "y": 90
+   },
+   {
+    "model": "backrooms:block/level2/rusted_main_flanged",
+    "weight": 1,
+    "y": 90
+   },
+   {
+    "model": "backrooms:block/level2/rusted_main_flanged",
+    "weight": 1,
+    "y": 270
+   }
+  ],
+  "axis=z": [
+   {
+    "model": "backrooms:block/level2/rusted_main",
+    "weight": 4
+   },
+   {
+    "model": "backrooms:block/level2/rusted_main_b",
+    "weight": 3
+   },
+   {
+    "model": "backrooms:block/level2/rusted_main_flanged",
+    "weight": 1
+   },
+   {
+    "model": "backrooms:block/level2/rusted_main_flanged",
+    "weight": 1,
+    "y": 180
+   }
+  ]
+ }
+}

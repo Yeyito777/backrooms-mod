@@ -150,7 +150,7 @@ public class Level2WorldTests {
 		}
 		for (int[] p : new int[][] {crawl, walk, sump, shaft, hall, brick}) Headless.loadChunks(level, p[0], p[1], 1);
 		BlockState slab = level.getBlockState(new BlockPos(crawl[0], Level2Layout.FLOOR_Y + 2, crawl[1]));
-		c.check(slab.is(Level2WorldBlocks.CONCRETE_SLAB) && level.getBlockState(new BlockPos(crawl[0], Level2Layout.FLOOR_Y + 1, crawl[1])).isAir(),
+		c.check(slab.getBlock() instanceof net.minecraft.world.level.block.SlabBlock && level.getBlockState(new BlockPos(crawl[0], Level2Layout.FLOOR_Y + 1, crawl[1])).isAir(),
 				"generated: a crawlspace is a slab over one clear block (" + slab + ")");
 		BlockState grate = level.getBlockState(new BlockPos(walk[0], Level2Layout.FLOOR_Y, walk[1]));
 		BlockState pitWater = level.getBlockState(new BlockPos(walk[0], -2, walk[1]));

@@ -3,15 +3,15 @@
   "": [
    {
     "model": "backrooms:block/level2/frosted_tunnel_concrete",
-    "weight": 3
+    "weight": 4
    },
    {
     "model": "backrooms:block/level2/frosted_tunnel_concrete_heavy",
-    "weight": 1
+    "weight": 3
    },
    {
     "model": "backrooms:block/level2/frosted_tunnel_concrete_bare",
-    "weight": 6
+    "weight": 3
    }
   ]
  }

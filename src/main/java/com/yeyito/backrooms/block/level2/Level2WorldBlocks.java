@@ -1,6 +1,7 @@
 package com.yeyito.backrooms.block.level2;
 
 import com.yeyito.backrooms.Backrooms;
+import com.yeyito.backrooms.block.level1.AxisBlock;
 import java.util.function.Function;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -21,7 +22,8 @@ import net.minecraft.world.level.material.PushReaction;
 /**
  * The blocks Level 2's regions and space shapes are built of (world/Level2Shapes, Level2ChunkGenerator): Old brick's
  * brick, arch stairs, setts and gas lamps; the Flooded sumps' wet concrete; the Furnace works' soot and ember vents;
- * the Cold mains' frosted concrete and floor; the crawlspaces' slab and the shafts' and pits' service ladders. None
+ * the Cold mains' frosted concrete and floor; the crawlspaces' slabs, the pipe-hops' rusted mains, the Cold mains' icicles and the shafts' and pits' service
+ * ladders. None
  * breaks in survival; all go in the Level 2 tab (art: tools/level2world/gen.py).
  */
 public final class Level2WorldBlocks {
@@ -30,13 +32,19 @@ public final class Level2WorldBlocks {
 			shell(MapColor.TERRACOTTA_RED, SoundType.STONE));
 	public static final Block BRICK_SETTS = register("brick_setts", Block::new, shell(MapColor.TERRACOTTA_BROWN, SoundType.STONE));
 	public static final Block GAS_LAMP = register("gas_lamp", WallLampBlock::new, shell(MapColor.COLOR_ORANGE, SoundType.LANTERN).noOcclusion()
-			.noCollision().lightLevel(s -> s.getValue(WallLampBlock.LIT) ? 8 : 0));
+			.noCollision().lightLevel(s -> s.getValue(WallLampBlock.LIT) ? 11 : 0));
 	public static final Block SUMP_CONCRETE = register("sump_concrete", Block::new, shell(MapColor.COLOR_GRAY, SoundType.STONE));
 	public static final Block SOOTY_CONCRETE = register("sooty_concrete", Block::new, shell(MapColor.COLOR_BLACK, SoundType.STONE));
 	public static final Block EMBER_VENT = register("ember_vent", Block::new, shell(MapColor.COLOR_RED, SoundType.METAL).lightLevel(s -> 9));
 	public static final Block FROSTED_CONCRETE = register("frosted_tunnel_concrete", Block::new, shell(MapColor.SNOW, SoundType.STONE));
 	public static final Block FROSTED_FLOOR = register("frosted_tunnel_floor", Block::new, shell(MapColor.SNOW, SoundType.STONE));
 	public static final Block CONCRETE_SLAB = register("tunnel_concrete_slab", SlabBlock::new, shell(MapColor.STONE, SoundType.STONE));
+	public static final Block OLD_BRICK_SLAB = register("old_brick_slab", SlabBlock::new, shell(MapColor.TERRACOTTA_RED, SoundType.STONE));
+	/** The pipe-hops' big rusted cast-iron main, across a trench, along {@link AxisBlock#AXIS}. */
+	public static final Block RUSTED_MAIN = register("rusted_main", p -> new AxisBlock(Block.box(2, 1, 0, 14, 14, 16), p),
+			shell(MapColor.COLOR_BROWN, SoundType.COPPER).noOcclusion());
+	/** Icicles hanging under the Cold mains' ceilings. */
+	public static final Block ICICLES = register("icicles", Block::new, shell(MapColor.ICE, SoundType.GLASS).noOcclusion().noCollision());
 	public static final Block SERVICE_LADDER = register("service_ladder", LadderBlock::new,
 			BlockBehaviour.Properties.of().mapColor(MapColor.METAL).sound(SoundType.LADDER).strength(-1.0F, 3600000.0F).noLootTable()
 					.noOcclusion().pushReaction(PushReaction.IMMOVEABLE));

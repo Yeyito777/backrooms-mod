@@ -19,7 +19,7 @@ Long, narrow, hot maintenance tunnels. One verb, plumbing; one way out, the boil
 6. The tunnels change around you. Past the Mains at the landing the sector may be Steam galleries (wide, tall,
    hazy, more cracked joints and the hottest air), Old brick (arched brick sewers, setts, gas lamps, low crawlspaces
    you crouch through), Flooded sumps (wading water with deep holes and channels; slow, cool, dripping), Furnace works
-   (soot, ember vents, falling ash) or Cold mains (rime on the walls; 14 C, the place to rest from the heat). Regions
+   (soot, ember vents, falling ash) or Cold mains (rime on the walls, icicles, your breath showing; 14 C, the place to rest from the heat). Regions
    blend over ~24 blocks, so one bleeds into the next.
 7. Shapes break the long straight tunnels: pump pits crossed on grating catwalks over black water, pipe-hops,
    dead-end alcoves, ladder shafts down to a lower run under the floor (another way round, and a hiding place), and

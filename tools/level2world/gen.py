@@ -254,9 +254,9 @@ item("gas_lamp", NS + "gas_lamp_lit")
 SUMP = ["#474a46", "#4f524d", "#575a54", "#5f625b", "#686b63"]
 MOULD = ["#2f3a2c", "#384630"]
 SOOTED = ["#262422", "#2e2b28", "#363330", "#3f3b37", "#4a4641"]
-FROST = ["#7b8387", "#858d91", "#8f979b", "#99a1a5", "#a3abaf"]
-ICE = ["#bccad2", "#d7e2e8", "#eef4f7"]
-FLOOR_COLD = ["#5f666a", "#687074", "#71797d", "#7a8286"]
+FROST = ["#4d5960", "#56626a", "#5f6b73", "#69757d", "#737f87"]
+ICE = ["#c4d6e2", "#dfeaf2", "#f7fbfe"]
+FLOOR_COLD = ["#4f585e", "#576066", "#60696f", "#697278"]
 
 
 def stains(img, rng, n, ramp, run=(0, 16), width=1):
@@ -314,24 +314,42 @@ for n in ("sooty_concrete", "sooty_concrete_scraped", "sooty_concrete_streak"):
 variants("sooty_concrete", ["sooty_concrete", "sooty_concrete_scraped", "sooty_concrete_streak"], [6, 2, 2])
 
 
+def fern(img, rng, x, y, length, ramp=ICE):
+    """A frost feather: a pale spine running down-ish with short barbs off both sides, brightest at its root."""
+    for i in range(length):
+        if not (0 <= x < 16 and 0 <= y < 16):
+            break
+        img.putpixel((x, y), hexc(ramp[2] if i < length // 2 else ramp[1]))
+        if i % 2 == 1:
+            for dx in (-1, 1):
+                bx, by = x + dx, y + 1
+                if 0 <= bx < 16 and 0 <= by < 16 and rng.random() < 0.8:
+                    img.putpixel((bx, by), hexc(ramp[1] if rng.random() < 0.6 else ramp[0]))
+        y += 1
+        x += rng.choice((-1, 0, 0, 1))
+
+
 def frost(img, rng, n, ramp=ICE, edge=True):
-    """Rime: a pale crust grown in from the top edge (walls) or soft pale patches (floors), a few glints."""
+    """Rime: a thick pale crust grown in from the top edge with frost feathers hanging off it (walls), or spreading
+    white patches (floors); glints of ice."""
     if edge:
-        depth = [max(0, int(n * 0.6 + rng.random() * 2 - (abs(x - 8) > 5))) for x in range(16)]
+        depth = [max(0, int(n * 1.1 + rng.random() * 3 - (abs(x - 8) > 5))) for x in range(16)]
         for x in range(16):
-            for y in range(depth[x]):
-                k = 0 if y == depth[x] - 1 else 1 if rng.random() < 0.7 else 0
+            for y in range(min(15, depth[x])):
+                k = 0 if y == depth[x] - 1 else 2 if rng.random() < 0.35 else 1
                 img.putpixel((x, y), hexc(ramp[k]))
+        for _ in range(n + 1):
+            fx = rng.randrange(16)
+            fern(img, rng, fx, depth[fx], rng.randrange(3, 4 + n), ramp)
     else:
         for _ in range(n):
             cx, cy = rng.randrange(16), rng.randrange(16)
             for y in range(cy - 2, cy + 3):
                 for x in range(cx - 3, cx + 4):
-                    if (x - cx) ** 2 / 9 + (y - cy) ** 2 / 4 <= 1 and rng.random() < 0.75:
-                        r, g, b, a = img.getpixel((x % 16, y % 16))
-                        img.putpixel((x % 16, y % 16), (min(255, r + 24), min(255, g + 28), min(255, b + 32), 255))
-    for _ in range(max(1, n // 2)):
-        img.putpixel((rng.randrange(16), rng.randrange(16 if not edge else 6)), hexc(ramp[2]))
+                    if (x - cx) ** 2 / 9 + (y - cy) ** 2 / 4 <= 1 and rng.random() < 0.8:
+                        img.putpixel((x % 16, y % 16), hexc(ramp[0] if rng.random() < 0.6 else ramp[1]))
+    for _ in range(2 + n):
+        img.putpixel((rng.randrange(16), rng.randrange(16)), hexc(ramp[2]))
 
 
 def frosted(seed, n):
@@ -341,12 +359,12 @@ def frosted(seed, n):
     return img
 
 
-save(frosted(221, 2), "frosted_tunnel_concrete")
-save(frosted(222, 5), "frosted_tunnel_concrete_heavy")
-save(frosted(223, 0), "frosted_tunnel_concrete_bare")
+save(frosted(221, 3), "frosted_tunnel_concrete")
+save(frosted(222, 6), "frosted_tunnel_concrete_heavy")
+save(frosted(223, 1), "frosted_tunnel_concrete_bare")
 for n in ("frosted_tunnel_concrete", "frosted_tunnel_concrete_heavy", "frosted_tunnel_concrete_bare"):
     cube_all(n)
-variants("frosted_tunnel_concrete", ["frosted_tunnel_concrete", "frosted_tunnel_concrete_heavy", "frosted_tunnel_concrete_bare"], [3, 1, 6])
+variants("frosted_tunnel_concrete", ["frosted_tunnel_concrete", "frosted_tunnel_concrete_heavy", "frosted_tunnel_concrete_bare"], [4, 3, 3])
 
 
 def frosted_floor(seed, n):
@@ -356,8 +374,8 @@ def frosted_floor(seed, n):
     return img
 
 
-save(frosted_floor(231, 2), "frosted_tunnel_floor")
-save(frosted_floor(232, 6), "frosted_tunnel_floor_rime")
+save(frosted_floor(231, 4), "frosted_tunnel_floor")
+save(frosted_floor(232, 8), "frosted_tunnel_floor_rime")
 for n in ("frosted_tunnel_floor", "frosted_tunnel_floor_rime"):
     cube_all(n)
 blockstate("frosted_tunnel_floor", {"variants": {"": [
@@ -454,4 +472,130 @@ with open(os.path.join(ITEMS, "service_ladder.json"), "w") as f:
 os.makedirs(os.path.join(ROOT, "models/item"), exist_ok=True)
 with open(os.path.join(ROOT, "models/item/service_ladder.json"), "w") as f:
     json.dump({"parent": "minecraft:item/generated", "textures": {"layer0": NS + "service_ladder"}}, f, indent=1)
+
+# ---------------------------------------------------------------- the Old brick crawlspace slab
+model("old_brick_slab", {"parent": "minecraft:block/slab",
+                         "textures": {"bottom": NS + "old_brick", "top": NS + "old_brick", "side": NS + "old_brick"}})
+model("old_brick_slab_top", {"parent": "minecraft:block/slab_top",
+                             "textures": {"bottom": NS + "old_brick", "top": NS + "old_brick", "side": NS + "old_brick"}})
+blockstate("old_brick_slab", {"variants": {
+    "type=bottom": {"model": NS + "old_brick_slab"},
+    "type=top": {"model": NS + "old_brick_slab_top"},
+    "type=double": {"model": NS + "old_brick"}}})
+item("old_brick_slab", NS + "old_brick_slab")
+
+# ---------------------------------------------------------------- the pipe-hop main: a big rusted cast-iron pipe
+IRON = ["#2b2724", "#35302b", "#403933", "#4b433b", "#585046"]
+RUST = ["#5e321c", "#7a4224", "#94552d", "#a8673a"]
+
+
+def rusted_main(seed):
+    """Length along u. Rows are round the pipe: a lit band on top (rows 3-5), shade below, rust blooming out of the
+    seams and running down; a seam with rivets."""
+    rng = random.Random(seed)
+    img = blotches(rng, IRON, [1, 3, 4, 3, 1])
+    for x in range(16):
+        for y in (3, 4, 5):
+            r, g, b, a = img.getpixel((x, y))
+            img.putpixel((x, y), (min(255, r + 22), min(255, g + 18), min(255, b + 14), 255))
+        for y in (13, 14, 15):
+            r, g, b, a = img.getpixel((x, y))
+            img.putpixel((x, y), (int(r * 0.75), int(g * 0.75), int(b * 0.75), 255))
+    for _ in range(5):  # rust blooms
+        cx, cy = rng.randrange(16), rng.randrange(16)
+        for y in range(cy - 1, cy + 2):
+            for x in range(cx - 2, cx + 3):
+                if rng.random() < 0.65:
+                    img.putpixel((x % 16, y % 16), hexc(RUST[rng.randrange(3)]))
+    for _ in range(3):  # streaks running down
+        x = rng.randrange(16)
+        for y in range(rng.randrange(6, 10), 16):
+            if rng.random() < 0.75:
+                img.putpixel((x, y), hexc(RUST[rng.randrange(2)]))
+    for x in range(16):  # a seam along the length with rivets
+        img.putpixel((x, 9), hexc(IRON[0]))
+    for x in (1, 6, 11):
+        img.putpixel((x, 8), hexc(IRON[4]))
+        img.putpixel((x, 10), hexc(RUST[1]))
+    return img
+
+
+def flange(seed):
+    rng = random.Random(seed)
+    img = blotches(rng, IRON, [2, 4, 3, 1, 0])
+    for (x, y) in ((2, 2), (13, 2), (2, 13), (13, 13), (7, 1), (8, 14), (1, 7), (14, 8)):
+        img.putpixel((x, y), hexc(IRON[4]))
+        img.putpixel(((x + 1) % 16, y), hexc(RUST[2]))
+    for _ in range(14):
+        img.putpixel((rng.randrange(16), rng.randrange(16)), hexc(RUST[rng.randrange(3)]))
+    return img
+
+
+save(rusted_main(261), "rusted_main")
+save(rusted_main(262), "rusted_main_b")
+save(flange(263), "rusted_main_flange")
+
+
+def main_body(tex):
+    """An octagon 12 across running along z, sitting 1 px off the bottom: three boxes."""
+    out = []
+    for fr, to in (([2, 3, 0], [14, 12, 16]), ([4, 1, 0], [12, 14, 16]), ([3, 2, 0], [13, 13, 16])):
+        faces = {}
+        for d in ("east", "west"):
+            faces[d] = {"texture": tex, "uv": [0, 0, 16, 16]}
+        for d in ("up", "down"):
+            faces[d] = {"texture": tex, "uv": [0, 0, 16, 16], "rotation": 90}
+        faces["north"] = {"texture": "#f", "cullface": "north"}
+        faces["south"] = {"texture": "#f", "cullface": "south"}
+        out.append({"from": fr, "to": to, "faces": faces})
+    return out
+
+
+for name, tex in (("rusted_main", "rusted_main"), ("rusted_main_b", "rusted_main_b")):
+    model(name, {"parent": "minecraft:block/block",
+                 "textures": {"particle": NS + "rusted_main", "p": NS + tex, "f": NS + "rusted_main_flange"},
+                 "elements": main_body("#p")})
+model("rusted_main_flanged", {"parent": "minecraft:block/block",
+                              "textures": {"particle": NS + "rusted_main", "p": NS + "rusted_main", "f": NS + "rusted_main_flange"},
+                              "elements": main_body("#p") + [box([1, 0, 0], [15, 15, 2], "#f")]})
+blockstate("rusted_main", {"variants": {
+    f"axis={a}": [{"model": NS + m, "weight": w} | ({"y": 90} if a == "x" else {}) | ({"y": 270 if a == "x" else 180} if m == "rusted_main_flanged" and flip else {})
+                  for m, w, flip in (("rusted_main", 4, False), ("rusted_main_b", 3, False), ("rusted_main_flanged", 1, False), ("rusted_main_flanged", 1, True))]
+    for a in ("x", "z")}})
+item("rusted_main", NS + "rusted_main_flanged")
+
+# ---------------------------------------------------------------- icicles under the Cold mains' ceilings
+def icicle_tex():
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y in range(16):
+        for x in range(16):
+            k = 2 if x % 4 == 1 else 1 if x % 4 == 2 else 0
+            img.putpixel((x, y), hexc(ICE[k]))
+    return img
+
+
+save(icicle_tex(), "icicles")
+ICICLES = [((3, 4), 7), ((7, 9), 11), ((11, 5), 6), ((5, 11), 4), ((10, 12), 9), ((13, 8), 3)]
+
+
+def icicles(sel):
+    els = []
+    for i in sel:
+        (x, z), ln = ICICLES[i]
+        els.append({"from": [x, 16 - ln, z], "to": [x + 1, 16, z + 1],
+                    "faces": {d: {"texture": "#i", "uv": [x % 16, 0, x % 16 + 1, ln]} for d in ("north", "south", "east", "west")}
+                    | {"down": {"texture": "#i", "uv": [0, 0, 1, 1]}}})
+        if ln >= 6:  # a fatter root
+            els.append({"from": [x - 0.5, 16 - min(3, ln), z - 0.5], "to": [x + 1.5, 16, z + 1.5],
+                        "faces": {d: {"texture": "#i", "uv": [0, 0, 2, 3]} for d in ("north", "south", "east", "west", "down")}})
+    return els
+
+
+model("icicles", {"parent": "minecraft:block/block", "textures": {"particle": NS + "icicles", "i": NS + "icicles"},
+                  "ambientocclusion": False, "elements": icicles(range(6))})
+model("icicles_few", {"parent": "minecraft:block/block", "textures": {"particle": NS + "icicles", "i": NS + "icicles"},
+                      "ambientocclusion": False, "elements": icicles([1, 2, 4])})
+blockstate("icicles", {"variants": {"": [{"model": NS + "icicles"}, {"model": NS + "icicles", "y": 90},
+                                         {"model": NS + "icicles_few"}, {"model": NS + "icicles_few", "y": 180}]}})
+item("icicles", NS + "icicles")
 print("ok")

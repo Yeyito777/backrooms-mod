@@ -1,0 +1,20 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "backrooms:block/level2/icicles"
+   },
+   {
+    "model": "backrooms:block/level2/icicles",
+    "y": 90
+   },
+   {
+    "model": "backrooms:block/level2/icicles_few"
+   },
+   {
+    "model": "backrooms:block/level2/icicles_few",
+    "y": 180
+   }
+  ]
+ }
+}

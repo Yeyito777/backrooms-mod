@@ -251,7 +251,7 @@ public final class Level2ChunkGenerator extends ChunkGenerator {
 		// the ceiling: a crawlspace's slab, an arch's stair, a raised vault
 		int arch = l.arch(x, z);
 		if (crawl) {
-			put(c, ceil, Level2WorldBlocks.CONCRETE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
+			put(c, ceil, (pal == BRICK ? Level2WorldBlocks.OLD_BRICK_SLAB : Level2WorldBlocks.CONCRETE_SLAB).defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
 			for (int y = ceil + 1; y <= C; y++) put(c, y, pal.wall);
 		} else if (arch >= 0 && arch < 4) {
 			put(c, ceil, Level2WorldBlocks.OLD_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.HALF, Half.TOP).setValue(StairBlock.FACING, DIRS[arch]));
@@ -264,9 +264,7 @@ public final class Level2ChunkGenerator extends ChunkGenerator {
 		}
 		if (hop == 2) {
 			int[] sp = l.runSpot(x, z);
-			Direction a = sp[2] == 1 ? Direction.NORTH : Direction.WEST;
-			put(c, F, Level2Blocks.LARGE_STEAM_PIPE.defaultBlockState().setValue(LineColour.PROPERTY, LineColour.GREY)
-					.setValue(SteamPipeBlock.SIDES.get(a), true).setValue(SteamPipeBlock.SIDES.get(a.getOpposite()), true));
+			put(c, F, Level2WorldBlocks.RUSTED_MAIN.defaultBlockState().setValue(AxisBlock.AXIS, sp[2] == 1 ? Direction.Axis.Z : Direction.Axis.X));
 		}
 		int ladder = l.ladder(x, z);
 		if (ladder >= 0) {
@@ -323,6 +321,7 @@ public final class Level2ChunkGenerator extends ChunkGenerator {
 				if (sv != null) put(c, y, service(l, x, y, z, sv));
 			}
 		}
+		if (pal == COLD && ceil - 1 > f + 2 && get(c, ceil - 1) == null && l.roll(15, x, z) < 0.22) put(c, ceil - 1, Level2WorldBlocks.ICICLES.defaultBlockState());
 		int[] storage = l.storage(x, z);
 		if (storage != null && get(c, f + 1) == null || storage != null && water == F) {
 			put(c, f + 1, storage[0] == 0 ? Level0Storage.WOODEN_CRATE.defaultBlockState()
@@ -351,11 +350,17 @@ public final class Level2ChunkGenerator extends ChunkGenerator {
 		boolean lit = red || bulb[1] == 1;
 		if (pal == BRICK && !red) {
 			return Level2WorldBlocks.GAS_LAMP.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, DIRS[bulb[0]])
-					.setValue(WallLampBlock.LIT, lit && l.roll(12, x, z) < 0.6);
+					.setValue(WallLampBlock.LIT, gasLampLit(l, x, z));
 		}
 		if (pal == COLD && !lit && l.roll(12, x, z) < 0.6) lit = true;
 		return (red ? Level2Blocks.RED_LAMP : Level2Blocks.CAGED_BULB).defaultBlockState()
 				.setValue(HorizontalDirectionalBlock.FACING, DIRS[bulb[0]]).setValue(WallLampBlock.LIT, lit);
+	}
+
+	/** Whether Old brick's gas lamp at bulb column (x, z) burns: about half of them, each a warm pool, dark between. */
+	public static boolean gasLampLit(Level2Layout l, int x, int z) {
+		int[] bulb = l.bulb(x, z);
+		return bulb != null && bulb[1] == 1 && l.roll(12, x, z) < 0.8;
 	}
 
 	/** Furnace works: a glowing vent low in a wall facing a tunnel, now and then. */

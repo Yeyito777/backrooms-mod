@@ -145,7 +145,7 @@ A Fabric mod for Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, 
   valve, opens the boiler and leaves with the key.
   Six regions on jittered 256-block cells (`Level2Layout.region`; the arrival always in Mains): Mains, Steam
   galleries (wide tall halls, haze, more joints), Old brick (arched brick, setts, gas lamps, crawlspaces), Flooded
-  sumps (wading water, deep holes and channels, drips), Furnace works (soot, ember vents, ash) and Cold mains (rime,
+  sumps (wading water, deep holes and channels, drips), Furnace works (soot, ember vents, ash) and Cold mains (rime, icicles, your breath showing,
   14 C instead of 34). Shapes (`world/Level2Shapes`, queried through `Level2Layout.shape/edgeShape/floorY/ceilingY/
   waterTop`): wide galleries, crawlspaces 1.5 high, pipe-hops, dead-end alcoves, pump pits with grating catwalks,
   ladder shafts down to a lower run 5 under the floor, and the manifold (a 3 x 3-node hall 16 high, a deck at y 6,

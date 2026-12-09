@@ -2,6 +2,7 @@ package com.yeyito.backrooms.gametest;
 
 import com.yeyito.backrooms.block.level2.Level2WorldBlocks;
 import com.yeyito.backrooms.world.Level2;
+import com.yeyito.backrooms.world.Level2ChunkGenerator;
 import com.yeyito.backrooms.world.Level2Layout;
 import com.yeyito.backrooms.world.Level2Layout.EdgeShape;
 import com.yeyito.backrooms.world.Level2Layout.Region;
@@ -40,14 +41,24 @@ final class Level2WorldQa {
 				final int dir = d;
 				int[] n = node(l, (I, J) -> l.nodeRegion(I, J) == r && l.regionWeight(I * 8 + 4, J * 8 + 4) > 0.8 && l.kindAt(I * 8 + 4, J * 8 + 4) == Level2Layout.K_PLAIN
 						&& (r != Region.STEAM_GALLERIES || l.shape(I, J) == Shape.GALLERY) && (r == Region.STEAM_GALLERIES || l.shape(I, J) == Shape.TUNNEL)
-						&& straight(l, I, J, dir, 2) && (r != Region.FLOODED_SUMPS || l.flooded(I * 8 + 4, J * 8 + 4)));
+						&& straight(l, I, J, dir, 2) && (r != Region.FLOODED_SUMPS || l.flooded(I * 8 + 4, J * 8 + 4))
+						&& (r != Region.OLD_BRICK || litAhead(l, I, J, dir)));
 				if (n != null) view = new int[] {n[0], n[1], d};
 			}
 			check(view != null, "a straight run deep in " + r + " near the origin");
 			if (view == null) continue;
 			int x = view[0] * 8 + 4 - STEP[view[2]][0] * 1, z = view[1] * 8 + 4 - STEP[view[2]][1] * 1;
 			int y = l.floorY(x, z) + 1;
+			if (r == Region.STEAM_GALLERIES || r == Region.COLD_MAINS) {
+				look(ctx, world, x, y, z, x + STEP[view[2]][0] * 20, y + 1.2, z + STEP[view[2]][1] * 20);
+				ctx.waitTicks(240); // the haze and frost build up round the player
+			}
 			pair(ctx, world, x, y, z, x + STEP[view[2]][0] * 20, y + 1.2, z + STEP[view[2]][1] * 20, "level2world-region-" + r.name().toLowerCase());
+			if (r == Region.COLD_MAINS) { // the frost up close: the wall beside, then the ceiling ahead
+				int sx = STEP[view[2]][1], sz = STEP[view[2]][0];
+				pair(ctx, world, x + STEP[view[2]][0] * 3, y, z + STEP[view[2]][1] * 3, x + STEP[view[2]][0] * 5 + sx * 3, y + 2.2, z + STEP[view[2]][1] * 5 + sz * 3,
+						"level2world-region-cold_mains-wall");
+			}
 			System.out.println("[Level2WorldQa] region " + r + " at " + x + "," + z + " floor " + l.floorY(x, z) + " ceiling " + l.ceilingY(x, z) + " shape " + l.shapeAt(x, z) + " seed " + l.seed());
 		}
 		done(ctx, world);
@@ -66,13 +77,14 @@ final class Level2WorldQa {
 			check(l.ceilingY(gx + 6, gz) == 7, "a gallery's ceiling is at 7 (" + l.ceilingY(gx + 6, gz) + ")");
 		}
 		// a crawlspace's mouth, from the junction before it
-		int[] cr = run(l, EdgeShape.CRAWL);
+		int[] cr = run(l, EdgeShape.CRAWL, (I, J) -> l.weight(Region.OLD_BRICK, I * 8 + 4, J * 8 + 4) > 0.9 && l.weight(Region.OLD_BRICK, I * 8 + 12, J * 8 + 12) > 0.9);
+		if (cr == null) cr = run(l, EdgeShape.CRAWL);
 		check(cr != null, "a crawlspace near the origin");
 		if (cr != null) {
 			int[] a = runStart(cr);
 			pair(ctx, world, a[0], F + 1, a[1], a[0] + a[2] * 6, F + 1.2, a[1] + a[3] * 6, "level2world-shape-crawlspace");
 			BlockState slab = state(a[0] + a[2] * 4, F + 2, a[1] + a[3] * 4);
-			check(slab.is(Level2WorldBlocks.CONCRETE_SLAB), "a crawlspace's ceiling is a slab (" + slab + ")");
+			check(slab.getBlock() instanceof net.minecraft.world.level.block.SlabBlock, "a crawlspace's ceiling is a slab (" + slab + ")");
 		}
 		// a pipe-hop trench
 		int[] hop = run(l, EdgeShape.HOP);
@@ -144,7 +156,11 @@ final class Level2WorldQa {
 
 	/** A run of this shape in the nearest sectors: {I, J, alongX ? 1 : 0}. */
 	private static int[] run(Level2Layout l, EdgeShape shape) {
-		int[] n = node(l, (I, J) -> l.eastEdge(I, J) && l.edgeShape(I, J, true) == shape || l.southEdge(I, J) && l.edgeShape(I, J, false) == shape);
+		return run(l, shape, (I, J) -> true);
+	}
+
+	private static int[] run(Level2Layout l, EdgeShape shape, NodeTest also) {
+		int[] n = node(l, (I, J) -> (l.eastEdge(I, J) && l.edgeShape(I, J, true) == shape || l.southEdge(I, J) && l.edgeShape(I, J, false) == shape) && also.ok(I, J));
 		if (n == null) return null;
 		boolean ax = l.eastEdge(n[0], n[1]) && l.edgeShape(n[0], n[1], true) == shape;
 		return new int[] {n[0], n[1], ax ? 1 : 0};
@@ -153,6 +169,18 @@ final class Level2WorldQa {
 	/** Where a run starts (its first node's centre) and its direction {x, z, dx, dz}. */
 	private static int[] runStart(int[] run) {
 		return new int[] {run[0] * 8 + 4, run[1] * 8 + 4, run[2], 1 - run[2]};
+	}
+
+	/** Whether a gas lamp burns along the first two runs ahead of node (I, J) going D. */
+	private static boolean litAhead(Level2Layout l, int I, int J, int d) {
+		for (int k = 2; k <= 16; k++) {
+			int x = I * 8 + 4 + STEP[d][0] * k, z = J * 8 + 4 + STEP[d][1] * k;
+			for (int o = -2; o <= 2; o++) {
+				int cx = x + STEP[d][1] * o, cz = z + STEP[d][0] * o;
+				if (Level2ChunkGenerator.gasLampLit(l, cx, cz)) return true;
+			}
+		}
+		return false;
 	}
 
 	private static boolean straight(Level2Layout l, int I, int J, int d, int n) {
