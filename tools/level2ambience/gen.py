@@ -280,11 +280,12 @@ def steps(count, gap, gains, kinds, stop=False, cutoff=1500, wet=0.65):
 # ---------------------------------------------------------------- region loops (seamless)
 
 def loop_steam():
-    """Steam Galleries: live lines everywhere, joints weeping; a broad hiss that breathes, a few whistling leaks. 10 s."""
+    """Steam Galleries: live lines everywhere, joints weeping; a broad, steady hiss with a few whistling leaks. 10 s.
+    Kept nearly flat: a hiss that swells and falls every few seconds would sound like the Bellows breathing."""
     n = RATE * 10
     t = t_of(n)
-    x = 0.8 * periodic(n, 1200, 9000, tilt=0.2) * (1 + 0.3 * np.sin(2 * np.pi * cycles(n, 0.2) * t))
-    x += 0.4 * periodic(n, 300, 1200, tilt=0.3) * (1 + 0.25 * np.sin(2 * np.pi * cycles(n, 0.3) * t + 1))
+    x = 0.8 * periodic(n, 1200, 9000, tilt=0.2) * (1 + 0.06 * np.sin(2 * np.pi * cycles(n, 0.7) * t) + 0.04 * np.sin(2 * np.pi * cycles(n, 1.9) * t))
+    x += 0.4 * periodic(n, 300, 1200, tilt=0.3) * (1 + 0.05 * np.sin(2 * np.pi * cycles(n, 1.1) * t + 1))
     for f in (cycles(n, 2370), cycles(n, 3110)):  # whistles through a crack
         x += 0.05 * np.sin(2 * np.pi * f * t) * (0.6 + 0.4 * np.sin(2 * np.pi * cycles(n, 0.1) * t + f))
     x += 0.4 * periodic(n, 30, 120)
