@@ -279,26 +279,30 @@ public final class Level2Ambience {
 
 	/**
 	 * The floor block's y in column (x, z) nearest the player's feet level {@code y} (within 8 below and 6 above): a
-	 * solid block with two open blocks over it and a ceiling within 12 (so a tunnel's roof, open to the void above, is
-	 * not a floor). MIN_VALUE when the column is wall or not loaded.
+	 * solid block with two open blocks over it, under the column's ceiling (Level2Layout.ceilingY, so a tunnel's roof,
+	 * open to the void above, is not a floor; a lower level's floor, a catwalk or a pit's floor is), or with a ceiling
+	 * within 16 when the layout isn't known yet. MIN_VALUE when the column is wall or not loaded.
 	 */
 	static int floor(ClientLevel level, int x, int y, int z) {
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, y, z);
 		if (!level.isLoaded(p)) return Integer.MIN_VALUE;
+		Level2Layout l = Level2.layout(level);
+		int top = l == null ? Integer.MAX_VALUE : l.ceilingY(x, z);
 		for (int k = 0; k <= 8; k++) {
 			for (int dy : k == 0 ? new int[] {-1} : new int[] {-1 - k, -1 + k}) {
 				if (dy > 6) continue;
 				int fy = y + dy;
+				if (fy + 2 >= top) continue;
 				if (solid(level, p.set(x, fy, z)) && !solid(level, p.set(x, fy + 1, z)) && !solid(level, p.set(x, fy + 2, z))
-						&& ceiling(level, p, x, fy, z) != Integer.MIN_VALUE) return fy;
+						&& (l != null || ceiling(level, p, x, fy, z) != Integer.MIN_VALUE)) return fy;
 			}
 		}
 		return Integer.MIN_VALUE;
 	}
 
-	/** The first solid block over a floor at {@code f}, within 12; MIN_VALUE when there is none (open to the void). */
+	/** The first solid block over a floor at {@code f}, within 16 (the manifold's height); MIN_VALUE when there is none. */
 	private static int ceiling(ClientLevel level, BlockPos.MutableBlockPos p, int x, int f, int z) {
-		for (int c = f + 3; c <= f + 12; c++) if (solid(level, p.set(x, c, z))) return c;
+		for (int c = f + 3; c <= f + 16; c++) if (solid(level, p.set(x, c, z))) return c;
 		return Integer.MIN_VALUE;
 	}
 

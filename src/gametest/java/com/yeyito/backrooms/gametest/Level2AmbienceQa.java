@@ -95,6 +95,7 @@ final class Level2AmbienceQa {
 		forced(ctx);
 		spots(ctx, world);
 		loopsFade(ctx, world);
+		manifold(ctx, world);
 		subtitles(ctx);
 		elsewhere(ctx, world);
 		ctx.runOnClient(mc -> mc.options.showSubtitles().set(false));
@@ -211,7 +212,7 @@ final class Level2AmbienceQa {
 					int f = Level2Ambience.floorAt(mc.level, x, mc.player.getBlockY(), z);
 					double d = Math.hypot(s.x - eye.x, s.z - eye.z);
 					sum += d;
-					if (d < range[0] - 1 || d > range[1] + 1 || f == Integer.MIN_VALUE || s.y < f + 1 || s.y > f + 12
+					if (d < range[0] - 1 || d > range[1] + 1 || f == Integer.MIN_VALUE || s.y < f + 1 || s.y > f + 16
 							|| Math.abs(f + 1 - mc.player.getY()) > 9) bad++;
 					else if (Level2Ambience.hiddenFrom(mc.level, eye, x, f, z) || Level2Ambience.darkColumn(mc.level, x, f, z)) unseen++;
 				}
@@ -278,6 +279,45 @@ final class Level2AmbienceQa {
 		ctx.runOnClient(mc -> { if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
 		Qa.shot(ctx, "level2ambience-" + region);
 		ctx.runOnClient(mc -> { if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
+	}
+
+	/** Standing in the manifold (a hall 15 high): sounds still find spots, on its floor or catwalks or down the tunnels. */
+	private static void manifold(ClientGameTestContext ctx, TestSingleplayerContext world) {
+		var server = world.getServer();
+		int[] spot = server.computeOnServer(s -> {
+			Level2Layout l = Level2.layout(s.getLevel(Level2.LEVEL));
+			BlockPos at = player(s).blockPosition();
+			for (int r = 0; r < 2400; r += 16)
+				for (int i = 0; i < Math.max(1, r / 4); i++) {
+					double a = i * Math.PI * 2 / Math.max(1, r / 4);
+					int x = at.getX() + (int) (Math.cos(a) * r), z = at.getZ() + (int) (Math.sin(a) * r);
+					if (l.manifold(x, z) && l.cell(x, z) == Level2Layout.Cell.TUNNEL) return new int[] {x, l.floorY(x, z) + 1, z};
+				}
+			return null;
+		});
+		if (spot == null) {
+			check(true, "no manifold within 2400 blocks on this seed (skipped)");
+			return;
+		}
+		server.runCommand("execute in backrooms:level_2 run tp @p " + spot[0] + " " + spot[1] + " " + spot[2]);
+		ctx.waitTicks(20);
+		world.getConnection().waitForChunksRender();
+		ctx.waitTicks(60);
+		String r = ctx.computeOnClient(mc -> {
+			int n = 0, none = 0;
+			double up = 0;
+			for (int i = 0; i < 90; i++) {
+				Kind k = Kind.values()[i % Kind.values().length];
+				Vec3 s = Level2Ambience.spotFor(mc, k);
+				if (s == null) none++;
+				else {
+					n++;
+					up = Math.max(up, s.y - mc.player.getY());
+				}
+			}
+			return String.format("%d spots, %d none, highest %.1f up", n, none, up);
+		});
+		check(r.contains(" 0 none"), "in the manifold at " + spot[0] + ", " + spot[2] + ": " + r);
 	}
 
 	private static void subtitles(ClientGameTestContext ctx) {
