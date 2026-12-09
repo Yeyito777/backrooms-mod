@@ -33,15 +33,15 @@ DROP = ['....#....',
         '.#ooooo#.',
         '..#ooo#..',
         '...###...']
-def icon(rows, fill, part=1.0, empty=(0x26, 0x24, 0x24)):
-    """part = 1 full, 0.5 left half, 0 empty container."""
+def icon(rows, fill, part=1.0, empty=(0x26, 0x24, 0x24), keep_right=False):
+    """part = 1 full, 0.5 half (left half, or right half for rows that fill from the right), 0 empty container."""
     im = Image.new('RGBA', (9, 9)); p = im.load()
     hi = lerpc(fill, (255, 255, 255), 0.45); lo = mul(fill, 0.62)
     for y, r in enumerate(rows):
         for x, ch in enumerate(r):
             if ch == '#': p[x, y] = (0, 0, 0, 255)
             elif ch == 'o':
-                on = part >= 1 or (part > 0 and x <= 4)
+                on = part >= 1 or (part > 0 and (x >= 4 if keep_right else x <= 4))
                 if not on: p[x, y] = empty + (255,)
                 else: p[x, y] = (hi if (x, y) in [(3, 4), (3, 5)] else lo if y >= 6 or x >= 6 else fill) + (255,)
     return im
@@ -62,7 +62,7 @@ def food(part):
     if part >= 1: im.alpha_composite(spr('food_full'))
     elif part > 0: im.alpha_composite(spr('food_half'))
     return im
-def thirst(part): return icon(DROP, WATER, part)
+def thirst(part): return icon(DROP, WATER, part, keep_right=True)   # row fills from the right, like food
 def blood(part): return icon(DROP, BLOOD, part, empty=(0x2A, 0x14, 0x14))
 
 # ---------- hotbars ----------
