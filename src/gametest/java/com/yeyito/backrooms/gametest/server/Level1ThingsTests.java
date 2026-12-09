@@ -404,6 +404,7 @@ public class Level1ThingsTests {
 		// the common details, column by column over 12 x 12 districts (tool cages, extinguishers, first aid on pillars too)
 		Map<Level1Details.Thing, Integer> per = new EnumMap<>(Level1Details.Thing.class);
 		int m = 12;
+		long t0 = System.nanoTime();
 		for (int x = 0; x < m * Level1Layout.DISTRICT; x++) {
 			for (int z = 0; z < m * Level1Layout.DISTRICT; z++) {
 				java.util.EnumSet<Level1Details.Thing> here = java.util.EnumSet.noneOf(Level1Details.Thing.class);
@@ -414,6 +415,7 @@ public class Level1ThingsTests {
 			}
 		}
 		double colArea = (double) m * m * Level1Layout.DISTRICT * Level1Layout.DISTRICT;
+		System.out.println("[headless] things: props.column " + (System.nanoTime() - t0) / (long) colArea + " ns a column (with details)");
 		Object[][] common = {
 				{Level1Details.Thing.OIL_STAIN, 8.0, 24.0}, {Level1Details.Thing.FLOOR_DRAIN, 8.0, 24.0},
 				{Level1Details.Thing.CHAIN, 8.0, 24.0}, {Level1Details.Thing.CARDBOARD_HEAP, 8.0, 24.0},

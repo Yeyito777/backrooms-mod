@@ -268,14 +268,16 @@ public final class Level1Details {
 	}
 
 	private record CachedPlan(Level1Props props, int dx, int dz, List<Placed> plan) {}
-	/** Generation asks column by column, a chunk at a time: the last district's plan per thread. */
-	private static final ThreadLocal<CachedPlan> LAST = new ThreadLocal<>();
+	/** Plans by district, per thread (generation and spawn checks ask column by column, a few districts at a time). */
+	private static final ThreadLocal<CachedPlan[]> PLANS = ThreadLocal.withInitial(() -> new CachedPlan[64]);
 
 	static List<Placed> cachedPlan(Level1Props props, int dx, int dz) {
-		CachedPlan c = LAST.get();
+		CachedPlan[] plans = PLANS.get();
+		int slot = (int) (Level1Layout.key(dx, dz) * 0x9E3779B97F4A7C15L >>> 58);
+		CachedPlan c = plans[slot];
 		if (c != null && c.props() == props && c.dx() == dx && c.dz() == dz) return c.plan();
 		List<Placed> plan = plan(props, dx, dz);
-		LAST.set(new CachedPlan(props, dx, dz, plan));
+		plans[slot] = new CachedPlan(props, dx, dz, plan);
 		return plan;
 	}
 
