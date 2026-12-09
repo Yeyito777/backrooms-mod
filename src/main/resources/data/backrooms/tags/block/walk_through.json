@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "backrooms:thin_wall",
+    "backrooms:caged_bulb",
+    "backrooms:red_lamp",
+    "backrooms:gas_lamp",
+    "backrooms:stairwell_lamp"
+  ]
+}

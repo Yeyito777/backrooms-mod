@@ -28,7 +28,8 @@ public class WorkbenchBlock extends FacingPropBlock {
 	private static final Map<Direction, VoxelShape> SHAPES = Shapes.rotateHorizontal(Shapes.or(
 			Block.box(0, 13, 0, 16, 16, 16),
 			Block.box(1, 0, 1, 3, 13, 3), Block.box(13, 0, 1, 15, 13, 3), Block.box(1, 0, 13, 3, 13, 15), Block.box(13, 0, 13, 15, 13, 15),
-			Block.box(1, 3, 1, 15, 4, 15)));
+			Block.box(1, 3, 1, 15, 4, 15),
+			Block.box(11, 16, 0, 15, 20, 7))); // the vise on the top
 
 	public WorkbenchBlock(Properties properties) {
 		super(properties, SHAPES, false);

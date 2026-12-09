@@ -62,8 +62,10 @@ public final class Level2PlaceBlocks {
 			Properties.of().mapColor(MapColor.WOOD).sound(SoundType.WOOD).strength(2.0F).noOcclusion());
 	/** A big dial reading one line of the sector (LineGaugeBlock): the gauge hall's wall. */
 	public static final Block LINE_GAUGE = register("line_gauge", LineGaugeBlock::new, shell(MapColor.METAL, SoundType.METAL).noOcclusion().noCollision());
-	/** A station pump on its plinth, still running (hums). */
-	public static final Block PUMP = register("station_pump", p -> new SoundingBlock(Block.box(0.5, 0, 1.5, 15.5, 16, 14), p),
+	/** A station pump on its plinth, still running (hums). Shaped like its model: plinth, motor, inlet, pump body, stack. */
+	public static final Block PUMP = register("station_pump", p -> new SoundingBlock(net.minecraft.world.phys.shapes.Shapes.or(
+			Block.box(0.5, 0, 2, 15.5, 3, 14), Block.box(1, 3, 3, 8, 11, 13), Block.box(2, 4, 1.5, 7, 10, 3), Block.box(8, 4, 4, 15.5, 10, 12),
+			Block.box(3, 11, 6, 7, 16, 10), Block.box(2.5, 13, 5.5, 7.5, 14, 10.5)), p),
 			shell(MapColor.COLOR_GREEN, SoundType.IRON).noOcclusion());
 	/** The overseer's master valve (MasterValveBlock). */
 	public static final Block MASTER_VALVE = register("master_valve", MasterValveBlock::new, shell(MapColor.COLOR_RED, SoundType.IRON).noOcclusion());

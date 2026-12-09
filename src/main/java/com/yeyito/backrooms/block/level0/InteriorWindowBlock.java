@@ -27,10 +27,13 @@ public class InteriorWindowBlock extends Block {
 	public static final BooleanProperty UP = BlockStateProperties.UP, DOWN = BlockStateProperties.DOWN;
 	public static final BooleanProperty LEFT = BooleanProperty.create("left"), RIGHT = BooleanProperty.create("right");
 
+	private final java.util.Map<BlockState, VoxelShape> shapes = new java.util.HashMap<>();
+
 	public InteriorWindowBlock(Properties properties) {
 		super(properties);
 		registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.X)
 				.setValue(UP, false).setValue(DOWN, false).setValue(LEFT, false).setValue(RIGHT, false));
+		for (BlockState s : stateDefinition.getPossibleStates()) shapes.put(s, shape(s));
 	}
 
 	@Override
@@ -64,6 +67,26 @@ public class InteriorWindowBlock extends Block {
 
 	private boolean joins(BlockState s, BlockState other) {
 		return other.is(this) && other.getValue(AXIS) == s.getValue(AXIS);
+	}
+
+	/** The pane, and the frame (the wall's depth) wherever the window doesn't join a neighbour: what the model draws. */
+	@Override
+	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+		return shapes.get(state);
+	}
+
+	private static VoxelShape shape(BlockState s) {
+		boolean up = s.getValue(UP), down = s.getValue(DOWN), left = s.getValue(LEFT), right = s.getValue(RIGHT);
+		VoxelShape v = Block.box(0, 0, 7.5, 16, 16, 8.5);
+		if (!down) v = Shapes.or(v, Block.box(2, 0, 0, 14, 2, 16));
+		if (!up) v = Shapes.or(v, Block.box(2, 14, 0, 14, 16, 16));
+		if (!left) v = Shapes.or(v, Block.box(0, 2, 0, 2, 14, 16));
+		if (!right) v = Shapes.or(v, Block.box(14, 2, 0, 16, 14, 16));
+		if (!down || !left) v = Shapes.or(v, Block.box(0, 0, 0, 2, 2, 16));
+		if (!down || !right) v = Shapes.or(v, Block.box(14, 0, 0, 16, 2, 16));
+		if (!up || !left) v = Shapes.or(v, Block.box(0, 14, 0, 2, 16, 16));
+		if (!up || !right) v = Shapes.or(v, Block.box(14, 14, 0, 16, 16, 16));
+		return s.getValue(AXIS) == Direction.Axis.X ? v : Shapes.rotateHorizontal(v).get(Direction.EAST); // the model's y 90
 	}
 
 	@Override

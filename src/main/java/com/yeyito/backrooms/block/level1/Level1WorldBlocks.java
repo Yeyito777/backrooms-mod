@@ -60,7 +60,7 @@ public final class Level1WorldBlocks {
 	public static final Block MACHINE_PANEL = register("machine_panel", p -> new MountedBlock(Shapes.block(), p),
 			shell(MapColor.COLOR_GREEN, SoundType.METAL).lightLevel(s -> 2));
 	public static final Block SITE_OFFICE_WALL = register("site_office_wall", Block::new, shell(MapColor.TERRACOTTA_WHITE, SoundType.METAL));
-	public static final Block SITE_OFFICE_WINDOW = register("site_office_window", AxisBlock.full(),
+	public static final Block SITE_OFFICE_WINDOW = register("site_office_window", p -> new AxisBlock(Block.box(6, 0, 0, 10, 16, 16), p),
 			shell(MapColor.TERRACOTTA_WHITE, SoundType.GLASS).noOcclusion());
 	public static final Block SITE_OFFICE_DOOR = register("site_office_door", p -> new DoorBlock(BlockSetType.COPPER, p),
 			Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).sound(SoundType.METAL).strength(-1.0F, 3600000.0F).noLootTable()

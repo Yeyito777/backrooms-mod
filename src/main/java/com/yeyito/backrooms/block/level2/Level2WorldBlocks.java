@@ -48,8 +48,16 @@ public final class Level2WorldBlocks {
 	/** The pipe-hops' big rusted cast-iron main, across a trench, along {@link AxisBlock#AXIS}. */
 	public static final Block RUSTED_MAIN = register("rusted_main", p -> new AxisBlock(Block.box(2, 1, 0, 14, 14, 16), p),
 			shell(MapColor.COLOR_BROWN, SoundType.COPPER).noOcclusion());
-	/** Icicles hanging under the Cold mains' ceilings. */
-	public static final Block ICICLES = register("icicles", Block::new, shell(MapColor.ICE, SoundType.GLASS).noOcclusion().noCollision());
+	/** Icicles hanging under the Cold mains' ceilings: no collision, selected where they hang. */
+	public static final Block ICICLES = register("icicles", p -> new Block(p) {
+		private static final net.minecraft.world.phys.shapes.VoxelShape SHAPE = Block.box(2, 4, 2, 14, 16, 14);
+
+		@Override
+		protected net.minecraft.world.phys.shapes.VoxelShape getShape(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.BlockGetter level,
+				net.minecraft.core.BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context) {
+			return SHAPE;
+		}
+	}, shell(MapColor.ICE, SoundType.GLASS).noOcclusion().noCollision());
 	public static final Block SERVICE_LADDER = register("service_ladder", LadderBlock::new,
 			BlockBehaviour.Properties.of().mapColor(MapColor.METAL).sound(SoundType.LADDER).strength(-1.0F, 3600000.0F).noLootTable()
 					.noOcclusion().pushReaction(PushReaction.IMMOVEABLE));

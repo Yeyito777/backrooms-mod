@@ -50,7 +50,7 @@ public final class Level2Blocks {
 	public static final Block LARGE_STEAM_PIPE = register("large_steam_pipe", p -> new SteamPipeBlock(p, 5), shell(MapColor.METAL, SoundType.COPPER).noOcclusion());
 	public static final Block CRACKED_JOINT = register("cracked_joint", CrackedJointBlock::new, shell(MapColor.METAL, SoundType.COPPER).noOcclusion());
 	public static final Block VALVE_WHEEL = register("valve_wheel", ValveWheelBlock::new, shell(MapColor.METAL, SoundType.COPPER).noOcclusion());
-	public static final Block GAUGE_PANEL = register("gauge_panel", GaugePanelBlock::new, shell(MapColor.METAL, SoundType.METAL).noOcclusion().noCollision());
+	public static final Block GAUGE_PANEL = register("gauge_panel", GaugePanelBlock::new, shell(MapColor.METAL, SoundType.METAL).noOcclusion());
 	public static final Block PRESSURE_DOOR = register("pressure_door", PressureDoorBlock::new, shell(MapColor.METAL, SoundType.IRON).noOcclusion());
 	public static final Block CAGED_BULB = register("caged_bulb", WallLampBlock::new, shell(MapColor.METAL, SoundType.LANTERN).noOcclusion().noCollision()
 			.lightLevel(s -> s.getValue(WallLampBlock.LIT) ? 10 : 0));
@@ -59,7 +59,7 @@ public final class Level2Blocks {
 	public static final Block BOILER_SHELL = register("boiler_shell", Block::new, shell(MapColor.COLOR_BLACK, SoundType.IRON));
 	public static final Block FIREBOX = register("firebox", FireboxBlock::new, shell(MapColor.COLOR_RED, SoundType.IRON).lightLevel(s -> 13));
 	public static final Block KEY_CAGE = register("key_cage", KeyCageBlock::new, shell(MapColor.METAL, SoundType.CHAIN).noOcclusion());
-	public static final Block WALL_PIPES = register("wall_pipes", WallPipesBlock::new, shell(MapColor.METAL, SoundType.COPPER).noOcclusion().noCollision());
+	public static final Block WALL_PIPES = register("wall_pipes", WallPipesBlock::new, shell(MapColor.METAL, SoundType.COPPER).noOcclusion());
 	public static final Block LIFT_GATE = register("lift_gate", LiftGateBlock::new, shell(MapColor.METAL, SoundType.CHAIN).noOcclusion());
 
 	public static final CreativeModeTab TAB = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB,

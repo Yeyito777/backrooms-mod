@@ -67,8 +67,16 @@ public final class Level1Storage {
 		@Override
 		public SoundEvent closeSound() { return SoundEvents.BUNDLE_INSERT; }
 
+		/** Outline: the rack cell's deck and uprights, and the cases on it. It collides as a full rack cell (MetalShelfBlock). */
 		@Override
 		protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+			return shapes.computeIfAbsent(state, s -> MetalShelfBlock.rack(s.getValue(AXIS), s.getValue(MetalShelfBlock.POSTS), Block.box(2, 1, 2, 14, 10, 14)));
+		}
+
+		private final java.util.Map<BlockState, VoxelShape> shapes = new java.util.concurrent.ConcurrentHashMap<>();
+
+		@Override
+		protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 			return Shapes.block();
 		}
 

@@ -91,6 +91,26 @@ scripts/test --seed 12345    # another world seed (default 0); --random-seed pic
   layout. Timelines in `build/playthrough/`; what it measures and the tuning so far in
   `design/levels/level1/PLAYTHROUGH.md`. `scripts/qa playthrough` plays one in a real client with screenshots.
 
+### Hitbox audit (shapes vs models)
+
+Blocks must stop a player where they are drawn. `scripts/test hitbox` (HitboxDumpTests) writes `build/shapes.jsonl`:
+every registered block state, vanilla and ours, with its collision and outline boxes in pixels, taken for a survival
+player standing in the block (what a player bumps into), and whether the block is tagged `backrooms:walk_through` or
+`backrooms:solid_by_design`.
+cube compares them with the models (run your own server, `cube -s SOCK serve --headless --project src/main/resources`):
+
+```
+scripts/test hitbox
+cube -s SOCK shapes build/shapes.jsonl backrooms     # or: cube check backrooms --shapes build/shapes.jsonl
+```
+
+Target: 0 warnings. "walk into" is a part 4+ px thick with no collision: give the block a collision shape built from
+its model's boxes, or, if it is meant to be passable (Level 0's thin walls, lamps out of reach), add it to
+`data/backrooms/tags/block/walk_through.json` and say why in the commit. "invisible wall" (collision where nothing is
+drawn) and the outline notes ask for shapes fitted to the model; a block that must stay solid anyway (rack cells: the
+shelf crawler walks the rack tops) goes in `solid_by_design.json`, with the reason in the commit. `--thick 3` lists thinner wall-hugging parts (gauges, call buttons) for a judgement
+call. Vanilla is clean (`cube ... shapes build/shapes.jsonl minecraft`); its deliberate cases are listed in cube.c.
+
 ### What belongs where
 
 No picture, screen, mouse or key needed: headless. Generation against the layout (shapes, landmarks, loot,

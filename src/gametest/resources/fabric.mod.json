@@ -16,6 +16,7 @@
       "com.yeyito.backrooms.gametest.server.NaturalTests",
       "com.yeyito.backrooms.gametest.server.CodexTests",
       "com.yeyito.backrooms.gametest.server.ShapesTests",
+      "com.yeyito.backrooms.gametest.server.HitboxDumpTests",
       "com.yeyito.backrooms.gametest.server.Level0Tests",
       "com.yeyito.backrooms.gametest.server.WorldRarityTests",
 			"com.yeyito.backrooms.gametest.server.RecipeTests",

@@ -14,7 +14,10 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Three pressure gauges on one wall plate, one per line (red, yellow, blue), each needle 0 (dead) to 4 (full). Level2Pressure moves them. */
+/**
+ * Three pressure gauges on one wall plate, one per line (red, yellow, blue), each needle 0 (dead) to 4 (full). Level2Pressure
+ * moves them. The plate stands 3 px off the wall at head height: players bump into it, creatures pass (WallPipesBlock).
+ */
 public class GaugePanelBlock extends HorizontalDirectionalBlock {
 	public static final IntegerProperty RED = IntegerProperty.create("red", 0, 4);
 	public static final IntegerProperty YELLOW = IntegerProperty.create("yellow", 0, 4);
@@ -35,6 +38,11 @@ public class GaugePanelBlock extends HorizontalDirectionalBlock {
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		return SHAPES.get(state.getValue(FACING));
+	}
+
+	@Override
+	protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+		return WallPipesBlock.playerOnly(context, SHAPES.get(state.getValue(FACING)));
 	}
 
 	@Override

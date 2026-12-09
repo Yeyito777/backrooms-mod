@@ -12,6 +12,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
@@ -60,14 +61,22 @@ public final class Level1Things {
 			Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.METAL).strength(2.5F, 6.0F).noOcclusion()
 					.lightLevel(PortableGeneratorBlock::light));
 	public static final Block FORKLIFT = register("forklift", p -> new PartPropBlock(p, FORKLIFT_HORN,
-			Block.box(1, 0, 0, 15, 16, 16), Block.box(1, 0, 6, 15, 16, 16), Block.box(1, 0, 0, 15, 16, 16), Block.box(1, 0, 0, 15, 4, 16)),
+			// shaped like the model: forks + mast and front wheels; the mast's top; chassis, seat, wheel and counterweight; the guard
+			Shapes.or(Block.box(2, 0, 0, 14, 2, 12), Block.box(0.5, 0, 11, 15.5, 6, 16), Block.box(2, 0, 13, 4, 16, 15), Block.box(12, 0, 13, 14, 16, 15),
+					Block.box(4, 2, 13, 12, 11, 15)),
+			Block.box(2, 0, 13, 14, 14, 15),
+			Shapes.or(Block.box(0, 0, 0, 16, 9, 16), Block.box(4, 9, 3, 12, 15, 9), Block.box(6, 9, 0, 10, 14, 2), Block.box(2, 9, 10, 14, 14, 16)),
+			Block.box(1, 0, 0, 15, 4, 16)),
 			shell(MapColor.COLOR_YELLOW, SoundType.METAL).noOcclusion());
 	public static final Block SCISSOR_LIFT = register("scissor_lift", p -> new PartPropBlock(p, null,
-			Block.box(0, 0, 0, 16, 8, 16), Block.box(1, 0, 1, 15, 16, 15), Block.box(0, 0, 0, 16, 4, 16)),
+			Block.box(0, 0, 0, 16, 8, 16),
+			Shapes.or(Block.box(1, 0, 0, 2, 16, 16), Block.box(14, 0, 0, 15, 16, 16), Block.box(2, 7.5, 7.5, 14, 8.5, 8.5)),
+			Block.box(0, 0, 0, 16, 4, 16)),
 			shell(MapColor.COLOR_ORANGE, SoundType.METAL).noOcclusion());
 	public static final Block PALLET_JACK = register("pallet_jack", p -> new PartPropBlock(p, null, Block.box(2, 0, 0, 14, 5, 16)),
 			Properties.of().mapColor(MapColor.COLOR_RED).sound(SoundType.METAL).strength(2.0F, 6.0F).noOcclusion());
-	public static final Block CARDBOARD_HEAP = register("cardboard_heap", p -> new PartPropBlock(p, null, Block.box(0, 0, 0, 16, 7, 16)),
+	public static final Block CARDBOARD_HEAP = register("cardboard_heap", p -> new PartPropBlock(p, null,
+			Shapes.or(Block.box(0, 0, 0, 16, 4, 16), Block.box(1, 4, 2, 13, 6, 14), Block.box(5, 6, 5, 13, 7, 11))),
 			Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).sound(SoundType.WOOL).strength(0.4F).noOcclusion().ignitedByLava());
 	public static final Block OIL_STAIN = register("oil_stain", Block::new, shell(MapColor.STONE, SoundType.STONE));
 	public static final Block FLOOR_DRAIN = register("floor_drain", FloorDrainBlock::new, shell(MapColor.STONE, SoundType.METAL));

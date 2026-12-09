@@ -22,7 +22,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Service pipes run along a tunnel wall: plain iron, canvas-lagged, copper conduit or rusted mains, never painted
  * like the three steam lines. {@link #FACING} looks away from the wall. A run ends at a flanged cap ({@link #END}; side A
  * is the facing's counter-clockwise side, B its clockwise side). Brackets and small dials now and then, and a few joints
- * weep. No collision: they hug the wall and never snag a player.
+ * weep. Players bump into them like the pipes they draw (lagged ones stand 10 px off the wall at head height); a tunnel is
+ * 3 wide and a cell carries one run, so there is always room to pass. Dials and brackets are small and left out.
+ * Creatures go through them as they always have: Level 2's creatures (the Bellows' seat and blast, paths along the walls)
+ * were laid out with the pipes passable.
  */
 public class WallPipesBlock extends HorizontalDirectionalBlock {
 	public enum Kind implements StringRepresentable {
@@ -59,7 +62,17 @@ public class WallPipesBlock extends HorizontalDirectionalBlock {
 	public static final EnumProperty<Kind> KIND = EnumProperty.create("kind", Kind.class);
 	public static final EnumProperty<End> END = EnumProperty.create("end", End.class);
 	public static final EnumProperty<Decor> DECOR = EnumProperty.create("decor", Decor.class);
-	private static final Map<Direction, VoxelShape> SHAPES = Shapes.rotateHorizontal(Block.box(0, 2, 7, 16, 14, 16));
+	/** Per kind, facing north (the wall to the south): the pipes (collision) and the pipes with their brackets (outline). */
+	private static final Map<Kind, Map<Direction, VoxelShape>> PIPES = Map.of(
+			Kind.PAIR, Shapes.rotateHorizontal(Block.box(0, 3, 11, 16, 13, 16)),
+			Kind.LAGGED, Shapes.rotateHorizontal(Block.box(0, 3, 6, 16, 12, 16)),
+			Kind.BUNDLE, Shapes.rotateHorizontal(Block.box(0, 3, 13, 16, 13, 16)),
+			Kind.MAIN, Shapes.rotateHorizontal(Block.box(0, 4, 9, 16, 14, 16)));
+	private static final Map<Kind, Map<Direction, VoxelShape>> OUTLINES = Map.of(
+			Kind.PAIR, Shapes.rotateHorizontal(Block.box(0, 2, 10, 16, 14, 16)),
+			Kind.LAGGED, Shapes.rotateHorizontal(Block.box(0, 2, 5, 16, 13, 16)),
+			Kind.BUNDLE, Shapes.rotateHorizontal(Block.box(0, 2, 12, 16, 14, 16)),
+			Kind.MAIN, Shapes.rotateHorizontal(Block.box(0, 3, 8, 16, 15, 16)));
 
 	public WallPipesBlock(Properties properties) {
 		super(properties);
@@ -74,12 +87,18 @@ public class WallPipesBlock extends HorizontalDirectionalBlock {
 
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-		return SHAPES.get(state.getValue(FACING));
+		return OUTLINES.get(state.getValue(KIND)).get(state.getValue(FACING));
 	}
 
 	@Override
 	protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-		return Shapes.empty();
+		return playerOnly(context, PIPES.get(state.getValue(KIND)).get(state.getValue(FACING)));
+	}
+
+	/** {@code shape} for players, nothing for anything else (Level 2's wall fixtures: creatures were laid out without them). */
+	public static VoxelShape playerOnly(CollisionContext context, VoxelShape shape) {
+		return context instanceof net.minecraft.world.phys.shapes.EntityCollisionContext e && e.getEntity() instanceof net.minecraft.world.entity.player.Player
+				? shape : Shapes.empty();
 	}
 
 	@Override
