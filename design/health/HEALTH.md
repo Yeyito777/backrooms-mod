@@ -161,7 +161,10 @@ open slowly over about two seconds with the world swimming into focus. No crossh
   splint comes off. Click the splint icon or the "Knit" tile; the splint comes back.
 - **Crooked bones.** A break that knits with no splint, or a poor one, sets crooked for good: muscle capped at 75,
   a little weaker, a dull ache.
-- Burns heal twice as fast under a clean dressing. Frostbite over 60 kills skin and lets rot in.
+- Burns heal twice as fast under a clean dressing. Deep burns (over 50) weep: up to 0.06 L a minute per part at 100, halved
+  under a clean dressing, shown on the hearts but no drips or trail; running out of blood mostly that way is a burns death
+  (`Part.weep`). Before Dec 8 burns killed only past a six-part average of 85, so a creature that burns a few parts (the
+  Burnout) could never kill. Frostbite over 60 kills skin and lets rot in.
 
 ## Lost limbs
 A lost arm cannot hold anything (its hand slot is blocked); a lost leg means crawling with one leg lost, unless a

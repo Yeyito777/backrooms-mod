@@ -16,6 +16,16 @@ public final class Part {
 	/** Ticks left of disinfection. */
 	public int disinfected;
 	public float burn, frost;
+
+	/**
+	 * Litres a minute a deep burn weeps (plasma: it shows on the hearts like blood, but leaves no drips or trail and
+	 * isn't the bleeding moodle). Nothing under 50; 0.06 at 100; a clean dressing halves it. Three parts burnt through
+	 * lose ~0.18 L a minute, so a body only burnt in places can still die of it, as the six-part average never could.
+	 */
+	public float weep() {
+		if (lost() || burn <= 50) return 0;
+		return (burn - 50) / 50f * 0.06f * (dressed() && !soiled() ? 0.5f : 1);
+	}
 	public int shards;
 	/** Ticks the bite icon stays shown (a bite seeds infection). */
 	public int bitten;

@@ -48,6 +48,33 @@ public class CareTests {
 		return new Treatment.Treat(part.ordinal(), action, BuiltInRegistries.ITEM.getKey(item), amount, count, target.getId());
 	}
 
+	/** Deep burns weep (Part.weep): a body burnt only in places loses blood to it and can die of it, named burns. */
+	@GameTest(environment = ENV, maxTicks = 300)
+	public void burnsWeep(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerPlayer a = pair(helper, 3400, 3000)[0];
+		Body b = Health.body(a);
+		BodyPart[] burnt = {BodyPart.TORSO, BodyPart.RIGHT_ARM, BodyPart.LEFT_ARM};
+		for (BodyPart bp : burnt) b.part(bp).burn = 100;
+		float[] before = {b.blood};
+		new Steps(helper, c)
+				.idle(200)
+				.then(() -> {
+					float lost = before[0] - Health.body(a).blood;
+					// 0.18 L a minute over 10 s = 0.03 L (the burns heal a little meanwhile)
+					c.check(lost > 0.02f && lost < 0.04f, "burns: three parts burnt through weep ~0.18 L a minute (" + lost + " L in 10 s)");
+					Part torso = Health.body(a).part(BodyPart.TORSO);
+					c.check(torso.weep() > 0.05f && Health.body(a).part(BodyPart.HEAD).weep() == 0, "burns: only deep burns weep");
+					Health.body(a).blood = Body.BLOOD_LETHAL + 0.0005f;
+				})
+				.waitFor(40, () -> !a.isAlive(), any -> {
+					c.check(!a.isAlive(), "burns: weeping down to the lethal line kills");
+					c.check(a.getLastDamageSource() != null && a.getLastDamageSource().is(Health.BURNED),
+							"burns: and the death is burns, not bleeding out (" + (a.getLastDamageSource() == null ? "none" : a.getLastDamageSource().typeHolder().getRegisteredName()) + ")");
+				})
+				.run(() -> Headless.leave(a));
+	}
+
 	@GameTest(environment = ENV, maxTicks = 200)
 	public void treatOthers(GameTestHelper helper) {
 		Checks c = new Checks(helper);

@@ -99,10 +99,13 @@ public final class Health {
 		float heal = (fed ? 1 : 0.25f) * (asleep ? 4 : 1);
 		boolean warm = !p.isInPowderSnow && p.getTicksFrozen() == 0;
 
-		float lost = 0;
+		float lost = 0, weeping = 0;
 		for (BodyPart bp : BodyPart.ALL) {
 			Part t = b.part(bp);
 			lost += t.effectiveBleed() * MIN;
+			float wept = t.weep();
+			weeping += wept;
+			lost += wept * MIN;
 			// clotting: small wounds stop on their own, big ones need a dressing
 			if (t.bleed > 0 && !t.stitched && t.tourniquet == 0) {
 				float clot = t.bleed < 0.05f ? 0.5f : t.bleed < 0.15f ? 0.15f : 0.03f;
@@ -178,7 +181,7 @@ public final class Health {
 			b.blood += in;
 			b.transfusing -= in;
 		}
-		if (fed && b.bleeding() < 0.01f) b.blood = Math.min(Body.BLOOD_FULL, b.blood + 0.1f * (asleep ? 3 : 1) * MIN);
+		if (fed && b.bleeding() + weeping < 0.01f) b.blood = Math.min(Body.BLOOD_FULL, b.blood + 0.1f * (asleep ? 3 : 1) * MIN);
 
 		// organs
 		float air = p.getMaxAirSupply() > 0 ? Math.max(0, p.getAirSupply()) / (float) p.getMaxAirSupply() : 1;
@@ -213,7 +216,8 @@ public final class Health {
 
 		// deaths
 		ResourceKey<DamageType> cause = null;
-		if (b.blood <= Body.BLOOD_LETHAL) cause = BLED_OUT;
+		// out of blood mostly through burns (weeping more than bleeding) is a burns death
+		if (b.blood <= Body.BLOOD_LETHAL) cause = weeping > b.bleeding() ? BURNED : BLED_OUT;
 		else if (b.sepsis >= 100) cause = SEPSIS;
 		else {
 			for (int i = 0; i < 4 && cause == null; i++) {
