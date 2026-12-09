@@ -66,6 +66,7 @@ public final class Level1Details {
 	/** Fills what's still empty in column (x, z): call last, after everything else in it is placed. */
 	static void column(Level1Props props, Prop[] out, int x, int z) {
 		Level1Layout l = props.layout();
+		if (props.landmarks().covers(x, z)) return;   // a landmark owns its footprint
 		int dx = Level1Layout.district(x), dz = Level1Layout.district(z);
 		if (l.landing(dx, dz) || nearLift(l, x, z, dx, dz)) {
 			floor(l, out, x, z, dx, dz, true);

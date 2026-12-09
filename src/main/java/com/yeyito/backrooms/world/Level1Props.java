@@ -321,7 +321,7 @@ public final class Level1Props {
 	private void pillarMount(Prop[] out, int px, int pz, int f, int i) {
 		int[] cell = faceCell(px, pz, f, i);
 		if (!free(cell[0], cell[1])) return;
-		Level1Details.mount(l, out, px, pz, f, i);
+		if (!landmarks.covers(cell[0], cell[1])) Level1Details.mount(l, out, px, pz, f, i);
 		int dx = Level1Layout.district(px), dz = Level1Layout.district(pz);
 		int[] mid = Level1Layout.middlePillar(dx, dz);
 		if (px == mid[0] && pz == mid[1] && !l.lift(dx, dz)) {

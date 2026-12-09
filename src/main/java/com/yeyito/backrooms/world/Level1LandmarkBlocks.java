@@ -14,6 +14,9 @@ import com.yeyito.backrooms.block.level0.Level0Storage;
 import com.yeyito.backrooms.block.level0.Level0Workshop;
 import com.yeyito.backrooms.block.level0.LooseNoteBlock;
 import com.yeyito.backrooms.block.level1.AxisBlock;
+import com.yeyito.backrooms.block.level1.ConveyorBlock;
+import com.yeyito.backrooms.block.level1.Level1Things;
+import com.yeyito.backrooms.block.level1.WorkLightBlock;
 import com.yeyito.backrooms.block.level1.ExpressCallBlock;
 import com.yeyito.backrooms.block.level1.ExpressDoorBlock;
 import com.yeyito.backrooms.block.level1.Level1Blocks;
@@ -59,7 +62,8 @@ public final class Level1LandmarkBlocks {
 			case DISPATCH_BAY -> dispatch(s, x, z, col, floor, ceil);
 			case OVERFLOW -> overflow(props, s, x, z, col, floor, ceil);
 			case COLLAPSED_AISLE -> collapsed(props, s, x, z, col, floor);
-			case TRAILER_CAMP, SORTING_LINE -> {}
+			case TRAILER_CAMP -> trailerCamp(props, s, x, z, col, floor, ceil);
+			case SORTING_LINE -> sortingLine(props, s, x, z, col, floor, ceil);
 		}
 		return col;
 	}
@@ -385,6 +389,101 @@ public final class Level1LandmarkBlocks {
 		}
 	}
 
+	// ---- the trailer camp ----
+
+	/** Camp-frame {a, b} of a column: a 0..9 along the trailer (x), b 0..9 over the footprint (z); the trailer is b 2..6. */
+	private static int[] camp(Site s, int x, int z) {
+		return new int[] {x - s.x0(), z - s.z0()};
+	}
+
+	/** Trailer-frame c (0..4 across, the door on c = 4) of footprint row b, or -1 outside the trailer. */
+	private static int across(int b) {
+		int c = b - (TRAILER_V0 - 2);
+		return c >= 0 && c <= TRAILER_V1 - TRAILER_V0 ? c : -1;
+	}
+
+	/**
+	 * A site trailer somebody lived in (Level1Things' siding, roof and door): its windows boarded but one, a work light
+	 * left on inside, a bedroll, a desk and two crates of supplies (the camp table); a chalk cross by the door; a heap
+	 * and a crate outside.
+	 */
+	private static void trailerCamp(Level1Props props, Site s, int x, int z, BlockState[] col, int floor, int ceil) {
+		Level1Layout l = props.layout();
+		if (l.onWallLine(x, z)) return;
+		clearGoods(props, x, z, col, floor, Math.min(4, ceil - floor - 1));
+		int[] ab = camp(s, x, z);
+		int a = ab[0], b = ab[1], c = across(b);
+		int n = TRAILER_U1 - TRAILER_U0, w = TRAILER_V1 - TRAILER_V0;
+		if (c < 0) {
+			// outside: the camp before the door, a heap and a crate of supplies
+			if (b == w + 3 && a == 5) set(col, floor + 2, chalk(0));
+			if (b == w + 4 && a == 1) set(col, floor + 1, Level1Things.CARDBOARD_HEAP.defaultBlockState());
+			if (b == w + 4 && a == 7) set(col, floor + 1, Level1PropStates.state(props, new Level1Props.Prop(Level1Props.Kind.CRATE, 0, 0, Level1Props.Stock.PALLET), x, 1, z));
+			return;
+		}
+		set(col, floor + 4, Level1Things.TRAILER_ROOF.defaultBlockState());
+		boolean end = a == 0 || a == n, side = c == 0 || c == w;
+		if (!end && !side) {
+			set(col, floor, Level1PlaceBlocks.TRAILER_FLOOR.defaultBlockState());
+			clear(col, floor, 1, 3);
+			if (a == 1 && c == 1) set(col, floor + 1, Level1Things.WORK_LIGHT.defaultBlockState()
+					.setValue(WorkLightBlock.FACING, Direction.EAST).setValue(WorkLightBlock.LIT, true));
+			else if (a == n - 1 && c == 1) set(col, floor + 1, facing(Level0Storage.OFFICE_DESK, 1));
+			else if ((a == 1 || a == n - 1) && c == w - 1) set(col, floor + 1, Level1PropStates.state(props, new Level1Props.Prop(Level1Props.Kind.CRATE, 0, 0, Level1Props.Stock.PALLET), x, 1, z));
+			else if ((a == 6 || a == 7) && c == w - 1) set(col, floor + 1, Blocks.CARPET.pick(net.minecraft.world.item.DyeColor.BROWN).defaultBlockState());
+			return;
+		}
+		Direction.Axis along = end && !side ? Direction.Axis.Z : Direction.Axis.X;
+		BlockState siding = Level1Things.TRAILER_SIDING.defaultBlockState().setValue(AxisBlock.AXIS, along);
+		if (c == w && a == 4) {
+			set(col, floor + 1, door(Direction.SOUTH, DoubleBlockHalf.LOWER));
+			set(col, floor + 2, door(Direction.SOUTH, DoubleBlockHalf.UPPER));
+			set(col, floor + 3, siding);
+			return;
+		}
+		boolean window = side && (a == 2 || a == n - 2) || end && c == w / 2;
+		for (int h = 1; h <= 3; h++) {
+			BlockState here = siding;
+			if (h == 2 && window) {
+				// all boarded over but the one by the door
+				here = side && c == w && a == 2 ? Level1Things.TRAILER_WINDOW.defaultBlockState().setValue(AxisBlock.AXIS, along)
+						: Blocks.SPRUCE_PLANKS.defaultBlockState();
+			}
+			set(col, floor + h, here);
+		}
+	}
+
+	private static BlockState door(Direction f, DoubleBlockHalf half) {
+		return Level1Things.TRAILER_DOOR.defaultBlockState().setValue(net.minecraft.world.level.block.DoorBlock.FACING, f)
+				.setValue(net.minecraft.world.level.block.DoorBlock.HALF, half);
+	}
+
+	// ---- the sorting line ----
+
+	/**
+	 * A long conveyor (Level1Things.CONVEYOR) that runs whatever the district's power: a crate feeds it at the west end
+	 * and the sorter (a stack of crates) takes what rides off the east end (ConveyorBlock). Posts along one side,
+	 * boxes fallen beside it.
+	 */
+	private static void sortingLine(Level1Props props, Site s, int x, int z, BlockState[] col, int floor, int ceil) {
+		Level1Layout l = props.layout();
+		if (l.onWallLine(x, z)) return;
+		clearGoods(props, x, z, col, floor, Math.min(4, ceil - floor - 1));
+		int lx = x - s.dx() * Level1Layout.DISTRICT, lz = z - s.dz() * Level1Layout.DISTRICT;
+		if (lz == LINE_V) {
+			if (lx >= LINE_U0 && lx <= LINE_U1) set(col, floor + 1, Level1Things.CONVEYOR.defaultBlockState()
+					.setValue(ConveyorBlock.FACING, Direction.EAST).setValue(ConveyorBlock.RUNNING, true));
+			else if (lx == LINE_U0 - 1 || lx == LINE_U1 + 1) {
+				set(col, floor + 1, Level1PropStates.state(props, new Level1Props.Prop(Level1Props.Kind.CRATE, 0, 0, Level1Props.Stock.SHELF), x, 1, z));
+				set(col, floor + 2, Level1PropStates.state(props, new Level1Props.Prop(Level1Props.Kind.BOX, 0, 0, Level1Props.Stock.NONE), x, 2, z));
+			}
+			return;
+		}
+		if (lz == LINE_V - 1 && lx > LINE_U0 && lx < LINE_U1 && lx % 6 == 0) set(col, floor + 1, Level1PlaceBlocks.STEEL_POST.defaultBlockState());
+		else if ((lz == LINE_V + 1 || lz == LINE_V + 2) && lx >= LINE_U0 && lx <= LINE_U1 && l.roll(380, x, z) < 0.06)
+			set(col, floor + 1, Level1Things.CARDBOARD_HEAP.defaultBlockState());
+	}
+
 	// ---- containers ----
 
 	/** The loot table of a landmark's container at (x, y, z), or null. */
@@ -407,6 +506,13 @@ public final class Level1LandmarkBlocks {
 				yield t == null ? null : t.key;
 			}
 			case CONTROL_ROOM -> h == DECK_Y + 1 ? Level0Loot.Table.OFFICE.key : null;
+			case TRAILER_CAMP -> {
+				int[] ab = camp(s, x, z);
+				int c = across(ab[1]);
+				// the desk's drawer an office's; the crates inside and out the camp's supplies
+				yield h != 1 ? null : c == 1 && ab[0] == TRAILER_U1 - TRAILER_U0 - 1 ? Level0Loot.Table.OFFICE.key : Level1Loot.Table.CAMP.key;
+			}
+			case SORTING_LINE -> h == 1 ? Level1Loot.Table.STORES.key : null;
 			default -> null;
 		};
 	}

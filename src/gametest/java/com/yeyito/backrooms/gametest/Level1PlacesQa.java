@@ -167,10 +167,18 @@ final class Level1PlacesQa {
 				int[] eye = s.xz(Level1Landmarks.TRUCK_U0 - 3, Level1Landmarks.DOCK_V - 7), to = s.xz(Level1Landmarks.TRUCK_U0 + 2, Level1Landmarks.DOCK_V + 2);
 				return frame(l, eye[0], eye[1], 1.8, to[0], to[1], 1.8, to[0], to[1]);
 			}
-			default -> {
-				return null;   // trailer camp, sorting line: placed, not built yet
+			case TRAILER_CAMP -> {
+				// from the camp outside, at the door and its window
+				return frame(l, s.x0() + 8, s.z0() + 9, 1.7, s.x0() + 3, s.z0() + 5, 1.4, s.x0() + 8, s.z0() + 9);
+			}
+			case SORTING_LINE -> {
+				// beside the feed, down the running belt
+				int x0 = s.dx() * Level1Layout.DISTRICT, z0 = s.dz() * Level1Layout.DISTRICT;
+				int ex = x0 + Level1Landmarks.LINE_U0 + 1, ez = z0 + Level1Landmarks.LINE_V + 3;
+				return frame(l, ex, ez, 1.8, x0 + Level1Landmarks.LINE_U0 + 16, z0 + Level1Landmarks.LINE_V, 0.6, ex, ez);
 			}
 		}
+		return null;
 	}
 
 	private static int[] local(Site s, boolean alongX, int along, int across) {

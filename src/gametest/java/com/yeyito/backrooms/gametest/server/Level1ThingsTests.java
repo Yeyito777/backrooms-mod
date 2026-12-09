@@ -434,6 +434,63 @@ public class Level1ThingsTests {
 		c.done();
 	}
 
+	/**
+	 * The trailer camp and the sorting line (Level1Landmarks, built by Level1LandmarkBlocks): the camp's trailer with its
+	 * door and a work light left on; the line's belt running in a dark district, fed at its start, emptied by the
+	 * sorter at its end, and still running when the district's power is thrown off.
+	 */
+	@GameTest(maxTicks = 600)
+	public void campAndLine(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerLevel level = Headless.server(helper).getLevel(Level1.LEVEL);
+		Level1Props props = Level1.props(level.getSeed());
+		Level1Layout l = props.layout();
+		var camp = props.landmarks().nearest(com.yeyito.backrooms.world.Level1Landmarks.Kind.TRAILER_CAMP, 0, 0, 40);
+		var line = props.landmarks().nearest(com.yeyito.backrooms.world.Level1Landmarks.Kind.SORTING_LINE, 0, 0, 40);
+		c.check(camp != null && line != null, "things: a trailer camp and a sorting line within 40 districts");
+		if (camp == null || line == null) { c.done(); return; }
+		Headless.loadChunks(level, camp.centreX(), camp.centreZ(), 1);
+		int cf = l.floorY(camp.x0(), camp.z0());
+		int doorX = camp.x0() + 4, doorZ = camp.z0() + com.yeyito.backrooms.world.Level1Landmarks.TRAILER_V1 - 2;
+		c.check(level.getBlockState(new BlockPos(doorX, cf + 1, doorZ)).is(Level1Things.TRAILER_DOOR), "things: the camp's trailer has its door");
+		c.check(level.getBlockState(new BlockPos(camp.x0(), cf + 1, doorZ)).is(Level1Things.TRAILER_SIDING), "things: and its siding");
+		BlockPos lamp = new BlockPos(camp.x0() + 1, cf + 1, camp.z0() + com.yeyito.backrooms.world.Level1Landmarks.TRAILER_V0 - 1);
+		c.check(level.getBlockState(lamp).is(Level1Things.WORK_LIGHT) && level.getBlockState(lamp).getValue(WorkLightBlock.LIT),
+				"things: a work light left on inside");
+
+		int x0 = line.dx() * Level1Layout.DISTRICT, z0 = line.dz() * Level1Layout.DISTRICT;
+		BlockPos feed = new BlockPos(x0 + com.yeyito.backrooms.world.Level1Landmarks.LINE_U0, 0, z0 + com.yeyito.backrooms.world.Level1Landmarks.LINE_V);
+		feed = feed.atY(l.floorY(feed.getX(), feed.getZ()) + 1);
+		BlockPos end = feed.east(com.yeyito.backrooms.world.Level1Landmarks.LINE_U1 - com.yeyito.backrooms.world.Level1Landmarks.LINE_U0);
+		Headless.loadChunks(level, feed.getX() + 19, feed.getZ(), 2);
+		ServerPlayer p = Headless.player(helper, level, feed.getX() + 6.5, feed.getY(), feed.getZ() + 3.5);
+		BlockPos f0 = feed;
+		c.check(level.getBlockState(feed).is(Level1Things.CONVEYOR) && level.getBlockState(feed).getValue(ConveyorBlock.RUNNING)
+				&& level.getBlockState(end).is(Level1Things.CONVEYOR), "things: the sorting line's belt, running");
+		Level1Power.get(level).set(level, line.dx(), line.dz(), true, feed);
+		Level1Power.get(level).set(level, line.dx(), line.dz(), false, feed);
+		new Steps(helper, c)
+				.waitFor(400, () -> level.isPositionEntityTicking(f0) && level.isPositionEntityTicking(end), ok -> {})
+				.then(() -> {
+					((ConveyorBlock) Level1Things.CONVEYOR).follow(level, f0, level.getBlockState(f0), false);
+					c.check(level.getBlockState(f0).getValue(ConveyorBlock.RUNNING), "things: thrown off, the sorting line still runs");
+					level.scheduleTick(f0, Level1Things.CONVEYOR, 1);
+				})
+				.waitFor(40, () -> !level.getEntitiesOfClass(ItemEntity.class, new AABB(f0).inflate(1.5)).isEmpty(),
+						ok -> c.check(ok, "things: the feed drops something on the belt"))
+				.then(() -> {
+					ItemEntity it = new ItemEntity(level, end.getX() + 0.3, end.getY() + 0.7, end.getZ() + 0.5, new ItemStack(BackroomsItems.SCRAP_METAL));
+					it.setDeltaMovement(0, 0, 0);
+					level.addFreshEntity(it);
+				})
+				.waitFor(60, () -> level.getEntitiesOfClass(ItemEntity.class, new AABB(end).inflate(1.5)).isEmpty(),
+						ok -> c.check(ok, "things: what rides off the end goes into the sorter"))
+				.run(() -> {
+					for (ItemEntity it : level.getEntitiesOfClass(ItemEntity.class, new AABB(f0).inflate(48))) it.discard();
+					Headless.leave(p);
+				});
+	}
+
 	/** Every Level 1 container table rolls something real, and the tool cage's is never empty. */
 	@GameTest
 	public void lootTables(GameTestHelper helper) {

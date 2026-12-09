@@ -88,8 +88,11 @@ are plain (one per 57 is not), and district-sized landmarks only go in plain one
   feet; the way through is underneath, two high.
 - Overflow 572: a whole district stacked to near the ceiling with goods in a maze of two-wide paths (a few loops),
   a plaza round the breaker pillar.
-- Trailer camp 487, sorting line 538: placed (their districts are kept for them) but not built yet: the things lane
-  owns their blocks (site trailer, conveyor).
+- Trailer camp 487: a site trailer somebody lived in, windows boarded but the one by the door, a work light left on
+  inside, a bedroll, a desk and two crates of camp supplies; a chalk cross by the door, a crate and a heap outside.
+- Sorting line 538 (mostly the Machine hall): a 39-long conveyor that runs whatever the district's power. A crate feeds
+  it every few seconds while someone is near (boxes and scrap, now and then tape, a battery or a fuse), the sorter at
+  its far end takes what rides off it.
 - Container yard, about one per 512: the world lane's sub-biome (2x2 districts of stacked containers).
 
 **Legendary**

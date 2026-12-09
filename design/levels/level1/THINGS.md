@@ -68,7 +68,9 @@ landing's or a lift's.
 
 ## Changes from the plan
 
-- The sorting line went to the places lane (an epic landmark there); its conveyor blocks are these.
+- The sorting line and the trailer camp are places lane landmarks (epic, `Level1Landmarks`); their blocks are built
+  here in `Level1LandmarkBlocks.trailerCamp` / `sortingLine`. A sorting line's conveyor ignores power, its first
+  section feeds it and its last discards what rides off (`ConveyorBlock`). `Level1ThingsTests.campAndLine`.
 - Swinging lamp: cut. It needs an animated block renderer; Level 1's ceiling lamps are the world lane's and still.
 - Truck trailer at a dock: cut. The dispatch bay (mythical) is the one place a truck stands at a dock; ordinary
   docks with trailers would spend its picture.
