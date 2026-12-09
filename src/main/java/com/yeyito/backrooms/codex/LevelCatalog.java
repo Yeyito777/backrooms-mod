@@ -39,7 +39,7 @@ import net.minecraft.world.item.ItemStack;
 public final class LevelCatalog {
 	/** Items a level holds that no loot table or recipe shows (placed or handed out by code). */
 	public static final Map<String, List<Item>> EXTRA = Map.of(
-			"level_2", List.of(BackroomsItems.EXIT_KEY));
+			"level_2", List.of(BackroomsItems.EXIT_KEY, BackroomsItems.VALVE_CHAIN));
 
 	/** Level id -> item keys (items/ID), in BackroomsItems order. Filled on the server, received on the client. */
 	private static volatile Map<String, List<String>> items = Map.of();

@@ -428,6 +428,43 @@ for c in LINES:
             if y:
                 v["y"] = y
             bs["variants"][f"colour={c},facing={facing},open={open_}"] = v
+
+
+# the valve chain (the Stoker's drop): a chain crossed over the wheel, round the standpipe, and a padlock at the hub
+def padlock_tex():
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    body = ["#2a2c2e", "#3a3d40", "#4b4f53", "#5d6267"]
+    for x in range(16):
+        for y in range(16):
+            img.putpixel((x, y), hexc(body[1 + (x + y * 3) % 3 // 2] if 0 < x < 15 and 0 < y < 15 else body[0]))
+    for x in range(16):
+        img.putpixel((x, 0), hexc(body[3]))
+    img.putpixel((7, 6), hexc("#a8873a"))
+    img.putpixel((8, 6), hexc("#c9a44c"))
+    img.putpixel((7, 7), hexc("#7a5f25"))
+    img.putpixel((7, 8), hexc("#7a5f25"))
+    return img
+
+
+save(padlock_tex(), "valve_padlock")
+CH = "minecraft:block/iron_chain"
+plane = lambda frm, to, faces, rot=None: dict({"from": frm, "to": to, "faces": faces}, **({"rotation": rot} if rot else {}))
+NS_FACES = {"north": {"uv": [0, 1, 3, 15], "texture": "#chain"}, "south": {"uv": [0, 1, 3, 15], "texture": "#chain"}}
+EW_FACES = {"east": {"uv": [0, 1, 3, 15], "texture": "#chain", "rotation": 90}, "west": {"uv": [0, 1, 3, 15], "texture": "#chain", "rotation": 90}}
+model("valve_chain", {"textures": {"particle": CH, "chain": CH, "lock": NS + "valve_padlock"}, "elements": [
+    plane([6.5, 1, 0.9], [9.5, 15, 0.9], NS_FACES, {"origin": [8, 8, 0.9], "axis": "z", "angle": 45}),
+    plane([6.5, 1, 0.8], [9.5, 15, 0.8], NS_FACES, {"origin": [8, 8, 0.8], "axis": "z", "angle": -45}),
+    plane([4.4, 9.5, 1], [4.4, 12.5, 12], EW_FACES),
+    plane([11.6, 9.5, 1], [11.6, 12.5, 12], EW_FACES),
+    plane([4.4, 9.5, 11.6], [11.6, 12.5, 11.6], {"north": {"uv": [0, 1, 3, 15], "texture": "#chain", "rotation": 90},
+                                                 "south": {"uv": [0, 1, 3, 15], "texture": "#chain", "rotation": 90}}),
+    {"from": [6.5, 3, 0], "to": [9.5, 6.5, 1.5], "faces": {k2: {"texture": "#lock", "uv": [4, 4, 7, 7.5]} for k2 in SIDES}},
+    {"from": [7, 6.5, 0.5], "to": [9, 8, 1], "faces": {k2: {"texture": "#lock", "uv": [0, 0, 2, 1.5]} for k2 in SIDES}},
+]})
+bs = {"multipart": [{"when": dict(zip(("colour", "facing", "open"), k.replace("colour=", "").replace("facing=", "").replace("open=", "").split(","))),
+                     "apply": v} for k, v in bs["variants"].items()]}
+for facing, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+    bs["multipart"].append({"when": {"facing": facing, "chained": "true"}, "apply": dict({"model": NS + "valve_chain"}, **({"y": y} if y else {}))})
 blockstate("valve_wheel", bs)
 item("valve_wheel", NS + "valve_red_closed")
 

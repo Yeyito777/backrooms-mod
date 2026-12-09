@@ -70,7 +70,8 @@ public final class Codex {
 			BackroomsEntities.SHIPMENT,
 			BackroomsEntities.SHELF_CRAWLER,
 			BackroomsEntities.LAGGER,
-			BackroomsEntities.PLUMBER, BackroomsEntities.UNDERTOW);
+			BackroomsEntities.PLUMBER, BackroomsEntities.UNDERTOW,
+			BackroomsEntities.STOKER);
 	/** The creatures each level holds (the Codex's per-level Entities grid). */
 	public static final Map<String, List<EntityType<?>>> CREATURES_BY_LEVEL = Map.of(
 			"level_0", List.of(BackroomsEntities.TENANT, BackroomsEntities.SOP, BackroomsEntities.DANGLER, BackroomsEntities.HUMMER,
@@ -79,7 +80,7 @@ public final class Codex {
 					BackroomsEntities.HAULER,
 					BackroomsEntities.LINESMAN, BackroomsEntities.SHIPMENT, BackroomsEntities.SHELF_CRAWLER),
 			"level_2", List.of(BackroomsEntities.KNOCKER, BackroomsEntities.LAGGER,
-					BackroomsEntities.PLUMBER, BackroomsEntities.UNDERTOW));
+					BackroomsEntities.PLUMBER, BackroomsEntities.UNDERTOW, BackroomsEntities.STOKER));
 	/**
 	 * How seldom a creature turns up, on the items' tiers (LootRarity): from its spawn rule's try period, chance and
 	 * cap. Hummer: a try every 4 s, up to 6 at the lights. Sop: a coin flip every 20 s, 2. Dangler: only under the
@@ -129,6 +130,11 @@ public final class Codex {
 	 * Undertow (uncommon, Level 2): a try every 30 s per player standing in the flooded sumps (after their first 30 s
 	 * in Level 2) at 40% (Undertow.PERIOD, CHANCE), one within 64 blocks, lying under the water 14-28 blocks off and out
 	 * of sight: 30 / 0.4 = one within about 75 s of wading the sumps, never two at once, none outside them.
+	 * Stoker (rare, Level 2): a try a minute per player at 1 in 20 (Stoker.PERIOD, CHANCE), one within 128 blocks, only
+	 * while a line of the player's sector is not as the sector started (they have turned one; not chained, the boiler
+	 * not yet open), placed on that line's route 20-64 blocks off and out of sight. Lines stand changed for about s =
+	 * 0.6 of Level 2 play (from the first valve a player turns to the boiler opening) and a spot is found at 0.79 of
+	 * tries (StokerTests.odds): 60 / 20 x 0.6 x 0.79 = about 1.4 an hour, none before the first valve.
 	 * A creature not listed is common.
 	 */
 	public static final Map<EntityType<?>, LootRarity> CREATURE_RARITY = Map.ofEntries(
@@ -149,7 +155,8 @@ public final class Codex {
 			Map.entry(BackroomsEntities.HAULER, LootRarity.RARE),
 			Map.entry(BackroomsEntities.LINESMAN, LootRarity.EPIC),
 			Map.entry(BackroomsEntities.SHIPMENT, LootRarity.MYTHICAL),
-			Map.entry(BackroomsEntities.PLUMBER, LootRarity.LEGENDARY));
+			Map.entry(BackroomsEntities.PLUMBER, LootRarity.LEGENDARY),
+			Map.entry(BackroomsEntities.STOKER, LootRarity.RARE));
 
 	public static LootRarity rarity(EntityType<?> type) {
 		return CREATURE_RARITY.getOrDefault(type, LootRarity.COMMON);

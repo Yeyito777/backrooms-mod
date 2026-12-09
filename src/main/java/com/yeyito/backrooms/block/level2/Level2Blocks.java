@@ -102,5 +102,8 @@ public final class Level2Blocks {
 		ResourceKey<Item> undertowEgg = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "undertow_spawn_egg"));
 		ITEMS.add(Registry.register(BuiltInRegistries.ITEM, undertowEgg,
 				new net.minecraft.world.item.SpawnEggItem(new Item.Properties().setId(undertowEgg).spawnEgg(com.yeyito.backrooms.entity.BackroomsEntities.UNDERTOW))));
+		ResourceKey<Item> stokerEgg = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "stoker_spawn_egg"));
+		ITEMS.add(Registry.register(BuiltInRegistries.ITEM, stokerEgg,
+				new net.minecraft.world.item.SpawnEggItem(new Item.Properties().setId(stokerEgg).spawnEgg(com.yeyito.backrooms.entity.BackroomsEntities.STOKER))));
 	}
 }

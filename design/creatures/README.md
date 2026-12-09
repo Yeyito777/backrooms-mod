@@ -21,6 +21,7 @@ Level 0 blocks are the mod's own (`src/main/resources/assets/backrooms`).
 | Knocker (Level 2) | the live steam lines | ambusher: knocks along the pipe after you, bites out of cracked joints (`knocker/NOTES.md`) | none |
 | Lagger (Level 2, common) | under the warm steam lines, passing for lagging | ambient: clings only to live lines, drops off when a line goes cold; harmless (`lagger/NOTES.md`) | none |
 | Undertow (Level 2, uncommon) | on the floor of the flooded sumps, under the water | bubbles and a gurgle come toward a wading player; it grabs the shins and holds them under (pose forced flat, air runs out); leave the water, kick free or hit it; a full hold hurts the lungs, a second can drown (`undertow/NOTES.md`) | none |
+| Stoker (Level 2, rare) | the lines you turned | tender: walks a line you changed, rapping the pipe, and turns its valve back; still and silent while watched; fights only when struck (`stoker/NOTES.md`) | the valve chain (player) |
 
 Rarity (Dec 8): creatures have tiers like items (`Codex.CREATURE_RARITY`), set from how often each turns up:
 Hummer common; Sop, Dangler, Burnout, Knocker uncommon; Tenant rare; Lookalike epic; Custodian legendary;

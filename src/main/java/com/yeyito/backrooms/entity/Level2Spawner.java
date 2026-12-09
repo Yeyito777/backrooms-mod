@@ -88,6 +88,7 @@ public final class Level2Spawner {
 		Lagger.registerSpawns();
 		Plumber.registerSpawns();
 		Undertow.registerSpawns();
+		Stoker.registerSpawns();
 		ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, from, to) -> {
 			if (to.dimension().equals(Level2.LEVEL)) player.setAttached(ARRIVAL, player.blockPosition());
 		});

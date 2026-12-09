@@ -115,6 +115,10 @@ public final class Level2Pressure extends SavedData {
 
 	/** A valve key on the wheel at {@code pos}: its line goes live or dead. */
 	public static void turn(ServerLevel level, BlockPos pos, BlockState state) {
+		if (state.is(Level2Blocks.VALVE_WHEEL) && state.getValue(ValveWheelBlock.CHAINED)) {
+			ValveWheelBlock.rattle(level, pos);
+			return;
+		}
 		Level2Layout layout = layout(level);
 		Level2Layout.Line line = layout == null ? null : layout.valve(pos.getX(), pos.getZ());
 		boolean open = !state.getValue(ValveWheelBlock.OPEN);
@@ -147,6 +151,31 @@ public final class Level2Pressure extends SavedData {
 		level.setBlock(pos, st.setValue(CrackedJointBlock.PATCHED, true).setValue(CrackedJointBlock.LIVE, false), Block.UPDATE_CLIENTS);
 		level.playSound(null, pos, Level2Blocks.PATCH_SOUND, SoundSource.BLOCKS, 1.0F, 0.9F + level.getRandom().nextFloat() * 0.2F);
 		return true;
+	}
+
+	/** The wheel of line {@code line} (at y PIPE_Y - 1). */
+	public static BlockPos wheel(Level2Layout.Sector s, int line) {
+		return new BlockPos(s.lines[line].valveX, Level2Layout.PIPE_Y - 1, s.lines[line].valveZ);
+	}
+
+	/** Whether a valve chain is locked round the line's wheel: nothing may turn it then. An unloaded wheel is not chained. */
+	public static boolean chained(ServerLevel level, Level2Layout.Sector s, int line) {
+		BlockPos pos = wheel(s, line);
+		if (!level.isLoaded(pos)) return false;
+		BlockState st = level.getBlockState(pos);
+		return st.is(Level2Blocks.VALVE_WHEEL) && st.getValue(ValveWheelBlock.CHAINED);
+	}
+
+	/** Puts a line live or dead from code (the Stoker's hands on the wheel); its wheel turns to match on the next step. */
+	public static void setLive(ServerLevel level, Level2Layout.Sector s, int line, boolean live) {
+		Level2Pressure p = get(level);
+		if (p.live(s, line) == live) return;
+		p.set(s, line, live, p.pressure(s, line));
+		BlockPos pos = wheel(s, line);
+		if (level.isLoaded(pos)) {
+			BlockState st = level.getBlockState(pos);
+			if (st.is(Level2Blocks.VALVE_WHEEL)) level.setBlock(pos, st.setValue(ValveWheelBlock.OPEN, live), Block.UPDATE_CLIENTS);
+		}
 	}
 
 	// ---------- ticking ----------

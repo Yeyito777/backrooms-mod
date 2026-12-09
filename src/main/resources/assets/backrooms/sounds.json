@@ -2737,5 +2737,59 @@
       "backrooms:entity/undertow/death"
     ],
     "subtitle": "subtitles.backrooms.entity.undertow.death"
+  },
+  "entity.stoker.tap": {
+    "sounds": [
+      "backrooms:entity/stoker/tap1",
+      "backrooms:entity/stoker/tap2",
+      "backrooms:entity/stoker/tap3"
+    ],
+    "subtitle": "subtitles.backrooms.entity.stoker.tap"
+  },
+  "entity.stoker.turn": {
+    "sounds": [
+      "backrooms:entity/stoker/turn"
+    ],
+    "subtitle": "subtitles.backrooms.entity.stoker.turn"
+  },
+  "entity.stoker.breath": {
+    "sounds": [
+      "backrooms:entity/stoker/breath1",
+      "backrooms:entity/stoker/breath2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.stoker.breath"
+  },
+  "entity.stoker.heave": {
+    "sounds": [
+      "backrooms:entity/stoker/heave"
+    ],
+    "subtitle": "subtitles.backrooms.entity.stoker.heave"
+  },
+  "entity.stoker.swing": {
+    "sounds": [
+      "backrooms:entity/stoker/swing"
+    ],
+    "subtitle": "subtitles.backrooms.entity.stoker.swing"
+  },
+  "entity.stoker.step": {
+    "sounds": [
+      "backrooms:entity/stoker/step1",
+      "backrooms:entity/stoker/step2",
+      "backrooms:entity/stoker/step3"
+    ],
+    "subtitle": "subtitles.backrooms.entity.stoker.step"
+  },
+  "entity.stoker.hurt": {
+    "sounds": [
+      "backrooms:entity/stoker/hurt1",
+      "backrooms:entity/stoker/hurt2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.stoker.hurt"
+  },
+  "entity.stoker.death": {
+    "sounds": [
+      "backrooms:entity/stoker/death"
+    ],
+    "subtitle": "subtitles.backrooms.entity.stoker.death"
   }
 }

@@ -1,94 +1,301 @@
 {
- "variants": {
-  "colour=red,facing=north,open=true": {
-   "model": "backrooms:block/level2/valve_red_open"
+ "multipart": [
+  {
+   "when": {
+    "colour": "red",
+    "facing": "north",
+    "open": "true"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/valve_red_open"
+   }
   },
-  "colour=red,facing=north,open=false": {
-   "model": "backrooms:block/level2/valve_red_closed"
+  {
+   "when": {
+    "colour": "red",
+    "facing": "north",
+    "open": "false"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/valve_red_closed"
+   }
   },
-  "colour=red,facing=east,open=true": {
-   "model": "backrooms:block/level2/valve_red_open",
-   "y": 90
+  {
+   "when": {
+    "colour": "red",
+    "facing": "east",
+    "open": "true"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/valve_red_open",
+    "y": 90
+   }
   },
-  "colour=red,facing=east,open=false": {
-   "model": "backrooms:block/level2/valve_red_closed",
-   "y": 90
+  {
+   "when": {
+    "colour": "red",
+    "facing": "east",
+    "open": "false"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/valve_red_closed",
+    "y": 90
+   }
   },
-  "colour=red,facing=south,open=true": {
-   "model": "backrooms:block/level2/valve_red_open",
-   "y": 180
+  {
+   "when": {
+    "colour": "red",
+    "facing": "south",
+    "open": "true"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/valve_red_open",
+    "y": 180
+   }
   },
-  "colour=red,facing=south,open=false": {
-   "model": "backrooms:block/level2/valve_red_closed",
-   "y": 180
+  {
+   "when": {
+    "colour": "red",
+    "facing": "south",
+    "open": "false"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/valve_red_closed",
+    "y": 180
+   }
   },
-  "colour=red,facing=west,open=true": {
-   "model": "backrooms:block/level2/valve_red_open",
-   "y": 270
+  {
+   "when": {
+    "colour": "red",
+    "facing": "west",
+    "open": "true"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/valve_red_open",
+    "y": 270
+   }
   },
-  "colour=red,facing=west,open=false": {
-   "model": "backrooms:block/level2/valve_red_closed",
-   "y": 270
+  {
+   "when": {
+    "colour": "red",
+    "facing": "west",
+    "open": "false"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/valve_red_closed",
+    "y": 270
+   }
   },
-  "colour=yellow,facing=north,open=true": {
-   "model": "backrooms:block/level2/valve_yellow_open"
+  {
+   "when": {
+    "colour": "yellow",
+    "facing": "north",
+    "open": "true"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/valve_yellow_open"
+   }
   },
-  "colour=yellow,facing=north,open=false": {
-   "model": "backrooms:block/level2/valve_yellow_closed"
+  {
+   "when": {
+    "colour": "yellow",
+    "facing": "north",
+    "open": "false"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/valve_yellow_closed"
+   }
   },
-  "colour=yellow,facing=east,open=true": {
-   "model": "backrooms:block/level2/valve_yellow_open",
-   "y": 90
+  {
+   "when": {
+    "colour": "yellow",
+    "facing": "east",
+    "open": "true"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/valve_yellow_open",
+    "y": 90
+   }
   },
-  "colour=yellow,facing=east,open=false": {
-   "model": "backrooms:block/level2/valve_yellow_closed",
-   "y": 90
+  {
+   "when": {
+    "colour": "yellow",
+    "facing": "east",
+    "open": "false"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/valve_yellow_closed",
+    "y": 90
+   }
   },
-  "colour=yellow,facing=south,open=true": {
-   "model": "backrooms:block/level2/valve_yellow_open",
-   "y": 180
+  {
+   "when": {
+    "colour": "yellow",
+    "facing": "south",
+    "open": "true"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/valve_yellow_open",
+    "y": 180
+   }
   },
-  "colour=yellow,facing=south,open=false": {
-   "model": "backrooms:block/level2/valve_yellow_closed",
-   "y": 180
+  {
+   "when": {
+    "colour": "yellow",
+    "facing": "south",
+    "open": "false"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/valve_yellow_closed",
+    "y": 180
+   }
   },
-  "colour=yellow,facing=west,open=true": {
-   "model": "backrooms:block/level2/valve_yellow_open",
-   "y": 270
+  {
+   "when": {
+    "colour": "yellow",
+    "facing": "west",
+    "open": "true"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/valve_yellow_open",
+    "y": 270
+   }
   },
-  "colour=yellow,facing=west,open=false": {
-   "model": "backrooms:block/level2/valve_yellow_closed",
-   "y": 270
+  {
+   "when": {
+    "colour": "yellow",
+    "facing": "west",
+    "open": "false"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/valve_yellow_closed",
+    "y": 270
+   }
   },
-  "colour=blue,facing=north,open=true": {
-   "model": "backrooms:block/level2/valve_blue_open"
+  {
+   "when": {
+    "colour": "blue",
+    "facing": "north",
+    "open": "true"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/valve_blue_open"
+   }
   },
-  "colour=blue,facing=north,open=false": {
-   "model": "backrooms:block/level2/valve_blue_closed"
+  {
+   "when": {
+    "colour": "blue",
+    "facing": "north",
+    "open": "false"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/valve_blue_closed"
+   }
   },
-  "colour=blue,facing=east,open=true": {
-   "model": "backrooms:block/level2/valve_blue_open",
-   "y": 90
+  {
+   "when": {
+    "colour": "blue",
+    "facing": "east",
+    "open": "true"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/valve_blue_open",
+    "y": 90
+   }
   },
-  "colour=blue,facing=east,open=false": {
-   "model": "backrooms:block/level2/valve_blue_closed",
-   "y": 90
+  {
+   "when": {
+    "colour": "blue",
+    "facing": "east",
+    "open": "false"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/valve_blue_closed",
+    "y": 90
+   }
   },
-  "colour=blue,facing=south,open=true": {
-   "model": "backrooms:block/level2/valve_blue_open",
-   "y": 180
+  {
+   "when": {
+    "colour": "blue",
+    "facing": "south",
+    "open": "true"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/valve_blue_open",
+    "y": 180
+   }
   },
-  "colour=blue,facing=south,open=false": {
-   "model": "backrooms:block/level2/valve_blue_closed",
-   "y": 180
+  {
+   "when": {
+    "colour": "blue",
+    "facing": "south",
+    "open": "false"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/valve_blue_closed",
+    "y": 180
+   }
   },
-  "colour=blue,facing=west,open=true": {
-   "model": "backrooms:block/level2/valve_blue_open",
-   "y": 270
+  {
+   "when": {
+    "colour": "blue",
+    "facing": "west",
+    "open": "true"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/valve_blue_open",
+    "y": 270
+   }
   },
-  "colour=blue,facing=west,open=false": {
-   "model": "backrooms:block/level2/valve_blue_closed",
-   "y": 270
+  {
+   "when": {
+    "colour": "blue",
+    "facing": "west",
+    "open": "false"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/valve_blue_closed",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "chained": "true"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/valve_chain"
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "chained": "true"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/valve_chain",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "chained": "true"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/valve_chain",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "chained": "true"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/valve_chain",
+    "y": 270
+   }
   }
- }
+ ]
 }

@@ -1094,5 +1094,19 @@
   "subtitles.backrooms.entity.undertow.death": "Undertow dies",
   "entity.backrooms.undertow": "Undertow",
   "item.backrooms.undertow_spawn_egg": "Undertow Spawn Egg",
-  "codex.backrooms.entities.undertow": "Something drowned that lies on the floor of the flooded sumps, under the water. When it comes, bubbles break on the surface and the water gurgles, coming your way. It takes you by the legs and holds you under. Get out of the water when the bubbles come; once it has you, kick free or hit it."
+  "codex.backrooms.entities.undertow": "Something drowned that lies on the floor of the flooded sumps, under the water. When it comes, bubbles break on the surface and the water gurgles, coming your way. It takes you by the legs and holds you under. Get out of the water when the bubbles come; once it has you, kick free or hit it.",
+  "subtitles.backrooms.entity.stoker.tap": "Key raps a pipe",
+  "subtitles.backrooms.entity.stoker.turn": "Valve wheel squeals",
+  "subtitles.backrooms.entity.stoker.breath": "Stoker breathes",
+  "subtitles.backrooms.entity.stoker.heave": "Stoker heaves",
+  "subtitles.backrooms.entity.stoker.swing": "Stoker swings",
+  "subtitles.backrooms.entity.stoker.step": "Heavy footsteps",
+  "subtitles.backrooms.entity.stoker.hurt": "Stoker hurts",
+  "subtitles.backrooms.entity.stoker.death": "Stoker dies",
+  "entity.backrooms.stoker": "Stoker",
+  "item.backrooms.stoker_spawn_egg": "Stoker Spawn Egg",
+  "codex.backrooms.entities.stoker": "Something soot-black in a scorched apron and an iron mask, keeping the lines the way they were. It walks a line you have turned, rapping the pipe overhead with its key, and turns the valve back. It won't touch a wheel while you stand at it, and it only fights when struck.",
+  "item.backrooms.valve_chain": "Valve Chain",
+  "item.backrooms.valve_chain.desc": "Locks a valve wheel where it is. Sneak to take it off.",
+  "codex.backrooms.items.valve_chain": "Locked round a valve wheel, nothing can turn it. Sneak to take it back off."
 }

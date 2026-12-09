@@ -83,6 +83,8 @@ public final class BackroomsItems {
 	public static final Item ROPE = item("rope", LootRarity.COMMON, 64);
 	public static final Item VALVE_KEY = item("valve_key", LootRarity.UNCOMMON, 1);
 	public static final Item PIPE_PATCH = item("pipe_patch", LootRarity.COMMON, 64);
+	/** The Stoker's drop: locked round a valve wheel, nothing turns it (ValveWheelBlock.CHAINED); sneak-use takes it back. */
+	public static final Item VALVE_CHAIN = item("valve_chain", LootRarity.RARE, 16);
 	public static final Item CLOTH_SCRAP = item("cloth_scrap", LootRarity.COMMON, 64);
 	public static final Item WALLPAPER_SCRAP = item("wallpaper_scrap", LootRarity.COMMON, 64);
 	public static final Item SCRAP_METAL = item("scrap_metal", LootRarity.COMMON, 64);

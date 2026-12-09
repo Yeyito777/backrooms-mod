@@ -67,6 +67,9 @@ public final class BackroomsEntityRenderers {
 		ModelLayerRegistry.registerModelLayer(com.yeyito.backrooms.client.entity.undertow.UndertowModel.LAYER,
 				com.yeyito.backrooms.client.entity.undertow.UndertowModel::createBodyLayer);
 		EntityRendererRegistry.register(BackroomsEntities.UNDERTOW, com.yeyito.backrooms.client.entity.undertow.UndertowRenderer::new);
+		ModelLayerRegistry.registerModelLayer(com.yeyito.backrooms.client.entity.stoker.StokerModel.LAYER,
+				com.yeyito.backrooms.client.entity.stoker.StokerModel::createBodyLayer);
+		EntityRendererRegistry.register(BackroomsEntities.STOKER, com.yeyito.backrooms.client.entity.stoker.StokerRenderer::new);
 		EntityRendererRegistry.register(BackroomsEntities.SHIPMENT, com.yeyito.backrooms.client.entity.shipment.ShipmentRenderer::new);
 	}
 }

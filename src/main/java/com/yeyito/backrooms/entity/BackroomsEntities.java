@@ -73,6 +73,9 @@ public final class BackroomsEntities {
 	/** Level 2's legendary one: a stooped, dial-faced figure walking a steam line by touch, a pipe wrench in hand. */
 	public static final EntityType<Plumber> PLUMBER = register("plumber",
 			EntityType.Builder.of(Plumber::new, MobCategory.MONSTER).sized(0.8F, 1.95F).eyeHeight(1.75F).clientTrackingRange(10).notInPeaceful());
+	/** Level 2's rare one: keeps the steam lines the way they were, stooped under the ceiling pipes (its egg is in the Level 2 tab). */
+	public static final EntityType<Stoker> STOKER = register("stoker",
+			EntityType.Builder.of(Stoker::new, MobCategory.MONSTER).sized(0.8F, 1.95F).eyeHeight(1.75F).clientTrackingRange(10).notInPeaceful());
 
 	/** Level 2's flooded sumps' uncommon: lies face down under the water, long (its egg is in the Level 2 tab). */
 	public static final EntityType<Undertow> UNDERTOW = register("undertow",
@@ -144,6 +147,7 @@ public final class BackroomsEntities {
 		FabricDefaultAttributeRegistry.register(UNDERTOW, Undertow.createAttributes());
 		Level0Spawner.init();
 		Level1Spawner.init();
+		FabricDefaultAttributeRegistry.register(STOKER, Stoker.createAttributes());
 		Level2Spawner.init();
 	}
 }
