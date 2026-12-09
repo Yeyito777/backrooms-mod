@@ -210,7 +210,21 @@ public final class Level2ChunkGenerator extends ChunkGenerator {
 			c[F + 1] = storage[0] == 0 ? Level0Storage.WOODEN_CRATE.defaultBlockState()
 					: Level0Storage.FILING_CABINET.defaultBlockState().setValue(StorageBlock.FilingCabinet.FACING, DIRS[storage[1]]);
 		}
+		Direction note = arrivalNote(s, x, z);
+		if (note != null && c[F + 1] == null)
+			c[F + 1] = com.yeyito.backrooms.block.level0.Level0Exits.LOOSE_NOTE.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, note);
 		return c;
+	}
+
+	/**
+	 * The note on the landing's floor, two steps in front of where you arrive (the foundation's note near the arrival):
+	 * the way it faces (toward the arrival spot), or null for any other column.
+	 */
+	static @org.jspecify.annotations.Nullable Direction arrivalNote(Level2Layout.Sector s, int x, int z) {
+		int[] spot = s.landingSpot();
+		int cx = s.originX() + s.landing % Level2Layout.N * Level2Layout.GRID + 4, cz = s.originZ() + s.landing / Level2Layout.N * Level2Layout.GRID + 4;
+		if (x != 2 * cx - spot[0] || z != 2 * cz - spot[1]) return null;
+		return Direction.getApproximateNearest(spot[0] - x, 0, spot[1] - z);
 	}
 
 	/** Service pipes: capped where the next cell along the wall doesn't carry the same run; brackets every 4, a dial now and then. */

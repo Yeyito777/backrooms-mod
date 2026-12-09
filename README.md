@@ -141,6 +141,13 @@ A Fabric mod for Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, 
   src/main/java/com/yeyito/backrooms/world/Level2{Layout,Boiler,Loot}.java tools/level2map/Level2Map.java && java -cp
   /tmp/l2 Level2Map SEED SX SZ SECTORS SCALE out.png`. `BACKROOMS_QA=level2` arrives, burns, patches, turns every
   valve, opens the boiler and leaves with the key.
+  Distant sounds over the rumble (client/sound/Level2Ambience, files from `tools/level2ambience/gen.py` with the
+  tunnels' flutter echo baked in): about one a minute 20-48 blocks off, out of sight, quick clusters of taps on a
+  pipe, clanks, water hammer, steam bursts, a shovel and a firebox door, drips, groans, gurgles, and steps on a
+  grating that pass by; low sanity brings them closer and oftener and makes the taps, the shovel and the steps
+  likelier, thirst makes water likelier, regions lean the mix and five regions have a loop of their own under the
+  rumble. Kept clear of the creatures' tells (no pairs of taps, no slow beat, no double thump, no inhale).
+  QA: BACKROOMS_QA=level2ambience.
 
 ## Carried light
 

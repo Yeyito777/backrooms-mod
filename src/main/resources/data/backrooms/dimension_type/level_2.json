@@ -2,13 +2,7 @@
   "ambient_light": 0.0,
   "attributes": {
     "minecraft:audio/ambient_sounds": {
-      "loop": "backrooms:ambient.level_2.rumble",
-      "additions": [
-        {
-          "sound": "backrooms:ambient.level_2.clank",
-          "tick_chance": 0.004
-        }
-      ]
+      "loop": "backrooms:ambient.level_2.rumble"
     },
     "minecraft:gameplay/bed_rule": {
       "can_set_spawn": "never",

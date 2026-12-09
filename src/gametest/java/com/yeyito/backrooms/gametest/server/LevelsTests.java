@@ -94,6 +94,9 @@ public class LevelsTests {
 		c.check(Run.deepest(p) >= 2, "level2: the run records level 2 reached");
 		c.check(Vitals.thirstScale(Level2.LEVEL) == Level2.THIRST_SCALE, "level2: thirst drains " + Level2.THIRST_SCALE + "x here");
 		Level2Layout.Sector sec = l.sectorAt(spot[0], spot[1]);
+		BlockPos ahead = feet.relative(p.getDirection(), 2);
+		c.check(level.getBlockState(ahead).is(com.yeyito.backrooms.block.level0.Level0Exits.LOOSE_NOTE),
+				"level2: a note lies two steps ahead of the arrival (" + level.getBlockState(ahead) + " at " + ahead.toShortString() + ")");
 		BlockPos crate = null;
 		for (int dx = -4; dx <= 4 && crate == null; dx++) for (int dz = -4; dz <= 4 && crate == null; dz++) {
 			int[] st = l.storage(spot[0] + dx, spot[1] + dz);

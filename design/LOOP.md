@@ -73,6 +73,11 @@ client's Waking entry plays on any dimension change.
   note), out at the sector's edge on the boiler door's side.
 - The Knocker lives in the live lines: it knocks along the pipe after you and bites out of open cracked joints. A
   dead line holds it; a patched joint is shut to it.
+- A note lies on the landing's floor in front of you. Level 2 has 15 notes; in story order they cover the boiler
+  puzzle, the heat, each creature's tell and way out, then the rarer exits (the outfall, the overseer's wheel, the
+  hatch).
+- The tunnels are never quiet: far taps, clanks, water hammer, steam, a shovel, steps passing. Something you can't
+  place is always somewhere down the line.
 
 ### The ending
 The Key to the Exit (mythical) lies in Level 2's boiler room. Use it on any door: everyone within 8 blocks gets out.

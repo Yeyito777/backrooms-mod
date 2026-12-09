@@ -33,3 +33,9 @@ Long, narrow, hot maintenance tunnels. One verb, plumbing; one way out, the boil
   valve wheel, gauge panel, pressure door cells, caged bulb, red lamp, boiler shell, firebox, key cage, lift gate).
 - Assets by script: `tools/level2blocks/gen.py` (cube-checked), `tools/level2sounds/gen.py`, `tools/level2loot/gen.py`.
 - QA: `BACKROOMS_QA=level2` (gametest `Level2Qa`, ending with `KnockerQa`); `BACKROOMS_QA=knocker` runs only the Knocker.
+- Sound: distant sounds and region loops `client/sound/Level2Ambience` + `tools/level2ambience/gen.py` (QA
+  `BACKROOMS_QA=level2ambience`). The ambient taps are quick clusters only, so the creatures that tap keep their own
+  rhythm: the Knocker's knocks come on along the pipe, the Plumber taps in pairs, the Stoker in a slow even beat, the
+  Boilerman's heartbeat is a double thump; nothing ambient inhales (the Bellows) or comes at you gurgling (the Undertow).
+- Notes: 15 (`Codex.NOTES_BY_LEVEL` level_2), handed out in story order; the first lies on the landing's floor
+  (`Level2ChunkGenerator.arrivalNote`), the landing crate holds the second.

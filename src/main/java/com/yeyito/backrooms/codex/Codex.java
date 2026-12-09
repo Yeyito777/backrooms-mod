@@ -178,7 +178,8 @@ public final class Codex {
 					"carpet", "ceiling", "moths", "dark", "stairwell", "count", "last"),
 			"level_1", List.of("freight_lift", "breakers", "lamplight", "crackle", "amber_light", "cable_man", "spare_fuses", "top_shelves",
 					"empty_box", "lamps_out", "floor_drains", "lantern", "control_room", "sealed", "daylight"),
-			"level_2", List.of("three_lines", "valve_wheels", "boiler_cage", "hissing_joints"));
+			"level_2", List.of("three_lines", "valve_wheels", "heat", "hissing_joints", "knocks", "laggers", "boiler_cage", "turned_back",
+					"bubbles", "outfall", "inhale", "overseer", "two_taps", "heartbeat", "hatch"));
 	public static final List<String> NOTE_IDS = LEVEL_IDS.stream()
 			.flatMap(l -> NOTES_BY_LEVEL.getOrDefault(l, List.of()).stream()).toList();
 

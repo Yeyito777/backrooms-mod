@@ -2,7 +2,7 @@
 """Level 2's sounds, made from scratch (numpy/scipy -> wav -> ogg via ffmpeg). Regenerate: python3 tools/level2sounds/gen.py
 
 ambient/level_2_rumble: a seamless 12 s loop (boiler drone, a pump's slow beat, pipe hum); every component repeats a
-whole number of times. ambient/level_2/clank1-4: pipes knocking somewhere. block/cracked_joint: hiss (the 1 s warning)
+whole number of times. block/cracked_joint: hiss (the 1 s warning)
 and jet (3 s of steam); patch. block/valve_wheel: turn (squeal and clunk), stuck. block/pressure_door: move, thud.
 block/boiler: rumble (the directional signpost), roar (the cage's latch blows).
 """
@@ -98,8 +98,7 @@ def clank(seed, base, dur, knocks):
     return low(out, 5000)
 
 
-for i, (seed, base, knocks) in enumerate([(1, 180, 1), (2, 240, 2), (3, 130, 3), (4, 310, 1)], 1):
-    write(f"ambient/level_2/clank{i}", clank(seed, base, 1.6, knocks), 0.7)
+# ambient/level_2/clank1-4 are tools/level2ambience's now (Level 2's distant sounds).
 
 
 # ---- cracked joint
