@@ -1,0 +1,28 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "backrooms:block/level2/brick_setts",
+    "weight": 5
+   },
+   {
+    "model": "backrooms:block/level2/brick_setts",
+    "y": 180,
+    "weight": 3
+   },
+   {
+    "model": "backrooms:block/level2/brick_setts_b",
+    "weight": 4
+   },
+   {
+    "model": "backrooms:block/level2/brick_setts_b",
+    "y": 180,
+    "weight": 3
+   },
+   {
+    "model": "backrooms:block/level2/brick_setts_wet",
+    "weight": 1
+   }
+  ]
+ }
+}

@@ -1,0 +1,100 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "backrooms:block/level2/ember_vent",
+  "v": "backrooms:block/level2/ember_vent",
+  "g": "backrooms:block/level2/ember_vent_glow",
+  "s": "backrooms:block/level2/sooty_concrete"
+ },
+ "elements": [
+  {
+   "from": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "to": [
+    15.5,
+    15.5,
+    15.5
+   ],
+   "light_emission": 15,
+   "faces": {
+    "north": {
+     "texture": "#g",
+     "uv": [
+      0.5,
+      0.5,
+      15.5,
+      15.5
+     ]
+    },
+    "south": {
+     "texture": "#g",
+     "uv": [
+      0.5,
+      0.5,
+      15.5,
+      15.5
+     ]
+    },
+    "east": {
+     "texture": "#g",
+     "uv": [
+      0.5,
+      0.5,
+      15.5,
+      15.5
+     ]
+    },
+    "west": {
+     "texture": "#g",
+     "uv": [
+      0.5,
+      0.5,
+      15.5,
+      15.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#v",
+     "cullface": "north"
+    },
+    "south": {
+     "texture": "#v",
+     "cullface": "south"
+    },
+    "east": {
+     "texture": "#v",
+     "cullface": "east"
+    },
+    "west": {
+     "texture": "#v",
+     "cullface": "west"
+    },
+    "up": {
+     "texture": "#s",
+     "cullface": "up"
+    },
+    "down": {
+     "texture": "#s",
+     "cullface": "down"
+    }
+   }
+  }
+ ]
+}

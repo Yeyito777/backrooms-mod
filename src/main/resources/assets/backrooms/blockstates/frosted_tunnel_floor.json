@@ -1,0 +1,24 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "backrooms:block/level2/frosted_tunnel_floor",
+    "weight": 4
+   },
+   {
+    "model": "backrooms:block/level2/frosted_tunnel_floor",
+    "y": 90,
+    "weight": 3
+   },
+   {
+    "model": "backrooms:block/level2/frosted_tunnel_floor_rime",
+    "weight": 2
+   },
+   {
+    "model": "backrooms:block/level2/frosted_tunnel_floor_rime",
+    "y": 180,
+    "weight": 1
+   }
+  ]
+ }
+}

@@ -56,6 +56,15 @@ dials, one per line in the sector), cistern, collapsed tunnel, the furnace. Lege
 valve sets every line in the sector live and opens the boiler room: a legendary exit). Mythical: the surface hatch,
 once per world: a ladder up a shaft into daylight, out (an ending).
 
+**As built (world lane, Dec 9).** All six regions and the manifold, and seven shapes: galleries (5 wide, 7 high),
+crawlspaces (1.5 high, mostly Old brick and Cold mains), pipe-hops, alcoves, pump pits with catwalks (mostly Sumps
+and Furnace), ladder shafts to lower runs (y -6, one per ~130 blocks of tunnel), brick arches. Measured on 12 x 12
+sectors, seeds 0-2: regions take ~10-37% each; one manifold per ~300 blocks (an epic's band); ~9% of tunnels
+flooded. Changed: Old brick is arched but not round (an arch over a 3-wide tunnel reads better as raised centre and
+stepped sides); sumps are 1 deep with 3-deep holes and channels, not waist-deep everywhere (wading everywhere was a
+slog, the holes are where breath matters); the manifold's catwalks are one deck plus ladders, not a lattice (it keeps
+the long sight line down the hall). Cut: pumps/drains as blocks (left to the places and things lanes).
+
 ## Exits (4)
 
 Boiler room key (common, per sector; exists), storm-drain outfall at the end of a flooded tunnel (rare: swim through,

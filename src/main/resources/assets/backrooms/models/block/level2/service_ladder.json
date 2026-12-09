@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/ladder",
+ "textures": {
+  "particle": "backrooms:block/level2/service_ladder",
+  "texture": "backrooms:block/level2/service_ladder"
+ }
+}

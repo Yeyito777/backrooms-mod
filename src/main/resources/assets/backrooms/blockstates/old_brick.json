@@ -1,0 +1,22 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "backrooms:block/level2/old_brick",
+    "weight": 6
+   },
+   {
+    "model": "backrooms:block/level2/old_brick_sooty",
+    "weight": 3
+   },
+   {
+    "model": "backrooms:block/level2/old_brick_salt",
+    "weight": 1
+   },
+   {
+    "model": "backrooms:block/level2/old_brick_damp",
+    "weight": 2
+   }
+  ]
+ }
+}

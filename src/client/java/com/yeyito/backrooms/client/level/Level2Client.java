@@ -8,6 +8,7 @@ public final class Level2Client {
 	private Level2Client() {}
 
 	public static void init() {
+		Level2Haze.init();
 		PressureDoorBlock.seenBoiler = pos -> {
 			Minecraft mc = Minecraft.getInstance();
 			if (mc.level == null || mc.player == null || mc.player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos)) > 24 * 24) return;

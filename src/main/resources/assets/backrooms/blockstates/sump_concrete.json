@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "backrooms:block/level2/sump_concrete",
+    "weight": 6
+   },
+   {
+    "model": "backrooms:block/level2/sump_concrete_mould",
+    "weight": 2
+   },
+   {
+    "model": "backrooms:block/level2/sump_concrete_drips",
+    "weight": 3
+   }
+  ]
+ }
+}

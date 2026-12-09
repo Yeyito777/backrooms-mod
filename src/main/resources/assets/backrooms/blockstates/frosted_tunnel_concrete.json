@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "backrooms:block/level2/frosted_tunnel_concrete",
+    "weight": 3
+   },
+   {
+    "model": "backrooms:block/level2/frosted_tunnel_concrete_heavy",
+    "weight": 1
+   },
+   {
+    "model": "backrooms:block/level2/frosted_tunnel_concrete_bare",
+    "weight": 6
+   }
+  ]
+ }
+}

@@ -173,6 +173,8 @@ public final class BackroomsQa implements FabricClientGameTest {
 		world("level2places", Level2PlacesQa::run);
 		world("level1regions", Level1WorldQa::regions);
 		world("level1shapes", Level1WorldQa::shapes);
+		world("level2regions", Level2WorldQa::regions);
+		world("level2shapes", Level2WorldQa::shapes);
 		world("playthrough", PlaythroughQa::run); // long (a sprinted 5-40 min game): not in ALL, run it by name
 
 		// Parts of the modes above, for quick runs.
@@ -193,7 +195,7 @@ public final class BackroomsQa implements FabricClientGameTest {
 	static final List<String> ALL = java.util.stream.Stream.concat(java.util.stream.Stream.of("title", "options", "sounds", "dialogs", "world-setup", "worlds", "create-world",
 			"loading", "curios", "lights", "level0", "inventory", "screens", "level", "lineup", "death",
 			"levelmap", "landmarks", "ambience", "crafting0", "vitals", "healthview", "afflictions", "sleep", "codex", "places",
-			"level1", "things", "burnout", "level2", "health", "peg", "care", "provisions", "shapes", "fixtures", "loop", "regions", "level1ambience", "level1places", "level1regions", "level1shapes", "level2ambience", "level2places"),
+			"level1", "things", "burnout", "level2", "health", "peg", "care", "provisions", "shapes", "fixtures", "loop", "regions", "level1ambience", "level1places", "level1regions", "level1shapes", "level2ambience", "level2places", "level2regions", "level2shapes"),
 			CreaturesQa.ids().stream()).toList();
 
 	private static void inWorld(ClientGameTestContext ctx, WorldBody body) {

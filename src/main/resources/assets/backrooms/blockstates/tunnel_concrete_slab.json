@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "backrooms:block/level2/tunnel_concrete_slab"
+  },
+  "type=top": {
+   "model": "backrooms:block/level2/tunnel_concrete_slab_top"
+  },
+  "type=double": {
+   "model": "backrooms:block/level2/tunnel_concrete"
+  }
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "backrooms:block/level2/sooty_concrete",
+    "weight": 6
+   },
+   {
+    "model": "backrooms:block/level2/sooty_concrete_scraped",
+    "weight": 2
+   },
+   {
+    "model": "backrooms:block/level2/sooty_concrete_streak",
+    "weight": 2
+   }
+  ]
+ }
+}

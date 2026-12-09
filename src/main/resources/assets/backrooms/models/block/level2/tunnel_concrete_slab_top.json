@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/slab_top",
+ "textures": {
+  "bottom": "backrooms:block/level2/tunnel_concrete",
+  "top": "backrooms:block/level2/tunnel_concrete",
+  "side": "backrooms:block/level2/tunnel_concrete"
+ }
+}

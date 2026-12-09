@@ -64,6 +64,10 @@ public final class Level2 {
 		Levels.register(2, LEVEL, (level, seed, from) -> landing(seed, from.getX(), from.getZ()));
 		com.yeyito.backrooms.player.Vitals.setThirstScale(LEVEL, THIRST_SCALE);
 		com.yeyito.backrooms.sleep.Warmth.setAmbient(LEVEL, AIR);
+		com.yeyito.backrooms.sleep.Warmth.setAmbient(LEVEL, (level, pos) -> {
+			Level2Layout l = layout(level);
+			return l == null ? Float.NaN : l.warmth(pos.getX(), pos.getZ());
+		});
 		Level2Pressure.init();
 	}
 }

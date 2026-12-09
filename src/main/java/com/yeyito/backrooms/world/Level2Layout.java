@@ -33,12 +33,12 @@ public final class Level2Layout {
 	/** The boiler room's walls (sector-local); inside is open. */
 	public static final int BOILER_MIN = 49, BOILER_MAX = 79, BOILER_MID = 64;
 	/** Nodes on 6..9 lie under the boiler room; the ring of tunnels around it runs on nodes 5 and 10. */
-	private static final int RING_LO = 5, RING_HI = 10;
+	static final int RING_LO = 5, RING_HI = 10;
 
 	public static final int RED = 0, YELLOW = 1, BLUE = 2, GREY = 3;
 	/** Sides of the boiler room: the way out of the room. */
 	public static final int WEST = 0, NORTH = 1, EAST = 2, SOUTH = 3;
-	private static final int[][] STEP = {{-1, 0}, {0, -1}, {1, 0}, {0, 1}};
+	static final int[][] STEP = {{-1, 0}, {0, -1}, {1, 0}, {0, 1}};
 
 	private final long seed;
 	private final ConcurrentHashMap<Long, Sector> sectors = new ConcurrentHashMap<>();
@@ -91,6 +91,14 @@ public final class Level2Layout {
 		public final List<Door> doors = new ArrayList<>();
 		/** Gauge panels: {x, z, facing}, at y FLOOR_Y + 2. */
 		public final List<int[]> gauges = new ArrayList<>();
+		/** Space shapes (Level2Shapes): per node a Shape, per run (east / south of a node) an EdgeShape and side. */
+		final byte[] shape = new byte[N * N], eShape = new byte[N * N], sShape = new byte[N * N], eSide = new byte[N * N], sSide = new byte[N * N];
+		final boolean[] eChannel = new boolean[N * N], sChannel = new boolean[N * N], deep = new boolean[N * N];
+		/** Nodes with a lower run under their cell. */
+		final boolean[] under = new boolean[N * N];
+		public final List<Run> runs = new ArrayList<>();
+		/** The manifold's nodes {i0, j0, i1, j1} (sector-local, inclusive), or null. */
+		int[] manifold;
 
 		Sector(int sx, int sz) {
 			this.sx = sx;
@@ -105,13 +113,42 @@ public final class Level2Layout {
 		public int[] boilerCentre() { return new int[] {originX() + BOILER_MID, originZ() + BOILER_MID}; }
 		/** The landing: the lift gate's middle column and where you stand on arrival {x, z, yaw}. */
 		public int[] landingSpot() {
-			int i = landing % N, j = landing / N;
-			int cx = originX() + i * GRID + 4, cz = originZ() + j * GRID + 4;
-			int[] out = STEP[doorSide];
-			float yaw = switch (doorSide) { case WEST -> -90; case EAST -> 90; case NORTH -> 0; default -> 180; };
-			return new int[] {cx + out[0], cz + out[1], (int) yaw};
+			return Level2Layout.landingSpot(sx, sz, doorSide, landing);
 		}
 	}
+
+	private static int[] landingSpot(int sx, int sz, int doorSide, int landing) {
+		int i = landing % N, j = landing / N;
+		int cx = sx * SECTOR + i * GRID + 4, cz = sz * SECTOR + j * GRID + 4;
+		int[] out = STEP[doorSide];
+		float yaw = switch (doorSide) { case WEST -> -90; case EAST -> 90; case NORTH -> 0; default -> 180; };
+		return new int[] {cx + out[0], cz + out[1], (int) yaw};
+	}
+
+	/** A sector's landing spot without building it (the first draws of its build): {x, z, yaw}. */
+	int[] landingOf(int sx, int sz) {
+		Rand r = new Rand(hash(100, sx, sz));
+		int doorSide = r.next(4);
+		r.next(2);
+		int landRow = 6 + r.next(4);
+		int landI = doorSide == WEST ? 1 : doorSide == EAST ? N - 2 : landRow;
+		int landJ = doorSide == NORTH ? 1 : doorSide == SOUTH ? N - 2 : landRow;
+		return landingSpot(sx, sz, doorSide, idx(landI, landJ));
+	}
+
+	/**
+	 * A lower run: a 3-wide tunnel at floor {@link #LOWER_FLOOR} from the shaft at (ax, az) to the one at (bx, bz), along x
+	 * when alongX; {@code dir} is the way from a to b (W, N, E, S). Each shaft is a ladder column from the lower floor up
+	 * through the tunnel floor.
+	 */
+	public record Run(int ax, int az, int bx, int bz, boolean alongX, int dir) {
+		public boolean contains(int x, int z) {
+			if (alongX) return Math.abs(z - az) <= 1 && x >= Math.min(ax, bx) && x <= Math.max(ax, bx);
+			return Math.abs(x - ax) <= 1 && z >= Math.min(az, bz) && z <= Math.max(az, bz);
+		}
+	}
+
+	public static final int LOWER_FLOOR = Level2Shapes.LOWER_FLOOR, LOWER_CEILING = Level2Shapes.LOWER_CEILING;
 
 	public static final int K_PLAIN = 0, K_LANDING = 1, K_VALVE = 2, K_STASH = 3, K_VESTIBULE = 4, K_INLET = 5;
 
@@ -129,9 +166,9 @@ public final class Level2Layout {
 		return sector(Math.floorDiv(x, SECTOR), Math.floorDiv(z, SECTOR));
 	}
 
-	private static int idx(int i, int j) { return i + j * N; }
+	static int idx(int i, int j) { return i + j * N; }
 
-	private static boolean boilerNode(int i, int j) {
+	static boolean boilerNode(int i, int j) {
 		return i > RING_LO && i < RING_HI && j > RING_LO && j < RING_HI;
 	}
 
@@ -326,6 +363,7 @@ public final class Level2Layout {
 
 		// grey pipes on about half of the other tunnels
 		for (int i = 0; i < N * N * 2; i++) s.grey[i] = r.unit() < 0.45;
+		Level2Shapes.build(this, s);
 		return s;
 	}
 
@@ -337,7 +375,7 @@ public final class Level2Layout {
 		return SOUTH;
 	}
 
-	private static int degree(Sector s, int n) {
+	static int degree(Sector s, int n) {
 		int i = n % N, j = n / N, d = 0;
 		for (int[] st : STEP) {
 			int ni = i + st[0], nj = j + st[1];
@@ -347,7 +385,7 @@ public final class Level2Layout {
 		return d;
 	}
 
-	private static boolean edge(Sector s, int a, int b) {
+	static boolean edge(Sector s, int a, int b) {
 		int ai = a % N, aj = a / N, bi = b % N, bj = b / N;
 		if (aj == bj) return s.east[idx(Math.min(ai, bi), aj)];
 		return s.south[idx(ai, Math.min(aj, bj))];
@@ -469,7 +507,27 @@ public final class Level2Layout {
 		return k == first || k == second;
 	}
 
+	/** Last few cell lookups per thread: shapes and details ask about the same columns many times. */
+	private final ThreadLocal<long[]> cellKeys = ThreadLocal.withInitial(() -> {
+		long[] k = new long[256];
+		java.util.Arrays.fill(k, Long.MIN_VALUE);
+		return k;
+	});
+	private final ThreadLocal<Cell[]> cellVals = ThreadLocal.withInitial(() -> new Cell[256]);
+
 	public Cell cell(int x, int z) {
+		long key = ((long) x << 32) ^ (z & 0xFFFFFFFFL);
+		int slot = (int) (mix(key) & 255);
+		long[] keys = cellKeys.get();
+		Cell[] vals = cellVals.get();
+		if (keys[slot] == key) return vals[slot];
+		Cell c = computeCell(x, z);
+		keys[slot] = key;
+		vals[slot] = c;
+		return c;
+	}
+
+	private Cell computeCell(int x, int z) {
 		Sector s = sectorAt(x, z);
 		int lx = x - s.originX(), lz = z - s.originZ();
 		if (lx >= BOILER_MIN && lx <= BOILER_MAX && lz >= BOILER_MIN && lz <= BOILER_MAX) {
@@ -512,19 +570,29 @@ public final class Level2Layout {
 		int[] p = locate(x, z);
 		int I = p[0], J = p[1], dx = p[2], dz = p[3];
 		if (gate(x, z) != null) return true;
+		int[] m = manifoldRect(x, z);
+		if (m != null && x > m[0] && x < m[2] && z > m[1] && z < m[3]) return true;
 		if (nodeOpen(I, J)) {
 			int h = hw(I, J);
 			if (Math.abs(dx) <= h && Math.abs(dz) <= h) return true;
 		}
-		if (Math.abs(dz) <= 1) {
-			if (dx >= 0 && nodeOpen(I, J) && eastEdge(I, J)) return true;
-			if (dx <= 0 && nodeOpen(I - 1, J) && eastEdge(I - 1, J)) return true;
+		if (Math.abs(dz) <= 2) {
+			if (dx >= 0 && nodeOpen(I, J) && eastEdge(I, J) && Math.abs(dz) <= halfWidth(I, J, true, dx, dz)) return true;
+			if (dx <= 0 && nodeOpen(I - 1, J) && eastEdge(I - 1, J) && Math.abs(dz) <= halfWidth(I - 1, J, true, dx + GRID, dz)) return true;
 		}
-		if (Math.abs(dx) <= 1) {
-			if (dz >= 0 && nodeOpen(I, J) && southEdge(I, J)) return true;
-			if (dz <= 0 && nodeOpen(I, J - 1) && southEdge(I, J - 1)) return true;
+		if (Math.abs(dx) <= 2) {
+			if (dz >= 0 && nodeOpen(I, J) && southEdge(I, J) && Math.abs(dx) <= halfWidth(I, J, false, dz, dx)) return true;
+			if (dz <= 0 && nodeOpen(I, J - 1) && southEdge(I, J - 1) && Math.abs(dx) <= halfWidth(I, J - 1, false, dz + GRID, dx)) return true;
 		}
 		return linkTunnel(x, z);
+	}
+
+	/** Half the width of the run from node (I, J) at {@code k} blocks along it, {@code perp} across: 1, or 2 for galleries and alcoves. */
+	private int halfWidth(int I, int J, boolean alongX, int k, int perp) {
+		EdgeShape e = edgeShape(I, J, alongX);
+		if (e == EdgeShape.WIDE) return 2;
+		if (e == EdgeShape.ALCOVE && k >= 3 && k <= 5 && perp == 2 * edgeSide(I, J, alongX)) return 2;
+		return 1;
 	}
 
 	/** The short tunnels from the ring into the boiler room's wall (door and inlets), outside the room. */
@@ -595,6 +663,8 @@ public final class Level2Layout {
 		if (lx >= BOILER_MIN && lx <= BOILER_MAX && lz >= BOILER_MIN && lz <= BOILER_MAX) return Level2Boiler.pipe(this, s, x, z);
 		int[] stub = stubPipe(s, x, z);
 		if (stub != null) return stub;
+		int[] m = manifoldRect(x, z);
+		if (m != null && x > m[0] && x < m[2] && z > m[1] && z < m[3]) return null;
 		if (!tunnel(x, z) || gate(x, z) != null) return null;
 		int[] p = locate(x, z);
 		int I = p[0], J = p[1], dx = p[2], dz = p[3];
@@ -655,6 +725,7 @@ public final class Level2Layout {
 		boolean border = alongX ? i == N - 1 : j == N - 1;
 		if (!border && (alongX ? o.eastLine[e] : o.southLine[e]) >= 0) return false;
 		if (kind(I, J) == K_STASH || kind(alongX ? I + 1 : I, alongX ? J : J + 1) == K_STASH) return false;
+		if (edgeShape(I, J, alongX) == EdgeShape.CRAWL) return false;
 		return o.grey[e * 2 + (alongX ? 0 : 1)];
 	}
 
@@ -699,6 +770,23 @@ public final class Level2Layout {
 	public double weight(Region r, int x, int z) {
 		RegionAt at = regionAt(x, z);
 		return at.region == r ? at.weight : 0;
+	}
+
+	/**
+	 * The air temperature (C) at a column: the Mains' 34, hotter in the Steam galleries (40) and the Furnace works (42),
+	 * cooler in Old brick (30) and the Flooded sumps (26), 14 deep in the Cold mains (sleep/Warmth reads it through its
+	 * per-position hook). Blends with the region's weight, so borders change slowly.
+	 */
+	public float warmth(int x, int z) {
+		float t = switch (region(x, z)) {
+			case STEAM_GALLERIES -> 40;
+			case OLD_BRICK -> 30;
+			case FLOODED_SUMPS -> 26;
+			case FURNACE_WORKS -> 42;
+			case COLD_MAINS -> 14;
+			default -> 34;
+		};
+		return (float) (34 + (t - 34) * regionWeight(x, z));
 	}
 
 	/** A node's region: the one at its centre (for whole-node choices: shapes, sites, spawns). */
@@ -762,7 +850,7 @@ public final class Level2Layout {
 		double best = 0;
 		for (int i = sx - 1; i <= sx + 1; i++) {
 			for (int j = sz - 1; j <= sz + 1; j++) {
-				int[] a = sector(i, j).landingSpot();
+				int[] a = landingOf(i, j);
 				double d = Math.sqrt((double) (x - a[0]) * (x - a[0]) + (double) (z - a[1]) * (z - a[1]));
 				best = Math.max(best, Math.min(1, (POCKET - d) / (POCKET - POCKET_IN)));
 			}
@@ -770,63 +858,279 @@ public final class Level2Layout {
 		return best;
 	}
 
+	// ---- space shapes ----
+
+	/** What a node's space is shaped as ({@link Level2Shapes}). */
+	public enum Shape { TUNNEL, GALLERY, PIT, SHAFT, MANIFOLD }
+
+	/** What a run between two nodes is shaped as: WIDE galleries, CRAWL ducts, HOP trenches, an ALCOVE off one side. */
+	public enum EdgeShape { PLAIN, WIDE, CRAWL, HOP, ALCOVE }
+
+	/** The shape node (I, J) takes. */
+	public Shape shape(int I, int J) {
+		return Level2Shapes.shape(sectorOfNode(I, J), Math.floorMod(I, N), Math.floorMod(J, N));
+	}
+
+	/** The shape of the run from node (I, J) east (alongX) or south. */
+	public EdgeShape edgeShape(int I, int J, boolean alongX) {
+		return Level2Shapes.edge(sectorOfNode(I, J), Math.floorMod(I, N), Math.floorMod(J, N), alongX);
+	}
+
+	/** Which side (+1 / -1 across the run) an alcove opens to. */
+	int edgeSide(int I, int J, boolean alongX) {
+		return Level2Shapes.side(sectorOfNode(I, J), Math.floorMod(I, N), Math.floorMod(J, N), alongX);
+	}
+
+	/** The shape of the node whose cell holds the column. */
+	public Shape shapeAt(int x, int z) {
+		return shape(Math.floorDiv(x, GRID), Math.floorDiv(z, GRID));
+	}
+
+	/**
+	 * The run whose shaped middle (2..6 blocks from its start node, up to 2 across) holds the column: {I, J, alongX ? 1 : 0,
+	 * k (blocks from node (I, J)'s centre), perp (across)} or null.
+	 */
+	public int @org.jspecify.annotations.Nullable [] runSpot(int x, int z) {
+		int[] p = locate(x, z);
+		int I = p[0], J = p[1], dx = p[2], dz = p[3];
+		if (Math.abs(dz) <= 2 && Math.abs(dx) >= 2) {
+			int ei = dx > 0 ? I : I - 1;
+			if (nodeOpen(ei, J) && eastEdge(ei, J)) return new int[] {ei, J, 1, dx > 0 ? dx : dx + GRID, dz};
+		}
+		if (Math.abs(dx) <= 2 && Math.abs(dz) >= 2) {
+			int ej = dz > 0 ? J : J - 1;
+			if (nodeOpen(I, ej) && southEdge(I, ej)) return new int[] {I, ej, 0, dz > 0 ? dz : dz + GRID, dx};
+		}
+		return null;
+	}
+
+	private EdgeShape runShape(int[] spot) {
+		return spot == null ? EdgeShape.PLAIN : edgeShape(spot[0], spot[1], spot[2] == 1);
+	}
+
+	/** A crawlspace column: a duct 1.5 high (a top slab at FLOOR_Y + 2). */
+	public boolean crawl(int x, int z) {
+		int[] sp = runSpot(x, z);
+		return sp != null && Math.abs(sp[4]) <= 1 && runShape(sp) == EdgeShape.CRAWL;
+	}
+
+	/** A pipe-hop trench column (floor {@link Level2Shapes#TRENCH_FLOOR}, water to 0): 0 none, 1 trench, 2 a pipe across it at FLOOR_Y. */
+	public int hop(int x, int z) {
+		int[] sp = runSpot(x, z);
+		if (sp == null || Math.abs(sp[4]) > 1 || runShape(sp) != EdgeShape.HOP) return 0;
+		return sp[3] == 3 || sp[3] == 5 ? 2 : 1;
+	}
+
+	/** A dead-end niche off the side of a run: the column's facing out of the niche (W, N, E, S), or -1. */
+	public int alcove(int x, int z) {
+		int[] sp = runSpot(x, z);
+		if (sp == null || runShape(sp) != EdgeShape.ALCOVE || sp[3] < 3 || sp[3] > 5) return -1;
+		int side = edgeSide(sp[0], sp[1], sp[2] == 1);
+		if (sp[4] != 2 * side) return -1;
+		return sp[2] == 1 ? (side > 0 ? NORTH : SOUTH) : (side > 0 ? WEST : EAST);
+	}
+
+	/** In a pump pit's 7 x 7 room (floor {@link Level2Shapes#PIT_FLOOR}, water to {@link Level2Shapes#PIT_WATER}). */
+	public boolean pit(int x, int z) {
+		int[] p = locate(x, z);
+		return Math.abs(p[2]) <= 3 && Math.abs(p[3]) <= 3 && shape(p[0], p[1]) == Shape.PIT;
+	}
+
+	/** A pit's grating catwalk at FLOOR_Y: the middle 3 x 3 and a 3-wide band to each of its tunnels. */
+	public boolean catwalk(int x, int z) {
+		if (!pit(x, z)) return false;
+		int[] p = locate(x, z);
+		int I = p[0], J = p[1], dx = p[2], dz = p[3];
+		if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1) return true;
+		if (Math.abs(dz) <= 1) return dx > 0 ? eastEdge(I, J) : eastEdge(I - 1, J);
+		if (Math.abs(dx) <= 1) return dz > 0 ? southEdge(I, J) : southEdge(I, J - 1);
+		return false;
+	}
+
+	/** A railing on a catwalk's edge at FLOOR_Y + 1: its axis (0 along x, 1 along z), or -1. */
+	public int railing(int x, int z) {
+		if (!catwalk(x, z)) return -1;
+		boolean holeX = pit(x - 1, z) && !catwalk(x - 1, z) || pit(x + 1, z) && !catwalk(x + 1, z);
+		boolean holeZ = pit(x, z - 1) && !catwalk(x, z - 1) || pit(x, z + 1) && !catwalk(x, z + 1);
+		if (holeZ) return 0;
+		if (holeX) return 1;
+		return -1;
+	}
+
+	/**
+	 * A ladder column: its facing (W, N, E, S: away from the wall it hangs on) or -1. Ladders run from the column's floor
+	 * + 1 up to FLOOR_Y + 1: in a shaft down to a lower run, or up out of a pump pit.
+	 */
+	public int ladder(int x, int z) {
+		for (Run r : sectorAt(x, z).runs) {
+			if (x == r.ax && z == r.az) return r.dir;
+			if (x == r.bx && z == r.bz) return r.dir ^ 2;
+		}
+		if (!pit(x, z)) return -1;
+		int[] p = locate(x, z);
+		int I = p[0], J = p[1];
+		long h = hash(120, I, J);
+		int side = (h & 4) == 0 ? 1 : -1;
+		for (int t = 0; t < 4; t++) {
+			int d = (int) ((h + t) & 3);
+			int ni = I + STEP[d][0], nj = J + STEP[d][1];
+			boolean band = STEP[d][1] == 0 ? eastEdge(Math.min(I, ni), J) : southEdge(I, Math.min(J, nj));
+			if (!band) continue;
+			int px = STEP[d][1] == 0 ? 0 : side, pz = STEP[d][1] == 0 ? side : 0;
+			int lx = I * GRID + 4 + STEP[d][0] * 3 + px * 2, lz = J * GRID + 4 + STEP[d][1] * 3 + pz * 2;
+			return x == lx && z == lz ? d ^ 2 : -1;
+		}
+		return -1;
+	}
+
+	/** The lower run under a column, or null. */
+	public @org.jspecify.annotations.Nullable Run lowerRun(int x, int z) {
+		for (Run r : sectorAt(x, z).runs) if (r.contains(x, z)) return r;
+		return null;
+	}
+
+	/** A shaft column: open from the lower run up through the tunnel floor. */
+	public boolean shaft(int x, int z) {
+		for (Run r : sectorAt(x, z).runs) if (x == r.ax && z == r.az || x == r.bx && z == r.bz) return true;
+		return false;
+	}
+
+	/** The manifold's rectangle of columns {x0, z0, x1, z1} (inclusive; its outer ring is its wall) around a column, or null. */
+	public int @org.jspecify.annotations.Nullable [] manifoldRect(int x, int z) {
+		Sector s = sectorAt(x, z);
+		if (s.manifold == null) return null;
+		int x0 = s.originX() + s.manifold[0] * GRID, z0 = s.originZ() + s.manifold[1] * GRID;
+		int x1 = s.originX() + s.manifold[2] * GRID + GRID - 1, z1 = s.originZ() + s.manifold[3] * GRID + GRID - 1;
+		return x >= x0 && x <= x1 && z >= z0 && z <= z1 ? new int[] {x0, z0, x1, z1} : null;
+	}
+
+	/** Whether a column is in the manifold (the sub-biome; Place.MANIFOLD), its walls included. */
+	public boolean manifold(int x, int z) {
+		return manifoldRect(x, z) != null;
+	}
+
+	/** The manifold rectangle of a sector {x0, z0, x1, z1}, or null (for maps, tests, the QA). */
+	public int @org.jspecify.annotations.Nullable [] manifoldOf(int sx, int sz) {
+		Sector s = sector(sx, sz);
+		return s.manifold == null ? null : manifoldRect(s.originX() + s.manifold[0] * GRID + 1, s.originZ() + s.manifold[1] * GRID + 1);
+	}
+
+	/**
+	 * A junction free for a landmark site: plain kind, no line on it or any tunnel out of it, not on the boiler room's ring
+	 * or next to a landing, stash room or vestibule, and nothing of the world lane's above or below its 8 x 8 cell. A
+	 * gallery junction counts as free (read floorY/ceilingY/open round it).
+	 */
+	public boolean freeNode(int I, int J) {
+		Sector s = sectorOfNode(I, J);
+		int i = Math.floorMod(I, N), j = Math.floorMod(J, N), n = idx(i, j);
+		if (!Level2Shapes.free(s, i, j, true)) return false;
+		// no shaft, pit, crawl, hop or alcove in the runs out of it either
+		for (int d = 0; d < 4; d++) {
+			int ni = I + STEP[d][0], nj = J + STEP[d][1];
+			Shape ns = shape(ni, nj);
+			if (ns == Shape.PIT || ns == Shape.MANIFOLD) return false;
+			boolean alongX = STEP[d][1] == 0;
+			EdgeShape e = edgeShape(Math.min(I, ni), Math.min(J, nj), alongX);
+			if (e != EdgeShape.PLAIN && e != EdgeShape.WIDE) return false;
+		}
+		return true;
+	}
+
 	// ---- heights ----
-
-	/** The floor block's y at a column (you stand at floorY + 1). */
-	public int floorY(int x, int z) {
-		return FLOOR_Y;
-	}
-
-	/** The ceiling block's y at a column: CEILING_Y in tunnels, BOILER_TOP over the boiler room. */
-	public int ceilingY(int x, int z) {
-		return cell(x, z) == Cell.BOILER ? BOILER_TOP : CEILING_Y;
-	}
 
 	/** {@link #waterTop} of a dry column. */
 	public static final int DRY = Integer.MIN_VALUE;
 
+	/** The floor block's y at a column (you stand at floorY + 1): sunk in sumps, pits, trenches and shafts. */
+	public int floorY(int x, int z) {
+		if (cell(x, z) != Cell.TUNNEL) return FLOOR_Y;
+		if (shaft(x, z)) return LOWER_FLOOR;
+		if (pit(x, z)) return catwalk(x, z) ? FLOOR_Y : Level2Shapes.PIT_FLOOR;
+		int hop = hop(x, z);
+		if (hop != 0) return hop == 2 ? FLOOR_Y : Level2Shapes.TRENCH_FLOOR;
+		if (flooded(x, z)) return deep(x, z) ? FLOOR_Y - 3 : FLOOR_Y - 1;
+		return FLOOR_Y;
+	}
+
+	/** The ceiling block's y at a column: CEILING_Y in tunnels, higher in galleries, arches, pits and the manifold, low in crawlspaces. */
+	public int ceilingY(int x, int z) {
+		Cell c = cell(x, z);
+		if (c == Cell.BOILER) return BOILER_TOP;
+		if (c != Cell.TUNNEL) return CEILING_Y;
+		int[] m = manifoldRect(x, z);
+		if (m != null && x > m[0] && x < m[2] && z > m[1] && z < m[3]) return Level2Shapes.MANIFOLD_CEILING;
+		if (crawl(x, z)) return FLOOR_Y + 2;
+		Shape sh = shapeAt(x, z);
+		if (sh == Shape.GALLERY) return Level2Shapes.GALLERY_CEILING;
+		if (sh == Shape.PIT && pit(x, z)) return Level2Shapes.PIT_CEILING;
+		int arch = arch(x, z);
+		if (arch == 4) return Level2Shapes.ARCH_CEILING;
+		return CEILING_Y;
+	}
+
 	/**
-	 * The y of the highest water block in a column, or {@link #DRY}: the flooded sumps wade at floorY + 1 (one deep over a
-	 * floor sunk to 0), with sump pits and drain channels deeper here and there.
+	 * The y of the highest water block in a column, or {@link #DRY}: the flooded sumps wade at FLOOR_Y (one deep over a
+	 * floor sunk to 0), three deep in sump holes and drain channels; pump pits and pipe-hop trenches hold water below
+	 * the floor.
 	 */
 	public int waterTop(int x, int z) {
+		if (cell(x, z) != Cell.TUNNEL) return DRY;
+		if (pit(x, z)) return Level2Shapes.PIT_WATER;
+		if (hop(x, z) != 0) return Level2Shapes.TRENCH_WATER;
+		if (flooded(x, z)) return FLOOR_Y;
 		return DRY;
 	}
 
-	// ---- space shapes ----
-
-	/** What a node's space is shaped as (the world lane's shapes; TUNNEL is the plain 3 x 3 run). */
-	public enum Shape { TUNNEL }
-
-	/** The shape a node takes. */
-	public Shape shape(int I, int J) {
-		return Shape.TUNNEL;
-	}
-
-	/** Whether a column is in the manifold (the sub-biome; Place.MANIFOLD). */
-	public boolean manifold(int x, int z) {
-		return false;
-	}
-
 	/**
-	 * A node free for a landmark site: plain kind, no line on it or any tunnel out of it, not on the boiler room's ring
-	 * or next to a landing, and not taken by a shape or the manifold.
+	 * Old brick's arched runs: 4 for a raised middle (ceiling ARCH_CEILING), 0..3 for a side whose ceiling is an
+	 * upside-down stair facing that way (W, N, E, S), 5 for a plain brick ceiling at CEILING_Y, -1 outside Old brick.
 	 */
-	public boolean freeNode(int I, int J) {
-		if (!nodeOpen(I, J) || kind(I, J) != K_PLAIN || shape(I, J) != Shape.TUNNEL) return false;
-		int i = Math.floorMod(I, N), j = Math.floorMod(J, N);
-		if (i >= RING_LO && i <= RING_HI && j >= RING_LO && j <= RING_HI) return false;
-		Sector s = sectorOfNode(I, J);
-		int n = idx(i, j);
-		if (s.nodeLine[n] >= 0) return false;
-		if (i < N - 1 && s.eastLine[n] >= 0 || i > 0 && s.eastLine[idx(i - 1, j)] >= 0) return false;
-		if (j < N - 1 && s.southLine[n] >= 0 || j > 0 && s.southLine[idx(i, j - 1)] >= 0) return false;
-		for (int d = 0; d < 4; d++) {
-			int k = kind(I + STEP[d][0], J + STEP[d][1]);
-			if (k == K_LANDING || k == K_STASH) return false;
+	public int arch(int x, int z) {
+		if (weight(Region.OLD_BRICK, x, z) < 0.3 || cell(x, z) != Cell.TUNNEL || crawl(x, z) || manifold(x, z)) return -1;
+		if (alcove(x, z) >= 0 || gate(x, z) != null || door(x, z) != null) return 5;
+		int[] p = locate(x, z);
+		int I = p[0], J = p[1], dx = p[2], dz = p[3];
+		if (nodeOpen(I, J) && Math.abs(dx) <= hw(I, J) && Math.abs(dz) <= hw(I, J)) {
+			if (hw(I, J) >= 2) return 4;
+			if (dx == 0 && dz == 0) return 4;
+			if (Math.abs(dx) == 1 && Math.abs(dz) == 1) return 5;
+			if (dz == 0) return (dx > 0 ? eastEdge(I, J) : eastEdge(I - 1, J)) ? 4 : dx > 0 ? EAST : WEST;
+			return (dz > 0 ? southEdge(I, J) : southEdge(I, J - 1)) ? 4 : dz > 0 ? SOUTH : NORTH;
 		}
-		if (Math.abs(i - s.landing % N) + Math.abs(j - s.landing / N) <= 2) return false;
-		return !manifold(I * GRID + 4, J * GRID + 4);
+		int[] sp = runSpot(x, z);
+		if (sp == null) return 5;
+		int perp = sp[4];
+		if (perp == 0) return 4;
+		if (Math.abs(perp) > 1) return 5;
+		return sp[2] == 1 ? (perp > 0 ? SOUTH : NORTH) : (perp > 0 ? EAST : WEST);
+	}
+
+	/** The column is a sump: tunnel deep in the Flooded sumps, under a block of water (see {@link #waterTop}). */
+	public boolean flooded(int x, int z) {
+		if (!floodBase(x, z)) return false;
+		for (int[] st : STEP) {
+			int nx = x + st[0], nz = z + st[1];
+			if (pit(nx, nz) || hop(nx, nz) != 0 || shaft(nx, nz)) return false;
+		}
+		return true;
+	}
+
+	private boolean floodBase(int x, int z) {
+		if (weight(Region.FLOODED_SUMPS, x, z) < 0.3 || cell(x, z) != Cell.TUNNEL) return false;
+		if (door(x, z) != null || gate(x, z) != null || kindAt(x, z) != K_PLAIN || shapeAt(x, z) != Shape.TUNNEL || manifold(x, z)) return false;
+		int[] sp = runSpot(x, z);
+		EdgeShape e = runShape(sp);
+		return e != EdgeShape.CRAWL && e != EdgeShape.HOP;
+	}
+
+	/** Three deep: a sump hole's middle 3 x 3 or a drain channel down a run's middle. */
+	private boolean deep(int x, int z) {
+		int[] p = locate(x, z);
+		Sector s = sectorOfNode(p[0], p[1]);
+		if (Math.abs(p[2]) <= 1 && Math.abs(p[3]) <= 1 && s.deep[idx(Math.floorMod(p[0], N), Math.floorMod(p[1], N))]) return true;
+		int[] sp = runSpot(x, z);
+		if (sp == null || sp[4] != 0) return false;
+		return Level2Shapes.channel(sectorOfNode(sp[0], sp[1]), Math.floorMod(sp[0], N), Math.floorMod(sp[1], N), sp[2] == 1);
 	}
 
 	// ---- details ----
@@ -842,25 +1146,28 @@ public final class Level2Layout {
 		int[] p = locate(x, z);
 		int I = p[0], J = p[1], dx = p[2], dz = p[3];
 		int k, side;
-		if (Math.abs(dz) == 1 && dx != 0 && Math.abs(dx) > 1) {
+		if (crawl(x, z) || manifold(x, z) || pit(x, z)) return null;
+		if (Math.abs(dz) >= 1 && Math.abs(dz) <= 2 && dx != 0 && Math.abs(dx) > 1) {
 			int ei = dx > 0 ? I : I - 1;
 			if (!eastEdge(ei, J)) return null;
 			k = dx > 0 ? dx : dx + GRID;
+			if (Math.abs(dz) != (edgeShape(ei, J, true) == EdgeShape.WIDE ? 2 : 1)) return null;
 			long h = hash(80, ei, J);
 			if ((k != 3 && k != 5) || (h & 3) == 0 || (k == 3) != ((h & 4) == 0)) return null;
 			side = (h & 8) == 0 ? 1 : -1;
-			if (dz != side) return null;
+			if (Integer.signum(dz) != side) return null;
 			if (open(x, z + dz)) return null;
 			return new int[] {dz > 0 ? NORTH : SOUTH, unit(hash(81, ei, J)) < 0.68 ? 1 : 0};
 		}
-		if (Math.abs(dx) == 1 && dz != 0 && Math.abs(dz) > 1) {
+		if (Math.abs(dx) >= 1 && Math.abs(dx) <= 2 && dz != 0 && Math.abs(dz) > 1) {
 			int ej = dz > 0 ? J : J - 1;
 			if (!southEdge(I, ej)) return null;
 			k = dz > 0 ? dz : dz + GRID;
+			if (Math.abs(dx) != (edgeShape(I, ej, false) == EdgeShape.WIDE ? 2 : 1)) return null;
 			long h = hash(82, I, ej);
 			if ((k != 3 && k != 5) || (h & 3) == 0 || (k == 3) != ((h & 4) == 0)) return null;
 			side = (h & 8) == 0 ? 1 : -1;
-			if (dx != side) return null;
+			if (Integer.signum(dx) != side) return null;
 			if (open(x + dx, z)) return null;
 			return new int[] {dx > 0 ? WEST : EAST, unit(hash(83, I, ej)) < 0.68 ? 1 : 0};
 		}
@@ -913,6 +1220,9 @@ public final class Level2Layout {
 
 	/** A storage prop at (x, FLOOR_Y + 1, z): {kind (0 crate, 1 cabinet), facing, loot (see Level2Loot)} or null. */
 	public int[] storage(int x, int z) {
+		int[] m = manifoldRect(x, z);
+		if (m != null) return x == m[2] - 2 && z == m[3] - 2 ? new int[] {0, NORTH, Level2Loot.STASH} : null;
+		if (pit(x, z) || shaft(x, z) || crawl(x, z) || hop(x, z) != 0) return null;
 		int[] p = locate(x, z);
 		int I = p[0], J = p[1], dx = p[2], dz = p[3];
 		if (!nodeOpen(I, J)) return null;
@@ -960,7 +1270,7 @@ public final class Level2Layout {
 		return hash(5000 + salt, x, z);
 	}
 
-	private static final class Rand {
+	static final class Rand {
 		long state;
 
 		Rand(long seed) { state = seed; }
