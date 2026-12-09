@@ -33,7 +33,7 @@ rules: build every level to that feel, the same way. Tiers are the six item tier
 | Tiered features | 35-40 | Common 5+, Uncommon 10+, Rare 10+, Epic 6+, Legendary 2, Mythical 1 (once per world). |
 | Codex places | 10+ | `world/Place`, each with a picture (`scripts/qa places`). |
 | Guaranteed | 2+ | A note near the arrival; something that makes the first minutes safe (a lit landing, a workbench, a camp). |
-| Blocks | ~40+ | All made with cube, in the level's own creative tab. |
+| Blocks | ~40+ | All made with cube, in the level's own creative tab; `cube check` and `cube zfight --between` clean (no flush faces that flicker). |
 
 ## 2. Creatures: 7, one per tier
 
