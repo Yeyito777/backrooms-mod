@@ -74,7 +74,9 @@ public class ShelfCrawlerTests {
 
 	public record Aisle(BlockPos top, BlockPos drop, Direction toward, BlockPos start) {}
 
-	@GameTest(environment = "backrooms-gametest:creature_behaviour")
+	// its own environment (the same rules as creature_behaviour), so a batch of its own: it discards every one in the
+	// level, which would take the behaviour test's out from under it if the two ran side by side
+	@GameTest(environment = "backrooms-gametest:shelf_crawler_spawning")
 	public void spawning(GameTestHelper helper) {
 		Checks c = new Checks(helper);
 		ServerPlayer p = Headless.playerAtSpawn(helper);

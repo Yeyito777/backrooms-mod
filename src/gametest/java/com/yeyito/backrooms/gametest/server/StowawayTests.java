@@ -75,7 +75,9 @@ public class StowawayTests {
 	}
 
 	/** Natural nests: by heaps, in the dark, in unwalked dark districts, out of view, 20-40 blocks off; groups of 2-4. */
-	@GameTest(environment = "backrooms-gametest:creature_behaviour")
+	// its own environment (the same rules as creature_behaviour), so a batch of its own: it discards every one in the
+	// level, which would take the behaviour test's out from under it if the two ran side by side
+	@GameTest(environment = "backrooms-gametest:stowaway_spawning")
 	public void spawning(GameTestHelper helper) {
 		Checks c = new Checks(helper);
 		ServerPlayer p = down(helper, c, "stowaway");
