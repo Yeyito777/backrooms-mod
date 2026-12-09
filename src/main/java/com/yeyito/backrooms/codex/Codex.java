@@ -72,7 +72,8 @@ public final class Codex {
 			BackroomsEntities.LAGGER,
 			BackroomsEntities.PLUMBER, BackroomsEntities.UNDERTOW,
 			BackroomsEntities.STOKER,
-			BackroomsEntities.BOILERMAN);
+			BackroomsEntities.BOILERMAN,
+			BackroomsEntities.BELLOWS);
 	/** The creatures each level holds (the Codex's per-level Entities grid). */
 	public static final Map<String, List<EntityType<?>>> CREATURES_BY_LEVEL = Map.of(
 			"level_0", List.of(BackroomsEntities.TENANT, BackroomsEntities.SOP, BackroomsEntities.DANGLER, BackroomsEntities.HUMMER,
@@ -81,7 +82,8 @@ public final class Codex {
 					BackroomsEntities.HAULER,
 					BackroomsEntities.LINESMAN, BackroomsEntities.SHIPMENT, BackroomsEntities.SHELF_CRAWLER),
 			"level_2", List.of(BackroomsEntities.KNOCKER, BackroomsEntities.LAGGER,
-					BackroomsEntities.PLUMBER, BackroomsEntities.UNDERTOW, BackroomsEntities.STOKER, BackroomsEntities.BOILERMAN));
+					BackroomsEntities.PLUMBER, BackroomsEntities.UNDERTOW, BackroomsEntities.STOKER, BackroomsEntities.BOILERMAN,
+					BackroomsEntities.BELLOWS));
 	/**
 	 * How seldom a creature turns up, on the items' tiers (LootRarity): from its spawn rule's try period, chance and
 	 * cap. Hummer: a try every 4 s, up to 6 at the lights. Sop: a coin flip every 20 s, 2. Dangler: only under the
@@ -142,6 +144,10 @@ public final class Codex {
 	 * wandering out there first hears it after combing half the ring, ~7 such patches of ~8 sectors at ~7 min a
 	 * sector: ~7 h, plus getting 450+ blocks out and filling that sector's three lines to open its boiler room: 10 h or
 	 * more, and never again once it is dead.
+	 * Bellows (epic, Level 2): a try a minute per player at 1 in 52 (Bellows.PERIOD, CHANCE) after their first 5 minutes
+	 * down, while none is within 160 blocks, seated in a dead end with a straight run of 22+ blocks 24-80 blocks off,
+	 * out of sight and with no one in its line; such an end is in reach at f = 0.87 of tries (BellowsTests.odds):
+	 * 60 / 52 x 0.87 = about one an hour.
 	 * A creature not listed is common.
 	 */
 	public static final Map<EntityType<?>, LootRarity> CREATURE_RARITY = Map.ofEntries(
@@ -164,7 +170,8 @@ public final class Codex {
 			Map.entry(BackroomsEntities.SHIPMENT, LootRarity.MYTHICAL),
 			Map.entry(BackroomsEntities.PLUMBER, LootRarity.LEGENDARY),
 			Map.entry(BackroomsEntities.STOKER, LootRarity.RARE),
-			Map.entry(BackroomsEntities.BOILERMAN, LootRarity.MYTHICAL));
+			Map.entry(BackroomsEntities.BOILERMAN, LootRarity.MYTHICAL),
+			Map.entry(BackroomsEntities.BELLOWS, LootRarity.EPIC));
 
 	public static LootRarity rarity(EntityType<?> type) {
 		return CREATURE_RARITY.getOrDefault(type, LootRarity.COMMON);

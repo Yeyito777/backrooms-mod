@@ -1203,5 +1203,19 @@
   "subtitles.backrooms.entity.boilerman.spent": "Steam dies away",
   "subtitles.backrooms.entity.boilerman.hurt": "Boiler plate clangs",
   "subtitles.backrooms.entity.boilerman.death": "The fire goes out",
-  "subtitles.backrooms.entity.boilerman.rush": "Steam rushes through a pipe"
+  "subtitles.backrooms.entity.boilerman.rush": "Steam rushes through a pipe",
+  "subtitles.backrooms.entity.bellows.breath": "Something huge breathes",
+  "subtitles.backrooms.entity.bellows.draw": "Air rushes in",
+  "subtitles.backrooms.entity.bellows.blast": "Steam roars",
+  "subtitles.backrooms.entity.bellows.slack": "Hide sags",
+  "subtitles.backrooms.entity.bellows.choke": "Bellows chokes",
+  "subtitles.backrooms.entity.bellows.hurt": "Bellows hurts",
+  "subtitles.backrooms.entity.bellows.death": "Bellows dies",
+  "subtitles.backrooms.entity.bellows.bladder": "Bladder wheezes",
+  "entity.backrooms.bellows": "Bellows",
+  "item.backrooms.bellows_spawn_egg": "Bellows Spawn Egg",
+  "codex.backrooms.entities.bellows": "A great sack of hide grown into the end of a dead-end tunnel, a snout of gristle pointing down the run. You hear it breathing a long way off. Stand in its line and it draws the air of the tunnel in, then lets it go as scalding steam. Out of its line it can't touch you; after a blast it hangs slack, and something stuffed in its mouth will choke it.",
+  "item.backrooms.air_bladder": "Air Bladder",
+  "item.backrooms.air_bladder.desc": "A breath when you're out of air. Stale. It frays the nerves.",
+  "codex.backrooms.items.air_bladder": "The Bellows' lung, still full of its warm breath. Out of air under water, one squeeze fills your lungs again, six times over. The air is stale and wet and you know where it came from."
 }

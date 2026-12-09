@@ -1,0 +1,1670 @@
+{
+  "texture": "backrooms:entity/bellows/bellows",
+  "texture_size": [256, 256],
+  "hitbox": [2.6, 2.25],
+  "eye_height": 1.1,
+  "shadow": 0,
+  "parts": {
+    "body": {
+      "pivot": [0, 24, 24],
+      "cubes": [
+        {
+          "uv": [0, 0],
+          "from": [-22, -36, -4],
+          "size": [44, 36, 4]
+        }
+      ],
+      "children": {
+        "fold1": {
+          "pivot": [0, 0, -4],
+          "cubes": [
+            {
+              "uv": [0, 80],
+              "from": [-19, -33, -3],
+              "size": [38, 30, 3]
+            }
+          ],
+          "children": {
+            "fold2": {
+              "pivot": [0, 0, -3],
+              "cubes": [
+                {
+                  "uv": [96, 0],
+                  "from": [-22, -36, -4],
+                  "size": [44, 36, 4]
+                }
+              ],
+              "children": {
+                "fold3": {
+                  "pivot": [0, 0, -4],
+                  "cubes": [
+                    {
+                      "uv": [82, 80],
+                      "from": [-19, -33, -3],
+                      "size": [38, 30, 3]
+                    }
+                  ],
+                  "children": {
+                    "fold4": {
+                      "pivot": [0, 0, -3],
+                      "cubes": [
+                        {
+                          "uv": [0, 40],
+                          "from": [-22, -36, -4],
+                          "size": [44, 36, 4]
+                        }
+                      ],
+                      "children": {
+                        "fold5": {
+                          "pivot": [0, 0, -4],
+                          "cubes": [
+                            {
+                              "uv": [164, 80],
+                              "from": [-19, -33, -3],
+                              "size": [38, 30, 3]
+                            }
+                          ],
+                          "children": {
+                            "face": {
+                              "pivot": [0, 0, -3],
+                              "cubes": [
+                                {
+                                  "uv": [96, 40],
+                                  "from": [-20, -34, -4],
+                                  "size": [40, 32, 4]
+                                }
+                              ],
+                              "children": {
+                                "snout": {
+                                  "pivot": [0, -18, -4],
+                                  "cubes": [
+                                    {
+                                      "uv": [0, 113],
+                                      "from": [-7, -7, -4],
+                                      "size": [14, 14, 4]
+                                    },
+                                    {
+                                      "uv": [36, 113],
+                                      "from": [-6, -6, -7],
+                                      "size": [12, 12, 3]
+                                    },
+                                    {
+                                      "uv": [66, 113],
+                                      "from": [-5, -5, -10],
+                                      "size": [10, 10, 3]
+                                    }
+                                  ],
+                                  "children": {
+                                    "lip": {
+                                      "pivot": [0, 0, -10],
+                                      "cubes": [
+                                        {
+                                          "uv": [92, 113],
+                                          "from": [-4, -4, -2],
+                                          "size": [8, 8, 2]
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "animations": {
+    "idle": {
+      "length": 6,
+      "loop": true,
+      "bones": {
+        "fold1": {
+          "position": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              2.6,
+              [0, 0, -0.6],
+              "catmullrom"
+            ],
+            [
+              3.2,
+              [0, 0, -0.6],
+              "catmullrom"
+            ],
+            [
+              6,
+              [0, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "fold2": {
+          "position": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              2.6,
+              [0, 0, -0.6],
+              "catmullrom"
+            ],
+            [
+              3.2,
+              [0, 0, -0.6],
+              "catmullrom"
+            ],
+            [
+              6,
+              [0, 0, 0],
+              "catmullrom"
+            ]
+          ],
+          "scale": [
+            [
+              0,
+              [1, 1, 1],
+              "catmullrom"
+            ],
+            [
+              2.6,
+              [1.02, 1.02, 1],
+              "catmullrom"
+            ],
+            [
+              3.2,
+              [1.02, 1.02, 1],
+              "catmullrom"
+            ],
+            [
+              6,
+              [1, 1, 1],
+              "catmullrom"
+            ]
+          ]
+        },
+        "fold3": {
+          "position": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              2.6,
+              [0, 0, -0.6],
+              "catmullrom"
+            ],
+            [
+              3.2,
+              [0, 0, -0.6],
+              "catmullrom"
+            ],
+            [
+              6,
+              [0, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "fold4": {
+          "position": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              2.6,
+              [0, 0, -0.6],
+              "catmullrom"
+            ],
+            [
+              3.2,
+              [0, 0, -0.6],
+              "catmullrom"
+            ],
+            [
+              6,
+              [0, 0, 0],
+              "catmullrom"
+            ]
+          ],
+          "scale": [
+            [
+              0,
+              [1, 1, 1],
+              "catmullrom"
+            ],
+            [
+              2.6,
+              [1.02, 1.02, 1],
+              "catmullrom"
+            ],
+            [
+              3.2,
+              [1.02, 1.02, 1],
+              "catmullrom"
+            ],
+            [
+              6,
+              [1, 1, 1],
+              "catmullrom"
+            ]
+          ]
+        },
+        "fold5": {
+          "position": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              2.6,
+              [0, 0, -0.6],
+              "catmullrom"
+            ],
+            [
+              3.2,
+              [0, 0, -0.6],
+              "catmullrom"
+            ],
+            [
+              6,
+              [0, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "face": {
+          "position": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              2.6,
+              [0, 0, -0.6],
+              "catmullrom"
+            ],
+            [
+              3.2,
+              [0, 0, -0.6],
+              "catmullrom"
+            ],
+            [
+              6,
+              [0, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "body": {
+          "scale": [
+            [
+              0,
+              [1, 1, 1],
+              "catmullrom"
+            ],
+            [
+              2.6,
+              [1.02, 1.02, 1],
+              "catmullrom"
+            ],
+            [
+              3.2,
+              [1.02, 1.02, 1],
+              "catmullrom"
+            ],
+            [
+              6,
+              [1, 1, 1],
+              "catmullrom"
+            ]
+          ]
+        },
+        "lip": {
+          "scale": [
+            [
+              0,
+              [1, 1, 1],
+              "catmullrom"
+            ],
+            [
+              2.6,
+              [0.8, 0.8, 1],
+              "catmullrom"
+            ],
+            [
+              3.4,
+              [1, 1, 1],
+              "catmullrom"
+            ],
+            [
+              6,
+              [1, 1, 1],
+              "catmullrom"
+            ]
+          ]
+        }
+      }
+    },
+    "draw": {
+      "length": 3,
+      "loop": false,
+      "bones": {
+        "fold1": {
+          "position": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              2.4,
+              [0, 0, -1.5],
+              "catmullrom"
+            ],
+            [
+              3,
+              [0, 0, -1.6],
+              "catmullrom"
+            ]
+          ]
+        },
+        "fold2": {
+          "position": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              2.4,
+              [0, 0, -1.5],
+              "catmullrom"
+            ],
+            [
+              3,
+              [0, 0, -1.6],
+              "catmullrom"
+            ]
+          ],
+          "scale": [
+            [
+              0,
+              [1, 1, 1],
+              "catmullrom"
+            ],
+            [
+              2.4,
+              [1.05, 1.05, 1],
+              "catmullrom"
+            ],
+            [
+              3,
+              [1.06, 1.06, 1],
+              "catmullrom"
+            ]
+          ]
+        },
+        "fold3": {
+          "position": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              2.4,
+              [0, 0, -1.5],
+              "catmullrom"
+            ],
+            [
+              3,
+              [0, 0, -1.6],
+              "catmullrom"
+            ]
+          ]
+        },
+        "fold4": {
+          "position": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              2.4,
+              [0, 0, -1.5],
+              "catmullrom"
+            ],
+            [
+              3,
+              [0, 0, -1.6],
+              "catmullrom"
+            ]
+          ],
+          "scale": [
+            [
+              0,
+              [1, 1, 1],
+              "catmullrom"
+            ],
+            [
+              2.4,
+              [1.05, 1.05, 1],
+              "catmullrom"
+            ],
+            [
+              3,
+              [1.06, 1.06, 1],
+              "catmullrom"
+            ]
+          ]
+        },
+        "fold5": {
+          "position": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              2.4,
+              [0, 0, -1.5],
+              "catmullrom"
+            ],
+            [
+              3,
+              [0, 0, -1.6],
+              "catmullrom"
+            ]
+          ]
+        },
+        "face": {
+          "position": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              2.4,
+              [0, 0, -1.5],
+              "catmullrom"
+            ],
+            [
+              3,
+              [0, 0, -1.6],
+              "catmullrom"
+            ]
+          ]
+        },
+        "body": {
+          "scale": [
+            [
+              0,
+              [1, 1, 1],
+              "catmullrom"
+            ],
+            [
+              2.4,
+              [1.05, 1.05, 1],
+              "catmullrom"
+            ],
+            [
+              3,
+              [1.06, 1.06, 1],
+              "catmullrom"
+            ]
+          ]
+        },
+        "lip": {
+          "scale": [
+            [
+              0,
+              [1, 1, 1],
+              "catmullrom"
+            ],
+            [
+              0.4,
+              [1.35, 1.35, 1],
+              "catmullrom"
+            ],
+            [
+              3,
+              [1.45, 1.45, 1],
+              "catmullrom"
+            ]
+          ]
+        },
+        "snout": {
+          "rotation": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              3,
+              [-3, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        }
+      }
+    },
+    "blast": {
+      "length": 1.4,
+      "loop": false,
+      "bones": {
+        "fold1": {
+          "position": [
+            [
+              0,
+              [0, 0, -1.6],
+              "catmullrom"
+            ],
+            [
+              0.2,
+              [0, 0, 0.4],
+              "catmullrom"
+            ],
+            [
+              0.35,
+              [0, 0, -0.1],
+              "catmullrom"
+            ],
+            [
+              0.6,
+              [0, 0, 0.2],
+              "catmullrom"
+            ],
+            [
+              1.4,
+              [0, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "fold2": {
+          "position": [
+            [
+              0,
+              [0, 0, -1.6],
+              "catmullrom"
+            ],
+            [
+              0.2,
+              [0, 0, 0.4],
+              "catmullrom"
+            ],
+            [
+              0.35,
+              [0, 0, -0.1],
+              "catmullrom"
+            ],
+            [
+              0.6,
+              [0, 0, 0.2],
+              "catmullrom"
+            ],
+            [
+              1.4,
+              [0, 0, 0],
+              "catmullrom"
+            ]
+          ],
+          "scale": [
+            [
+              0,
+              [1.06, 1.06, 1],
+              "catmullrom"
+            ],
+            [
+              0.2,
+              [0.97, 0.97, 1],
+              "catmullrom"
+            ],
+            [
+              0.35,
+              [1, 1, 1],
+              "catmullrom"
+            ],
+            [
+              0.6,
+              [0.99, 0.99, 1],
+              "catmullrom"
+            ],
+            [
+              1.4,
+              [1, 1, 1],
+              "catmullrom"
+            ]
+          ]
+        },
+        "fold3": {
+          "position": [
+            [
+              0,
+              [0, 0, -1.6],
+              "catmullrom"
+            ],
+            [
+              0.2,
+              [0, 0, 0.4],
+              "catmullrom"
+            ],
+            [
+              0.35,
+              [0, 0, -0.1],
+              "catmullrom"
+            ],
+            [
+              0.6,
+              [0, 0, 0.2],
+              "catmullrom"
+            ],
+            [
+              1.4,
+              [0, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "fold4": {
+          "position": [
+            [
+              0,
+              [0, 0, -1.6],
+              "catmullrom"
+            ],
+            [
+              0.2,
+              [0, 0, 0.4],
+              "catmullrom"
+            ],
+            [
+              0.35,
+              [0, 0, -0.1],
+              "catmullrom"
+            ],
+            [
+              0.6,
+              [0, 0, 0.2],
+              "catmullrom"
+            ],
+            [
+              1.4,
+              [0, 0, 0],
+              "catmullrom"
+            ]
+          ],
+          "scale": [
+            [
+              0,
+              [1.06, 1.06, 1],
+              "catmullrom"
+            ],
+            [
+              0.2,
+              [0.97, 0.97, 1],
+              "catmullrom"
+            ],
+            [
+              0.35,
+              [1, 1, 1],
+              "catmullrom"
+            ],
+            [
+              0.6,
+              [0.99, 0.99, 1],
+              "catmullrom"
+            ],
+            [
+              1.4,
+              [1, 1, 1],
+              "catmullrom"
+            ]
+          ]
+        },
+        "fold5": {
+          "position": [
+            [
+              0,
+              [0, 0, -1.6],
+              "catmullrom"
+            ],
+            [
+              0.2,
+              [0, 0, 0.4],
+              "catmullrom"
+            ],
+            [
+              0.35,
+              [0, 0, -0.1],
+              "catmullrom"
+            ],
+            [
+              0.6,
+              [0, 0, 0.2],
+              "catmullrom"
+            ],
+            [
+              1.4,
+              [0, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "face": {
+          "position": [
+            [
+              0,
+              [0, 0, -1.6],
+              "catmullrom"
+            ],
+            [
+              0.2,
+              [0, 0, 0.4],
+              "catmullrom"
+            ],
+            [
+              0.35,
+              [0, 0, -0.1],
+              "catmullrom"
+            ],
+            [
+              0.6,
+              [0, 0, 0.2],
+              "catmullrom"
+            ],
+            [
+              1.4,
+              [0, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "body": {
+          "scale": [
+            [
+              0,
+              [1.06, 1.06, 1],
+              "catmullrom"
+            ],
+            [
+              0.2,
+              [0.97, 0.97, 1],
+              "catmullrom"
+            ],
+            [
+              0.35,
+              [1, 1, 1],
+              "catmullrom"
+            ],
+            [
+              0.6,
+              [0.99, 0.99, 1],
+              "catmullrom"
+            ],
+            [
+              1.4,
+              [1, 1, 1],
+              "catmullrom"
+            ]
+          ]
+        },
+        "lip": {
+          "scale": [
+            [
+              0,
+              [1.45, 1.45, 1],
+              "catmullrom"
+            ],
+            [
+              0.1,
+              [1.7, 1.7, 1],
+              "catmullrom"
+            ],
+            [
+              0.9,
+              [1.2, 1.2, 1],
+              "catmullrom"
+            ],
+            [
+              1.4,
+              [0.9, 0.9, 1],
+              "catmullrom"
+            ]
+          ]
+        },
+        "snout": {
+          "rotation": [
+            [
+              0,
+              [-3, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.15,
+              [6, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.3,
+              [-2, 2, 0],
+              "catmullrom"
+            ],
+            [
+              0.5,
+              [2, -2, 0],
+              "catmullrom"
+            ],
+            [
+              1.4,
+              [0, 0, 0],
+              "catmullrom"
+            ]
+          ]
+        }
+      }
+    },
+    "choke": {
+      "length": 2,
+      "loop": false,
+      "bones": {
+        "fold1": {
+          "position": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.222,
+              [0, 0, -0.97],
+              "catmullrom"
+            ],
+            [
+              0.444,
+              [0, 0, -0.59],
+              "catmullrom"
+            ],
+            [
+              0.667,
+              [0, 0, -1.21],
+              "catmullrom"
+            ],
+            [
+              0.889,
+              [0, 0, -0.83],
+              "catmullrom"
+            ],
+            [
+              1.111,
+              [0, 0, -1.45],
+              "catmullrom"
+            ],
+            [
+              1.333,
+              [0, 0, -1.07],
+              "catmullrom"
+            ],
+            [
+              1.556,
+              [0, 0, -1.69],
+              "catmullrom"
+            ],
+            [
+              1.778,
+              [0, 0, -1.31],
+              "catmullrom"
+            ],
+            [
+              2,
+              [0, 0, -1.5],
+              "catmullrom"
+            ]
+          ]
+        },
+        "fold2": {
+          "position": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.222,
+              [0, 0, -0.97],
+              "catmullrom"
+            ],
+            [
+              0.444,
+              [0, 0, -0.59],
+              "catmullrom"
+            ],
+            [
+              0.667,
+              [0, 0, -1.21],
+              "catmullrom"
+            ],
+            [
+              0.889,
+              [0, 0, -0.83],
+              "catmullrom"
+            ],
+            [
+              1.111,
+              [0, 0, -1.45],
+              "catmullrom"
+            ],
+            [
+              1.333,
+              [0, 0, -1.07],
+              "catmullrom"
+            ],
+            [
+              1.556,
+              [0, 0, -1.69],
+              "catmullrom"
+            ],
+            [
+              1.778,
+              [0, 0, -1.31],
+              "catmullrom"
+            ],
+            [
+              2,
+              [0, 0, -1.5],
+              "catmullrom"
+            ]
+          ],
+          "scale": [
+            [
+              0,
+              [1, 1, 1],
+              "catmullrom"
+            ],
+            [
+              0.222,
+              [1.022, 1.022, 1],
+              "catmullrom"
+            ],
+            [
+              0.444,
+              [1.014, 1.014, 1],
+              "catmullrom"
+            ],
+            [
+              0.667,
+              [1.046, 1.046, 1],
+              "catmullrom"
+            ],
+            [
+              0.889,
+              [1.038, 1.038, 1],
+              "catmullrom"
+            ],
+            [
+              1.111,
+              [1.07, 1.07, 1],
+              "catmullrom"
+            ],
+            [
+              1.333,
+              [1.062, 1.062, 1],
+              "catmullrom"
+            ],
+            [
+              1.556,
+              [1.094, 1.094, 1],
+              "catmullrom"
+            ],
+            [
+              1.778,
+              [1.086, 1.086, 1],
+              "catmullrom"
+            ],
+            [
+              2,
+              [1.1, 1.1, 1],
+              "catmullrom"
+            ]
+          ]
+        },
+        "fold3": {
+          "position": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.222,
+              [0, 0, -0.97],
+              "catmullrom"
+            ],
+            [
+              0.444,
+              [0, 0, -0.59],
+              "catmullrom"
+            ],
+            [
+              0.667,
+              [0, 0, -1.21],
+              "catmullrom"
+            ],
+            [
+              0.889,
+              [0, 0, -0.83],
+              "catmullrom"
+            ],
+            [
+              1.111,
+              [0, 0, -1.45],
+              "catmullrom"
+            ],
+            [
+              1.333,
+              [0, 0, -1.07],
+              "catmullrom"
+            ],
+            [
+              1.556,
+              [0, 0, -1.69],
+              "catmullrom"
+            ],
+            [
+              1.778,
+              [0, 0, -1.31],
+              "catmullrom"
+            ],
+            [
+              2,
+              [0, 0, -1.5],
+              "catmullrom"
+            ]
+          ]
+        },
+        "fold4": {
+          "position": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.222,
+              [0, 0, -0.97],
+              "catmullrom"
+            ],
+            [
+              0.444,
+              [0, 0, -0.59],
+              "catmullrom"
+            ],
+            [
+              0.667,
+              [0, 0, -1.21],
+              "catmullrom"
+            ],
+            [
+              0.889,
+              [0, 0, -0.83],
+              "catmullrom"
+            ],
+            [
+              1.111,
+              [0, 0, -1.45],
+              "catmullrom"
+            ],
+            [
+              1.333,
+              [0, 0, -1.07],
+              "catmullrom"
+            ],
+            [
+              1.556,
+              [0, 0, -1.69],
+              "catmullrom"
+            ],
+            [
+              1.778,
+              [0, 0, -1.31],
+              "catmullrom"
+            ],
+            [
+              2,
+              [0, 0, -1.5],
+              "catmullrom"
+            ]
+          ],
+          "scale": [
+            [
+              0,
+              [1, 1, 1],
+              "catmullrom"
+            ],
+            [
+              0.222,
+              [1.022, 1.022, 1],
+              "catmullrom"
+            ],
+            [
+              0.444,
+              [1.014, 1.014, 1],
+              "catmullrom"
+            ],
+            [
+              0.667,
+              [1.046, 1.046, 1],
+              "catmullrom"
+            ],
+            [
+              0.889,
+              [1.038, 1.038, 1],
+              "catmullrom"
+            ],
+            [
+              1.111,
+              [1.07, 1.07, 1],
+              "catmullrom"
+            ],
+            [
+              1.333,
+              [1.062, 1.062, 1],
+              "catmullrom"
+            ],
+            [
+              1.556,
+              [1.094, 1.094, 1],
+              "catmullrom"
+            ],
+            [
+              1.778,
+              [1.086, 1.086, 1],
+              "catmullrom"
+            ],
+            [
+              2,
+              [1.1, 1.1, 1],
+              "catmullrom"
+            ]
+          ]
+        },
+        "fold5": {
+          "position": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.222,
+              [0, 0, -0.97],
+              "catmullrom"
+            ],
+            [
+              0.444,
+              [0, 0, -0.59],
+              "catmullrom"
+            ],
+            [
+              0.667,
+              [0, 0, -1.21],
+              "catmullrom"
+            ],
+            [
+              0.889,
+              [0, 0, -0.83],
+              "catmullrom"
+            ],
+            [
+              1.111,
+              [0, 0, -1.45],
+              "catmullrom"
+            ],
+            [
+              1.333,
+              [0, 0, -1.07],
+              "catmullrom"
+            ],
+            [
+              1.556,
+              [0, 0, -1.69],
+              "catmullrom"
+            ],
+            [
+              1.778,
+              [0, 0, -1.31],
+              "catmullrom"
+            ],
+            [
+              2,
+              [0, 0, -1.5],
+              "catmullrom"
+            ]
+          ]
+        },
+        "face": {
+          "position": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              0.222,
+              [0, 0, -0.97],
+              "catmullrom"
+            ],
+            [
+              0.444,
+              [0, 0, -0.59],
+              "catmullrom"
+            ],
+            [
+              0.667,
+              [0, 0, -1.21],
+              "catmullrom"
+            ],
+            [
+              0.889,
+              [0, 0, -0.83],
+              "catmullrom"
+            ],
+            [
+              1.111,
+              [0, 0, -1.45],
+              "catmullrom"
+            ],
+            [
+              1.333,
+              [0, 0, -1.07],
+              "catmullrom"
+            ],
+            [
+              1.556,
+              [0, 0, -1.69],
+              "catmullrom"
+            ],
+            [
+              1.778,
+              [0, 0, -1.31],
+              "catmullrom"
+            ],
+            [
+              2,
+              [0, 0, -1.5],
+              "catmullrom"
+            ]
+          ]
+        },
+        "body": {
+          "scale": [
+            [
+              0,
+              [1, 1, 1],
+              "catmullrom"
+            ],
+            [
+              0.222,
+              [1.022, 1.022, 1],
+              "catmullrom"
+            ],
+            [
+              0.444,
+              [1.014, 1.014, 1],
+              "catmullrom"
+            ],
+            [
+              0.667,
+              [1.046, 1.046, 1],
+              "catmullrom"
+            ],
+            [
+              0.889,
+              [1.038, 1.038, 1],
+              "catmullrom"
+            ],
+            [
+              1.111,
+              [1.07, 1.07, 1],
+              "catmullrom"
+            ],
+            [
+              1.333,
+              [1.062, 1.062, 1],
+              "catmullrom"
+            ],
+            [
+              1.556,
+              [1.094, 1.094, 1],
+              "catmullrom"
+            ],
+            [
+              1.778,
+              [1.086, 1.086, 1],
+              "catmullrom"
+            ],
+            [
+              2,
+              [1.1, 1.1, 1],
+              "catmullrom"
+            ]
+          ]
+        },
+        "lip": {
+          "scale": [
+            [
+              0,
+              [1, 1, 1],
+              "catmullrom"
+            ],
+            [
+              0.2,
+              [0.55, 0.55, 1],
+              "catmullrom"
+            ],
+            [
+              2,
+              [0.5, 0.5, 1],
+              "catmullrom"
+            ]
+          ]
+        },
+        "snout": {
+          "rotation": [
+            [
+              0,
+              [4, -3, 0],
+              "catmullrom"
+            ],
+            [
+              0.2,
+              [-4, 3, 0],
+              "catmullrom"
+            ],
+            [
+              0.4,
+              [4, 3, 0],
+              "catmullrom"
+            ],
+            [
+              0.6,
+              [-4, -3, 0],
+              "catmullrom"
+            ],
+            [
+              0.8,
+              [4, 3, 0],
+              "catmullrom"
+            ],
+            [
+              1,
+              [-4, 3, 0],
+              "catmullrom"
+            ],
+            [
+              1.2,
+              [4, -3, 0],
+              "catmullrom"
+            ],
+            [
+              1.4,
+              [-4, 3, 0],
+              "catmullrom"
+            ],
+            [
+              1.6,
+              [4, 3, 0],
+              "catmullrom"
+            ],
+            [
+              1.8,
+              [-4, -3, 0],
+              "catmullrom"
+            ],
+            [
+              2,
+              [4, 3, 0],
+              "catmullrom"
+            ]
+          ]
+        }
+      }
+    },
+    "death": {
+      "length": 1.6,
+      "loop": false,
+      "bones": {
+        "fold1": {
+          "position": [
+            [
+              0,
+              [0, 0, -1.5],
+              "catmullrom"
+            ],
+            [
+              0.5,
+              [0, 0, 0.5],
+              "catmullrom"
+            ],
+            [
+              1.6,
+              [0, 0, 0.6],
+              "catmullrom"
+            ]
+          ]
+        },
+        "fold2": {
+          "position": [
+            [
+              0,
+              [0, 0, -1.5],
+              "catmullrom"
+            ],
+            [
+              0.5,
+              [0, 0, 0.5],
+              "catmullrom"
+            ],
+            [
+              1.6,
+              [0, 0, 0.6],
+              "catmullrom"
+            ]
+          ],
+          "scale": [
+            [
+              0,
+              [1.1, 1.1, 1],
+              "catmullrom"
+            ],
+            [
+              0.5,
+              [0.96, 0.96, 1],
+              "catmullrom"
+            ],
+            [
+              1.6,
+              [0.9, 0.9, 1],
+              "catmullrom"
+            ]
+          ]
+        },
+        "fold3": {
+          "position": [
+            [
+              0,
+              [0, 0, -1.5],
+              "catmullrom"
+            ],
+            [
+              0.5,
+              [0, 0, 0.5],
+              "catmullrom"
+            ],
+            [
+              1.6,
+              [0, 0, 0.6],
+              "catmullrom"
+            ]
+          ]
+        },
+        "fold4": {
+          "position": [
+            [
+              0,
+              [0, 0, -1.5],
+              "catmullrom"
+            ],
+            [
+              0.5,
+              [0, 0, 0.5],
+              "catmullrom"
+            ],
+            [
+              1.6,
+              [0, 0, 0.6],
+              "catmullrom"
+            ]
+          ],
+          "scale": [
+            [
+              0,
+              [1.1, 1.1, 1],
+              "catmullrom"
+            ],
+            [
+              0.5,
+              [0.96, 0.96, 1],
+              "catmullrom"
+            ],
+            [
+              1.6,
+              [0.9, 0.9, 1],
+              "catmullrom"
+            ]
+          ]
+        },
+        "fold5": {
+          "position": [
+            [
+              0,
+              [0, 0, -1.5],
+              "catmullrom"
+            ],
+            [
+              0.5,
+              [0, 0, 0.5],
+              "catmullrom"
+            ],
+            [
+              1.6,
+              [0, 0, 0.6],
+              "catmullrom"
+            ]
+          ]
+        },
+        "face": {
+          "position": [
+            [
+              0,
+              [0, 0, -1.5],
+              "catmullrom"
+            ],
+            [
+              0.5,
+              [0, 0, 0.5],
+              "catmullrom"
+            ],
+            [
+              1.6,
+              [0, 0, 0.6],
+              "catmullrom"
+            ]
+          ]
+        },
+        "body": {
+          "scale": [
+            [
+              0,
+              [1.1, 1.1, 1],
+              "catmullrom"
+            ],
+            [
+              0.5,
+              [0.96, 0.96, 1],
+              "catmullrom"
+            ],
+            [
+              1.6,
+              [0.9, 0.9, 1],
+              "catmullrom"
+            ]
+          ]
+        },
+        "snout": {
+          "rotation": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              1.6,
+              [28, 0, 0],
+              "catmullrom"
+            ]
+          ],
+          "position": [
+            [
+              0,
+              [0, 0, 0],
+              "catmullrom"
+            ],
+            [
+              1.6,
+              [0, -5, 0],
+              "catmullrom"
+            ]
+          ]
+        },
+        "lip": {
+          "scale": [
+            [
+              0,
+              [0.5, 0.5, 1],
+              "catmullrom"
+            ],
+            [
+              1.6,
+              [0.8, 0.6, 1],
+              "catmullrom"
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

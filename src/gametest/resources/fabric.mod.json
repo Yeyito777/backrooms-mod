@@ -25,6 +25,7 @@
 			"com.yeyito.backrooms.gametest.server.TenantTests",
 			"com.yeyito.backrooms.gametest.server.HaulerTests",
 			"com.yeyito.backrooms.gametest.server.StokerTests",
+			"com.yeyito.backrooms.gametest.server.BellowsTests",
 			"com.yeyito.backrooms.gametest.server.LinesmanTests",
 			"com.yeyito.backrooms.gametest.server.VacancyTests",
 			"com.yeyito.backrooms.gametest.server.NightWatchmanTests",

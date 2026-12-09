@@ -105,7 +105,8 @@ public class DropsTests {
 				new Drop(BackroomsEntities.SHIPMENT, BackroomsItems.WAYBILL, 100, 100),
 				new Drop(BackroomsEntities.PLUMBER, BackroomsItems.PLUMBERS_WRENCH, 100, 100),
 				new Drop(BackroomsEntities.STOKER, BackroomsItems.VALVE_CHAIN, 100, 100),
-				new Drop(BackroomsEntities.BOILERMAN, BackroomsItems.BOILERMANS_HEART, 100, 100));
+				new Drop(BackroomsEntities.BOILERMAN, BackroomsItems.BOILERMANS_HEART, 100, 100),
+				new Drop(BackroomsEntities.BELLOWS, BackroomsItems.AIR_BLADDER, 100, 100));
 		Map<EntityType<?>, Map<Item, Integer>> counts = new HashMap<>();
 		for (Drop d : drops) counts.putIfAbsent(d.type(), null);
 		for (EntityType<?> type : counts.keySet()) counts.put(type, kill(player, type, 100));

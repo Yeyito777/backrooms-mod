@@ -106,5 +106,6 @@ public final class Level2Blocks {
 		ITEMS.add(Registry.register(BuiltInRegistries.ITEM, stokerEgg,
 				new net.minecraft.world.item.SpawnEggItem(new Item.Properties().setId(stokerEgg).spawnEgg(com.yeyito.backrooms.entity.BackroomsEntities.STOKER))));
 		ITEMS.add(com.yeyito.backrooms.entity.BackroomsEntities.BOILERMAN_SPAWN_EGG);
+		ITEMS.add(com.yeyito.backrooms.entity.BackroomsEntities.BELLOWS_SPAWN_EGG);
 	}
 }

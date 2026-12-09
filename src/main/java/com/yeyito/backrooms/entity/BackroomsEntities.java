@@ -79,6 +79,9 @@ public final class BackroomsEntities {
 	/** Level 2's mythical one: a giant of boiler plate rooted in one boiler's firebox in the world, breathing its steam. */
 	public static final EntityType<Boilerman> BOILERMAN = register("boilerman",
 			EntityType.Builder.of(Boilerman::new, MobCategory.MONSTER).sized(2.4F, 3.4F).eyeHeight(3.0F).clientTrackingRange(10).notInPeaceful().fireImmune());
+	/** Level 2's epic one: a great sack of hide grown into the end of a dead-end tunnel, blasting steam down it. */
+	public static final EntityType<Bellows> BELLOWS = register("bellows",
+			EntityType.Builder.of(Bellows::new, MobCategory.MONSTER).sized(2.6F, 2.25F).eyeHeight(1.1F).clientTrackingRange(10).notInPeaceful());
 
 	/** Level 2's flooded sumps' uncommon: lies face down under the water, long (its egg is in the Level 2 tab). */
 	public static final EntityType<Undertow> UNDERTOW = register("undertow",
@@ -105,6 +108,7 @@ public final class BackroomsEntities {
 	/** Level 2's eggs made here: listed in the Level 2 tab (Level2Blocks.init). */
 	public static final Item PLUMBER_SPAWN_EGG = level1Egg("plumber", PLUMBER);
 	public static final Item BOILERMAN_SPAWN_EGG = level1Egg("boilerman", BOILERMAN);
+	public static final Item BELLOWS_SPAWN_EGG = level1Egg("bellows", BELLOWS);
 
 	private BackroomsEntities() {}
 
@@ -153,6 +157,7 @@ public final class BackroomsEntities {
 		Level0Spawner.init();
 		Level1Spawner.init();
 		FabricDefaultAttributeRegistry.register(STOKER, Stoker.createAttributes());
+		FabricDefaultAttributeRegistry.register(BELLOWS, Bellows.createAttributes());
 		Level2Spawner.init();
 	}
 }

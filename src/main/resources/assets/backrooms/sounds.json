@@ -3021,5 +3021,55 @@
       "backrooms:entity/boilerman/rush"
     ],
     "subtitle": "subtitles.backrooms.entity.boilerman.rush"
+  },
+  "entity.bellows.breath": {
+    "sounds": [
+      "backrooms:entity/bellows/breath1",
+      "backrooms:entity/bellows/breath2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.bellows.breath"
+  },
+  "entity.bellows.draw": {
+    "sounds": [
+      "backrooms:entity/bellows/draw"
+    ],
+    "subtitle": "subtitles.backrooms.entity.bellows.draw"
+  },
+  "entity.bellows.blast": {
+    "sounds": [
+      "backrooms:entity/bellows/blast"
+    ],
+    "subtitle": "subtitles.backrooms.entity.bellows.blast"
+  },
+  "entity.bellows.slack": {
+    "sounds": [
+      "backrooms:entity/bellows/slack"
+    ],
+    "subtitle": "subtitles.backrooms.entity.bellows.slack"
+  },
+  "entity.bellows.choke": {
+    "sounds": [
+      "backrooms:entity/bellows/choke"
+    ],
+    "subtitle": "subtitles.backrooms.entity.bellows.choke"
+  },
+  "entity.bellows.hurt": {
+    "sounds": [
+      "backrooms:entity/bellows/hurt1",
+      "backrooms:entity/bellows/hurt2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.bellows.hurt"
+  },
+  "entity.bellows.death": {
+    "sounds": [
+      "backrooms:entity/bellows/death"
+    ],
+    "subtitle": "subtitles.backrooms.entity.bellows.death"
+  },
+  "entity.bellows.bladder": {
+    "sounds": [
+      "backrooms:entity/bellows/bladder"
+    ],
+    "subtitle": "subtitles.backrooms.entity.bellows.bladder"
   }
 }
