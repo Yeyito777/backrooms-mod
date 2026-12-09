@@ -39,6 +39,14 @@ public final class Level0 {
 	}
 
 	public static void init() {
+		// Everyone wakes on the spawn column itself (lit, clear, the first note beside it): vanilla scatters new players
+		// up to 10 blocks off it, into the next room or behind a wall, so two people joining never start together.
+		// Only the default is changed; a radius someone set stays.
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+			var rules = server.getGameRules();
+			if (server.getRespawnData().dimension().equals(LEVEL) && rules.get(net.minecraft.world.level.gamerules.GameRules.RESPAWN_RADIUS) == 10)
+				rules.set(net.minecraft.world.level.gamerules.GameRules.RESPAWN_RADIUS, 0, server);
+		});
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, ID, Level0ChunkGenerator.CODEC);
 		Levels.register(0, LEVEL, (level, seed, from) -> {
 			int[] xz = spawnColumn(seed);

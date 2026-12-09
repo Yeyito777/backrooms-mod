@@ -1,0 +1,117 @@
+package com.yeyito.backrooms.gametest.server;
+
+import com.yeyito.backrooms.block.level1.FreightLiftBlockEntity;
+import com.yeyito.backrooms.player.Run;
+import com.yeyito.backrooms.player.Vitals;
+import com.yeyito.backrooms.sleep.Sleep;
+import com.yeyito.backrooms.world.Level1;
+import com.yeyito.backrooms.world.Level1Layout;
+import com.yeyito.backrooms.world.Level1Power;
+import com.yeyito.backrooms.world.Level1Props;
+import com.yeyito.backrooms.world.Level2;
+import com.yeyito.backrooms.world.Levels;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+
+/** Two people playing together: the same exit takes both to the same place, the lift carries everyone aboard, the Key to the Exit takes whoever is near, sleep waits for both. */
+public class CoopTests {
+	/** Both step through the same Level 0 exit: they wake side by side on Level 1; then the freight lift takes both down together. */
+	@GameTest(maxTicks = 1200)
+	public void exitsTogether(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		long seed = Headless.seed(helper);
+		ServerPlayer a = Headless.playerAtSpawn(helper);
+		ServerPlayer b = Headless.player0(helper, a.getX() + 0.6, a.getZ(), 16);
+		boolean down = Levels.descend(a) & Levels.descend(b);
+		ServerLevel l1 = Headless.server(helper).getLevel(Level1.LEVEL);
+		c.check(down && a.level() == l1 && b.level() == l1, "coop: both go down through the same exit");
+		c.check(a.position().distanceTo(b.position()) < 2, "coop: they wake side by side on Level 1 (" + String.format("%.1f", a.position().distanceTo(b.position())) + " apart)");
+		c.check(Vitals.thirst(a) == Vitals.thirst(b) && a.getId() != b.getId(), "coop: each has their own vitals");
+		if (a.level() != l1 || b.level() != l1) {
+			Headless.leave(a);
+			Headless.leave(b);
+			c.done();
+			return;
+		}
+		Level1Layout l = Level1.layout(l1);
+		int dx = Level1Layout.district((int) Math.floor(a.getX())), dz = Level1Layout.district((int) Math.floor(a.getZ()));
+		int[] lift = {l.sector(dx, dz)[2], l.sector(dx, dz)[3]};
+		int[] lc = Level1Layout.liftCentre(lift[0], lift[1]);
+		Level1Props props = Level1.props(seed);
+		int[] call = props.liftCall(lift[0], lift[1]);
+		BlockPos callAt = new BlockPos(call[0], call[1], call[2]);
+		Headless.loadChunks(l1, lc[0], lc[1], 24);
+		Level1Power.get(l1).set(l1, lift[0], lift[1], true, callAt);
+		int carriedBefore = FreightLiftBlockEntity.carried;
+		new Steps(helper, c)
+				.idle(70)   // the arrival's portal cooldown
+				.then(() -> {
+					a.teleportTo(l1, lc[0] - 0.3, Level1Layout.FLOOR_Y + 1, lc[1] + 0.5, java.util.Set.of(), 0, 0, false);
+					b.teleportTo(l1, lc[0] + 1.3, Level1Layout.FLOOR_Y + 1, lc[1] + 0.5, java.util.Set.of(), 0, 0, false);
+					c.check(l1.getBlockEntity(callAt) instanceof FreightLiftBlockEntity, "coop: the lift's call button at " + callAt.toShortString());
+					if (l1.getBlockEntity(callAt) instanceof FreightLiftBlockEntity e) e.call(l1);
+				})
+				.waitFor(600, () -> a.level().dimension() == Level2.LEVEL && b.level().dimension() == Level2.LEVEL,
+						ok -> c.check(ok && FreightLiftBlockEntity.carried - carriedBefore == 2, "coop: the freight lift carries both riders to Level 2 ("
+								+ a.level().dimension().identifier() + ", " + b.level().dimension().identifier() + ")"))
+				.then(() -> c.check(a.level() == b.level() && a.position().distanceTo(b.position()) < 4,
+						"coop: they get out of the lift together (" + String.format("%.1f", a.position().distanceTo(b.position())) + " apart)"))
+				.run(() -> {
+					Headless.leave(a);
+					Headless.leave(b);
+				});
+	}
+
+	/** The Key to the Exit takes everyone within 8 blocks of the door, and nobody further. */
+	@GameTest
+	public void keyTakesWhoeverIsNear(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		// far from the spawn, where other tests' players stand (the key would take them too)
+		ServerPlayer a = Headless.player0(helper, 3000.5, 3000.5, 16);
+		ServerPlayer b = Headless.player0(helper, a.getX() + 5, a.getZ(), 16);
+		ServerPlayer far = Headless.player0(helper, a.getX() + 12, a.getZ(), 24);
+		Run.escape((ServerLevel) a.level(), a.blockPosition());
+		c.check(Run.escaped(a) && Run.escaped(b), "coop: the key takes both players within 8 blocks");
+		c.check(!Run.escaped(far), "coop: someone 12 blocks off stays behind");
+		Headless.leave(a);
+		Headless.leave(b);
+		Headless.leave(far);
+		c.done();
+	}
+
+	/** One asleep, one awake: the game runs at its pace; both asleep: it runs flat out until the longer sleep is done. */
+	@GameTest(environment = "backrooms-gametest:coop", maxTicks = 200)
+	public void sleepNeedsEveryone(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerPlayer a = Headless.playerAtSpawn(helper);
+		ServerPlayer b = Headless.player0(helper, a.getX() + 1, a.getZ(), 16);
+		var rate = Headless.server(helper).tickRateManager();
+		Sleep.rest(a).fatigue = 0.8f;
+		Sleep.rest(b).fatigue = 0.8f;
+		new Steps(helper, c)
+				.then(() -> Sleep.start(a, null, true))
+				.idle(5)
+				.then(() -> c.check(Sleep.asleep(a) && !rate.isSprinting(), "coop: one asleep and one awake: time runs as usual"))
+				.then(() -> Sleep.start(b, null, true))
+				// another test's stand-in still on the server is someone awake: then only the sleepers' side can be checked
+				.waitFor(20, () -> rate.isSprinting() || others(a, b) > 0,
+						ok -> c.check(ok, "coop: both asleep: the night goes by fast" + (others(a, b) > 0 ? " (or someone else is awake: " + others(a, b) + ")" : "")))
+				.then(() -> Sleep.wake(b, false))
+				.waitFor(20, () -> !rate.isSprinting(), ok -> c.check(ok, "coop: one wakes: time slows back down"))
+				.run(() -> {
+					Sleep.wake(a, false);
+					if (rate.isSprinting()) rate.stopSprinting();
+					Headless.leave(a);
+					Headless.leave(b);
+				});
+	}
+
+	/** Players awake on the server besides these two (stand-ins of tests running alongside). */
+	private static long others(ServerPlayer a, ServerPlayer b) {
+		return a.level().getServer().getPlayerList().getPlayers().stream()
+				.filter(p -> p != a && p != b && !p.isSpectator() && !Sleep.asleep(p)).count();
+	}
+}

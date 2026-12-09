@@ -91,6 +91,7 @@ public final class BackroomsQa implements FabricClientGameTest {
 			inWorld(ctx, WorldSetupQa::inWorld);
 		});
 		title("worlds", WorldsServersQa::quick);
+		title("remote", RemoteQa::run); // a real dedicated server (BACKROOMS_QA_SERVER): not in ALL, run it by name
 		title("create-world", CreateWorldQa::run);
 		title("loading", ctx -> {
 			TestWorldSave save;

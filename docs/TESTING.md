@@ -44,6 +44,16 @@ current mode reads `Qa.mode()` (null in a full run), not the environment.
 Writing checks: poll with a timeout instead of waiting a fixed number of ticks; failing checks must fail fast,
 never hang. Hide the HUD for clean screenshots and look at them.
 
+### A real server (`remote`)
+
+`BACKROOMS_QA_SERVER=127.0.0.1:25599 scripts/qa remote` (not in a full run) joins a dedicated server over the network:
+wakes in Level 0, walks, opens a chest and a filing cabinet, every doll tab, then takes the nearest exit into Level 1.
+`scripts/qa -j 2 remote,remote` is two players at once. Run the server yourself: the Fabric server launcher
+(meta.fabricmc.net) in its own directory, `build/libs/backrooms-*.jar` and the fabric-api jar from the Gradle cache in
+`mods/`, `online-mode=false` and `white-list=false` (26.3 servers start whitelisted) in server.properties, and
+`op @a` on its console once the client has joined (the mode waits for op). Co-op rules with stand-in players are
+headless: `scripts/test coop`.
+
 ### What to run when
 
 - While working: your own mode(s), e.g. `scripts/qa custodian`.
