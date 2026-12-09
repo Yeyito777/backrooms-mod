@@ -47,6 +47,7 @@ Long, narrow, hot maintenance tunnels. One verb, plumbing; one way out, the boil
 - Blocks: `block/level2` (shell, steam pipes in four paints and two sizes joined like chorus plants, cracked joint,
   valve wheel, gauge panel, pressure door cells, caged bulb, red lamp, boiler shell, firebox, key cage, lift gate).
 - Assets by script: `tools/level2blocks/gen.py` (cube-checked), `tools/level2sounds/gen.py`, `tools/level2loot/gen.py`.
+- Things (details, furnishings, fixtures, Level 2's items, the trade-offs they carry, the census): `THINGS.md`.
 - QA: `BACKROOMS_QA=level2` (gametest `Level2Qa`, ending with `KnockerQa`); `BACKROOMS_QA=knocker` runs only the Knocker.
 - Sound: distant sounds and region loops `client/sound/Level2Ambience` + `tools/level2ambience/gen.py` (QA
   `BACKROOMS_QA=level2ambience`). The ambient taps are quick clusters only, so the creatures that tap keep their own

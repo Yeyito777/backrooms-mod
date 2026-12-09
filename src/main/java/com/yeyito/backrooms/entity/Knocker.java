@@ -378,7 +378,7 @@ public class Knocker extends Monster {
 		BlockPos pos = new BlockPos(leak.x(), Level2Layout.PIPE_Y, leak.z());
 		if (!level.isLoaded(pos)) return true;
 		BlockState state = level.getBlockState(pos);
-		return state.is(Level2Blocks.CRACKED_JOINT) && !state.getValue(CrackedJointBlock.PATCHED);
+		return state.is(Level2Blocks.CRACKED_JOINT) && !CrackedJointBlock.sealed(state);
 	}
 
 	private void knock(ServerLevel level) {
@@ -579,7 +579,7 @@ public class Knocker extends Monster {
 				if (leak.line() != i) continue;
 				BlockPos pos = new BlockPos(leak.x(), Level2Layout.PIPE_Y, leak.z());
 				BlockState st = level.isLoaded(pos) ? level.getBlockState(pos) : null;
-				if (st == null || st.is(Level2Blocks.CRACKED_JOINT) && !st.getValue(CrackedJointBlock.PATCHED)) {
+				if (st == null || st.is(Level2Blocks.CRACKED_JOINT) && !CrackedJointBlock.sealed(st)) {
 					lines.add(i);
 					break;
 				}

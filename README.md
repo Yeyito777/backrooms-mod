@@ -137,7 +137,9 @@ A Fabric mod for Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, 
   room's wall) and `world/Level2ChunkGenerator`; the boiler room is `world/Level2Boiler`. Lines, cracked joints,
   pressure doors, gauges and the key cage run on `world/Level2Pressure` (saved per world). Thirst drains 2x there,
   air 34 C (Warmth). Blocks in block/level2 (made with cube; `python3 tools/level2blocks/gen.py`), sounds
-  `tools/level2sounds/gen.py`, loot `tools/level2loot/gen.py`. Map of a seed's sectors: `javac -d /tmp/l2
+  `tools/level2sounds/gen.py`, loot `tools/level2loot/gen.py`. Its details, fixtures (relief valves, gate valves,
+  sump pumps, hatches, tool cribs, showers) and its own items (rag, plumber's tape, pressure gauge, heat suit, steam
+  mask and more): design/levels/level2/THINGS.md, `world/Level2Details`, `tools/level2things/`. Map of a seed's sectors: `javac -d /tmp/l2
   src/main/java/com/yeyito/backrooms/world/Level2{Layout,Boiler,Loot}.java tools/level2map/Level2Map.java && java -cp
   /tmp/l2 Level2Map SEED SX SZ SECTORS SCALE out.png`. `BACKROOMS_QA=level2` arrives, burns, patches, turns every
   valve, opens the boiler and leaves with the key.

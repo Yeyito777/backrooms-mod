@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "backrooms:plumbers_tape",
+    "backrooms:scrap_metal"
+  ],
+  "result": {
+    "id": "backrooms:pipe_patch",
+    "count": 1
+  }
+}

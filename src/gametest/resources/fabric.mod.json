@@ -11,6 +11,7 @@
     "fabric-gametest": [
       "com.yeyito.backrooms.gametest.server.DropsTests",
       "com.yeyito.backrooms.gametest.server.Level1ThingsTests",
+      "com.yeyito.backrooms.gametest.server.Level2ThingsTests",
       "com.yeyito.backrooms.gametest.server.SpawnTests",
       "com.yeyito.backrooms.gametest.server.NaturalTests",
       "com.yeyito.backrooms.gametest.server.CodexTests",

@@ -1,0 +1,36 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "backrooms:block/level2/tunnel_soot_soot_a"
+   },
+   {
+    "model": "backrooms:block/level2/tunnel_soot_soot_a",
+    "y": 90
+   },
+   {
+    "model": "backrooms:block/level2/tunnel_soot_soot_a",
+    "y": 180
+   },
+   {
+    "model": "backrooms:block/level2/tunnel_soot_soot_a",
+    "y": 270
+   },
+   {
+    "model": "backrooms:block/level2/tunnel_soot_soot_b"
+   },
+   {
+    "model": "backrooms:block/level2/tunnel_soot_soot_b",
+    "y": 90
+   },
+   {
+    "model": "backrooms:block/level2/tunnel_soot_soot_b",
+    "y": 180
+   },
+   {
+    "model": "backrooms:block/level2/tunnel_soot_soot_b",
+    "y": 270
+   }
+  ]
+ }
+}

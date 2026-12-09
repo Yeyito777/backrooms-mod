@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " M ",
+    "MBM",
+    " T "
+  ],
+  "key": {
+    "M": "backrooms:scrap_metal",
+    "B": "backrooms:empty_bottle",
+    "T": "backrooms:plumbers_tape"
+  },
+  "result": {
+    "id": "backrooms:pressure_gauge",
+    "count": 1
+  }
+}

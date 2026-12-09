@@ -121,13 +121,14 @@ public final class Level2ChunkGenerator extends ChunkGenerator {
 			return;
 		}
 		int[] s = l.storage(x, z);
-		if (s == null) return;
+		String table = s != null && y == Level2Layout.FLOOR_Y + 1 ? Level2Loot.table(s[2]) : Level2Details.lootTable(l, x, y - l.floorY(x, z), z);
+		if (table == null) return;
 		CompoundTag tag = new CompoundTag();
 		tag.putString("id", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(Level0Storage.STORAGE).toString());
 		tag.putInt("x", x);
 		tag.putInt("y", y);
 		tag.putInt("z", z);
-		tag.putString(RandomizableContainer.LOOT_TABLE_TAG, "backrooms:" + Level2Loot.table(s[2]));
+		tag.putString(RandomizableContainer.LOOT_TABLE_TAG, "backrooms:" + table);
 		tag.putLong(RandomizableContainer.LOOT_TABLE_SEED_TAG, Level2Loot.seed(l, x, y, z));
 		chunk.setBlockEntityNbt(tag);
 	}
@@ -184,7 +185,9 @@ public final class Level2ChunkGenerator extends ChunkGenerator {
 	 * subfloor (cut by lower runs, pits, trenches and sumps), then the column's tunnel, wall, boiler room or manifold.
 	 */
 	static BlockState[] column(Level2Layout l, int x, int z) {
-		return Level2LandmarkBlocks.column(l, x, z, shell(l, x, z));
+		BlockState[] c = shell(l, x, z);
+		Level2DetailStates.fill(l, x, z, l.floorY(x, z) - MIN_Y, c);   // the things lane's details, into what's left
+		return Level2LandmarkBlocks.column(l, x, z, c);
 	}
 
 	/** {@link #column} before the landmarks. */

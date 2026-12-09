@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "backrooms:cloth_scrap"
+  ],
+  "result": {
+    "id": "backrooms:rag",
+    "count": 1
+  }
+}

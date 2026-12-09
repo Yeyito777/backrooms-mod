@@ -1093,6 +1093,186 @@
     ],
     "subtitle": "subtitles.backrooms.block.boiler.roar"
   },
+  "item.pipe_wrench.turn": {
+    "sounds": [
+      {
+        "name": "backrooms:item/pipe_wrench/turn_1",
+        "volume": 1.0
+      },
+      {
+        "name": "backrooms:item/pipe_wrench/turn_2",
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.backrooms.item.pipe_wrench.turn"
+  },
+  "item.plumbers_tape.wrap": {
+    "sounds": [
+      {
+        "name": "backrooms:item/plumbers_tape/wrap",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.backrooms.item.plumbers_tape.wrap"
+  },
+  "item.plumbers_tape.pop": {
+    "sounds": [
+      {
+        "name": "backrooms:item/plumbers_tape/pop",
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.backrooms.item.plumbers_tape.pop"
+  },
+  "item.pressure_gauge.tick": {
+    "sounds": [
+      {
+        "name": "backrooms:item/pressure_gauge/tick",
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.backrooms.item.pressure_gauge.tick"
+  },
+  "item.rag.wring": {
+    "sounds": [
+      {
+        "name": "backrooms:item/rag/wring",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.backrooms.item.rag.wring"
+  },
+  "item.rag.soak": {
+    "sounds": [
+      {
+        "name": "backrooms:item/rag/soak",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.backrooms.item.rag.soak"
+  },
+  "item.portable_valve_handle.fit": {
+    "sounds": [
+      {
+        "name": "backrooms:item/portable_valve_handle/fit",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.backrooms.item.portable_valve_handle.fit"
+  },
+  "item.master_valve_key.crank": {
+    "sounds": [
+      {
+        "name": "backrooms:item/master_valve_key/crank",
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.backrooms.item.master_valve_key.crank"
+  },
+  "item.heat_suit.rustle": {
+    "sounds": [
+      {
+        "name": "backrooms:item/heat_suit/rustle_1",
+        "volume": 0.6
+      },
+      {
+        "name": "backrooms:item/heat_suit/rustle_2",
+        "volume": 0.6
+      },
+      {
+        "name": "backrooms:item/heat_suit/rustle_3",
+        "volume": 0.6
+      },
+      {
+        "name": "backrooms:item/heat_suit/rustle_4",
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.backrooms.item.heat_suit.rustle"
+  },
+  "item.steam_mask.breathe": {
+    "sounds": [
+      {
+        "name": "backrooms:item/steam_mask/breathe_1",
+        "volume": 1.0
+      },
+      {
+        "name": "backrooms:item/steam_mask/breathe_2",
+        "volume": 1.0
+      },
+      {
+        "name": "backrooms:item/steam_mask/breathe_3",
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.backrooms.item.steam_mask.breathe"
+  },
+  "block.sump_pump.pull": {
+    "sounds": [
+      {
+        "name": "backrooms:block/sump_pump/pull_1",
+        "volume": 1.0
+      },
+      {
+        "name": "backrooms:block/sump_pump/pull_2",
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.sump_pump.pull"
+  },
+  "block.sump_pump.start": {
+    "sounds": [
+      {
+        "name": "backrooms:block/sump_pump/start",
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.sump_pump.start"
+  },
+  "block.sump_pump.run": {
+    "sounds": [
+      {
+        "name": "backrooms:block/sump_pump/run_1",
+        "volume": 0.8
+      },
+      {
+        "name": "backrooms:block/sump_pump/run_2",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.sump_pump.run"
+  },
+  "block.sump_pump.stop": {
+    "sounds": [
+      {
+        "name": "backrooms:block/sump_pump/stop",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.sump_pump.stop"
+  },
+  "block.shower.chain": {
+    "sounds": [
+      {
+        "name": "backrooms:block/shower/chain",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.shower.chain"
+  },
+  "block.shower.run": {
+    "sounds": [
+      {
+        "name": "backrooms:block/shower/run_1",
+        "volume": 0.7
+      },
+      {
+        "name": "backrooms:block/shower/run_2",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.shower.run"
+  },
   "block.station_pump.hum": {
     "sounds": [
       {

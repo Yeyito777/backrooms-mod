@@ -301,6 +301,23 @@ def patch_tex():
 
 save(patch_tex(), "pipe_patch_wrap")
 
+
+def tape_tex():
+    """Plumber's thread tape: white, wound in overlapping turns, a faint grey where turns cross (things lane)."""
+    rng = random.Random(83)
+    img = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            v = (x + y * 2) % 6
+            c = "#d9dad6" if v in (0, 1, 2) else "#e6e7e3" if v in (3, 4) else "#c4c5c1"
+            if rng.random() < 0.06:
+                c = "#b2b3af"
+            img.putpixel((x, y), hexc(c))
+    return img
+
+
+save(tape_tex(), "pipe_tape_wrap")
+
 # ---------------------------------------------------------------- pipes (multipart)
 SIDES = ["north", "south", "east", "west", "up", "down"]
 
@@ -367,7 +384,8 @@ pipe_block("large_steam_pipe", "large_pipe", 5)
 LINES = ["red", "yellow", "blue"]
 bs = {"variants": {}}
 for c in LINES:
-    tex = {"particle": NS + "pipe_" + c, "p": NS + "pipe_" + c, "k": NS + "pipe_cracked", "w": NS + "pipe_patch_wrap", "c": NS + "pipe_collar"}
+    tex = {"particle": NS + "pipe_" + c, "p": NS + "pipe_" + c, "k": NS + "pipe_cracked", "w": NS + "pipe_patch_wrap", "c": NS + "pipe_collar",
+           "t": NS + "pipe_tape_wrap"}
     run = {"from": [0, 5, 5], "to": [16, 11, 11], "faces": {k: {"texture": "#p"} for k in SIDES}}
     model(f"joint_{c}", {"parent": "minecraft:block/block", "textures": tex, "elements": [
         run,
@@ -379,13 +397,22 @@ for c in LINES:
         run,
         {"from": [3, 3.5, 3.5], "to": [13, 12.5, 12.5], "faces": {k: {"texture": "#w"} for k in SIDES}},
     ]})
+    # plumber's tape (things lane): white thread tape wound over the crack, collars still showing
+    model(f"joint_{c}_taped", {"parent": "minecraft:block/block", "textures": tex, "elements": [
+        run,
+        {"from": [5, 4, 4], "to": [11, 12, 12], "faces": {k: {"texture": "#k"} for k in SIDES}},
+        {"from": [4, 3.5, 3.5], "to": [5, 12.5, 12.5], "faces": {k: {"texture": "#c"} for k in SIDES}},
+        {"from": [11, 3.5, 3.5], "to": [12, 12.5, 12.5], "faces": {k: {"texture": "#c"} for k in SIDES}},
+        {"from": [5.5, 3.75, 3.75], "to": [10.5, 12.25, 12.25], "faces": {k: {"texture": "#t"} for k in SIDES}},
+    ]})
     for axis, y in (("x", 0), ("z", 90)):
         for live in ("true", "false"):
             for patched in ("true", "false"):
-                v = {"model": NS + f"joint_{c}" + ("_patched" if patched == "true" else "")}
-                if y:
-                    v["y"] = y
-                bs["variants"][f"axis={axis},colour={c},live={live},patched={patched}"] = v
+                for taped in ("true", "false"):
+                    v = {"model": NS + f"joint_{c}" + ("_patched" if patched == "true" else "_taped" if taped == "true" else "")}
+                    if y:
+                        v["y"] = y
+                    bs["variants"][f"axis={axis},colour={c},live={live},patched={patched},taped={taped}"] = v
 blockstate("cracked_joint", bs)
 item("cracked_joint", NS + "joint_red")
 

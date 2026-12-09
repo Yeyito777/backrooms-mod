@@ -125,9 +125,7 @@ public final class Level2Pressure extends SavedData {
 		if (line != null) {
 			Level2Layout.Sector s = layout.sectorAt(pos.getX(), pos.getZ());
 			int l = java.util.Arrays.asList(s.lines).indexOf(line);
-			Level2Pressure p = get(level);
-			open = !p.live(s, l);
-			p.set(s, l, open, p.pressure(s, l));
+			open = turnLine(level, s, l);
 		}
 		level.setBlock(pos, state.setValue(ValveWheelBlock.OPEN, open), Block.UPDATE_CLIENTS);
 		level.playSound(null, pos, Level2Blocks.VALVE_TURN, SoundSource.BLOCKS, 1.0F, open ? 0.9F : 0.75F);
@@ -148,7 +146,7 @@ public final class Level2Pressure extends SavedData {
 	public static boolean patch(ServerLevel level, BlockPos pos) {
 		BlockState st = level.getBlockState(pos);
 		if (!st.is(Level2Blocks.CRACKED_JOINT) || st.getValue(CrackedJointBlock.PATCHED)) return false;
-		level.setBlock(pos, st.setValue(CrackedJointBlock.PATCHED, true).setValue(CrackedJointBlock.LIVE, false), Block.UPDATE_CLIENTS);
+		level.setBlock(pos, st.setValue(CrackedJointBlock.PATCHED, true).setValue(CrackedJointBlock.TAPED, false).setValue(CrackedJointBlock.LIVE, false), Block.UPDATE_CLIENTS);
 		level.playSound(null, pos, Level2Blocks.PATCH_SOUND, SoundSource.BLOCKS, 1.0F, 0.9F + level.getRandom().nextFloat() * 0.2F);
 		return true;
 	}
@@ -178,6 +176,69 @@ public final class Level2Pressure extends SavedData {
 		}
 	}
 
+	/** The line of sector-at-(x, z) painted {@code colour} (Level2Layout.RED/YELLOW/BLUE), or -1. */
+	public static int lineOfColour(Level2Layout.Sector s, int colour) {
+		for (int l = 0; l < 3; l++) if (s.lines[l].colour == colour) return l;
+		return -1;
+	}
+
+	// ---------- relief valves and propped doors (things lane) ----------
+
+	/** Lines venting through a relief valve: "sx,sz,line" -> game time the vent closes. Not saved: a vent lasts seconds. */
+	private final Map<String, Long> vents = new HashMap<>();
+	/** Pressure doors cranked open by hand (master valve key): door centre -> game time it drops again. Not saved. */
+	private final Map<Long, Long> propped = new HashMap<>();
+
+	/** A relief valve opened on line {@code line}: its pressure falls to nothing at once and stays down for {@code ticks}. */
+	public static void vent(ServerLevel level, Level2Layout.Sector s, int line, int ticks) {
+		Level2Pressure p = get(level);
+		p.vents.put(key(s, line), level.getGameTime() + ticks);
+		p.set(s, line, p.live(s, line), 0);
+		step(level, p, s);
+	}
+
+	public static boolean venting(ServerLevel level, Level2Layout.Sector s, int line) {
+		Long until = get(level).vents.get(key(s, line));
+		return until != null && until > level.getGameTime();
+	}
+
+	/** Holds the pressure door whose centre is {@code door} open for {@code ticks} whatever its line does. */
+	public static void prop(ServerLevel level, Level2Layout.Door door, int ticks) {
+		Level2Pressure p = get(level);
+		p.propped.put(BlockPos.asLong(door.x(), 0, door.z()), level.getGameTime() + ticks);
+		Level2Layout layout = layout(level);
+		if (layout != null) step(level, p, layout.sectorAt(door.x(), door.z()));
+	}
+
+	private boolean propped(ServerLevel level, Level2Layout.Door door) {
+		Long until = propped.get(BlockPos.asLong(door.x(), 0, door.z()));
+		return until != null && until > level.getGameTime();
+	}
+
+	/**
+	 * Steam on a player (a jet, a vent, a creature's breath): lands as a burn on the head, torso or an arm. A steam mask
+	 * keeps it off the head and halves the rest; a heat suit takes four fifths off the torso and arms. Both wear a little.
+	 */
+	public static void scald(ServerLevel level, ServerPlayer p, DamageSource source, float dmg) {
+		BodyPart[] parts = {BodyPart.HEAD, BodyPart.TORSO, BodyPart.LEFT_ARM, BodyPart.RIGHT_ARM};
+		BodyPart part = parts[p.getRandom().nextInt(parts.length)];
+		var head = p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
+		var chest = p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
+		boolean mask = head.is(com.yeyito.backrooms.item.Level2Items.STEAM_MASK), suit = chest.is(com.yeyito.backrooms.item.Level2Items.HEAT_SUIT);
+		float d = dmg;
+		if (mask) d *= part == BodyPart.HEAD ? 0 : 0.5F;
+		if (suit && part != BodyPart.HEAD) d *= 0.2F;
+		if (mask) head.hurtAndBreak(1, p, net.minecraft.world.entity.EquipmentSlot.HEAD);
+		if (suit) chest.hurtAndBreak(1, p, net.minecraft.world.entity.EquipmentSlot.CHEST);
+		if (d <= 0.05F) return;
+		float hit = d;
+		Damage.aimed(() -> p.hurtServer(level, source, hit), Damage.Kind.BURN, part);
+	}
+
+	public static DamageSource steam(ServerLevel level) {
+		return new DamageSource(level.damageSources().damageTypes.getOrThrow(SCALDED));
+	}
+
 	// ---------- ticking ----------
 
 	private static void tick(MinecraftServer server) {
@@ -202,7 +263,7 @@ public final class Level2Pressure extends SavedData {
 	/** Pressures one step toward their valves, then everything they drive. */
 	private static void step(ServerLevel level, Level2Pressure p, Level2Layout.Sector s) {
 		for (int l = 0; l < 3; l++) {
-			int now = p.pressure(s, l), target = p.live(s, l) ? FULL : 0;
+			int now = p.pressure(s, l), target = p.live(s, l) && !venting(level, s, l) ? FULL : 0;
 			if (now != target) p.set(s, l, p.live(s, l), now + Integer.signum(target - now));
 		}
 		for (int[] g : s.gauges) {
@@ -219,7 +280,7 @@ public final class Level2Pressure extends SavedData {
 			if (!level.isLoaded(pos)) continue;
 			BlockState st = level.getBlockState(pos);
 			if (!st.is(Level2Blocks.CRACKED_JOINT)) continue;
-			boolean live = !st.getValue(CrackedJointBlock.PATCHED) && p.pressure(s, leak.line()) >= LEAK_PRESSURE;
+			boolean live = !CrackedJointBlock.sealed(st) && p.pressure(s, leak.line()) >= LEAK_PRESSURE;
 			if (st.getValue(CrackedJointBlock.LIVE) != live) level.setBlock(pos, st.setValue(CrackedJointBlock.LIVE, live), Block.UPDATE_CLIENTS);
 		}
 		for (int l = 0; l < 3; l++) {
@@ -231,7 +292,7 @@ public final class Level2Pressure extends SavedData {
 		}
 		boolean full = p.full(s);
 		for (Level2Layout.Door door : s.doors) {
-			boolean open = door.line() < 0 ? full : p.pressure(s, door.line()) >= FULL;
+			boolean open = p.propped(level, door) || (door.line() < 0 ? full : p.pressure(s, door.line()) >= FULL);
 			moveDoor(level, door, open ? 3 : 0);
 		}
 		int[] cage = s.cage();
@@ -294,11 +355,9 @@ public final class Level2Pressure extends SavedData {
 		if ((phase - JET) % 10 != 0) return;
 		AABB box = leak.alongX() ? new AABB(leak.x() - 0.1, Level2Layout.FLOOR_Y + 1, leak.z() - 1, leak.x() + 1.1, Level2Layout.CEILING_Y, leak.z() + 2)
 				: new AABB(leak.x() - 1, Level2Layout.FLOOR_Y + 1, leak.z() - 0.1, leak.x() + 2, Level2Layout.CEILING_Y, leak.z() + 1.1);
-		DamageSource source = new DamageSource(level.damageSources().damageTypes.getOrThrow(SCALDED));
+		DamageSource source = steam(level);
 		List<ServerPlayer> hit = level.getPlayers(p -> p.isAlive() && !p.isSpectator() && p.getBoundingBox().intersects(box));
-		for (ServerPlayer p : hit) {
-			Damage.aimed(() -> p.hurtServer(level, source, 2.0F), Damage.Kind.BURN, BodyPart.HEAD, BodyPart.TORSO, BodyPart.LEFT_ARM, BodyPart.RIGHT_ARM);
-		}
+		for (ServerPlayer p : hit) scald(level, p, source, 2.0F);
 	}
 
 	/** The boiler's rumble from its direction, louder as the player nears it (a signpost you can hear from anywhere in the sector). */

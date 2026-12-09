@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "backrooms:rag",
+    "backrooms:dirty_water"
+  ],
+  "result": {
+    "id": "backrooms:wet_rag",
+    "count": 1
+  }
+}

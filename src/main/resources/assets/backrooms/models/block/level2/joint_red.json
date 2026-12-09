@@ -5,7 +5,8 @@
   "p": "backrooms:block/level2/pipe_red",
   "k": "backrooms:block/level2/pipe_cracked",
   "w": "backrooms:block/level2/pipe_patch_wrap",
-  "c": "backrooms:block/level2/pipe_collar"
+  "c": "backrooms:block/level2/pipe_collar",
+  "t": "backrooms:block/level2/pipe_tape_wrap"
  },
  "elements": [
   {

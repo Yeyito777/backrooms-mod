@@ -75,6 +75,19 @@ public final class Vitals {
 		return THIRST_SCALE.getOrDefault(dimension, 1f);
 	}
 
+	/** Per-player multipliers on the thirst drain (a level's own heat relief or gear, e.g. world/Level2Heat). */
+	private static final java.util.List<java.util.function.Function<ServerPlayer, Float>> THIRST_FACTORS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+	public static void thirstFactor(java.util.function.Function<ServerPlayer, Float> f) {
+		THIRST_FACTORS.add(f);
+	}
+
+	public static float thirstFactor(ServerPlayer p) {
+		float f = 1f;
+		for (var g : THIRST_FACTORS) f *= g.apply(p);
+		return f;
+	}
+
 	/** Levels where sanity drains only in the dark and comes back in the light (Level 1: power means safety). */
 	private static final java.util.Set<ResourceKey<net.minecraft.world.level.Level>> DARK_ONLY = new java.util.HashSet<>();
 
@@ -128,7 +141,7 @@ public final class Vitals {
 
 		int thirst = thirst(p);
 		if (!exempt && difficulty != Difficulty.PEACEFUL) {
-			s.thirstWear += (THIRST_IDLE + (p.isSprinting() ? THIRST_SPRINT : 0)) * thirstScale(level.dimension());
+			s.thirstWear += (THIRST_IDLE + (p.isSprinting() ? THIRST_SPRINT : 0)) * thirstScale(level.dimension()) * thirstFactor(p);
 			if (s.thirstWear >= 1) {
 				s.thirstWear -= 1;
 				setThirst(p, --thirst);

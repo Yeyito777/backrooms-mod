@@ -1,0 +1,98 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "backrooms:chests/level_2/cubby",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 3
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:rag",
+          "weight": 5,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:plumbers_tape",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:bottled_water",
+          "weight": 7,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:canned_food",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:note",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:battery",
+          "weight": 3,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:pipe_patch",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:energy_bar",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:almond_water",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:painkillers",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:lighter",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 7
+        }
+      ]
+    }
+  ]
+}

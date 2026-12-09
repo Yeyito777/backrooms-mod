@@ -1,86 +1,170 @@
 {
  "variants": {
-  "axis=x,colour=red,live=true,patched=true": {
+  "axis=x,colour=red,live=true,patched=true,taped=true": {
    "model": "backrooms:block/level2/joint_red_patched"
   },
-  "axis=x,colour=red,live=true,patched=false": {
-   "model": "backrooms:block/level2/joint_red"
-  },
-  "axis=x,colour=red,live=false,patched=true": {
+  "axis=x,colour=red,live=true,patched=true,taped=false": {
    "model": "backrooms:block/level2/joint_red_patched"
   },
-  "axis=x,colour=red,live=false,patched=false": {
+  "axis=x,colour=red,live=true,patched=false,taped=true": {
+   "model": "backrooms:block/level2/joint_red_taped"
+  },
+  "axis=x,colour=red,live=true,patched=false,taped=false": {
    "model": "backrooms:block/level2/joint_red"
   },
-  "axis=z,colour=red,live=true,patched=true": {
+  "axis=x,colour=red,live=false,patched=true,taped=true": {
+   "model": "backrooms:block/level2/joint_red_patched"
+  },
+  "axis=x,colour=red,live=false,patched=true,taped=false": {
+   "model": "backrooms:block/level2/joint_red_patched"
+  },
+  "axis=x,colour=red,live=false,patched=false,taped=true": {
+   "model": "backrooms:block/level2/joint_red_taped"
+  },
+  "axis=x,colour=red,live=false,patched=false,taped=false": {
+   "model": "backrooms:block/level2/joint_red"
+  },
+  "axis=z,colour=red,live=true,patched=true,taped=true": {
    "model": "backrooms:block/level2/joint_red_patched",
    "y": 90
   },
-  "axis=z,colour=red,live=true,patched=false": {
-   "model": "backrooms:block/level2/joint_red",
-   "y": 90
-  },
-  "axis=z,colour=red,live=false,patched=true": {
+  "axis=z,colour=red,live=true,patched=true,taped=false": {
    "model": "backrooms:block/level2/joint_red_patched",
    "y": 90
   },
-  "axis=z,colour=red,live=false,patched=false": {
+  "axis=z,colour=red,live=true,patched=false,taped=true": {
+   "model": "backrooms:block/level2/joint_red_taped",
+   "y": 90
+  },
+  "axis=z,colour=red,live=true,patched=false,taped=false": {
    "model": "backrooms:block/level2/joint_red",
    "y": 90
   },
-  "axis=x,colour=yellow,live=true,patched=true": {
+  "axis=z,colour=red,live=false,patched=true,taped=true": {
+   "model": "backrooms:block/level2/joint_red_patched",
+   "y": 90
+  },
+  "axis=z,colour=red,live=false,patched=true,taped=false": {
+   "model": "backrooms:block/level2/joint_red_patched",
+   "y": 90
+  },
+  "axis=z,colour=red,live=false,patched=false,taped=true": {
+   "model": "backrooms:block/level2/joint_red_taped",
+   "y": 90
+  },
+  "axis=z,colour=red,live=false,patched=false,taped=false": {
+   "model": "backrooms:block/level2/joint_red",
+   "y": 90
+  },
+  "axis=x,colour=yellow,live=true,patched=true,taped=true": {
    "model": "backrooms:block/level2/joint_yellow_patched"
   },
-  "axis=x,colour=yellow,live=true,patched=false": {
-   "model": "backrooms:block/level2/joint_yellow"
-  },
-  "axis=x,colour=yellow,live=false,patched=true": {
+  "axis=x,colour=yellow,live=true,patched=true,taped=false": {
    "model": "backrooms:block/level2/joint_yellow_patched"
   },
-  "axis=x,colour=yellow,live=false,patched=false": {
+  "axis=x,colour=yellow,live=true,patched=false,taped=true": {
+   "model": "backrooms:block/level2/joint_yellow_taped"
+  },
+  "axis=x,colour=yellow,live=true,patched=false,taped=false": {
    "model": "backrooms:block/level2/joint_yellow"
   },
-  "axis=z,colour=yellow,live=true,patched=true": {
+  "axis=x,colour=yellow,live=false,patched=true,taped=true": {
+   "model": "backrooms:block/level2/joint_yellow_patched"
+  },
+  "axis=x,colour=yellow,live=false,patched=true,taped=false": {
+   "model": "backrooms:block/level2/joint_yellow_patched"
+  },
+  "axis=x,colour=yellow,live=false,patched=false,taped=true": {
+   "model": "backrooms:block/level2/joint_yellow_taped"
+  },
+  "axis=x,colour=yellow,live=false,patched=false,taped=false": {
+   "model": "backrooms:block/level2/joint_yellow"
+  },
+  "axis=z,colour=yellow,live=true,patched=true,taped=true": {
    "model": "backrooms:block/level2/joint_yellow_patched",
    "y": 90
   },
-  "axis=z,colour=yellow,live=true,patched=false": {
-   "model": "backrooms:block/level2/joint_yellow",
-   "y": 90
-  },
-  "axis=z,colour=yellow,live=false,patched=true": {
+  "axis=z,colour=yellow,live=true,patched=true,taped=false": {
    "model": "backrooms:block/level2/joint_yellow_patched",
    "y": 90
   },
-  "axis=z,colour=yellow,live=false,patched=false": {
+  "axis=z,colour=yellow,live=true,patched=false,taped=true": {
+   "model": "backrooms:block/level2/joint_yellow_taped",
+   "y": 90
+  },
+  "axis=z,colour=yellow,live=true,patched=false,taped=false": {
    "model": "backrooms:block/level2/joint_yellow",
    "y": 90
   },
-  "axis=x,colour=blue,live=true,patched=true": {
+  "axis=z,colour=yellow,live=false,patched=true,taped=true": {
+   "model": "backrooms:block/level2/joint_yellow_patched",
+   "y": 90
+  },
+  "axis=z,colour=yellow,live=false,patched=true,taped=false": {
+   "model": "backrooms:block/level2/joint_yellow_patched",
+   "y": 90
+  },
+  "axis=z,colour=yellow,live=false,patched=false,taped=true": {
+   "model": "backrooms:block/level2/joint_yellow_taped",
+   "y": 90
+  },
+  "axis=z,colour=yellow,live=false,patched=false,taped=false": {
+   "model": "backrooms:block/level2/joint_yellow",
+   "y": 90
+  },
+  "axis=x,colour=blue,live=true,patched=true,taped=true": {
    "model": "backrooms:block/level2/joint_blue_patched"
   },
-  "axis=x,colour=blue,live=true,patched=false": {
-   "model": "backrooms:block/level2/joint_blue"
-  },
-  "axis=x,colour=blue,live=false,patched=true": {
+  "axis=x,colour=blue,live=true,patched=true,taped=false": {
    "model": "backrooms:block/level2/joint_blue_patched"
   },
-  "axis=x,colour=blue,live=false,patched=false": {
+  "axis=x,colour=blue,live=true,patched=false,taped=true": {
+   "model": "backrooms:block/level2/joint_blue_taped"
+  },
+  "axis=x,colour=blue,live=true,patched=false,taped=false": {
    "model": "backrooms:block/level2/joint_blue"
   },
-  "axis=z,colour=blue,live=true,patched=true": {
+  "axis=x,colour=blue,live=false,patched=true,taped=true": {
+   "model": "backrooms:block/level2/joint_blue_patched"
+  },
+  "axis=x,colour=blue,live=false,patched=true,taped=false": {
+   "model": "backrooms:block/level2/joint_blue_patched"
+  },
+  "axis=x,colour=blue,live=false,patched=false,taped=true": {
+   "model": "backrooms:block/level2/joint_blue_taped"
+  },
+  "axis=x,colour=blue,live=false,patched=false,taped=false": {
+   "model": "backrooms:block/level2/joint_blue"
+  },
+  "axis=z,colour=blue,live=true,patched=true,taped=true": {
    "model": "backrooms:block/level2/joint_blue_patched",
    "y": 90
   },
-  "axis=z,colour=blue,live=true,patched=false": {
+  "axis=z,colour=blue,live=true,patched=true,taped=false": {
+   "model": "backrooms:block/level2/joint_blue_patched",
+   "y": 90
+  },
+  "axis=z,colour=blue,live=true,patched=false,taped=true": {
+   "model": "backrooms:block/level2/joint_blue_taped",
+   "y": 90
+  },
+  "axis=z,colour=blue,live=true,patched=false,taped=false": {
    "model": "backrooms:block/level2/joint_blue",
    "y": 90
   },
-  "axis=z,colour=blue,live=false,patched=true": {
+  "axis=z,colour=blue,live=false,patched=true,taped=true": {
    "model": "backrooms:block/level2/joint_blue_patched",
    "y": 90
   },
-  "axis=z,colour=blue,live=false,patched=false": {
+  "axis=z,colour=blue,live=false,patched=true,taped=false": {
+   "model": "backrooms:block/level2/joint_blue_patched",
+   "y": 90
+  },
+  "axis=z,colour=blue,live=false,patched=false,taped=true": {
+   "model": "backrooms:block/level2/joint_blue_taped",
+   "y": 90
+  },
+  "axis=z,colour=blue,live=false,patched=false,taped=false": {
    "model": "backrooms:block/level2/joint_blue",
    "y": 90
   }

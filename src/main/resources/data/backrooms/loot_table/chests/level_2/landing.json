@@ -38,6 +38,15 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "name": "backrooms:rag"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
           "name": "backrooms:note"
         }
       ]
@@ -89,6 +98,11 @@
               "max": 2
             }
           }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:plumbers_tape",
+          "weight": 3
         },
         {
           "type": "minecraft:empty",

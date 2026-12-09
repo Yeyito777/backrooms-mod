@@ -1,0 +1,25 @@
+{
+ "variants": {
+  "axis=x,colour=red": {
+   "model": "backrooms:block/level2/gate_valve_red"
+  },
+  "axis=z,colour=red": {
+   "model": "backrooms:block/level2/gate_valve_red",
+   "y": 90
+  },
+  "axis=x,colour=yellow": {
+   "model": "backrooms:block/level2/gate_valve_yellow"
+  },
+  "axis=z,colour=yellow": {
+   "model": "backrooms:block/level2/gate_valve_yellow",
+   "y": 90
+  },
+  "axis=x,colour=blue": {
+   "model": "backrooms:block/level2/gate_valve_blue"
+  },
+  "axis=z,colour=blue": {
+   "model": "backrooms:block/level2/gate_valve_blue",
+   "y": 90
+  }
+ }
+}

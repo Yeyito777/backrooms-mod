@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " M ",
+    "MKM",
+    " M "
+  ],
+  "key": {
+    "M": "backrooms:scrap_metal",
+    "K": "backrooms:valve_key"
+  },
+  "result": {
+    "id": "backrooms:portable_valve_handle",
+    "count": 1
+  }
+}

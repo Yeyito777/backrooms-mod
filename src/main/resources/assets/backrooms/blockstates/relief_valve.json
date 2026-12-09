@@ -1,0 +1,94 @@
+{
+ "variants": {
+  "facing=north,colour=red,weeping=true": {
+   "model": "backrooms:block/level2/relief_valve_red"
+  },
+  "facing=north,colour=red,weeping=false": {
+   "model": "backrooms:block/level2/relief_valve_red"
+  },
+  "facing=north,colour=yellow,weeping=true": {
+   "model": "backrooms:block/level2/relief_valve_yellow"
+  },
+  "facing=north,colour=yellow,weeping=false": {
+   "model": "backrooms:block/level2/relief_valve_yellow"
+  },
+  "facing=north,colour=blue,weeping=true": {
+   "model": "backrooms:block/level2/relief_valve_blue"
+  },
+  "facing=north,colour=blue,weeping=false": {
+   "model": "backrooms:block/level2/relief_valve_blue"
+  },
+  "facing=east,colour=red,weeping=true": {
+   "model": "backrooms:block/level2/relief_valve_red",
+   "y": 90
+  },
+  "facing=east,colour=red,weeping=false": {
+   "model": "backrooms:block/level2/relief_valve_red",
+   "y": 90
+  },
+  "facing=east,colour=yellow,weeping=true": {
+   "model": "backrooms:block/level2/relief_valve_yellow",
+   "y": 90
+  },
+  "facing=east,colour=yellow,weeping=false": {
+   "model": "backrooms:block/level2/relief_valve_yellow",
+   "y": 90
+  },
+  "facing=east,colour=blue,weeping=true": {
+   "model": "backrooms:block/level2/relief_valve_blue",
+   "y": 90
+  },
+  "facing=east,colour=blue,weeping=false": {
+   "model": "backrooms:block/level2/relief_valve_blue",
+   "y": 90
+  },
+  "facing=south,colour=red,weeping=true": {
+   "model": "backrooms:block/level2/relief_valve_red",
+   "y": 180
+  },
+  "facing=south,colour=red,weeping=false": {
+   "model": "backrooms:block/level2/relief_valve_red",
+   "y": 180
+  },
+  "facing=south,colour=yellow,weeping=true": {
+   "model": "backrooms:block/level2/relief_valve_yellow",
+   "y": 180
+  },
+  "facing=south,colour=yellow,weeping=false": {
+   "model": "backrooms:block/level2/relief_valve_yellow",
+   "y": 180
+  },
+  "facing=south,colour=blue,weeping=true": {
+   "model": "backrooms:block/level2/relief_valve_blue",
+   "y": 180
+  },
+  "facing=south,colour=blue,weeping=false": {
+   "model": "backrooms:block/level2/relief_valve_blue",
+   "y": 180
+  },
+  "facing=west,colour=red,weeping=true": {
+   "model": "backrooms:block/level2/relief_valve_red",
+   "y": 270
+  },
+  "facing=west,colour=red,weeping=false": {
+   "model": "backrooms:block/level2/relief_valve_red",
+   "y": 270
+  },
+  "facing=west,colour=yellow,weeping=true": {
+   "model": "backrooms:block/level2/relief_valve_yellow",
+   "y": 270
+  },
+  "facing=west,colour=yellow,weeping=false": {
+   "model": "backrooms:block/level2/relief_valve_yellow",
+   "y": 270
+  },
+  "facing=west,colour=blue,weeping=true": {
+   "model": "backrooms:block/level2/relief_valve_blue",
+   "y": 270
+  },
+  "facing=west,colour=blue,weeping=false": {
+   "model": "backrooms:block/level2/relief_valve_blue",
+   "y": 270
+  }
+ }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "backrooms:duct_tape",
+    "backrooms:cloth_scrap"
+  ],
+  "result": {
+    "id": "backrooms:plumbers_tape",
+    "count": 2
+  }
+}

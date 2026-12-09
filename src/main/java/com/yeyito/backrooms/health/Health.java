@@ -288,6 +288,7 @@ public final class Health {
 	public static boolean passThrough(DamageSource s, float amount) {
 		return amount >= 1.0E6f || s.typeHolder().unwrapKey().map(k -> k.identifier().getNamespace().equals("backrooms")
 				&& !k.equals(com.yeyito.backrooms.block.level1.BreakerBoxBlock.SHOCK_DAMAGE)   // a wound like any other
+				&& !k.equals(com.yeyito.backrooms.world.Level2Pressure.SCALDED)   // steam burns (Level 2's jets, vents)
 				|| k.equals(net.minecraft.world.damagesource.DamageTypes.GENERIC_KILL)
 				|| k.equals(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD)
 				|| k.equals(net.minecraft.world.damagesource.DamageTypes.OUTSIDE_BORDER)).orElse(false);

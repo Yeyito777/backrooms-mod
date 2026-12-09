@@ -49,7 +49,8 @@ over pump pits, pipe-hops over a gap, wide galleries, arched brick runs, dead-en
 
 **Details** (the census sets the tiers): Common: weeping joints, drain grates, gauges, puddles, soot, rags. Uncommon:
 pump, junction box, ladder hatch, workers' lockers, coal heap, fallen pipe section. Rare: tool crib, pressure
-relief valve venting, flooded junction, shower block, lift-out manhole.
+relief valve venting, flooded junction, shower block, lift-out manhole. (As built, with the census: `THINGS.md`;
+furnishings sit in dead ends and junction bays since the layout has no plain rooms.)
 
 **Places (10+)**: Rare: pump room, flooded junction. Epic: the manifold, workers' locker room, gauge hall (a wall of
 dials, one per line in the sector), cistern, collapsed tunnel, the furnace. Legendary: overseer's office (its master

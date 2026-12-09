@@ -114,6 +114,16 @@ public class LaggerTests {
 		});
 	}
 
+	/** A gate valve (Level2Details, set in the line's pipe) a cell behind to four ahead along the route: not pipe a lagger creeps on. */
+	private static boolean valveNear(ServerLevel level, int x, int z, int[] from, int[] to) {
+		Level2Layout l = com.yeyito.backrooms.world.Level2Pressure.layout(level);
+		int sx = Integer.signum(to[0] - from[0]), sz = Integer.signum(to[1] - from[1]);
+		for (int i = -1; i <= 4; i++)
+			for (var pl : com.yeyito.backrooms.world.Level2Details.column(l, x + sx * i, z + sz * i))
+				if (pl.thing() == com.yeyito.backrooms.world.Level2Details.Thing.GATE_VALVE) return true;
+		return false;
+	}
+
 	/** Behaviour: creeps on its pipe, flinches under a player, drops when the line is shut, crawls off and goes; harmless. */
 	@GameTest(environment = "backrooms-gametest:creature_behaviour", maxTicks = 2400)
 	public void behaviour(GameTestHelper helper) {
@@ -133,7 +143,7 @@ public class LaggerTests {
 			for (int t = 1; t < 8 && at[0] == null; t++) {
 				int x = route[k][0] + Integer.signum(route[k + 1][0] - route[k][0]) * t, z = route[k][1] + Integer.signum(route[k + 1][1] - route[k][1]) * t;
 				double r = Math.hypot(x - p.getX(), z - p.getZ());
-				if (r >= 16 && r <= 40) at[0] = new BlockPos(x, Level2Layout.PIPE_Y, z);
+				if (r >= 16 && r <= 40 && !valveNear(level, x, z, route[k], route[k + 1])) at[0] = new BlockPos(x, Level2Layout.PIPE_Y, z);
 			}
 		}
 		c.check(at[0] != null, "lagger: a stretch of line pipe 16-40 blocks from the landing");

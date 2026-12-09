@@ -1,0 +1,94 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "backrooms:chests/level_2/overseer",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:note"
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 3,
+        "max": 5
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:master_valve_key",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:steam_mask",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:pressure_gauge",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:portable_valve_handle",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:first_aid_kit",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:almond_water",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:thermos",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:painkillers",
+          "weight": 3,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:bottled_water",
+          "weight": 5,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:heat_suit",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 2
+        }
+      ]
+    }
+  ]
+}

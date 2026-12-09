@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "backrooms:block/level2/junction_box"
+  },
+  "facing=east": {
+   "model": "backrooms:block/level2/junction_box",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "backrooms:block/level2/junction_box",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "backrooms:block/level2/junction_box",
+   "y": 270
+  }
+ }
+}
