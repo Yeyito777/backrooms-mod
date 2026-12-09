@@ -757,6 +757,8 @@
   "block.backrooms.old_brick_slab": "Old Brick Slab",
   "block.backrooms.rusted_main": "Rusted Main",
   "block.backrooms.icicles": "Icicles",
+  "block.backrooms.frosted_tunnel_concrete_low": "Frosted Tunnel Concrete",
+  "block.backrooms.frosted_tunnel_ceiling": "Frosted Tunnel Ceiling",
   "block.backrooms.wall_pipes": "Service Pipes",
   "block.backrooms.wall_pipes.desc": "Water, air, power. Nothing to do with the steam.",
   "subtitles.backrooms.ambient.level_2.clank": "Metal clanks",

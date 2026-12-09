@@ -254,9 +254,7 @@ item("gas_lamp", NS + "gas_lamp_lit")
 SUMP = ["#474a46", "#4f524d", "#575a54", "#5f625b", "#686b63"]
 MOULD = ["#2f3a2c", "#384630"]
 SOOTED = ["#262422", "#2e2b28", "#363330", "#3f3b37", "#4a4641"]
-FROST = ["#4d5960", "#56626a", "#5f6b73", "#69757d", "#737f87"]
 ICE = ["#c4d6e2", "#dfeaf2", "#f7fbfe"]
-FLOOR_COLD = ["#4f585e", "#576066", "#60696f", "#697278"]
 
 
 def stains(img, rng, n, ramp, run=(0, 16), width=1):
@@ -314,74 +312,95 @@ for n in ("sooty_concrete", "sooty_concrete_scraped", "sooty_concrete_streak"):
 variants("sooty_concrete", ["sooty_concrete", "sooty_concrete_scraped", "sooty_concrete_streak"], [6, 2, 2])
 
 
-def fern(img, rng, x, y, length, ramp=ICE):
-    """A frost feather: a pale spine running down-ish with short barbs off both sides, brightest at its root."""
-    for i in range(length):
-        if not (0 <= x < 16 and 0 <= y < 16):
-            break
-        img.putpixel((x, y), hexc(ramp[2] if i < length // 2 else ramp[1]))
-        if i % 2 == 1:
-            for dx in (-1, 1):
-                bx, by = x + dx, y + 1
-                if 0 <= bx < 16 and 0 <= by < 16 and rng.random() < 0.8:
-                    img.putpixel((bx, by), hexc(ramp[1] if rng.random() < 0.6 else ramp[0]))
-        y += 1
-        x += rng.choice((-1, 0, 0, 1))
+CHILL = ["#5b666d", "#606b72", "#657077", "#6a757c"]
+RIME = (222, 233, 240)
 
 
-def frost(img, rng, n, ramp=ICE, edge=True):
-    """Rime: a thick pale crust grown in from the top edge with frost feathers hanging off it (walls), or spreading
-    white patches (floors); glints of ice."""
-    if edge:
-        depth = [max(0, int(n * 1.1 + rng.random() * 3 - (abs(x - 8) > 5))) for x in range(16)]
-        for x in range(16):
-            for y in range(min(15, depth[x])):
-                k = 0 if y == depth[x] - 1 else 2 if rng.random() < 0.35 else 1
-                img.putpixel((x, y), hexc(ramp[k]))
-        for _ in range(n + 1):
-            fx = rng.randrange(16)
-            fern(img, rng, fx, depth[fx], rng.randrange(3, 4 + n), ramp)
-    else:
-        for _ in range(n):
-            cx, cy = rng.randrange(16), rng.randrange(16)
-            for y in range(cy - 2, cy + 3):
-                for x in range(cx - 3, cx + 4):
-                    if (x - cx) ** 2 / 9 + (y - cy) ** 2 / 4 <= 1 and rng.random() < 0.8:
-                        img.putpixel((x % 16, y % 16), hexc(ramp[0] if rng.random() < 0.6 else ramp[1]))
-    for _ in range(2 + n):
-        img.putpixel((rng.randrange(16), rng.randrange(16)), hexc(ramp[2]))
+def mix(c, t, k):
+    return tuple(int(c[i] + (t[i] - c[i]) * k) for i in range(3)) + (255,)
 
 
-def frosted(seed, n):
+def rimed(seed, top, bottom, edge=0):
+    """Chilled concrete, low contrast, under a rime that is TOP thick (0..1 cover) at the block's top and thins smoothly
+    to BOTTOM at its foot; EDGE rows at the top are a solid crust with a soft, uneven lower edge. Two or three glints."""
     rng = random.Random(seed)
-    img = blotches(rng, FROST, [1, 3, 5, 3, 1])
-    frost(img, rng, n)
+    img = blotches(rng, CHILL, [2, 4, 4, 2], blob=0.7)
+    lip = [edge + (rng.random() < 0.5) if edge else 0 for _ in range(16)]
+    for y in range(16):
+        k = top + (bottom - top) * (y / 15)
+        for x in range(16):
+            c = img.getpixel((x, y))
+            if y < lip[x]:
+                img.putpixel((x, y), mix(c, RIME, 0.92))
+                continue
+            kk = max(0.0, min(1.0, k + (rng.random() - 0.5) * 0.18))
+            img.putpixel((x, y), mix(c, RIME, kk * 0.8))
+    if edge:  # a glint or two in the crust
+        for _ in range(rng.randrange(1, 3)):
+            img.putpixel((rng.randrange(16), rng.randrange(edge + 1)), hexc("#f4f9fc"))
     return img
 
 
-save(frosted(221, 3), "frosted_tunnel_concrete")
-save(frosted(222, 6), "frosted_tunnel_concrete_heavy")
-save(frosted(223, 1), "frosted_tunnel_concrete_bare")
+# the wall's upper row: crust along the top, thinning down; the row under it: what's left of the rime, fading out
+for i, seed in enumerate((221, 222, 223)):
+    save(rimed(seed, 0.85, 0.35, edge=3), "frosted_tunnel_concrete" + ("", "_heavy", "_bare")[i])
 for n in ("frosted_tunnel_concrete", "frosted_tunnel_concrete_heavy", "frosted_tunnel_concrete_bare"):
     cube_all(n)
-variants("frosted_tunnel_concrete", ["frosted_tunnel_concrete", "frosted_tunnel_concrete_heavy", "frosted_tunnel_concrete_bare"], [4, 3, 3])
+variants("frosted_tunnel_concrete", ["frosted_tunnel_concrete", "frosted_tunnel_concrete_heavy", "frosted_tunnel_concrete_bare"], [1, 1, 1])
+for i, seed in enumerate((224, 225)):
+    save(rimed(seed, 0.33, 0.02), "frosted_tunnel_concrete_low" + ("", "_b")[i])
+    cube_all("frosted_tunnel_concrete_low" + ("", "_b")[i])
+variants("frosted_tunnel_concrete_low", ["frosted_tunnel_concrete_low", "frosted_tunnel_concrete_low_b"], [1, 1])
+# the ceiling: an even pale rime all over
+for i, seed in enumerate((226, 227)):
+    save(rimed(seed, 0.72, 0.72), "frosted_tunnel_ceiling" + ("", "_b")[i])
+    cube_all("frosted_tunnel_ceiling" + ("", "_b")[i])
+variants("frosted_tunnel_ceiling", ["frosted_tunnel_ceiling", "frosted_tunnel_ceiling_b"], [1, 1])
 
 
 def frosted_floor(seed, n):
+    """Chilled floor with a few soft rime patches (feathered, never stark)."""
     rng = random.Random(seed)
-    img = blotches(rng, FLOOR_COLD, [2, 5, 4, 1])
-    frost(img, rng, n, edge=False)
+    img = blotches(rng, CHILL, [3, 4, 3, 1], blob=0.7)
+    for _ in range(n):
+        cx, cy, rx, ry = rng.randrange(16), rng.randrange(16), rng.uniform(2.5, 4.5), rng.uniform(1.8, 3)
+        for y in range(16):
+            for x in range(16):
+                dx, dy = min(abs(x - cx), 16 - abs(x - cx)), min(abs(y - cy), 16 - abs(y - cy))
+                d = (dx / rx) ** 2 + (dy / ry) ** 2
+                if d < 1:
+                    img.putpixel((x, y), mix(img.getpixel((x, y)), RIME, (1 - d) * 0.35))
     return img
 
 
-save(frosted_floor(231, 4), "frosted_tunnel_floor")
-save(frosted_floor(232, 8), "frosted_tunnel_floor_rime")
+save(frosted_floor(231, 2), "frosted_tunnel_floor")
+save(frosted_floor(232, 4), "frosted_tunnel_floor_rime")
 for n in ("frosted_tunnel_floor", "frosted_tunnel_floor_rime"):
     cube_all(n)
 blockstate("frosted_tunnel_floor", {"variants": {"": [
     {"model": NS + "frosted_tunnel_floor", "weight": 4}, {"model": NS + "frosted_tunnel_floor", "y": 90, "weight": 3},
     {"model": NS + "frosted_tunnel_floor_rime", "weight": 2}, {"model": NS + "frosted_tunnel_floor_rime", "y": 180, "weight": 1}]}})
 item("frosted_tunnel_floor", NS + "frosted_tunnel_floor")
+
+# ---------------------------------------------------------------- steam haze: a soft round puff, white, alpha falling off
+def haze():
+    """64 px so its mip levels stay round. The particle shader drops anything under 10% opacity, so the puff is drawn at
+    up to ~30% and its edge lands where it is already faint."""
+    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    rng = random.Random(281)
+    for y in range(64):
+        for x in range(64):
+            d = ((x - 31.5) ** 2 + (y - 31.5) ** 2) ** 0.5 / 32
+            a = max(0.0, 1 - d) ** 1.6 * (0.95 + rng.random() * 0.05)
+            img.putpixel((x, y), (255, 255, 255, int(a * 255)))
+    return img
+
+
+os.makedirs(os.path.join(ROOT, "textures/particle"), exist_ok=True)
+haze().save(os.path.join(ROOT, "textures/particle/steam_haze.png"))
+os.makedirs(os.path.join(ROOT, "particles"), exist_ok=True)
+with open(os.path.join(ROOT, "particles/steam_haze.json"), "w") as f:
+    json.dump({"textures": ["backrooms:steam_haze"]}, f, indent=1)
 
 # ---------------------------------------------------------------- the ember vent: louvres with the fire behind
 IRON = ["#232325", "#2c2d2f", "#36373a", "#414346", "#4d4f53"]

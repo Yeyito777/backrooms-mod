@@ -156,7 +156,7 @@ public final class Level2ChunkGenerator extends ChunkGenerator {
 	private static final Palette FURNACE = new Palette(Level2WorldBlocks.SOOTY_CONCRETE.defaultBlockState(), Level2Blocks.TUNNEL_PAINT.defaultBlockState(),
 			Level2Blocks.TUNNEL_FLOOR.defaultBlockState(), Level2WorldBlocks.SOOTY_CONCRETE.defaultBlockState());
 	private static final Palette COLD = new Palette(Level2WorldBlocks.FROSTED_CONCRETE.defaultBlockState(), Level2Blocks.TUNNEL_PAINT.defaultBlockState(),
-			Level2WorldBlocks.FROSTED_FLOOR.defaultBlockState(), Level2WorldBlocks.FROSTED_CONCRETE.defaultBlockState());
+			Level2WorldBlocks.FROSTED_FLOOR.defaultBlockState(), Level2WorldBlocks.FROSTED_CEILING.defaultBlockState());
 
 	/** The column's shell: its region's once a little way in (a ragged edge on the border), else the Mains'. */
 	private static Palette palette(Level2Layout l, int x, int z) {
@@ -219,7 +219,7 @@ public final class Level2ChunkGenerator extends ChunkGenerator {
 		}
 		if (cell == Level2Layout.Cell.WALL) {
 			int top = boilerWall ? TOP : m != null ? Level2Shapes.MANIFOLD_CEILING + 1 : Level2Shapes.WALL_TOP;
-			for (int y = 1; y <= top; y++) put(c, y, y == F + 1 ? pal.band : pal.wall);
+			for (int y = 1; y <= top; y++) put(c, y, y == F + 1 ? pal.band : pal == COLD && y == F + 2 ? Level2WorldBlocks.FROSTED_CONCRETE_LOW.defaultBlockState() : pal.wall);
 			put(c, F, pal == MAINS ? Level2Blocks.TUNNEL_FLOOR.defaultBlockState() : pal.wall);
 			if (pal == FURNACE && emberVent(l, x, z)) put(c, F + 1, Level2WorldBlocks.EMBER_VENT.defaultBlockState());
 			int[] pipe = l.pipe(x, z);

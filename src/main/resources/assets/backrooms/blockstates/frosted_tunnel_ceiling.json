@@ -1,0 +1,14 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "backrooms:block/level2/frosted_tunnel_ceiling",
+    "weight": 1
+   },
+   {
+    "model": "backrooms:block/level2/frosted_tunnel_ceiling_b",
+    "weight": 1
+   }
+  ]
+ }
+}

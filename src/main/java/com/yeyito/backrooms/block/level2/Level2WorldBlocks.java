@@ -3,8 +3,10 @@ package com.yeyito.backrooms.block.level2;
 import com.yeyito.backrooms.Backrooms;
 import com.yeyito.backrooms.block.level1.AxisBlock;
 import java.util.function.Function;
+import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -37,6 +39,9 @@ public final class Level2WorldBlocks {
 	public static final Block SOOTY_CONCRETE = register("sooty_concrete", Block::new, shell(MapColor.COLOR_BLACK, SoundType.STONE));
 	public static final Block EMBER_VENT = register("ember_vent", Block::new, shell(MapColor.COLOR_RED, SoundType.METAL).lightLevel(s -> 9));
 	public static final Block FROSTED_CONCRETE = register("frosted_tunnel_concrete", Block::new, shell(MapColor.SNOW, SoundType.STONE));
+	/** The Cold mains' lower wall row: the rime thinning out below the crust. */
+	public static final Block FROSTED_CONCRETE_LOW = register("frosted_tunnel_concrete_low", Block::new, shell(MapColor.SNOW, SoundType.STONE));
+	public static final Block FROSTED_CEILING = register("frosted_tunnel_ceiling", Block::new, shell(MapColor.SNOW, SoundType.STONE));
 	public static final Block FROSTED_FLOOR = register("frosted_tunnel_floor", Block::new, shell(MapColor.SNOW, SoundType.STONE));
 	public static final Block CONCRETE_SLAB = register("tunnel_concrete_slab", SlabBlock::new, shell(MapColor.STONE, SoundType.STONE));
 	public static final Block OLD_BRICK_SLAB = register("old_brick_slab", SlabBlock::new, shell(MapColor.TERRACOTTA_RED, SoundType.STONE));
@@ -63,6 +68,10 @@ public final class Level2WorldBlocks {
 		Level2Blocks.ITEMS.add(Registry.register(BuiltInRegistries.ITEM, itemKey, new BlockItem(block, new Item.Properties().setId(itemKey).useBlockDescriptionPrefix())));
 		return block;
 	}
+
+	/** Level 2's soft steam haze (client: Level2Haze). */
+	public static final SimpleParticleType STEAM_HAZE = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+			Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "steam_haze"), FabricParticleTypes.simple());
 
 	public static void init() {}
 }
