@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "backrooms:block/level2/places/wall_tile",
+    "weight": 6
+   },
+   {
+    "model": "backrooms:block/level2/places/wall_tile_grime",
+    "weight": 3
+   },
+   {
+    "model": "backrooms:block/level2/places/wall_tile_cracked",
+    "weight": 1
+   }
+  ]
+ }
+}

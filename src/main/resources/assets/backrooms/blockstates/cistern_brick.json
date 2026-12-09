@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "backrooms:block/level2/places/cistern_brick",
+    "weight": 5
+   },
+   {
+    "model": "backrooms:block/level2/places/cistern_brick_salts",
+    "weight": 2
+   },
+   {
+    "model": "backrooms:block/level2/places/cistern_brick_wet",
+    "weight": 2
+   }
+  ]
+ }
+}

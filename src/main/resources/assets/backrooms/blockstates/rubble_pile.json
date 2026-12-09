@@ -1,0 +1,68 @@
+{
+ "variants": {
+  "layers=1": [
+   {
+    "model": "backrooms:block/level2/places/rubble_pile_1"
+   },
+   {
+    "model": "backrooms:block/level2/places/rubble_pile_1",
+    "y": 90
+   },
+   {
+    "model": "backrooms:block/level2/places/rubble_pile_1_b"
+   },
+   {
+    "model": "backrooms:block/level2/places/rubble_pile_1_b",
+    "y": 270
+   }
+  ],
+  "layers=2": [
+   {
+    "model": "backrooms:block/level2/places/rubble_pile_2"
+   },
+   {
+    "model": "backrooms:block/level2/places/rubble_pile_2",
+    "y": 90
+   },
+   {
+    "model": "backrooms:block/level2/places/rubble_pile_2_b"
+   },
+   {
+    "model": "backrooms:block/level2/places/rubble_pile_2_b",
+    "y": 270
+   }
+  ],
+  "layers=3": [
+   {
+    "model": "backrooms:block/level2/places/rubble_pile_3"
+   },
+   {
+    "model": "backrooms:block/level2/places/rubble_pile_3",
+    "y": 90
+   },
+   {
+    "model": "backrooms:block/level2/places/rubble_pile_3_b"
+   },
+   {
+    "model": "backrooms:block/level2/places/rubble_pile_3_b",
+    "y": 270
+   }
+  ],
+  "layers=4": [
+   {
+    "model": "backrooms:block/level2/places/rubble_pile_4"
+   },
+   {
+    "model": "backrooms:block/level2/places/rubble_pile_4",
+    "y": 90
+   },
+   {
+    "model": "backrooms:block/level2/places/rubble_pile_4_b"
+   },
+   {
+    "model": "backrooms:block/level2/places/rubble_pile_4_b",
+    "y": 270
+   }
+  ]
+ }
+}

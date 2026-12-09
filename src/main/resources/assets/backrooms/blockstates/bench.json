@@ -1,0 +1,11 @@
+{
+ "variants": {
+  "axis=x": {
+   "model": "backrooms:block/level2/places/bench"
+  },
+  "axis=z": {
+   "model": "backrooms:block/level2/places/bench",
+   "y": 90
+  }
+ }
+}

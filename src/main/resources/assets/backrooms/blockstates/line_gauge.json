@@ -1,0 +1,355 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "facing": "north",
+    "colour": "red"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_red"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "colour": "yellow"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_yellow"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "colour": "blue"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_blue"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "colour": "grey"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_grey"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "needle": "0"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_needle_0"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "needle": "1"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_needle_1"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "needle": "2"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_needle_2"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "needle": "3"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_needle_3"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "needle": "4"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_needle_4"
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "colour": "red"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_red",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "colour": "yellow"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_yellow",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "colour": "blue"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_blue",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "colour": "grey"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_grey",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "needle": "0"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_needle_0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "needle": "1"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_needle_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "needle": "2"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_needle_2",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "needle": "3"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_needle_3",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "needle": "4"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_needle_4",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "colour": "red"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_red",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "colour": "yellow"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_yellow",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "colour": "blue"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_blue",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "colour": "grey"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_grey",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "needle": "0"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_needle_0",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "needle": "1"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_needle_1",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "needle": "2"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_needle_2",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "needle": "3"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_needle_3",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "needle": "4"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_needle_4",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "colour": "red"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_red",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "colour": "yellow"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_yellow",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "colour": "blue"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_blue",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "colour": "grey"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_grey",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "needle": "0"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_needle_0",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "needle": "1"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_needle_1",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "needle": "2"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_needle_2",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "needle": "3"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_needle_3",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "needle": "4"
+   },
+   "apply": {
+    "model": "backrooms:block/level2/places/line_gauge_needle_4",
+    "y": 270
+   }
+  }
+ ]
+}

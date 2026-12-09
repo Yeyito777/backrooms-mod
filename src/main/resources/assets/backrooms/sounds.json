@@ -1093,6 +1093,46 @@
     ],
     "subtitle": "subtitles.backrooms.block.boiler.roar"
   },
+  "block.station_pump.hum": {
+    "sounds": [
+      {
+        "name": "backrooms:block/station_pump/hum",
+        "volume": 0.7,
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.station_pump.hum"
+  },
+  "block.outfall.rush": {
+    "sounds": [
+      {
+        "name": "backrooms:block/outfall/rush",
+        "volume": 1.0,
+        "attenuation_distance": 40
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.outfall.rush"
+  },
+  "block.surface_hatch.wind": {
+    "sounds": [
+      {
+        "name": "backrooms:block/surface_hatch/wind",
+        "volume": 1.0,
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.surface_hatch.wind"
+  },
+  "block.master_valve.turn": {
+    "sounds": [
+      {
+        "name": "backrooms:block/master_valve/turn",
+        "volume": 1.0,
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.backrooms.block.master_valve.turn"
+  },
   "ambient.level_1.hum": {
     "sounds": [
       {

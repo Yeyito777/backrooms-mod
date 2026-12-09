@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "backrooms:block/level2/places/floor_tile"
+   },
+   {
+    "model": "backrooms:block/level2/places/floor_tile",
+    "y": 90
+   }
+  ]
+ }
+}

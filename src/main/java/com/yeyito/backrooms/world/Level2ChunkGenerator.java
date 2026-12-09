@@ -107,6 +107,11 @@ public final class Level2ChunkGenerator extends ChunkGenerator {
 	}
 
 	private static void loot(ChunkAccess chunk, Level2Layout l, int x, int y, int z) {
+		if (Level2Landmarks.of(l).covers(x, z)) {
+			String table = Level2LandmarkBlocks.loot(l, x, y, z);
+			if (table != null) lootTag(chunk, x, y, z, "backrooms:" + table, Level2Loot.seed(l, x, y, z));
+			return;
+		}
 		int[] s = l.storage(x, z);
 		if (s == null) return;
 		CompoundTag tag = new CompoundTag();
@@ -119,6 +124,17 @@ public final class Level2ChunkGenerator extends ChunkGenerator {
 		chunk.setBlockEntityNbt(tag);
 	}
 
+	private static void lootTag(ChunkAccess chunk, int x, int y, int z, String table, long seed) {
+		CompoundTag tag = new CompoundTag();
+		tag.putString("id", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(Level0Storage.STORAGE).toString());
+		tag.putInt("x", x);
+		tag.putInt("y", y);
+		tag.putInt("z", z);
+		tag.putString(RandomizableContainer.LOOT_TABLE_TAG, table);
+		tag.putLong(RandomizableContainer.LOOT_TABLE_SEED_TAG, seed);
+		chunk.setBlockEntityNbt(tag);
+	}
+
 	/**
 	 * Block states of one column for y = MIN_Y .. MAX_Y, {@code column[y - MIN_Y]} (null = air): solid subfloor below
 	 * y 0, then the tunnel's own column.
@@ -128,7 +144,7 @@ public final class Level2ChunkGenerator extends ChunkGenerator {
 		BlockState[] t = tunnelColumn(l, x, z);
 		for (int y = MIN_Y; y < 0; y++) out[y - MIN_Y] = Level2Blocks.SUBFLOOR.defaultBlockState();
 		System.arraycopy(t, 0, out, -MIN_Y, t.length);
-		return out;
+		return Level2LandmarkBlocks.column(l, x, z, out);
 	}
 
 	/** The tunnels' own blocks, y = 0 .. TOP ({@code c[y]}). */

@@ -1,0 +1,14 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "backrooms:block/level2/places/firebrick",
+    "weight": 1
+   },
+   {
+    "model": "backrooms:block/level2/places/firebrick_soot",
+    "weight": 1
+   }
+  ]
+ }
+}

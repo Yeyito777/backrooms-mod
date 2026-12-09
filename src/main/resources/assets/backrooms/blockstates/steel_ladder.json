@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "backrooms:block/level2/places/steel_ladder"
+  },
+  "facing=east": {
+   "model": "backrooms:block/level2/places/steel_ladder",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "backrooms:block/level2/places/steel_ladder",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "backrooms:block/level2/places/steel_ladder",
+   "y": 270
+  }
+ }
+}

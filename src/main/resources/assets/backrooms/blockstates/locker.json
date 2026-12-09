@@ -1,0 +1,34 @@
+{
+ "variants": {
+  "facing=north,open=false": {
+   "model": "backrooms:block/level2/places/locker"
+  },
+  "facing=north,open=true": {
+   "model": "backrooms:block/level2/places/locker"
+  },
+  "facing=east,open=false": {
+   "model": "backrooms:block/level2/places/locker",
+   "y": 90
+  },
+  "facing=east,open=true": {
+   "model": "backrooms:block/level2/places/locker",
+   "y": 90
+  },
+  "facing=south,open=false": {
+   "model": "backrooms:block/level2/places/locker",
+   "y": 180
+  },
+  "facing=south,open=true": {
+   "model": "backrooms:block/level2/places/locker",
+   "y": 180
+  },
+  "facing=west,open=false": {
+   "model": "backrooms:block/level2/places/locker",
+   "y": 270
+  },
+  "facing=west,open=true": {
+   "model": "backrooms:block/level2/places/locker",
+   "y": 270
+  }
+ }
+}

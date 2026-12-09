@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "axis=x,broken=false": {
+   "model": "backrooms:block/level2/places/outfall_bars"
+  },
+  "axis=x,broken=true": {
+   "model": "backrooms:block/level2/places/outfall_bars_broken"
+  },
+  "axis=z,broken=false": {
+   "model": "backrooms:block/level2/places/outfall_bars",
+   "y": 90
+  },
+  "axis=z,broken=true": {
+   "model": "backrooms:block/level2/places/outfall_bars_broken",
+   "y": 90
+  }
+ }
+}

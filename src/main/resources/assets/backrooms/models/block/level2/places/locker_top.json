@@ -1,0 +1,67 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "backrooms:block/level2/places/locker_side",
+  "d": "backrooms:block/level2/places/locker_door_top",
+  "s": "backrooms:block/level2/places/locker_side"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    2
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#d"
+    },
+    "south": {
+     "texture": "#s",
+     "cullface": "south"
+    },
+    "east": {
+     "texture": "#s",
+     "uv": [
+      2,
+      0,
+      16,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#s",
+     "uv": [
+      0,
+      0,
+      14,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#s",
+     "uv": [
+      0,
+      2,
+      16,
+      16
+     ]
+    },
+    "down": {
+     "texture": "#s",
+     "uv": [
+      0,
+      2,
+      16,
+      16
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -35,7 +35,18 @@ public enum Place {
 	SORTING_LINE("level_1", LootRarity.EPIC),
 	OVERFLOW("level_1", LootRarity.EPIC),
 	CONTROL_ROOM("level_1", LootRarity.LEGENDARY),
-	DISPATCH_BAY("level_1", LootRarity.MYTHICAL);
+	DISPATCH_BAY("level_1", LootRarity.MYTHICAL),
+	PUMP_ROOM("level_2", LootRarity.RARE),
+	FLOODED_JUNCTION("level_2", LootRarity.RARE),
+	OUTFALL("level_2", LootRarity.RARE),
+	MANIFOLD("level_2", LootRarity.EPIC),
+	LOCKER_ROOM("level_2", LootRarity.EPIC),
+	GAUGE_HALL("level_2", LootRarity.EPIC),
+	CISTERN("level_2", LootRarity.EPIC),
+	COLLAPSED_TUNNEL("level_2", LootRarity.EPIC),
+	FURNACE("level_2", LootRarity.EPIC),
+	OVERSEER_OFFICE("level_2", LootRarity.LEGENDARY),
+	SURFACE_HATCH("level_2", LootRarity.MYTHICAL);
 
 	public final String level;
 	public final LootRarity tier;
@@ -81,6 +92,36 @@ public enum Place {
 			case CONTROL_ROOM -> CONTROL_ROOM;
 			case DISPATCH_BAY -> DISPATCH_BAY;
 		};
+	}
+
+	/** The place a Level 2 landmark kind is. */
+	public static Place of(Level2Landmarks.Kind kind) {
+		return switch (kind) {
+			case PUMP_ROOM -> PUMP_ROOM;
+			case FLOODED_JUNCTION -> FLOODED_JUNCTION;
+			case OUTFALL -> OUTFALL;
+			case LOCKER_ROOM -> LOCKER_ROOM;
+			case GAUGE_HALL -> GAUGE_HALL;
+			case CISTERN -> CISTERN;
+			case COLLAPSED_TUNNEL -> COLLAPSED_TUNNEL;
+			case FURNACE -> FURNACE;
+			case OVERSEER_OFFICE -> OVERSEER_OFFICE;
+			case SURFACE_HATCH -> SURFACE_HATCH;
+		};
+	}
+
+	/**
+	 * The Level 2 place column (x, z) belongs to, or null: a landmark's footprint (of an outfall, only its dead end: the
+	 * tunnels over its culvert are ordinary ones), or the manifold.
+	 */
+	public static @Nullable Place at(Level2Landmarks marks, int x, int z) {
+		Level2Landmarks.Site s = marks.at(x, z);
+		if (s != null) {
+			if (s.kind() != Level2Landmarks.Kind.OUTFALL) return of(s.kind());
+			int[] d = s.deadEnd();
+			if (Math.floorDiv(x, Level2Layout.GRID) == d[0] && Math.floorDiv(z, Level2Layout.GRID) == d[1]) return OUTFALL;
+		}
+		return marks.layout().manifold(x, z) ? MANIFOLD : null;
 	}
 
 	/**

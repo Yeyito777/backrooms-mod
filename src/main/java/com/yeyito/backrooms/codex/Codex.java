@@ -343,6 +343,12 @@ public final class Codex {
 		} else if (p.level().dimension() == com.yeyito.backrooms.world.Level1.LEVEL) {
 			com.yeyito.backrooms.world.Level1Props props1 = com.yeyito.backrooms.world.Level1.props(p.level().getSeed());
 			places(p, eye, look, com.yeyito.backrooms.world.Level1.ID.getPath(), (x, z) -> Place.at(props1, x, z));
+		} else if (p.level().dimension() == com.yeyito.backrooms.world.Level2.LEVEL) {
+			com.yeyito.backrooms.world.Level2Layout l2 = com.yeyito.backrooms.world.Level2Pressure.layout(p.level());
+			if (l2 != null) {
+				com.yeyito.backrooms.world.Level2Landmarks marks2 = com.yeyito.backrooms.world.Level2Landmarks.of(l2);
+				places(p, eye, look, com.yeyito.backrooms.world.Level2.ID.getPath(), (x, z) -> Place.at(marks2, x, z));
+			}
 		}
 		for (Entity e : p.level().getEntities(p, p.getBoundingBox().inflate(SIGHT), e -> CREATURES.contains(e.getType()))) {
 			if (has(p, creatureKey(e))) continue;

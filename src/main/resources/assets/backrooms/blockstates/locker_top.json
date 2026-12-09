@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "backrooms:block/level2/places/locker_top"
+  },
+  "facing=east": {
+   "model": "backrooms:block/level2/places/locker_top",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "backrooms:block/level2/places/locker_top",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "backrooms:block/level2/places/locker_top",
+   "y": 270
+  }
+ }
+}

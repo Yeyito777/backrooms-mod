@@ -117,3 +117,55 @@ are plain (one per 57 is not), and district-sized landmarks only go in plain one
 - Landmarks own their footprint from the floor to the ceiling (`landmarks().covers(x, z)`: other generators skip it).
 - Exits: `world/LevelExits`, the compass (`Level1ExitFinder`), the Level tab (`KnownExits`: seen within 10-16 blocks).
 - Tests: `Level1PlacesTests` (headless); pictures and the three exits walked: `scripts/qa level1places`.
+
+## Level 2 (Dec 9 2026 census, before the world lane's space shapes)
+
+Measured by `tools/level2census` (`sites`, 4 seeds, 4096 x 4096 each). The tunnels' own fabric (pipes, valves,
+gauge panels, bulbs, crates, gratings) is common to uncommon; each 128-block sector's boiler room and landing are
+guaranteed (one per 128). Landmarks only take whole free nodes (8 x 8, nothing of the world lane's in the column), so
+they must be re-tuned once the shapes and the manifold land (`Level2Census sites`, odds at the top of
+`Level2Landmarks`). The manifold is the world lane's sub-biome; its Place is here.
+
+**Rare**
+- Pump room 116 (Mains, Furnace works): a low concrete room, two rows of three pumps humming either side of a sump
+  under grating. Now and then every pump in the room stops at once for half a minute and the level comes in.
+- Storm drain outfall 144 (Flooded sumps, Old brick): a dead end whose floor slopes down into black water, lined with
+  culvert. Under the wall a flooded passage, then a culvert running out to iron bars with daylight past them; the bars
+  are rusted through low in the middle. Swim through and you are out (`Run.escape`). An exit.
+- Flooded junction 147 (Flooded sumps): a crossing of three or more tunnels around a deep square pool, a dead grey
+  line overhead.
+
+**Epic**
+- Furnace 288 (Furnace works): a firebrick mass with two fire doors still glowing, its flue up through the roof, ash
+  raked out before it and coal heaped in a corner. Nobody here; somebody keeps it lit.
+- Collapsed tunnel 324: a tunnel run choked with rubble to the roof, a one-wide, two-high way wandering through it.
+  Dust sifts down from the rubble over the way; now and then, out of sight, it settles.
+- Cistern 334 (Old brick): a brick chamber 14 high with a rim walkway and four pillars standing in deep water. Now and
+  then one heavy splash out over the water, behind you.
+- Locker room 335 (Mains, Furnace works): tiled, lockers down both long walls (55% hold something), a bench, the
+  showers. A locker you left shut is open when you look back, or the one you opened is shut.
+- Gauge hall 354 (Cold mains): a long wall of dials, three of them live (one per line of the sector, needles on its
+  pressure), the rest dead lines, a watchman's desk facing them. The dead dials don't read the same twice.
+
+**Legendary**
+- Overseer's office 847 (one in about seven sectors): a tiled office with windows either side of a narrow door, a
+  desk with its lamp on, the chair pushed back, filing cabinets. On the back wall the master valve with the three
+  lines going up from it: turned, it sets every line of the sector live, so its boiler room's door lifts and the key
+  cage opens as if the plumbing were done. It won't turn back. An exit (the boiler room's).
+
+**Mythical**
+- Surface hatch, once per world, 1000-1400 blocks out: a node with a culvert-lined shaft going up 25 blocks, a steel
+  ladder to the top, daylight falling down it and wind far up. Climb to the top and you're out.
+
+### How they generate (`world/Level2Landmarks`, blocks in `Level2LandmarkBlocks`)
+
+- Per sector, by kind (rarest first), a number of attempts from its odds; each picks a rectangle of whole free inner
+  nodes (no landmark touching another, three nodes clear of the landing) passing its region's weight. Pump rooms,
+  cisterns and furnaces are 2x2 nodes, locker rooms and offices 2x1, gauge halls 3x1, collapsed tunnels 2-3x1,
+  junctions and the hatch 1x1. Junctions need three tunnels in, collapsed tunnels two, the rest one.
+- Outfalls start from a dead end (one tunnel in) and run on two nodes past it, rebuilt only below the subfloor.
+- A landmark owns its full column; every tunnel reaching its edge gets a three-wide doorway, so connectivity only grows.
+- Things that change unseen (lockers, dead dials) only change with no player within 3 or facing them (`Level2Places`).
+- Exits: `world/LevelExits`, the compass (`Level2ExitFinder`), the Level tab (`KnownExits`: the culvert seen within 10,
+  the master valve 12, the hatch's ladder 14).
+- Tests: `Level2PlacesTests` (headless); pictures and the three exits walked: `scripts/qa level2places`.

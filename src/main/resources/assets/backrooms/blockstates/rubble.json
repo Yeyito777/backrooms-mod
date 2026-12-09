@@ -1,0 +1,20 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "backrooms:block/level2/places/rubble"
+   },
+   {
+    "model": "backrooms:block/level2/places/rubble_b"
+   },
+   {
+    "model": "backrooms:block/level2/places/rubble",
+    "y": 90
+   },
+   {
+    "model": "backrooms:block/level2/places/rubble_b",
+    "y": 180
+   }
+  ]
+ }
+}

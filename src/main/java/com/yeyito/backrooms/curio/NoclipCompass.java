@@ -49,7 +49,7 @@ public final class NoclipCompass {
 	public static void init() {
 		LevelExits.register(Level0.LEVEL, new Level0ExitFinder());
 		LevelExits.register(com.yeyito.backrooms.world.Level1.LEVEL, new com.yeyito.backrooms.world.Level1ExitFinder());
-		LevelExits.register(com.yeyito.backrooms.world.Level2.LEVEL, com.yeyito.backrooms.world.GridExitFinder.level2());
+		LevelExits.register(com.yeyito.backrooms.world.Level2.LEVEL, new com.yeyito.backrooms.world.Level2ExitFinder());
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> SEARCHES.remove(handler.player.getUUID()));
 	}
 

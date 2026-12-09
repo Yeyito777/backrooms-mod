@@ -1,0 +1,50 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "backrooms:block/level2/places/line_gauge",
+  "g": "backrooms:block/level2/places/line_gauge"
+ },
+ "elements": [
+  {
+   "from": [
+    7.75,
+    10,
+    13.25
+   ],
+   "to": [
+    8.25,
+    14,
+    13.5
+   ],
+   "rotation": {
+    "origin": [
+     8,
+     10,
+     13.4
+    ],
+    "axis": "z",
+    "angle": -67.5
+   },
+   "faces": {
+    "north": {
+     "texture": "#g",
+     "uv": [
+      15,
+      10,
+      15.5,
+      14
+     ]
+    },
+    "south": {
+     "texture": "#g",
+     "uv": [
+      15,
+      10,
+      15.5,
+      14
+     ]
+    }
+   }
+  }
+ ]
+}

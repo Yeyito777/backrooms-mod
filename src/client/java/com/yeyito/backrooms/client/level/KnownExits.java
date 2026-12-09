@@ -87,6 +87,15 @@ public final class KnownExits {
 			int[] t = com.yeyito.backrooms.world.Level1Landmarks.truck(s);
 			sighted(pos, 16, "dispatch_bay", t[0], t[1]);
 		};
+		// Level 2's: the storm drain once its culvert lining is in sight where the tunnel goes down into the water (the
+		// dead end goes on the map), the master valve once in plain sight close by, the surface hatch once its ladder is.
+		com.yeyito.backrooms.block.level2.places.SeenBlock.culvertSeen = pos -> {
+			if (pos.getY() >= com.yeyito.backrooms.world.Level2Layout.FLOOR_Y)
+				sighted(pos, 10, "outfall", Math.floorDiv(pos.getX(), 8) * 8 + 4, Math.floorDiv(pos.getZ(), 8) * 8 + 4);
+		};
+		com.yeyito.backrooms.block.level2.places.MasterValveBlock.seen = pos -> sighted(pos, 12, "master_valve", pos.getX(), pos.getZ());
+		com.yeyito.backrooms.block.level2.places.HatchLadderBlock.seen = pos -> sighted(pos, 14, "surface_hatch",
+				Math.floorDiv(pos.getX(), 8) * 8 + 4, Math.floorDiv(pos.getZ(), 8) * 8 + 4);
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (level.isClientSide()) {
 				BlockState s = level.getBlockState(hit.getBlockPos());

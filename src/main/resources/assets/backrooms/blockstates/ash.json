@@ -1,0 +1,21 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "backrooms:block/level2/places/ash"
+   },
+   {
+    "model": "backrooms:block/level2/places/ash",
+    "y": 90
+   },
+   {
+    "model": "backrooms:block/level2/places/ash",
+    "y": 180
+   },
+   {
+    "model": "backrooms:block/level2/places/ash",
+    "y": 270
+   }
+  ]
+ }
+}
