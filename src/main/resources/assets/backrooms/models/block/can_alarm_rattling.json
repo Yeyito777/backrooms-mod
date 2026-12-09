@@ -165,31 +165,67 @@
       "from": [
         7,
         1,
-        7
+        7.1
       ],
       "to": [
         10,
         4,
-        10
+        10.1
       ],
       "faces": {
         "north": {
-          "texture": "#can"
+          "texture": "#can",
+          "uv": [
+            6,
+            12,
+            9,
+            15
+          ]
         },
         "south": {
-          "texture": "#can"
+          "texture": "#can",
+          "uv": [
+            7,
+            12,
+            10,
+            15
+          ]
         },
         "east": {
-          "texture": "#can"
+          "texture": "#can",
+          "uv": [
+            6,
+            12,
+            9,
+            15
+          ]
         },
         "west": {
-          "texture": "#can"
+          "texture": "#can",
+          "uv": [
+            7,
+            12,
+            10,
+            15
+          ]
         },
         "up": {
-          "texture": "#can"
+          "texture": "#can",
+          "uv": [
+            7,
+            7,
+            10,
+            10
+          ]
         },
         "down": {
-          "texture": "#can"
+          "texture": "#can",
+          "uv": [
+            7,
+            6,
+            10,
+            9
+          ]
         }
       },
       "rotation": {
@@ -235,31 +271,67 @@
       "from": [
         11,
         1,
-        7
+        7.1
       ],
       "to": [
         14,
         4,
-        10
+        10.1
       ],
       "faces": {
         "north": {
-          "texture": "#can"
+          "texture": "#can",
+          "uv": [
+            2,
+            12,
+            5,
+            15
+          ]
         },
         "south": {
-          "texture": "#can"
+          "texture": "#can",
+          "uv": [
+            11,
+            12,
+            14,
+            15
+          ]
         },
         "east": {
-          "texture": "#can"
+          "texture": "#can",
+          "uv": [
+            6,
+            12,
+            9,
+            15
+          ]
         },
         "west": {
-          "texture": "#can"
+          "texture": "#can",
+          "uv": [
+            7,
+            12,
+            10,
+            15
+          ]
         },
         "up": {
-          "texture": "#can"
+          "texture": "#can",
+          "uv": [
+            11,
+            7,
+            14,
+            10
+          ]
         },
         "down": {
-          "texture": "#can"
+          "texture": "#can",
+          "uv": [
+            11,
+            6,
+            14,
+            9
+          ]
         }
       },
       "rotation": {

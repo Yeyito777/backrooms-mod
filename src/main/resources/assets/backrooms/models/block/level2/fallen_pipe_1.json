@@ -64,9 +64,6 @@
     },
     "up": {
      "texture": "#c"
-    },
-    "down": {
-     "texture": "#c"
     }
    }
   }
