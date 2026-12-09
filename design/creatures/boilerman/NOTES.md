@@ -77,7 +77,7 @@ It rests 10 s between rides.
 - site: picked 450-900 out; put in its room when someone is within 96 blocks, in front of the firebox, asleep, facing
   the door, clear of the drum and the cage, not saved; put back when gone; killed, done for good.
 - behaviour: woken by a player in its sight; the inhale, breath, spent cycle; burns to the head, torso and arms; one
-  breath doesn't kill from full; it never moves; double damage while spent; the drum stops the breath; a step out of
+  breath doesn't kill from full; a steam mask keeps the lungs whole; it never moves; double damage while spent; the drum stops the breath; a step out of
   the cone at the lock dodges it; the breath can kill (5 breaths).
 - settles: with nobody near it goes back to sleep.
 - heart: knocks on a dead line; on a live one takes you to the far end, standing clear in a tunnel; leaves the line
@@ -91,6 +91,6 @@ its Codex page.
 ## Cut or changed
 
 - It doesn't wander or reach: one idea, the breath, with the room as the arena.
-- The breath's damage is a mob hit aimed as a burn, plus lung scalding, not the `SCALDED` damage type. Today the
-  health model passes every `backrooms:` damage type through as vanilla damage, which it then undoes. It switches to
-  `Level2Pressure.scald` once the things lane lands it.
+- The breath lands through the things lane's `Level2Pressure.scald` (a mask keeps it off the head and halves the
+  rest, a heat suit takes four fifths off). Burns alone only weep, so each one breathed in also scalds the lungs
+  (`LUNG_SCALD`), which is what kills. A steam mask keeps the lungs whole: the mask is the counter to it.

@@ -7,6 +7,7 @@ import com.yeyito.backrooms.health.Body;
 import com.yeyito.backrooms.health.BodyPart;
 import com.yeyito.backrooms.health.Damage;
 import com.yeyito.backrooms.health.Health;
+import com.yeyito.backrooms.item.Level2Items;
 import com.yeyito.backrooms.world.Level2;
 import com.yeyito.backrooms.world.Level2Boiler;
 import com.yeyito.backrooms.world.Level2Layout;
@@ -35,6 +36,7 @@ import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
@@ -57,7 +59,8 @@ import org.jspecify.annotations.Nullable;
  * wakes it ({@link #WAKING} ticks, the metal groaning). Then over and over: it turns to them and draws the boiler's
  * breath ({@link #INHALE} ticks, the flue swelling, the aim locking for the last {@link #LOCK}); breathes a cone of
  * steam and fire ({@link #BREATH} ticks, {@link #CONE} degrees either side, {@link #RANGE} blocks: burns to the head,
- * torso and arms every half second), turning only slowly after them; then sags, spent ({@link #SPENT} ticks), when it
+ * torso and arms every half second through {@link Level2Pressure#scald}, and the lungs unless a steam mask is worn),
+ * turning only slowly after them; then sags, spent ({@link #SPENT} ticks), when it
  * takes double damage. The drum behind it and the room's walls stop the breath: there is always a way out of it. It
  * never moves. Nobody near for {@link #SETTLE} ticks and it slumps back to sleep, mending in the fire.
  *
@@ -331,14 +334,13 @@ public class Boilerman extends Monster {
 					m.x, m.y, m.z, 0, d.x, d.y, d.z, 0.7 + r.nextDouble() * 0.5);
 		}
 		if (t % BURN_EVERY != 4) return;
-		// a mob's hit aimed as a burn: the health model wounds it (backrooms: damage types pass it by as vanilla damage)
-		DamageSource source = level.damageSources().mobAttack(this);
+		DamageSource source = Level2Pressure.steam(level);
 		for (ServerPlayer p : level.getPlayers(p -> awakener(p) && p.distanceTo(this) <= RANGE + 2)) {
 			if (!inBreath(p)) continue;
 			burns++;
-			Damage.aimed(() -> p.hurtServer(level, source, BURN), Damage.Kind.BURN, BodyPart.HEAD, BodyPart.TORSO, BodyPart.LEFT_ARM, BodyPart.RIGHT_ARM);
-			// breathed in, it scalds the lungs: what kills, a few breaths in (burns alone only weep)
-			if (p.isAlive() && Health.active(p)) {
+			Level2Pressure.scald(level, p, source, BURN);
+			// breathed in, it scalds the lungs: what kills, a few breaths in (burns alone only weep). A steam mask keeps it out.
+			if (p.isAlive() && Health.active(p) && !p.getItemBySlot(EquipmentSlot.HEAD).is(Level2Items.STEAM_MASK)) {
 				Health.damageOrgan(Health.body(p), Body.LUNGS, LUNG_SCALD, Health.BURNED);
 				Health.sync(p);
 			}

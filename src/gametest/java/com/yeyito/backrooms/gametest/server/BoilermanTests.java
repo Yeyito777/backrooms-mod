@@ -218,6 +218,32 @@ public class BoilermanTests {
 				});
 	}
 
+	@GameTest(environment = "backrooms-gametest:creature_behaviour", maxTicks = 400)
+	public void mask(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerLevel level = Headless.server(helper).getLevel(Level2.LEVEL);
+		Level2Layout.Sector s = layout(level).sector(ROOM_X, ROOM_Z + 2);
+		deadLines(level, s);
+		int[] bc = s.boilerCentre();
+		Headless.loadChunks(level, bc[0], bc[1], 40);
+		Vec3 front = room(s, 51, 64);
+		ServerPlayer p = Headless.player(helper, level, front.x, front.y, front.z);
+		p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(com.yeyito.backrooms.item.Level2Items.STEAM_MASK));
+		Boilerman b = Boilerman.place(level, s, false);
+		new Steps(helper, c)
+				.waitFor(350, () -> {
+					p.teleportTo(level, front.x, front.y, front.z, Set.of(), 90, 0, false);
+					return b.state() == Boilerman.SPENT_STATE;
+				}, ok -> {
+					float lungs = Health.body(p).organs[com.yeyito.backrooms.health.Body.LUNGS];
+					c.check(ok && b.burns >= 3 && lungs >= 99.9f, "boilerman: a steam mask keeps a full breath (" + b.burns + " burns) out of the lungs (" + lungs + ")");
+				})
+				.run(() -> {
+					Headless.leave(p);
+					b.discard();
+				});
+	}
+
 	@GameTest(maxTicks = 60)
 	public void heart(GameTestHelper helper) {
 		Checks c = new Checks(helper);
