@@ -510,7 +510,7 @@ public class Linesman extends Monster {
 
 	/**
 	 * Starts a pass across the lit district the player stands in: on the lamp line nearest them, from the far side
-	 * (12 blocks outside the district, so it crawls in). Null if the district is dark, a landing's or a lift's.
+	 * (12 blocks outside the district, so it crawls in). Null if the district is dark, a landing's or a lift's, or a parking deck.
 	 */
 	public static @Nullable Linesman spawnFor(ServerLevel level, ServerPlayer player, RandomSource random) {
 		if (player.isCreative() || player.isSpectator() || level.dimension() != Level1.LEVEL) return null;
@@ -518,6 +518,8 @@ public class Linesman extends Monster {
 		int px = player.getBlockX(), pz = player.getBlockZ();
 		int dx = Level1Layout.district(px), dz = Level1Layout.district(pz);
 		if (l.landing(dx, dz) || l.lift(dx, dz) || !Level1Power.get(level).powered(l, dx, dz)) return null;
+		// parking decks' 5-high ceilings would hang its 3 blocks at head height
+		if (l.shape(dx, dz) == Level1Layout.Shape.DECK) return null;
 		int axis = random.nextInt(2);
 		int x0 = dx * Level1Layout.DISTRICT, z0 = dz * Level1Layout.DISTRICT;
 		int alongP = axis == 0 ? px - x0 : pz - z0;
