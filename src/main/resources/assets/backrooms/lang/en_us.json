@@ -1085,5 +1085,14 @@
   "subtitles.backrooms.entity.plumber.windup": "Wrench drawn back",
   "subtitles.backrooms.entity.plumber.strike": "Plumber strikes",
   "subtitles.backrooms.entity.plumber.hurt": "Plumber hisses",
-  "subtitles.backrooms.entity.plumber.death": "Plumber falls"
+  "subtitles.backrooms.entity.plumber.death": "Plumber falls",
+  "subtitles.backrooms.entity.undertow.gurgle": "Water gurgles",
+  "subtitles.backrooms.entity.undertow.grab": "Something lunges from the water",
+  "subtitles.backrooms.entity.undertow.haul": "Water churns",
+  "subtitles.backrooms.entity.undertow.let_go": "Something lets go",
+  "subtitles.backrooms.entity.undertow.hurt": "Undertow hurts",
+  "subtitles.backrooms.entity.undertow.death": "Undertow dies",
+  "entity.backrooms.undertow": "Undertow",
+  "item.backrooms.undertow_spawn_egg": "Undertow Spawn Egg",
+  "codex.backrooms.entities.undertow": "Something drowned that lies on the floor of the flooded sumps, under the water. When it comes, bubbles break on the surface and the water gurgles, coming your way. It takes you by the legs and holds you under. Get out of the water when the bubbles come; once it has you, kick free or hit it."
 }

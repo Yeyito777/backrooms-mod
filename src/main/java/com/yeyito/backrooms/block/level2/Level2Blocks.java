@@ -99,5 +99,8 @@ public final class Level2Blocks {
 		ITEMS.add(Registry.register(BuiltInRegistries.ITEM, laggerEgg,
 				new net.minecraft.world.item.SpawnEggItem(new Item.Properties().setId(laggerEgg).spawnEgg(com.yeyito.backrooms.entity.BackroomsEntities.LAGGER))));
 		ITEMS.add(com.yeyito.backrooms.entity.BackroomsEntities.PLUMBER_SPAWN_EGG);
+		ResourceKey<Item> undertowEgg = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "undertow_spawn_egg"));
+		ITEMS.add(Registry.register(BuiltInRegistries.ITEM, undertowEgg,
+				new net.minecraft.world.item.SpawnEggItem(new Item.Properties().setId(undertowEgg).spawnEgg(com.yeyito.backrooms.entity.BackroomsEntities.UNDERTOW))));
 	}
 }

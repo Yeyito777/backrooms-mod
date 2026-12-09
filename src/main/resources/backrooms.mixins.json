@@ -44,7 +44,8 @@
 		"CareMixin$Riding",
 		"CareMixin$Dying",
 		"CareMixin$Leaving",
-		"CareMixin$Saving"
+		"CareMixin$Saving",
+		"UndertowPoseMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -74,6 +74,10 @@ public final class BackroomsEntities {
 	public static final EntityType<Plumber> PLUMBER = register("plumber",
 			EntityType.Builder.of(Plumber::new, MobCategory.MONSTER).sized(0.8F, 1.95F).eyeHeight(1.75F).clientTrackingRange(10).notInPeaceful());
 
+	/** Level 2's flooded sumps' uncommon: lies face down under the water, long (its egg is in the Level 2 tab). */
+	public static final EntityType<Undertow> UNDERTOW = register("undertow",
+			EntityType.Builder.of(Undertow::new, MobCategory.MONSTER).sized(1.25F, 0.5F).eyeHeight(0.35F).clientTrackingRange(10).notInPeaceful());
+
 	private static final ResourceKey<EntityType<?>> SEAT_KEY = ResourceKey.create(Registries.ENTITY_TYPE,
 			Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "seat"));
 	/** What a player sits on in an office chair; no size, no model. */
@@ -137,6 +141,7 @@ public final class BackroomsEntities {
 		FabricDefaultAttributeRegistry.register(SHELF_CRAWLER, ShelfCrawler.createAttributes());
 		FabricDefaultAttributeRegistry.register(LAGGER, Lagger.createAttributes());
 		FabricDefaultAttributeRegistry.register(PLUMBER, Plumber.createAttributes());
+		FabricDefaultAttributeRegistry.register(UNDERTOW, Undertow.createAttributes());
 		Level0Spawner.init();
 		Level1Spawner.init();
 		Level2Spawner.init();

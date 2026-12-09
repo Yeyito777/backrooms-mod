@@ -2695,5 +2695,47 @@
       "backrooms:entity/plumber/death"
     ],
     "subtitle": "subtitles.backrooms.entity.plumber.death"
+  },
+  "entity.undertow.gurgle": {
+    "sounds": [
+      "backrooms:entity/undertow/gurgle1",
+      "backrooms:entity/undertow/gurgle2",
+      "backrooms:entity/undertow/gurgle3"
+    ],
+    "subtitle": "subtitles.backrooms.entity.undertow.gurgle"
+  },
+  "entity.undertow.grab": {
+    "sounds": [
+      "backrooms:entity/undertow/grab1",
+      "backrooms:entity/undertow/grab2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.undertow.grab"
+  },
+  "entity.undertow.haul": {
+    "sounds": [
+      "backrooms:entity/undertow/haul1",
+      "backrooms:entity/undertow/haul2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.undertow.haul"
+  },
+  "entity.undertow.let_go": {
+    "sounds": [
+      "backrooms:entity/undertow/let_go1",
+      "backrooms:entity/undertow/let_go2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.undertow.let_go"
+  },
+  "entity.undertow.hurt": {
+    "sounds": [
+      "backrooms:entity/undertow/hurt1",
+      "backrooms:entity/undertow/hurt2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.undertow.hurt"
+  },
+  "entity.undertow.death": {
+    "sounds": [
+      "backrooms:entity/undertow/death"
+    ],
+    "subtitle": "subtitles.backrooms.entity.undertow.death"
   }
 }

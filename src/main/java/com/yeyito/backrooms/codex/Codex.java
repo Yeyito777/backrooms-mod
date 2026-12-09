@@ -70,7 +70,7 @@ public final class Codex {
 			BackroomsEntities.SHIPMENT,
 			BackroomsEntities.SHELF_CRAWLER,
 			BackroomsEntities.LAGGER,
-			BackroomsEntities.PLUMBER);
+			BackroomsEntities.PLUMBER, BackroomsEntities.UNDERTOW);
 	/** The creatures each level holds (the Codex's per-level Entities grid). */
 	public static final Map<String, List<EntityType<?>>> CREATURES_BY_LEVEL = Map.of(
 			"level_0", List.of(BackroomsEntities.TENANT, BackroomsEntities.SOP, BackroomsEntities.DANGLER, BackroomsEntities.HUMMER,
@@ -79,7 +79,7 @@ public final class Codex {
 					BackroomsEntities.HAULER,
 					BackroomsEntities.LINESMAN, BackroomsEntities.SHIPMENT, BackroomsEntities.SHELF_CRAWLER),
 			"level_2", List.of(BackroomsEntities.KNOCKER, BackroomsEntities.LAGGER,
-					BackroomsEntities.PLUMBER));
+					BackroomsEntities.PLUMBER, BackroomsEntities.UNDERTOW));
 	/**
 	 * How seldom a creature turns up, on the items' tiers (LootRarity): from its spawn rule's try period, chance and
 	 * cap. Hummer: a try every 4 s, up to 6 at the lights. Sop: a coin flip every 20 s, 2. Dangler: only under the
@@ -126,6 +126,9 @@ public final class Codex {
 	 * from where the player came down into Level 2 and only while none is in the level: one per 200 minutes out there;
 	 * placement (under one of the sector's three lines, 32-60 blocks off, out of sight) finds a spot nearly every try
 	 * (PlumberTests.spawning): one per ~3.3-3.5 hours of Level 2 play away from the arrival, none near it.
+	 * Undertow (uncommon, Level 2): a try every 30 s per player standing in the flooded sumps (after their first 30 s
+	 * in Level 2) at 40% (Undertow.PERIOD, CHANCE), one within 64 blocks, lying under the water 14-28 blocks off and out
+	 * of sight: 30 / 0.4 = one within about 75 s of wading the sumps, never two at once, none outside them.
 	 * A creature not listed is common.
 	 */
 	public static final Map<EntityType<?>, LootRarity> CREATURE_RARITY = Map.ofEntries(
@@ -137,6 +140,7 @@ public final class Codex {
 			Map.entry(BackroomsEntities.DANGLER, LootRarity.UNCOMMON),
 			Map.entry(BackroomsEntities.BURNOUT, LootRarity.UNCOMMON),
 			Map.entry(BackroomsEntities.KNOCKER, LootRarity.UNCOMMON),
+			Map.entry(BackroomsEntities.UNDERTOW, LootRarity.UNCOMMON),
 			Map.entry(BackroomsEntities.TENANT, LootRarity.RARE),
 			Map.entry(BackroomsEntities.CUSTODIAN, LootRarity.LEGENDARY),
 			Map.entry(BackroomsEntities.VACANCY, LootRarity.MYTHICAL),
@@ -355,6 +359,7 @@ public final class Codex {
 			if (e instanceof Sop sop && !sop.isRisen()) continue;
 			if (e instanceof Dangler d && d.hidden()) continue;
 			if (e instanceof Knocker k && k.inPipe()) continue;
+			if (e instanceof com.yeyito.backrooms.entity.Undertow u && u.state() < com.yeyito.backrooms.entity.Undertow.GRAB) continue;
 			if (e instanceof com.yeyito.backrooms.entity.Vacancy v && v.lurking()) continue;
 			if (e instanceof com.yeyito.backrooms.entity.Lookalike l && l.away()) continue;
 			Vec3 to = e.getBoundingBox().getCenter().subtract(eye);
