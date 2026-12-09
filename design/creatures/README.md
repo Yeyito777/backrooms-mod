@@ -19,6 +19,7 @@ Level 0 blocks are the mod's own (`src/main/resources/assets/backrooms`).
 | Vacancy (mythical) | a whole room | a room that is alive: seals you in, breathes, closes in a wall at a time; kill the heart in its wallpaper (`vacancy/NOTES.md`) | Vacancy Heart (player): opens a doorway through a Level 0 wall |
 | Lookalike (epic) | your own skin, down a long hall | a reflection without glass: mirrors you while watched, steps out of sight if you walk at it, comes nearer if ignored, then follows in step behind you (`lookalike/NOTES.md`) | Noclip Compass (player) |
 | Knocker (Level 2) | the live steam lines | ambusher: knocks along the pipe after you, bites out of cracked joints (`knocker/NOTES.md`) | none |
+| Lagger (Level 2, common) | under the warm steam lines, passing for lagging | ambient: clings only to live lines, drops off when a line goes cold; harmless (`lagger/NOTES.md`) | none |
 
 Rarity (Dec 8): creatures have tiers like items (`Codex.CREATURE_RARITY`), set from how often each turns up:
 Hummer common; Sop, Dangler, Burnout, Knocker uncommon; Tenant rare; Lookalike epic; Custodian legendary;

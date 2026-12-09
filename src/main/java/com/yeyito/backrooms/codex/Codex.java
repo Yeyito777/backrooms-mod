@@ -68,7 +68,8 @@ public final class Codex {
 			BackroomsEntities.HAULER,
 			BackroomsEntities.LINESMAN,
 			BackroomsEntities.SHIPMENT,
-			BackroomsEntities.SHELF_CRAWLER);
+			BackroomsEntities.SHELF_CRAWLER,
+			BackroomsEntities.LAGGER);
 	/** The creatures each level holds (the Codex's per-level Entities grid). */
 	public static final Map<String, List<EntityType<?>>> CREATURES_BY_LEVEL = Map.of(
 			"level_0", List.of(BackroomsEntities.TENANT, BackroomsEntities.SOP, BackroomsEntities.DANGLER, BackroomsEntities.HUMMER,
@@ -76,7 +77,7 @@ public final class Codex {
 			"level_1", List.of(BackroomsEntities.BURNOUT, BackroomsEntities.NIGHT_WATCHMAN, BackroomsEntities.STOWAWAY,
 					BackroomsEntities.HAULER,
 					BackroomsEntities.LINESMAN, BackroomsEntities.SHIPMENT, BackroomsEntities.SHELF_CRAWLER),
-			"level_2", List.of(BackroomsEntities.KNOCKER));
+			"level_2", List.of(BackroomsEntities.KNOCKER, BackroomsEntities.LAGGER));
 	/**
 	 * How seldom a creature turns up, on the items' tiers (LootRarity): from its spawn rule's try period, chance and
 	 * cap. Hummer: a try every 4 s, up to 6 at the lights. Sop: a coin flip every 20 s, 2. Dangler: only under the
@@ -116,11 +117,15 @@ public final class Codex {
 	 * Shelf crawler (uncommon, Level 1): a try every 30 s per player at 35%, one within 64 blocks, only on a dark rack
 	 * top in a racks district without power (about a third of districts are racks), 32+ blocks from the arrival: 30 / 0.35 = one about
 	 * within some 86 s of walking a dark racks district, never two; none in open floors, cages or lit districts.
+	 * Lagger (common, Level 2): a try every 5 s per player (Lagger.PERIOD) placing 1-3 on a live line's pipe 12-40
+	 * blocks off and out of sight, up to 12 within 64 blocks: every live line near you carries some within a minute;
+	 * a dead line never does (they drop off when it goes cold).
 	 * A creature not listed is common.
 	 */
 	public static final Map<EntityType<?>, LootRarity> CREATURE_RARITY = Map.ofEntries(
 			Map.entry(BackroomsEntities.HUMMER, LootRarity.COMMON),
 			Map.entry(BackroomsEntities.STOWAWAY, LootRarity.COMMON),
+			Map.entry(BackroomsEntities.LAGGER, LootRarity.COMMON),
 			Map.entry(BackroomsEntities.SHELF_CRAWLER, LootRarity.UNCOMMON),
 			Map.entry(BackroomsEntities.SOP, LootRarity.UNCOMMON),
 			Map.entry(BackroomsEntities.DANGLER, LootRarity.UNCOMMON),

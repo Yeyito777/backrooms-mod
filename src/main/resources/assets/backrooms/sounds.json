@@ -2313,5 +2313,40 @@
       "backrooms:entity/shelf_crawler/death"
     ],
     "subtitle": "subtitles.backrooms.entity.shelf_crawler.death"
+  },
+  "entity.lagger.squelch": {
+    "sounds": [
+      "backrooms:entity/lagger/squelch1",
+      "backrooms:entity/lagger/squelch2",
+      "backrooms:entity/lagger/squelch3"
+    ],
+    "subtitle": "subtitles.backrooms.entity.lagger.squelch"
+  },
+  "entity.lagger.peel": {
+    "sounds": [
+      "backrooms:entity/lagger/peel1",
+      "backrooms:entity/lagger/peel2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.lagger.peel"
+  },
+  "entity.lagger.plop": {
+    "sounds": [
+      "backrooms:entity/lagger/plop1",
+      "backrooms:entity/lagger/plop2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.lagger.plop"
+  },
+  "entity.lagger.hurt": {
+    "sounds": [
+      "backrooms:entity/lagger/hurt1",
+      "backrooms:entity/lagger/hurt2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.lagger.hurt"
+  },
+  "entity.lagger.death": {
+    "sounds": [
+      "backrooms:entity/lagger/death"
+    ],
+    "subtitle": "subtitles.backrooms.entity.lagger.death"
   }
 }

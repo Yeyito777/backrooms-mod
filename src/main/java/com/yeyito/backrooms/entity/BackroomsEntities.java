@@ -67,6 +67,10 @@ public final class BackroomsEntities {
 	public static final EntityType<ShelfCrawler> SHELF_CRAWLER = register("shelf_crawler",
 			EntityType.Builder.of(ShelfCrawler::new, MobCategory.MONSTER).sized(1.0F, 0.9F).eyeHeight(0.7F).clientTrackingRange(10).notInPeaceful());
 
+	/** Level 2's common one: a pale slug hanging under the live steam lines; harmless (its egg is in the Level 2 tab). */
+	public static final EntityType<Lagger> LAGGER = register("lagger",
+			EntityType.Builder.of(Lagger::new, MobCategory.AMBIENT).sized(0.5F, 0.3125F).eyeHeight(0.15F).clientTrackingRange(8));
+
 	private static final ResourceKey<EntityType<?>> SEAT_KEY = ResourceKey.create(Registries.ENTITY_TYPE,
 			Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "seat"));
 	/** What a player sits on in an office chair; no size, no model. */
@@ -126,6 +130,7 @@ public final class BackroomsEntities {
 		FabricDefaultAttributeRegistry.register(SHIPMENT, Shipment.createAttributes());
 		ShipmentData.init();
 		FabricDefaultAttributeRegistry.register(SHELF_CRAWLER, ShelfCrawler.createAttributes());
+		FabricDefaultAttributeRegistry.register(LAGGER, Lagger.createAttributes());
 		Level0Spawner.init();
 		Level1Spawner.init();
 		Level2Spawner.init();

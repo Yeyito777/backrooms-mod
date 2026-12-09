@@ -66,6 +66,7 @@ public final class CodexTab {
 			Map.entry("entities/shelf_crawler", 3),
 			Map.entry("entities/burnout", 3),
 			Map.entry("entities/knocker", 3),
+			Map.entry("entities/lagger", 0),
 			Map.entry("entities/custodian", 4),
 			Map.entry("entities/vacancy", 5),
 			Map.entry("entities/lookalike", 3),
@@ -89,6 +90,7 @@ public final class CodexTab {
 			Map.entry("shelf_crawler", new Framing(14, 0.6f, 215)),
 			Map.entry("burnout", new Framing(30, 1.9f, 200)),
 			Map.entry("knocker", new Framing(15, 2.0f, 250)),
+			Map.entry("lagger", new Framing(40, 0.2f, 215)),
 			Map.entry("custodian", new Framing(14, 1.55f, 215)),
 			Map.entry("vacancy", new Framing(30, 1.0f, 200)),
 			Map.entry("lookalike", new Framing(32, 1.4f, 200)),
@@ -105,6 +107,7 @@ public final class CodexTab {
 			Map.entry("shelf_crawler", new Framing(6, 0.6f, 215)),
 			Map.entry("burnout", new Framing(12, 2.0f, 200)),
 			Map.entry("knocker", new Framing(5.5f, 2.0f, 250)),
+			Map.entry("lagger", new Framing(20, 0.2f, 215)),
 			Map.entry("custodian", new Framing(5.5f, 1.5f, 215)),
 			Map.entry("vacancy", new Framing(11, 1.0f, 200)),
 			Map.entry("lookalike", new Framing(13, 1.5f, 200)),
@@ -336,6 +339,7 @@ public final class CodexTab {
 				case com.yeyito.backrooms.entity.Hauler ha -> ha.idleAnimationState.start(0);
 				case com.yeyito.backrooms.entity.Linesman ln -> ln.idleAnimationState.start(0);
 				case com.yeyito.backrooms.entity.Shipment s -> s.showInCodex();
+				case com.yeyito.backrooms.entity.Lagger lg -> lg.clingAnimationState.start(0);
 				default -> {}
 			}
 			return e;

@@ -965,5 +965,13 @@
   "subtitles.backrooms.entity.shelf_crawler.swipe": "Shelf crawler rakes",
   "subtitles.backrooms.entity.shelf_crawler.recoil": "Shelf crawler hisses",
   "subtitles.backrooms.entity.shelf_crawler.hurt": "Shelf crawler hurts",
-  "subtitles.backrooms.entity.shelf_crawler.death": "Shelf crawler dies"
+  "subtitles.backrooms.entity.shelf_crawler.death": "Shelf crawler dies",
+  "subtitles.backrooms.entity.lagger.squelch": "Something squelches overhead",
+  "subtitles.backrooms.entity.lagger.peel": "Something peels off a pipe",
+  "subtitles.backrooms.entity.lagger.plop": "Something drops wetly",
+  "subtitles.backrooms.entity.lagger.hurt": "Lagger hurts",
+  "subtitles.backrooms.entity.lagger.death": "Lagger dies",
+  "entity.backrooms.lagger": "Lagger",
+  "item.backrooms.lagger_spawn_egg": "Lagger Spawn Egg",
+  "codex.backrooms.entities.lagger": "A pale slug that hangs under the steam lines, passing for a patch of lagging. It only clings to a live line, so a pipe with laggers on it is a live one. When a line goes cold they peel off and drop to the floor. Harmless."
 }
