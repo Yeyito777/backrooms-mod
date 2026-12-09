@@ -105,11 +105,15 @@ final class CustodianQa {
 				Custodian c = get(s, a);
 				for (ItemEntity old : level(s).getEntitiesOfClass(ItemEntity.class, c.getBoundingBox().inflate(40), e -> e.getItem().is(BackroomsItems.ALMOND_WATER))) old.discard();
 				Vec3 ahead = c.position().add(new Vec3(c.heading().getStepX(), 0, c.heading().getStepZ()).scale(1.5));
-				level(s).addFreshEntity(new ItemEntity(level(s), ahead.x, ahead.y + 0.2, ahead.z, new ItemStack(BackroomsItems.ALMOND_WATER)));
+				ItemEntity item = new ItemEntity(level(s), ahead.x, ahead.y + 0.2, ahead.z, new ItemStack(BackroomsItems.ALMOND_WATER));
+				// a route down the middle row runs it up to the player, and the item would land at their feet: theirs, not the bucket's
+				item.setNeverPickUp();
+				level(s).addFreshEntity(item);
 			});
 			swallowed = poll(ctx, 100, () -> server.computeOnServer(s -> get(s, a).bucket.stream().anyMatch(st -> st.is(BackroomsItems.ALMOND_WATER))));
 		}
-		check(swallowed, "a dropped item it passes goes into its bucket");
+		String diag = server.computeOnServer(s -> "it at " + String.format("%.1f,%.1f", get(s, a).getX() - x0, get(s, a).getZ() - z0) + " heading " + get(s, a).heading());
+		check(swallowed, "a dropped item it passes goes into its bucket (" + diag + ")");
 		boolean dried = poll(ctx, 60, () -> server.computeOnServer(s -> get(s, a).dried >= 3));
 		int wetLeft = server.computeOnServer(s -> {
 			int n = 0;

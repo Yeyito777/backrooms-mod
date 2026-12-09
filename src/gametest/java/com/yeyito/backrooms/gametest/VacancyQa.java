@@ -71,7 +71,40 @@ final class VacancyQa {
 		return all.isEmpty() ? null : all.getFirst();
 	}
 
+	/**
+	 * The walkthrough, then the player back as it came in: the squeezes bruise and break limbs (a slow walk for whatever
+	 * runs next in this world: the Lookalike's chase) and it swallows the inventory.
+	 */
 	static void run(ClientGameTestContext ctx, TestSingleplayerContext world) {
+		var server = world.getServer();
+		String difficulty = server.computeOnServer(s -> s.getWorldData().getDifficulty().getSerializedName());
+		var mode = server.computeOnServer(s -> player(s).gameMode());
+		var bodyIn = server.computeOnServer(s -> com.yeyito.backrooms.health.Health.body(player(s)).copy());
+		List<ItemStack> invIn = server.computeOnServer(s -> {
+			Inventory inv = player(s).getInventory();
+			List<ItemStack> out = new ArrayList<>();
+			for (int i = 0; i < inv.getContainerSize(); i++) out.add(inv.getItem(i).copy());
+			return out;
+		});
+		try {
+			walkthrough(ctx, world);
+		} finally {
+			cmd(world, "kill @e[type=backrooms:vacancy]");
+			cmd(world, "kill @e[type=item]");
+			cmd(world, "gamemode " + mode.getName() + " @p");
+			cmd(world, "difficulty " + difficulty);
+			server.runOnServer(s -> {
+				ServerPlayer p = player(s);
+				VacancyData.get(l0(s)).forget(p.getUUID());
+				p.setAttached(com.yeyito.backrooms.health.Health.BODY, bodyIn.copy());
+				p.setHealth(p.getMaxHealth());
+				Inventory inv = p.getInventory();
+				for (int i = 0; i < inv.getContainerSize(); i++) inv.setItem(i, invIn.get(i).copy());
+			});
+		}
+	}
+
+	private static void walkthrough(ClientGameTestContext ctx, TestSingleplayerContext world) {
 		var server = world.getServer();
 		long seed = server.computeOnServer(s -> s.overworld().getSeed());
 		int[] spawn = Level0.spawnColumn(seed);
@@ -113,10 +146,6 @@ final class VacancyQa {
 		failPath(ctx, world, rooms.get(0));
 		heartItem(ctx, world, rooms.get(1));
 		codex(ctx, world);
-		cmd(world, "kill @e[type=backrooms:vacancy]");
-		cmd(world, "kill @e[type=item]");
-		cmd(world, "gamemode creative @p");
-		server.runOnServer(s -> VacancyData.get(l0(s)).forget(player(s).getUUID()));
 	}
 
 	/** Every block of the room and its walls, floor to ceiling. */

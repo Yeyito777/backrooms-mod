@@ -248,6 +248,11 @@ final class LookalikeQa {
 		clear(ctx, world);
 
 		// ---- 9. behind: in step with the player, still when they stop, breath, then the grab ----
+		// it gains on the player at 1.25 times their pace: whole legs (an earlier creature's wounds would slow the walk)
+		world.getServer().computeOnServer(s -> {
+			player(s).setAttached(Health.BODY, new com.yeyito.backrooms.health.Body());
+			return null;
+		});
 		heal(ctx, world);
 		setSanity(world, 0.9F);
 		Level0Qa.tp(ctx, world, x0 + 16.5, z0 + 3.5, -90, 0);
