@@ -94,6 +94,7 @@ public final class FirstTimer {
 	private BlockPos note, liftCentre, liftBox, liftCall;
 	private int[] heading;
 	private BlockPos headingFrom;
+	private final Set<Long> followed = new HashSet<>();
 	private final Set<String> notesRead = new HashSet<>();
 
 	// what it is doing
@@ -182,8 +183,13 @@ public final class FirstTimer {
 		lastHealth = p.getHealth();
 		if (p.hurtTime > 0) hurtTicks++;
 		visitedDistricts.add(Level1Layout.key(Level1Layout.district(p.getBlockX()), Level1Layout.district(p.getBlockZ())));
-		if (t % 2400 == 0) event(String.format("[%d, %d] %s; sanity %.2f, health %.1f, fuses %d", p.getBlockX(), p.getBlockZ(), doing, s, p.getHealth(),
-				count(BackroomsItems.FUSE)));
+		if (t % 2400 == 0) {
+			Map<String, Integer> near = new java.util.TreeMap<>();
+			for (Entity e : level.getEntities((Entity) null, new AABB(p.blockPosition()).inflate(48), e -> e instanceof net.minecraft.world.entity.Mob))
+				near.merge(e.getType().toShortString(), 1, Integer::sum);
+			event(String.format("[%d, %d] %s; sanity %.2f, health %.1f, fuses %d; within 48: %s", p.getBlockX(), p.getBlockZ(), doing, s, p.getHealth(),
+					count(BackroomsItems.FUSE), near));
+		}
 		if (t - perceived >= 20) {
 			perceived = t;
 			perceive();
@@ -365,6 +371,9 @@ public final class FirstTimer {
 		opened.add(c.asLong());
 		containers.remove(c.asLong());
 		if (!(level.getBlockEntity(c) instanceof RandomizableContainerBlockEntity box)) return;
+		hold(null);
+		use(c, Direction.UP, false); // opened as a player opens it (the run log sees it), then shut again
+		p.closeContainer();
 		box.unpackLootTable(p);
 		int before = count(BackroomsItems.FUSE);
 		List<String> got = new ArrayList<>();
@@ -562,8 +571,8 @@ public final class FirstTimer {
 		int rx = dz[f], rz = -dx[f];
 		boolean right = s.getValue(FreightSignBlock.ARROW) == FreightSignBlock.Arrow.RIGHT;
 		int[] h = right ? new int[] {rx, rz} : new int[] {-rx, -rz};
-		if (heading == null || headingFrom == null || !headingFrom.equals(at)) {
-			if (heading == null) event("saw a FREIGHT arrow pointing " + Direction.getApproximateNearest(h[0], 0, h[1]));
+		if (followed.add(at.asLong())) {
+			event("saw a FREIGHT arrow pointing " + Direction.getApproximateNearest(h[0], 0, h[1]));
 			heading = h;
 			headingFrom = at;
 		}
@@ -730,8 +739,8 @@ public final class FirstTimer {
 		long start = key(sx, sz);
 		g.put(start, 0.0);
 		open.add(new Node(start, Math.hypot(tx - sx, tz - sz)));
-		int expanded = 0;
-		while (!open.isEmpty() && expanded++ < 40000) {
+		int expanded = 0, bound = Math.max(96, Math.max(Math.abs(tx - sx), Math.abs(tz - sz)) + 32);
+		while (!open.isEmpty() && expanded++ < 120000) {
 			Node n = open.poll();
 			int x = keyX(n.key), z = keyZ(n.key);
 			if (Math.abs(x - tx) <= slack && Math.abs(z - tz) <= slack && (slack > 0 || walkable(x, z))) {
@@ -745,7 +754,7 @@ public final class FirstTimer {
 			}
 			double gn = g.get(n.key);
 			if (n.f - Math.hypot(tx - x, tz - z) > gn + 1e-9) continue;
-			if (Math.abs(x - sx) > 96 || Math.abs(z - sz) > 96) continue;
+			if (Math.abs(x - sx) > bound || Math.abs(z - sz) > bound) continue;
 			for (int dx = -1; dx <= 1; dx++) {
 				for (int dz = -1; dz <= 1; dz++) {
 					if (dx == 0 && dz == 0) continue;

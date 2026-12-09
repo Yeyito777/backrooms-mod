@@ -170,6 +170,7 @@ public final class BackroomsQa implements FabricClientGameTest {
 		world("level1places", Level1PlacesQa::run);
 		world("level1regions", Level1WorldQa::regions);
 		world("level1shapes", Level1WorldQa::shapes);
+		world("playthrough", PlaythroughQa::run); // long (a sprinted 5-40 min game): not in ALL, run it by name
 
 		// Parts of the modes above, for quick runs.
 		world("knocker", Level2Qa::runKnocker);
