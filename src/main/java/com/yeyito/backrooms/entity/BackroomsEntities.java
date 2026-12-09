@@ -70,6 +70,9 @@ public final class BackroomsEntities {
 	/** Level 2's common one: a pale slug hanging under the live steam lines; harmless (its egg is in the Level 2 tab). */
 	public static final EntityType<Lagger> LAGGER = register("lagger",
 			EntityType.Builder.of(Lagger::new, MobCategory.AMBIENT).sized(0.5F, 0.3125F).eyeHeight(0.15F).clientTrackingRange(8));
+	/** Level 2's legendary one: a stooped, dial-faced figure walking a steam line by touch, a pipe wrench in hand. */
+	public static final EntityType<Plumber> PLUMBER = register("plumber",
+			EntityType.Builder.of(Plumber::new, MobCategory.MONSTER).sized(0.8F, 1.95F).eyeHeight(1.75F).clientTrackingRange(10).notInPeaceful());
 
 	private static final ResourceKey<EntityType<?>> SEAT_KEY = ResourceKey.create(Registries.ENTITY_TYPE,
 			Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "seat"));
@@ -89,6 +92,8 @@ public final class BackroomsEntities {
 	public static final Item NIGHT_WATCHMAN_SPAWN_EGG = level1Egg("night_watchman", NIGHT_WATCHMAN);
 	public static final Item SHIPMENT_SPAWN_EGG = level1Egg("shipment", SHIPMENT);
 	public static final Item SHELF_CRAWLER_SPAWN_EGG = level1Egg("shelf_crawler", SHELF_CRAWLER);
+	/** Level 2's eggs made here: listed in the Level 2 tab (Level2Blocks.init). */
+	public static final Item PLUMBER_SPAWN_EGG = level1Egg("plumber", PLUMBER);
 
 	private BackroomsEntities() {}
 
@@ -131,6 +136,7 @@ public final class BackroomsEntities {
 		ShipmentData.init();
 		FabricDefaultAttributeRegistry.register(SHELF_CRAWLER, ShelfCrawler.createAttributes());
 		FabricDefaultAttributeRegistry.register(LAGGER, Lagger.createAttributes());
+		FabricDefaultAttributeRegistry.register(PLUMBER, Plumber.createAttributes());
 		Level0Spawner.init();
 		Level1Spawner.init();
 		Level2Spawner.init();

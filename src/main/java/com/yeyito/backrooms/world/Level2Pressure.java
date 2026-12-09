@@ -129,6 +129,26 @@ public final class Level2Pressure extends SavedData {
 		level.playSound(null, pos, Level2Blocks.VALVE_TURN, SoundSource.BLOCKS, 1.0F, open ? 0.9F : 0.75F);
 	}
 
+	/**
+	 * Turns line {@code line} of sector {@code s} live or dead from anywhere along it (the Plumber's Wrench on its
+	 * pipe): the same as a valve key on its wheel; the wheel follows on the next step. Returns whether it is now live.
+	 */
+	public static boolean turnLine(ServerLevel level, Level2Layout.Sector s, int line) {
+		Level2Pressure p = get(level);
+		boolean open = !p.live(s, line);
+		p.set(s, line, open, p.pressure(s, line));
+		return open;
+	}
+
+	/** Wraps the cracked joint at {@code pos} for good (a patch, or the Plumber's hands); false if it is no open joint. */
+	public static boolean patch(ServerLevel level, BlockPos pos) {
+		BlockState st = level.getBlockState(pos);
+		if (!st.is(Level2Blocks.CRACKED_JOINT) || st.getValue(CrackedJointBlock.PATCHED)) return false;
+		level.setBlock(pos, st.setValue(CrackedJointBlock.PATCHED, true).setValue(CrackedJointBlock.LIVE, false), Block.UPDATE_CLIENTS);
+		level.playSound(null, pos, Level2Blocks.PATCH_SOUND, SoundSource.BLOCKS, 1.0F, 0.9F + level.getRandom().nextFloat() * 0.2F);
+		return true;
+	}
+
 	// ---------- ticking ----------
 
 	private static void tick(MinecraftServer server) {

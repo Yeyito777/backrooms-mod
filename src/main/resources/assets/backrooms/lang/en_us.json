@@ -1003,5 +1003,20 @@
   "subtitles.backrooms.entity.lagger.death": "Lagger dies",
   "entity.backrooms.lagger": "Lagger",
   "item.backrooms.lagger_spawn_egg": "Lagger Spawn Egg",
-  "codex.backrooms.entities.lagger": "A pale slug that hangs under the steam lines, passing for a patch of lagging. It only clings to a live line, so a pipe with laggers on it is a live one. When a line goes cold they peel off and drop to the floor. Harmless."
+  "codex.backrooms.entities.lagger": "A pale slug that hangs under the steam lines, passing for a patch of lagging. It only clings to a live line, so a pipe with laggers on it is a live one. When a line goes cold they peel off and drop to the floor. Harmless.",
+  "entity.backrooms.plumber": "Plumber",
+  "item.backrooms.plumber_spawn_egg": "Plumber Spawn Egg",
+  "codex.backrooms.entities.plumber": "A long, stooped figure that walks one steam line by touch, a hand flat on the pipe overhead and a wrench in the other. It has no face: a pressure dial sits where one should be. It knocks on the pipe and listens. When the knocking stops, it has heard you. It never leaves its line.",
+  "item.backrooms.plumbers_wrench": "Plumber's Wrench",
+  "item.backrooms.plumbers_wrench.desc": "Use on a line's pipe to turn the line, from anywhere along it.",
+  "codex.backrooms.items.plumbers_wrench": "A long pipe wrench, the red paint worn to iron at the grip. Knock it on a coloured pipe and the line goes live or dead, as if its wheel were turned.",
+  "subtitles.backrooms.entity.plumber.tap": "Wrench taps a pipe",
+  "subtitles.backrooms.entity.plumber.clang": "Wrench bangs a pipe",
+  "subtitles.backrooms.entity.plumber.step": "Heavy footsteps",
+  "subtitles.backrooms.entity.plumber.scrape": "Wrench scrapes",
+  "subtitles.backrooms.entity.plumber.wrap": "Joint wrapped",
+  "subtitles.backrooms.entity.plumber.windup": "Wrench drawn back",
+  "subtitles.backrooms.entity.plumber.strike": "Plumber strikes",
+  "subtitles.backrooms.entity.plumber.hurt": "Plumber hisses",
+  "subtitles.backrooms.entity.plumber.death": "Plumber falls"
 }

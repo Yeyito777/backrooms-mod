@@ -74,6 +74,7 @@ public final class CodexTab {
 			Map.entry("entities/hauler", 2),
 			Map.entry("entities/linesman", 4),
 			Map.entry("entities/shipment", 4),
+			Map.entry("entities/plumber", 4),
 			Map.entry("levels/level_0", 1),
 			Map.entry("levels/level_1", 2),
 			Map.entry("levels/level_2", 3));
@@ -97,7 +98,8 @@ public final class CodexTab {
 			Map.entry("night_watchman", new Framing(15, 1.35f, 205)),
 			Map.entry("hauler", new Framing(34, 0.8f, 215)),
 			Map.entry("linesman", new Framing(15, 1.6f, 215)),
-			Map.entry("shipment", new Framing(20, 1.0f, 205)));
+			Map.entry("shipment", new Framing(20, 1.0f, 205)),
+			Map.entry("plumber", new Framing(16, 1.25f, 205)));
 	private static final Map<String, Framing> ICON = Map.ofEntries(
 			Map.entry("tenant", new Framing(12, 2.1f, 200)),
 			Map.entry("sop", new Framing(9, 0.45f, 215)),
@@ -114,7 +116,8 @@ public final class CodexTab {
 			Map.entry("night_watchman", new Framing(7, 1.45f, 205)),
 			Map.entry("hauler", new Framing(15, 0.8f, 215)),
 			Map.entry("linesman", new Framing(6, 1.6f, 215)),
-			Map.entry("shipment", new Framing(9, 1.0f, 205)));
+			Map.entry("shipment", new Framing(9, 1.0f, 205)),
+			Map.entry("plumber", new Framing(7, 1.35f, 205)));
 
 	private CodexTab() {}
 
@@ -340,6 +343,7 @@ public final class CodexTab {
 				case com.yeyito.backrooms.entity.Linesman ln -> ln.idleAnimationState.start(0);
 				case com.yeyito.backrooms.entity.Shipment s -> s.showInCodex();
 				case com.yeyito.backrooms.entity.Lagger lg -> lg.clingAnimationState.start(0);
+				case com.yeyito.backrooms.entity.Plumber pl -> pl.showInCodex();
 				default -> {}
 			}
 			return e;

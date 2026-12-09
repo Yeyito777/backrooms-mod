@@ -72,7 +72,7 @@ final class Level2Qa {
 
 	// ---- arriving ----
 
-	private static void arrive(ClientGameTestContext ctx, TestSingleplayerContext world, Level2Layout l) {
+	static void arrive(ClientGameTestContext ctx, TestSingleplayerContext world, Level2Layout l) {
 		int[] from = here(world);
 		// where it lands (the sector's landing, open, a floor underfoot), the run's record, thirst and the landing
 		// crate are checked headless (LevelsTests.level2Arrival); here only that it got there, then the sound and pictures

@@ -2593,5 +2593,67 @@
       "backrooms:entity/lagger/death"
     ],
     "subtitle": "subtitles.backrooms.entity.lagger.death"
+  },
+  "entity.plumber.tap": {
+    "sounds": [
+      "backrooms:entity/plumber/tap1",
+      "backrooms:entity/plumber/tap2",
+      "backrooms:entity/plumber/tap3"
+    ],
+    "subtitle": "subtitles.backrooms.entity.plumber.tap"
+  },
+  "entity.plumber.clang": {
+    "sounds": [
+      "backrooms:entity/plumber/clang"
+    ],
+    "subtitle": "subtitles.backrooms.entity.plumber.clang"
+  },
+  "entity.plumber.step": {
+    "sounds": [
+      "backrooms:entity/plumber/step1",
+      "backrooms:entity/plumber/step2",
+      "backrooms:entity/plumber/step3",
+      "backrooms:entity/plumber/step4"
+    ],
+    "subtitle": "subtitles.backrooms.entity.plumber.step"
+  },
+  "entity.plumber.scrape": {
+    "sounds": [
+      "backrooms:entity/plumber/scrape1",
+      "backrooms:entity/plumber/scrape2"
+    ],
+    "subtitle": "subtitles.backrooms.entity.plumber.scrape"
+  },
+  "entity.plumber.wrap": {
+    "sounds": [
+      "backrooms:entity/plumber/wrap"
+    ],
+    "subtitle": "subtitles.backrooms.entity.plumber.wrap"
+  },
+  "entity.plumber.windup": {
+    "sounds": [
+      "backrooms:entity/plumber/windup"
+    ],
+    "subtitle": "subtitles.backrooms.entity.plumber.windup"
+  },
+  "entity.plumber.strike": {
+    "sounds": [
+      "backrooms:entity/plumber/strike"
+    ],
+    "subtitle": "subtitles.backrooms.entity.plumber.strike"
+  },
+  "entity.plumber.hurt": {
+    "sounds": [
+      "backrooms:entity/plumber/hurt1",
+      "backrooms:entity/plumber/hurt2",
+      "backrooms:entity/plumber/hurt3"
+    ],
+    "subtitle": "subtitles.backrooms.entity.plumber.hurt"
+  },
+  "entity.plumber.death": {
+    "sounds": [
+      "backrooms:entity/plumber/death"
+    ],
+    "subtitle": "subtitles.backrooms.entity.plumber.death"
   }
 }

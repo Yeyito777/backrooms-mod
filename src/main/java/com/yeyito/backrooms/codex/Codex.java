@@ -69,7 +69,8 @@ public final class Codex {
 			BackroomsEntities.LINESMAN,
 			BackroomsEntities.SHIPMENT,
 			BackroomsEntities.SHELF_CRAWLER,
-			BackroomsEntities.LAGGER);
+			BackroomsEntities.LAGGER,
+			BackroomsEntities.PLUMBER);
 	/** The creatures each level holds (the Codex's per-level Entities grid). */
 	public static final Map<String, List<EntityType<?>>> CREATURES_BY_LEVEL = Map.of(
 			"level_0", List.of(BackroomsEntities.TENANT, BackroomsEntities.SOP, BackroomsEntities.DANGLER, BackroomsEntities.HUMMER,
@@ -77,7 +78,8 @@ public final class Codex {
 			"level_1", List.of(BackroomsEntities.BURNOUT, BackroomsEntities.NIGHT_WATCHMAN, BackroomsEntities.STOWAWAY,
 					BackroomsEntities.HAULER,
 					BackroomsEntities.LINESMAN, BackroomsEntities.SHIPMENT, BackroomsEntities.SHELF_CRAWLER),
-			"level_2", List.of(BackroomsEntities.KNOCKER, BackroomsEntities.LAGGER));
+			"level_2", List.of(BackroomsEntities.KNOCKER, BackroomsEntities.LAGGER,
+					BackroomsEntities.PLUMBER));
 	/**
 	 * How seldom a creature turns up, on the items' tiers (LootRarity): from its spawn rule's try period, chance and
 	 * cap. Hummer: a try every 4 s, up to 6 at the lights. Sop: a coin flip every 20 s, 2. Dangler: only under the
@@ -120,6 +122,10 @@ public final class Codex {
 	 * Lagger (common, Level 2): a try every 5 s per player (Lagger.PERIOD) placing 1-3 on a live line's pipe 12-40
 	 * blocks off and out of sight, up to 12 within 64 blocks: every live line near you carries some within a minute;
 	 * a dead line never does (they drop off when it goes cold).
+	 * Plumber (legendary, Level 2): a try a minute per player at 1 in 200 (Plumber.PERIOD, CHANCE), only 200+ blocks
+	 * from where the player came down into Level 2 and only while none is in the level: one per 200 minutes out there;
+	 * placement (under one of the sector's three lines, 32-60 blocks off, out of sight) finds a spot nearly every try
+	 * (PlumberTests.spawning): one per ~3.3-3.5 hours of Level 2 play away from the arrival, none near it.
 	 * A creature not listed is common.
 	 */
 	public static final Map<EntityType<?>, LootRarity> CREATURE_RARITY = Map.ofEntries(
@@ -138,7 +144,8 @@ public final class Codex {
 			Map.entry(BackroomsEntities.NIGHT_WATCHMAN, LootRarity.LEGENDARY),
 			Map.entry(BackroomsEntities.HAULER, LootRarity.RARE),
 			Map.entry(BackroomsEntities.LINESMAN, LootRarity.EPIC),
-			Map.entry(BackroomsEntities.SHIPMENT, LootRarity.MYTHICAL));
+			Map.entry(BackroomsEntities.SHIPMENT, LootRarity.MYTHICAL),
+			Map.entry(BackroomsEntities.PLUMBER, LootRarity.LEGENDARY));
 
 	public static LootRarity rarity(EntityType<?> type) {
 		return CREATURE_RARITY.getOrDefault(type, LootRarity.COMMON);
