@@ -59,6 +59,8 @@ public class Plumber extends Monster {
 
 	/** Blocks from its line's centre line that still count as under it (a 3-wide tunnel, a 5-wide node room). */
 	public static final double ON_LINE = 2.7;
+	/** How far down its line a wrench rung on the pipe carries to it. */
+	public static final double RING = 96;
 	/** It hears a player under its line walking this far off, sprinting this far; anyone at all this close. */
 	public static final double HEAR = 20, HEAR_SPRINT = 28, NEAR = 3.0;
 	/** Ticks with its head to the pipe before the clang; ticks of the clang. */
@@ -508,6 +510,26 @@ public class Plumber extends Monster {
 			setState(LISTENING);
 		}
 		return hurt;
+	}
+
+	/**
+	 * A wrench rang on line {@code line} of sector {@code s} at {@code p}: a Plumber walking that line (anywhere along
+	 * it, within {@link #RING} blocks) hears it through the pipe as plainly as a footstep under it, and comes. The
+	 * Plumber's own wrench rings its line like this every turn, which is the price of turning a line from anywhere.
+	 */
+	public static void ring(ServerLevel level, Level2Layout.Sector s, int line, ServerPlayer p) {
+		if (p.isCreative() || p.isSpectator()) return;
+		for (Plumber pl : level.getEntitiesOfClass(Plumber.class, p.getBoundingBox().inflate(RING))) {
+			if (pl.line != line || pl.sx != s.sx || pl.sz != s.sz || pl.quarry != null || !pl.isAlive()) continue;
+			int[][] r = pl.route();
+			if (r == null) continue;
+			pl.quarry = p.getUUID();
+			pl.heardAt = project(r, p.getX(), p.getZ(), null);
+			pl.unheard = 0;
+			pl.heard++;
+			pl.timer = LISTEN;
+			pl.setState(LISTENING);
+		}
 	}
 
 	@Override

@@ -125,6 +125,20 @@ public class PlumberTests {
 		p.getCooldowns().removeCooldown(p.getCooldowns().getCooldownGroup(p.getMainHandItem()));
 		use(p, pipe);
 		c.check(pr.live(s, line) == before, "plumber's wrench: knocked again, it turns back");
+		// the knock rings down the line: a Plumber walking it far off hears it and comes
+		Vec3 farOn = on(r, Math.min(Plumber.length(r) - 2, 8 + 40));
+		Headless.loadChunks(level, (int) farOn.x, (int) farOn.z, 16);
+		Plumber listener = summon(level, s, line, farOn, false);
+		Plumber other = summon(level, s, (line + 1) % 3, farOn, false);
+		p.getCooldowns().removeCooldown(p.getCooldowns().getCooldownGroup(p.getMainHandItem()));
+		use(p, pipe);
+		c.check(p.getUUID().equals(listener.quarry()) && listener.state() == Plumber.LISTENING,
+				"plumber's wrench: a Plumber " + (int) listener.distanceTo(p) + " blocks down the same line hears the knock (state " + listener.state() + ")");
+		c.check(other.quarry() == null, "plumber's wrench: one on another line doesn't");
+		listener.discard();
+		other.discard();
+		p.getCooldowns().removeCooldown(p.getCooldowns().getCooldownGroup(p.getMainHandItem()));
+		use(p, pipe);
 		// grey pipe carries nothing
 		BlockPos grey = null;
 		for (int dx = -40; dx <= 40 && grey == null; dx++) {

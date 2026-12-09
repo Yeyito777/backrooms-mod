@@ -47,6 +47,9 @@ carries nothing. One turn a second, never wears out. Why this: the boiler puzzle
 and back past its jets; the wrench lets you set a line from under any stretch of it. It does not open the boiler room
 by itself (the lines still have to be full, and their joints still jet), and the overseer's master valve (legendary
 exit) and things lane's gate-valve handle stay their own things.
+The price (the owner's Level 0 bar: help that costs you comfort): every knock rings the whole line, and a Plumber
+walking that line within 96 blocks hears it as plainly as a footstep under it and comes (`Plumber.ring`). Another one
+turns up every few hours, so turning a line from afar is also telling its line where you are.
 
 ## How rare (the arithmetic)
 `Level2Spawner` rule: a try every 1200 ticks (1 minute) per player at 1 in 200 (`Plumber.PERIOD`, `CHANCE`), only while
@@ -66,6 +69,7 @@ time, placements 32-60 off, out of sight, under a line; it knocks on the pipe wa
 joint, keeps under its pipe; a sneaking player 10 blocks off under its line isn't heard, a walking one is (still,
 clang, comes); it strikes the head/torso/arms without killing from full; a step back during the wind-up makes it miss;
 a player in a side tunnel is given up and it never leaves its line; its blows kill in about 9; the wrench turns a line
-from its pipe and back, and grey pipe turns nothing. `DropsTests`: 100 killed drop 100 wrenches. In game
+from its pipe and back, a Plumber down the same line hears the knock (one on another line doesn't), and grey pipe
+turns nothing. `DropsTests`: 100 killed drop 100 wrenches. In game
 (`PlumberQa`): walking its line toward you, listening, close up as it comes, its Codex entry, the wrench dropped and
 knocked on the pipe in first person turning the line, its Codex page.

@@ -20,7 +20,8 @@ import org.jspecify.annotations.Nullable;
  * The Plumber's Wrench (its drop, legendary): used on any pipe of one of a sector's three steam lines in Level 2 (a
  * painted pipe or a cracked joint, red, yellow or blue), it turns that line live or dead from where you stand, as a
  * valve key would at the line's wheel ({@link Level2Pressure#turnLine}). The knock rings down the pipe; the needles and
- * the wheel follow. Grey pipe carries nothing and it does nothing there; it never wears out.
+ * the wheel follow, and anything walking that line hears it ({@link Plumber#ring}). Grey pipe carries nothing and it
+ * does nothing there; it never wears out.
  */
 public final class PlumbersWrenchItem extends Item {
 	/** Ticks between turns, so one use is one turn. */
@@ -65,6 +66,7 @@ public final class PlumbersWrenchItem extends Item {
 		level.playSound(null, pos, Plumber.CLANG, SoundSource.PLAYERS, 1.6F, live ? 1.05F : 0.9F);
 		level.playSound(null, pos, com.yeyito.backrooms.block.level2.Level2Blocks.VALVE_TURN, SoundSource.BLOCKS, 0.8F, live ? 0.9F : 0.75F);
 		if (player != null) player.getCooldowns().addCooldown(ctx.getItemInHand(), COOLDOWN);
+		if (player instanceof net.minecraft.server.level.ServerPlayer sp) Plumber.ring(level, s[0], line, sp);
 		return InteractionResult.SUCCESS;
 	}
 }
