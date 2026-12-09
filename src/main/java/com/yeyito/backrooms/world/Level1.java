@@ -59,6 +59,11 @@ public final class Level1 {
 		return seed == null ? null : props(seed).layout();
 	}
 
+	/** Client side: the world seed the server sent (any level's layout can use it), or null if not told yet. */
+	public static @org.jspecify.annotations.Nullable Long knownSeed() {
+		return clientSeed;
+	}
+
 	/** Client side: the server's {@link Seed} arrived. */
 	public static void clientSeed(long seed) {
 		clientSeed = seed;

@@ -30,11 +30,32 @@ public final class Level2 {
 	/** Air temperature, degrees C (Warmth). */
 	public static final float AIR = 34f;
 
+	private static volatile @org.jspecify.annotations.Nullable Level2Layout layout;
+
 	private Level2() {}
+
+	/** The layout for a seed, cached for the last seed asked about. */
+	public static Level2Layout layout(long seed) {
+		Level2Layout l = layout;
+		if (l == null || l.seed() != seed) layout = l = new Level2Layout(seed);
+		return l;
+	}
+
+	/**
+	 * The layout on either side: a server level's generator's (or its seed's), or on a client the seed the server sent
+	 * ({@link Level1#knownSeed}); null if not known yet.
+	 */
+	public static @org.jspecify.annotations.Nullable Level2Layout layout(net.minecraft.world.level.Level level) {
+		if (level instanceof net.minecraft.server.level.ServerLevel s) {
+			return s.getChunkSource().getGenerator() instanceof Level2ChunkGenerator g ? g.layout(s.getSeed()) : layout(s.getSeed());
+		}
+		Long seed = Level1.knownSeed();
+		return seed == null ? null : layout(seed);
+	}
 
 	/** Where people coming down at column (x, z) step off the lift: {feet, yaw}. */
 	public static Levels.Landing landing(long seed, int x, int z) {
-		int[] spot = new Level2Layout(seed).sectorAt(x, z).landingSpot();
+		int[] spot = layout(seed).sectorAt(x, z).landingSpot();
 		return new Levels.Landing(new Vec3(spot[0] + 0.5, Level2Layout.FLOOR_Y + 1, spot[1] + 0.5), spot[2]);
 	}
 

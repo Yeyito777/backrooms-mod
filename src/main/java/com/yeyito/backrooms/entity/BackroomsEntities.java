@@ -128,6 +128,6 @@ public final class BackroomsEntities {
 		FabricDefaultAttributeRegistry.register(SHELF_CRAWLER, ShelfCrawler.createAttributes());
 		Level0Spawner.init();
 		Level1Spawner.init();
-		Knocker.init();
+		Level2Spawner.init();
 	}
 }

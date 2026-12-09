@@ -24,6 +24,8 @@ public final class Level2Layout {
 	public static final int CEILING_Y = 5;
 	public static final int PIPE_Y = 4;
 	public static final int BOILER_TOP = 11;
+	/** The dimension's span (data/backrooms/dimension_type/level_2.json): solid below the subfloor, room above for tall spaces. */
+	public static final int MIN_Y = -16, MAX_Y = 31;
 
 	public static final int SECTOR = 128;
 	public static final int GRID = 8;
@@ -665,6 +667,166 @@ public final class Level2Layout {
 			for (int k = 1; k <= 5; k++) if (x == c[0] + in[0] * k && z == c[1] + in[1] * k) return new int[] {line.colour, 1};
 		}
 		return null;
+	}
+
+	// ---- regions ----
+
+	/** Level 2's regions (design/levels/level2/PLAN.md): MAINS is today's tunnels and every landing's neighbourhood. */
+	public enum Region { MAINS, STEAM_GALLERIES, OLD_BRICK, FLOODED_SUMPS, FURNACE_WORKS, COLD_MAINS }
+
+	public static final int REGION_CELL = 256;
+	/** Border blend width, in blocks: a region's look scales with its weight, 0 on the border to 1 this far in. */
+	private static final double REGION_BLEND = 24;
+	/** The MAINS pocket round a landing: full weight within POCKET_IN of the arrival spot, none past POCKET. */
+	private static final double POCKET_IN = 12, POCKET = 40;
+	private static final Region[] REGION_ODDS = {
+			Region.MAINS, Region.STEAM_GALLERIES, Region.STEAM_GALLERIES, Region.OLD_BRICK, Region.OLD_BRICK,
+			Region.FLOODED_SUMPS, Region.FLOODED_SUMPS, Region.FURNACE_WORKS, Region.FURNACE_WORKS, Region.COLD_MAINS,
+			Region.COLD_MAINS,
+	};
+
+	/** The region of a column. */
+	public Region region(int x, int z) {
+		return regionAt(x, z).region;
+	}
+
+	/** How far inside its region a column is: 0 on a border, rising to 1 about {@link #REGION_BLEND} blocks in. */
+	public double regionWeight(int x, int z) {
+		return regionAt(x, z).weight;
+	}
+
+	/** {@link #regionWeight} if the column is in region {@code r}, else 0. */
+	public double weight(Region r, int x, int z) {
+		RegionAt at = regionAt(x, z);
+		return at.region == r ? at.weight : 0;
+	}
+
+	/** A node's region: the one at its centre (for whole-node choices: shapes, sites, spawns). */
+	public Region nodeRegion(int I, int J) {
+		return region(I * GRID + 4, J * GRID + 4);
+	}
+
+	private record RegionAt(Region region, double weight) {}
+
+	/** Last few region lookups per thread: every column asks for its region several times. */
+	private final ThreadLocal<long[]> regionKeys = ThreadLocal.withInitial(() -> {
+		long[] k = new long[64];
+		java.util.Arrays.fill(k, Long.MIN_VALUE);
+		return k;
+	});
+	private final ThreadLocal<RegionAt[]> regionVals = ThreadLocal.withInitial(() -> new RegionAt[64]);
+
+	private RegionAt regionAt(int x, int z) {
+		long key = ((long) x << 32) ^ (z & 0xFFFFFFFFL);
+		int slot = (int) (mix(key) & 63);
+		long[] keys = regionKeys.get();
+		RegionAt[] vals = regionVals.get();
+		if (keys[slot] == key) return vals[slot];
+		RegionAt at = computeRegion(x, z);
+		keys[slot] = key;
+		vals[slot] = at;
+		return at;
+	}
+
+	/**
+	 * The nearest of a jittered grid of cell centres (noise on the border so it isn't a straight line), then the landing
+	 * pockets: near a landing the cell's region fades out and MAINS fades in, meeting at zero weight.
+	 */
+	private RegionAt computeRegion(int x, int z) {
+		double wx = x + (noise(170, x, z, 32) - 0.5) * 48, wz = z + (noise(171, x, z, 32) - 0.5) * 48;
+		int gx = Math.floorDiv((int) Math.floor(wx), REGION_CELL), gz = Math.floorDiv((int) Math.floor(wz), REGION_CELL);
+		int bx = 0, bz = 0;
+		double best = Double.MAX_VALUE, second = Double.MAX_VALUE;
+		for (int i = gx - 1; i <= gx + 1; i++) {
+			for (int j = gz - 1; j <= gz + 1; j++) {
+				double cx = (i + 0.5 + 0.35 * (2 * unit(hash(172, i, j)) - 1)) * REGION_CELL;
+				double cz = (j + 0.5 + 0.35 * (2 * unit(hash(173, i, j)) - 1)) * REGION_CELL;
+				double d = Math.sqrt((wx - cx) * (wx - cx) + (wz - cz) * (wz - cz));
+				if (d < best) { second = best; best = d; bx = i; bz = j; }
+				else if (d < second) second = d;
+			}
+		}
+		double depth = (second - best) / 2;
+		Region region = REGION_ODDS[(int) (unit(hash(174, bx, bz)) * REGION_ODDS.length)];
+		double w = smooth(Math.max(0, Math.min(1, (depth - 2) / REGION_BLEND)));
+		double pocket = pocket(x, z);
+		if (pocket <= 0) return new RegionAt(region, w);
+		if (region == Region.MAINS) return new RegionAt(region, Math.max(w, pocket));
+		if (pocket >= 0.5) return new RegionAt(Region.MAINS, smooth(2 * pocket - 1));
+		return new RegionAt(region, w * smooth(1 - 2 * pocket));
+	}
+
+	/** 1 within POCKET_IN of a landing's arrival spot, falling to 0 at POCKET. */
+	private double pocket(int x, int z) {
+		int sx = Math.floorDiv(x, SECTOR), sz = Math.floorDiv(z, SECTOR);
+		double best = 0;
+		for (int i = sx - 1; i <= sx + 1; i++) {
+			for (int j = sz - 1; j <= sz + 1; j++) {
+				int[] a = sector(i, j).landingSpot();
+				double d = Math.sqrt((double) (x - a[0]) * (x - a[0]) + (double) (z - a[1]) * (z - a[1]));
+				best = Math.max(best, Math.min(1, (POCKET - d) / (POCKET - POCKET_IN)));
+			}
+		}
+		return best;
+	}
+
+	// ---- heights ----
+
+	/** The floor block's y at a column (you stand at floorY + 1). */
+	public int floorY(int x, int z) {
+		return FLOOR_Y;
+	}
+
+	/** The ceiling block's y at a column: CEILING_Y in tunnels, BOILER_TOP over the boiler room. */
+	public int ceilingY(int x, int z) {
+		return cell(x, z) == Cell.BOILER ? BOILER_TOP : CEILING_Y;
+	}
+
+	/** {@link #waterTop} of a dry column. */
+	public static final int DRY = Integer.MIN_VALUE;
+
+	/**
+	 * The y of the highest water block in a column, or {@link #DRY}: the flooded sumps wade at floorY + 1 (one deep over a
+	 * floor sunk to 0), with sump pits and drain channels deeper here and there.
+	 */
+	public int waterTop(int x, int z) {
+		return DRY;
+	}
+
+	// ---- space shapes ----
+
+	/** What a node's space is shaped as (the world lane's shapes; TUNNEL is the plain 3 x 3 run). */
+	public enum Shape { TUNNEL }
+
+	/** The shape a node takes. */
+	public Shape shape(int I, int J) {
+		return Shape.TUNNEL;
+	}
+
+	/** Whether a column is in the manifold (the sub-biome; Place.MANIFOLD). */
+	public boolean manifold(int x, int z) {
+		return false;
+	}
+
+	/**
+	 * A node free for a landmark site: plain kind, no line on it or any tunnel out of it, not on the boiler room's ring
+	 * or next to a landing, and not taken by a shape or the manifold.
+	 */
+	public boolean freeNode(int I, int J) {
+		if (!nodeOpen(I, J) || kind(I, J) != K_PLAIN || shape(I, J) != Shape.TUNNEL) return false;
+		int i = Math.floorMod(I, N), j = Math.floorMod(J, N);
+		if (i >= RING_LO && i <= RING_HI && j >= RING_LO && j <= RING_HI) return false;
+		Sector s = sectorOfNode(I, J);
+		int n = idx(i, j);
+		if (s.nodeLine[n] >= 0) return false;
+		if (i < N - 1 && s.eastLine[n] >= 0 || i > 0 && s.eastLine[idx(i - 1, j)] >= 0) return false;
+		if (j < N - 1 && s.southLine[n] >= 0 || j > 0 && s.southLine[idx(i, j - 1)] >= 0) return false;
+		for (int d = 0; d < 4; d++) {
+			int k = kind(I + STEP[d][0], J + STEP[d][1]);
+			if (k == K_LANDING || k == K_STASH) return false;
+		}
+		if (Math.abs(i - s.landing % N) + Math.abs(j - s.landing / N) <= 2) return false;
+		return !manifold(I * GRID + 4, J * GRID + 4);
 	}
 
 	// ---- details ----

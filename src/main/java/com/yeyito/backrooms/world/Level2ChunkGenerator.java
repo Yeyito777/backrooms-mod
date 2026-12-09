@@ -55,7 +55,8 @@ public final class Level2ChunkGenerator extends ChunkGenerator {
 	public static final MapCodec<Level2ChunkGenerator> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 			Biome.CODEC.fieldOf("biome").forGetter(g -> g.biome)).apply(i, i.stable(Level2ChunkGenerator::new)));
 
-	private static final int HEIGHT = 16;
+	private static final int MIN_Y = Level2Layout.MIN_Y;
+	private static final int HEIGHT = Level2Layout.MAX_Y - Level2Layout.MIN_Y + 1;
 	private static final int TOP = Level2Layout.BOILER_TOP;
 	private static final Direction[] DIRS = {Direction.WEST, Direction.NORTH, Direction.EAST, Direction.SOUTH};
 
@@ -69,7 +70,7 @@ public final class Level2ChunkGenerator extends ChunkGenerator {
 
 	public Level2Layout layout(long seed) {
 		Level2Layout l = layout;
-		if (l == null || l.seed() != seed) layout = l = new Level2Layout(seed);
+		if (l == null || l.seed() != seed) layout = l = Level2.layout(seed);
 		return l;
 	}
 
@@ -91,8 +92,9 @@ public final class Level2ChunkGenerator extends ChunkGenerator {
 			for (int z = 0; z < 16; z++) {
 				int wx = baseX + x, wz = baseZ + z;
 				BlockState[] column = column(l, wx, wz);
-				for (int y = 0; y < column.length; y++) {
-					BlockState state = column[y];
+				for (int i = 0; i < column.length; i++) {
+					BlockState state = column[i];
+					int y = MIN_Y + i;
 					if (state == null || state.isAir()) continue;
 					chunk.setBlockState(pos.set(x, y, z), state);
 					oceanFloor.update(x, y, z, state);
@@ -117,8 +119,20 @@ public final class Level2ChunkGenerator extends ChunkGenerator {
 		chunk.setBlockEntityNbt(tag);
 	}
 
-	/** Block states for y = 0 .. TOP at one column. */
+	/**
+	 * Block states of one column for y = MIN_Y .. MAX_Y, {@code column[y - MIN_Y]} (null = air): solid subfloor below
+	 * y 0, then the tunnel's own column.
+	 */
 	static BlockState[] column(Level2Layout l, int x, int z) {
+		BlockState[] out = new BlockState[HEIGHT];
+		BlockState[] t = tunnelColumn(l, x, z);
+		for (int y = MIN_Y; y < 0; y++) out[y - MIN_Y] = Level2Blocks.SUBFLOOR.defaultBlockState();
+		System.arraycopy(t, 0, out, -MIN_Y, t.length);
+		return out;
+	}
+
+	/** The tunnels' own blocks, y = 0 .. TOP ({@code c[y]}). */
+	private static BlockState[] tunnelColumn(Level2Layout l, int x, int z) {
 		BlockState[] c = new BlockState[TOP + 1];
 		Level2Layout.Cell cell = l.cell(x, z);
 		int F = Level2Layout.FLOOR_Y, C = Level2Layout.CEILING_Y, P = Level2Layout.PIPE_Y;
@@ -294,8 +308,8 @@ public final class Level2ChunkGenerator extends ChunkGenerator {
 	public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor heightAccessor, RandomState randomState) {
 		BlockState[] states = new BlockState[HEIGHT];
 		BlockState[] column = column(layout(randomState.seed()), x, z);
-		for (int y = 0; y < HEIGHT; y++) states[y] = y < column.length && column[y] != null ? column[y] : Blocks.AIR.defaultBlockState();
-		return new NoiseColumn(0, states);
+		for (int i = 0; i < HEIGHT; i++) states[i] = column[i] != null ? column[i] : Blocks.AIR.defaultBlockState();
+		return new NoiseColumn(MIN_Y, states);
 	}
 
 	@Override
@@ -308,7 +322,7 @@ public final class Level2ChunkGenerator extends ChunkGenerator {
 
 	@Override
 	public int getMinY() {
-		return 0;
+		return MIN_Y;
 	}
 
 	@Override

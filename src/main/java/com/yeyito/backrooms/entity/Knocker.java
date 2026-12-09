@@ -547,24 +547,19 @@ public class Knocker extends Monster {
 
 	/** Ticks a player must have spent in Level 2 before one comes for them. */
 	public static final int GRACE = 600;
-	private static final Map<UUID, long[]> SEEN = new HashMap<>();
 
-	public static void init() {
-		ServerTickEvents.END_LEVEL_TICK.register(Knocker::spawnTick);
-	}
-
-	private static void spawnTick(ServerLevel level) {
-		if (!level.dimension().equals(Level2.LEVEL)) return;
-		long time = level.getGameTime();
-		for (ServerPlayer player : level.players()) {
-			long[] seen = SEEN.computeIfAbsent(player.getUUID(), u -> new long[] {time, time});
-			if (time - seen[1] > 100) seen[0] = time; // away and back: a fresh arrival
-			seen[1] = time;
-			if ((time + player.getId() * 13L) % 100 != 0 || time - seen[0] < GRACE || player.isSpectator()) continue;
-			if (!level.getGameRules().get(GameRules.SPAWN_MOBS) || !level.getGameRules().get(GameRules.SPAWN_MONSTERS)
-					|| level.getDifficulty() == Difficulty.PEACEFUL) continue;
-			spawnFor(level, player, level.getRandom());
-		}
+	/** One per player's stretch of tunnel (none within 128 blocks), tried every 5 s after {@link #GRACE} ({@link Level2Spawner}). */
+	static void registerSpawns() {
+		Level2Spawner.register(new Level2Spawner.Rule() {
+			@Override public EntityType<?> type() { return BackroomsEntities.KNOCKER; }
+			@Override public int cap() { return 1; }
+			@Override public int period() { return 100; }
+			@Override public int radius() { return 128; }
+			@Override public int grace() { return GRACE; }
+			@Override public boolean trySpawn(ServerLevel level, ServerPlayer player, RandomSource random) {
+				return spawnFor(level, player, random) != null;
+			}
+		});
 	}
 
 	/**
