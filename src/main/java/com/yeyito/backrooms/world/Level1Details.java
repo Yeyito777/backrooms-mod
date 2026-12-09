@@ -68,6 +68,7 @@ public final class Level1Details {
 		Level1Layout l = props.layout();
 		if (props.landmarks().covers(x, z)) return;   // a landmark owns its footprint
 		int dx = Level1Layout.district(x), dz = Level1Layout.district(z);
+		if (l.shape(dx, dz) == Level1Layout.Shape.YARD) return;   // the container yard is the world lane's, kept as it is
 		if (l.landing(dx, dz) || nearLift(l, x, z, dx, dz)) {
 			floor(l, out, x, z, dx, dz, true);
 			return;
@@ -132,7 +133,7 @@ public final class Level1Details {
 	 */
 	static void mount(Level1Layout l, Prop[] out, int px, int pz, int f, int i) {
 		int dx = Level1Layout.district(px), dz = Level1Layout.district(pz);
-		if (l.lift(dx, dz) || out[1] != null || out[2] != null) return;
+		if (l.lift(dx, dz) || l.shape(dx, dz) == Level1Layout.Shape.YARD || out[1] != null || out[2] != null) return;
 		int[] mid = Level1Layout.middlePillar(dx, dz);
 		if (px == mid[0] && pz == mid[1]) return;   // the breaker's pillar stays clear
 		if ((int) (l.roll(720, px, pz) * 8) != f * 2 + i) return;
