@@ -31,7 +31,7 @@ public class NaturalTests {
 	private static final int CEIL = Level0Layout.CEILING_Y;
 
 	/** HummerQa naturalSpawning: hummers turn up at lit lights round the player, a few, in small groups, out of reach; they leave once no one is near. */
-	@GameTest(environment = "backrooms-gametest:hummer_spawning", maxTicks = 2000)
+	@GameTest(environment = "backrooms-gametest:hummer_spawning", maxTicks = 1700)
 	public void hummer(GameTestHelper helper) {
 		Checks c = new Checks(helper);
 		ServerLevel lvl = Headless.level0(helper);
@@ -41,6 +41,7 @@ public class NaturalTests {
 		ServerPlayer p = Headless.playerAtSpawn(helper);
 		p.setGameMode(GameType.CREATIVE);
 		int[] count = new int[1];
+		List<Hummer> left = new java.util.ArrayList<>();
 		new Steps(helper, c)
 				.waitFor(1400, () -> hummers(lvl, p.position()).size() >= 3, any -> {
 					Vec3 player = new Vec3(spawn[0] + 0.5, Level0Layout.FLOOR_Y + 1, spawn[1] + 0.5);
@@ -65,34 +66,40 @@ public class NaturalTests {
 					c.check(hs.size() <= Hummer.CAP, "hummer: at most " + Hummer.CAP + " near a player (" + hs.size() + ")");
 					c.check(maxPer <= Hummer.PER_LIGHT, "hummer: at most " + Hummer.PER_LIGHT + " at one light (" + maxPer + ")");
 					c.check(near == 0, "hummer: natural spawns are 12+ blocks across from the player (" + near + " nearer, nearest " + String.format("%.2f", nearest) + ")");
-					// despawn when far: the player (as a spectator, so no walls hurt) goes 72 blocks off; the natural ones leave.
-					// Only ticking entities check: at simulation distance 6 the hummers 60+ blocks behind would just stop
-					// ticking (as in vanilla), so this part runs at the default 12 (its own environment: nothing else runs)
-					Headless.server(helper).getPlayerList().setSimulationDistance(12);
+					// despawn when far: the player (as a spectator, so no walls hurt) goes 100 blocks off, away from where most
+					// of them are, so none is within RADIUS (and the nearer ones are inside vanilla's 128-block despawn line, so
+					// leaving proves the Hummer's own rule). Hummer.checkDespawn is called on each directly: whether a test
+					// server still ticks chunks that far from a stand-in player depends on the seed's layout, not on the rule.
 					p.setGameMode(GameType.SPECTATOR);
-					p.teleportTo(lvl, spawn[0] + 72.5, Headless.standY(Headless.seed(helper), spawn[0] + 72.5, spawn[1] + 0.5), spawn[1] + 0.5, Set.of(), 0, 0, false);
+					double mx = 0, mz = 0;
+					for (Hummer h : hs) {
+						mx += h.getX() - (spawn[0] + 0.5);
+						mz += h.getZ() - (spawn[1] + 0.5);
+					}
+					boolean alongX = Math.abs(mx) >= Math.abs(mz);
+					int sign = (alongX ? mx : mz) > 0 ? -1 : 1;
+					double tx = spawn[0] + 0.5 + (alongX ? 100 * sign : 0), tz = spawn[1] + 0.5 + (alongX ? 0 : 100 * sign);
+					p.teleportTo(lvl, tx, Headless.standY(Headless.seed(helper), tx, tz), tz, Set.of(), 0, 0, false);
+					left.addAll(hs);
 				})
-				// they leave within a couple of seconds; poll (a loaded machine ticks chunks late) instead of a fixed wait
-				.waitFor(300, () -> farHummers(lvl, spawn) == 0, any -> {
-					// the ones still within RADIUS of the player (spawned on its side of the spawn) rightly stay
-					List<Hummer> near = lvl.getEntities(BackroomsEntities.HUMMER, new AABB(new BlockPos(spawn[0], CEIL, spawn[1])).inflate(60), e -> true);
-					int left = farHummers(lvl, spawn), stay = near.size() - left;
-					c.check(count[0] > stay && left == 0, "hummer: natural hummers despawn once no player is within " + Level0Spawner.RADIUS + " blocks ("
-							+ left + " left of " + (count[0] - stay) + "; " + stay + " still near the player)");
+				.idle(2)
+				.then(() -> {
+					int far = 0, stayed = 0;
+					for (Hummer h : left) {
+						if (h.isRemoved()) { far++; continue; }
+						if (lvl.getNearestPlayer(h, Level0Spawner.RADIUS) != null) continue;
+						far++;
+						h.checkDespawn();
+						if (!h.isRemoved()) stayed++;
+					}
+					c.check(far > 0 && stayed == 0, "hummer: natural hummers despawn once no player is within " + Level0Spawner.RADIUS + " blocks ("
+							+ stayed + " stayed of " + far + ")");
 				})
 				.run(() -> {
 					Headless.server(helper).getPlayerList().setSimulationDistance(6);
 					Headless.leave(p);
 					lvl.getEntities(BackroomsEntities.HUMMER, e -> true).forEach(Entity::discard);
 				});
-	}
-
-	/** Hummers around the spawn with no player within Level0Spawner.RADIUS: the ones that should have left. */
-	private static int farHummers(ServerLevel lvl, int[] spawn) {
-		int n = 0;
-		for (Hummer h : lvl.getEntities(BackroomsEntities.HUMMER, new AABB(new BlockPos(spawn[0], CEIL, spawn[1])).inflate(60), e -> true))
-			if (lvl.getNearestPlayer(h, Level0Spawner.RADIUS) == null) n++;
-		return n;
 	}
 
 	private static List<Hummer> hummers(ServerLevel lvl, Vec3 p) {
