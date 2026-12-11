@@ -137,7 +137,15 @@ final class PegQa {
 		ctx.waitTicks(20);
 		Pose pose = ctx.computeOnClient(mc -> mc.player.getPose());
 		if (pose != Pose.STANDING) throw new AssertionError("standing on a peg, but the pose is " + pose);
-		if (ctx.computeOnClient(mc -> mc.player.isSprinting())) throw new AssertionError("sprinting on a peg");
+		// you can run on a peg (owner Dec 11: never sprinting was too punishing)
+		ctx.getInput().holdKey(o -> o.keySprint);
+		ctx.getInput().holdKey(o -> o.keyUp);
+		ctx.waitTicks(10);
+		boolean ran = ctx.computeOnClient(mc -> mc.player.isSprinting());
+		ctx.getInput().releaseKey(o -> o.keyUp);
+		ctx.getInput().releaseKey(o -> o.keySprint);
+		ctx.waitTicks(10);
+		if (!ran) throw new AssertionError("can't sprint on a peg");
 
 		// taking it off (the peg icon by the part's name) gives it back
 		ctx.runOnClient(mc -> ClientPlayNetworking.send(new Treatment.Treat(BodyPart.LEFT_LEG.ordinal(), Treatment.FIT,

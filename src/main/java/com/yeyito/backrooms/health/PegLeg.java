@@ -9,7 +9,7 @@ import net.minecraft.world.entity.player.Player;
 
 /**
  * The peg leg (HEALTH.md "Lost limbs"): fitted to a lost leg with Treatment.FIT, it lets you stand (Health.crawling)
- * at 0.7 pace, never sprinting, with a limp (client Limp) and a hollow wooden knock on its footfalls
+ * at 0.8 pace (two pegs 0.64), sprinting allowed, with a limp (client Limp) and a hollow wooden knock on its footfalls
  * (tools/pegsounds/gen.py, made from scratch).
  */
 public final class PegLeg {

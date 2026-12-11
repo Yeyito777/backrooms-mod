@@ -173,7 +173,7 @@ player model show a stump (the `Lost` icon on the doll).
 
 **Peg leg (Dec 8):** crafted from duct tape, cloth scrap and two sticks. Dropped on a lost leg it straps on in about
 2 s (refused on a whole leg, a fitted one, or a stump still bleeding over 0.02 L/min); its icon by the part's name takes
-it off and gives it back. On a peg you stand and walk at 0.7 pace, never sprint, limp, and its footfalls knock
+it off and gives it back. On a peg you stand and walk at 0.8 pace (two pegs 0.64; owner Dec 11: sprinting allowed, it was too punishing), limp, and its footfalls knock
 (tools/pegsounds). The peg is drawn on the doll and the player model (HealthLayer; art from design/tools/peg_leg.py).
 
 **Limping:** a broken, dislocated, weak (muscle under 50), splinted, crooked or pegged leg limps on the player model

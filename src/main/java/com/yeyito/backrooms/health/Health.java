@@ -302,7 +302,7 @@ public final class Health {
 		float move = 1;
 		for (BodyPart leg : new BodyPart[]{BodyPart.RIGHT_LEG, BodyPart.LEFT_LEG}) {
 			Part t = b.part(leg);
-			float f = t.lost() ? (t.peg ? 0.7f : 0.5f) : 0.6f + 0.4f * t.muscle / 100f;
+			float f = t.lost() ? (t.peg ? PEG_PACE : 0.5f) : 0.6f + 0.4f * t.muscle / 100f;
 			if (t.bone == Part.BROKEN) f *= t.splint ? 0.65f + 0.15f * t.splintQ : 0.55f;
 			if (t.bone == Part.DISLOCATED) f *= 0.75f;
 			if (t.splintStiff()) f *= 0.85f;
@@ -345,11 +345,14 @@ public final class Health {
 		return r.lost() && !r.peg || l.lost() && !l.peg || ro && lo;
 	}
 
-	/** No sprinting on a broken, dislocated or lost leg (checked on the client, which decides sprinting). */
+	/** Walking pace on a peg leg (two pegs: this squared). */
+	public static final float PEG_PACE = 0.8f;
+
+	/** No sprinting on a broken, dislocated or lost leg; a peg runs (checked on the client, which decides sprinting). */
 	public static boolean canSprint(Body b) {
 		for (BodyPart leg : new BodyPart[]{BodyPart.RIGHT_LEG, BodyPart.LEFT_LEG}) {
 			Part t = b.part(leg);
-			if (t.lost() || t.bone != Part.OK || t.splint) return false;
+			if (t.lost() ? !t.peg : t.bone != Part.OK || t.splint) return false;
 		}
 		return !b.unconscious && b.conscious > 0.4f && b.organs[Body.LUNGS] >= 35;
 	}
