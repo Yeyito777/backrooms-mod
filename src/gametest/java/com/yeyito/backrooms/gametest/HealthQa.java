@@ -104,6 +104,7 @@ final class HealthQa {
 				inv.setItem(9 + i++, new ItemStack(item, item.getDefaultMaxStackSize() > 1 ? 3 : 1));
 			}
 			inv.setItem(9 + i, new ItemStack(Items.IRON_SWORD));
+			inv.setItem(10 + i, new ItemStack(BackroomsItems.BOX_CUTTER));
 		});
 		ctx.waitTicks(15);
 		Qa.shot(ctx, "health-0-hud");
@@ -312,13 +313,33 @@ final class HealthQa {
 			move(ctx, sx, r[1]);
 		}
 		Qa.shot(ctx, "health-10-saw");
-		for (int i = 0; i < 20 && minigame(ctx) != null; i++) {
+		int swordStrokes = 8;
+		for (int i = 0; i < 20 && minigame(ctx) != null; i++, swordStrokes++) {
 			move(ctx, sx, r[1] + r[3]);
 			move(ctx, sx, r[1]);
 		}
 		ctx.getInput().releaseMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
 		ctx.waitTicks(8);
 		if (!read(world, b -> b.part(BodyPart.LEFT_LEG).lost())) throw new AssertionError("sawing did not take the leg");
+
+		// the box cutter cuts too, at about a third of the pace (#backrooms:amputates)
+		start(ctx, BodyPart.RIGHT_ARM, new ItemStack(BackroomsItems.BOX_CUTTER), Treatment.SAW);
+		if (minigame(ctx) == null) throw new AssertionError("the box cutter opened no saw minigame");
+		r = rect(ctx);
+		sx = sawLine(ctx);
+		move(ctx, sx, r[1]);
+		ctx.getInput().holdMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+		int cutterStrokes = 0;
+		for (; cutterStrokes < 80 && minigame(ctx) != null; cutterStrokes++) {
+			move(ctx, sx, r[1] + r[3]);
+			move(ctx, sx, r[1]);
+		}
+		ctx.getInput().releaseMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+		ctx.waitTicks(8);
+		System.out.println("[health-qa] saw strokes: sword " + swordStrokes + ", box cutter " + cutterStrokes);
+		if (!read(world, b -> b.part(BodyPart.RIGHT_ARM).lost())) throw new AssertionError("the box cutter did not take the arm (" + cutterStrokes + " strokes)");
+		if (cutterStrokes < swordStrokes * 2) throw new AssertionError("the box cutter cut as fast as a sword: " + cutterStrokes + " strokes vs " + swordStrokes);
+		body(world, b -> b.part(BodyPart.RIGHT_ARM).bleed = 0);
 		PaperDollScreen.selectPart(BodyPart.LEFT_LEG);
 		Qa.shot(ctx, "health-11-lost-leg");
 		ctx.setScreen(() -> null);

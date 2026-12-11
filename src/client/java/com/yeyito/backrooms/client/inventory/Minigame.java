@@ -1042,7 +1042,7 @@ public final class Minigame {
 			}
 			case Treatment.SAW -> {
 				if (Double.isNaN(lastY) || Math.abs(smx - sawX()) > 10) break;
-				saw = Math.min(1, saw + (float) Math.abs(smy - lastY) / 900f);
+				saw = Math.min(1, saw + (float) Math.abs(smy - lastY) / 900f * Treatment.sawSpeed(tool));
 				if (saw - sent >= 0.1f) {
 					HealthCard.send(part, action, tool, saw - sent, 0);
 					sent = saw;

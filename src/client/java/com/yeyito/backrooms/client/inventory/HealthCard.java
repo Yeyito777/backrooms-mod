@@ -143,7 +143,7 @@ final class HealthCard {
 	}
 
 	// ---------- the kit row ----------
-	/** Medical items carried (one entry per item, with the count) plus a sword when one is carried. */
+	/** Medical items carried (one entry per item, with the count) plus the best cutting tool carried (sword, axe, box cutter). */
 	static List<ItemStack> kit(Player p) {
 		Map<Item, Integer> counts = new LinkedHashMap<>();
 		ItemStack sword = ItemStack.EMPTY;
@@ -153,7 +153,7 @@ final class HealthCard {
 			int a = Treatment.action(s);
 			if (a == Treatment.NONE) continue;
 			if (a == Treatment.SAW) {
-				if (sword.isEmpty()) sword = s;
+				if (sword.isEmpty() || Treatment.sawSpeed(s) > Treatment.sawSpeed(sword)) sword = s;   // the best cutting tool
 				continue;
 			}
 			counts.merge(s.getItem(), s.getCount(), Integer::sum);

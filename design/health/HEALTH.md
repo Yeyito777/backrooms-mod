@@ -7,7 +7,7 @@ and every injury is something you treat by hand from the Health tab. Vanilla hea
 Mockups: `icons.png`, `1-limb.png`, `2-wrap.png` (a minigame on screen), `3-torso.png`, `4-minigames.png` (what the
 other minigames show inside that window), `5-hud-low-blood.png`, `6-amputate.png`.
 
-Owner decisions (Dec 7): six parts; amputation in, needs a sword, works like Casualties: Unknown; minigames open
+Owner decisions (Dec 7): six parts; amputation in, works like Casualties: Unknown (Dec 11: any sword, any axe or the box cutter, not only a sword); minigames open
 on screen like Casualties: Unknown; Tweezers and Blood Bag added (registered as items).
 They are rendered by `tools/health.py` (screens) and `tools/health_icons.py` (every icon, as pixel grids).
 The HUD status icons are the moodles in `design/effects/`. This system is what drives them.
@@ -111,7 +111,7 @@ cursor, as in any inventory screen.
 | Painkillers / Sedatives / Adrenaline | Act on the whole body and show as timed moodles. Adrenaline is a last stand: pain ignored and consciousness up, then a crash. |
 | First Aid Kit | Several uses of everything above. |
 | (no item) Set the joint | **Strike** minigame: hit the bone into its outline. Each hit hurts and has a small chance of a fracture. |
-| Any sword: Amputate | Arms and legs only, never on a prosthesis. **Saw** minigame: with the sword held on the cursor, drag back and forth along the dashed line to cut through (`6-amputate.png`). The limb is lost. The nearest part bleeds heavily and loses a lot of skin and muscle. Pain spikes to agony. An infection or rot in that limb goes with it. Use it to save yourself from rot that has turned septic. |
+| Any sword, any axe, the box cutter (#backrooms:amputates): Amputate | Arms and legs only, never on a prosthesis. **Saw** minigame: with the blade held on the cursor (the box cutter cuts at about a third of the pace), drag back and forth along the dashed line to cut through (`6-amputate.png`). The limb is lost. The nearest part bleeds heavily and loses a lot of skin and muscle. Pain spikes to agony. An infection or rot in that limb goes with it. Use it to save yourself from rot that has turned septic. |
 | (no item) Pull the shard | **Pull** minigame: draw it out slowly; going too fast tears skin. Tweezers (a new item) make it safe. |
 
 Healing happens on its own while you are fed, watered and rested, and faster while you sleep. Infection stops a

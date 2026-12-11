@@ -13,7 +13,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -77,8 +76,17 @@ public final class Treatment {
 		if (i == BackroomsItems.TWEEZERS) return PULL;
 		if (i == BackroomsItems.FIRST_AID_KIT) return KIT;
 		if (i == BackroomsItems.PEG_LEG) return FIT;
-		if (stack.is(ItemTags.SWORDS)) return SAW;
+		if (stack.is(AMPUTATES)) return SAW;
 		return NONE;
+	}
+
+	/** What can cut a limb off (#backrooms:amputates): swords, axes, the box cutter. */
+	public static final net.minecraft.tags.TagKey<Item> AMPUTATES = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
+			Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "amputates"));
+
+	/** How fast a tool saws, per stroke: a blade made for boxes takes about three times as long. */
+	public static float sawSpeed(ItemStack stack) {
+		return stack.is(BackroomsItems.BOX_CUTTER) ? 0.35f : 1;
 	}
 
 	/** Acts on the whole body, not a chosen part. */
