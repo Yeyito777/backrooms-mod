@@ -52,7 +52,8 @@ wakes in Level 0, walks, opens a chest and a filing cabinet, every doll tab, the
 (meta.fabricmc.net) in its own directory, `build/libs/backrooms-*.jar` and the fabric-api jar from the Gradle cache in
 `mods/`, `online-mode=false` and `white-list=false` (26.3 servers start whitelisted) in server.properties, and
 `op @a` on its console once the client has joined (the mode waits for op). Co-op rules with stand-in players are
-headless: `scripts/test coop`.
+headless: `scripts/test coop`. `scripts/qa -j 2 remotesleep,remotesleep` (same server, `difficulty=peaceful`) is two
+real clients sleeping: alone at the normal pace, together in seconds.
 
 ### What to run when
 
