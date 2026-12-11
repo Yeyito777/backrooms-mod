@@ -185,7 +185,7 @@ public final class Sleep {
 		boolean all = false, awake = false;
 		int left = 0;
 		for (ServerPlayer p : players) {
-			if (p.isSpectator()) continue;
+			if (p.isSpectator() || p.isCreative()) continue;   // can't sleep, so they don't hold the others up
 			Rest r = rest(p);
 			if (!r.asleep) awake = true;
 			else {

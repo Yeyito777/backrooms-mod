@@ -43,6 +43,13 @@ public abstract class HudMixin {
 	private void backrooms$noXpLevel(GuiGraphicsExtractor g, Font font, int level, Operation<Void> original) {
 	}
 
+	/** No player locator bar: with other players about, vanilla swaps the XP bar's place (sanity here) for it. */
+	@WrapOperation(method = "nextContextualInfoState", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/client/waypoints/ClientWaypointManager;hasWaypoints()Z"))
+	private boolean backrooms$noLocatorBar(net.minecraft.client.waypoints.ClientWaypointManager waypoints, Operation<Boolean> original) {
+		return false;
+	}
+
 	/** Thirst row right above hunger, where air bubbles used to go. */
 	@Inject(method = "extractPlayerHealth", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
 			target = "Lnet/minecraft/client/gui/Hud;extractFood(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/world/entity/player/Player;II)V"))

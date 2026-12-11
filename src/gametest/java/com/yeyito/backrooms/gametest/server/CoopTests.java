@@ -109,9 +109,30 @@ public class CoopTests {
 				});
 	}
 
+	/** One asleep, one in creative (who can't sleep): the creative player doesn't hold the night up. */
+	@GameTest(environment = "backrooms-gametest:coop", maxTicks = 200)
+	public void creativeDoesNotHoldSleepUp(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerPlayer a = Headless.playerAtSpawn(helper);
+		ServerPlayer b = Headless.player0(helper, a.getX() + 1, a.getZ(), 16);
+		b.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+		var rate = Headless.server(helper).tickRateManager();
+		Sleep.rest(a).fatigue = 0.8f;
+		new Steps(helper, c)
+				.then(() -> Sleep.start(a, null, true))
+				.waitFor(20, () -> rate.isSprinting() || others(a, b) > 0,
+						ok -> c.check(ok, "coop: one asleep, one in creative: the night goes by fast" + (others(a, b) > 0 ? " (or someone else is awake: " + others(a, b) + ")" : "")))
+				.run(() -> {
+					Sleep.wake(a, false);
+					if (rate.isSprinting()) rate.stopSprinting();
+					Headless.leave(a);
+					Headless.leave(b);
+				});
+	}
+
 	/** Players awake on the server besides these two (stand-ins of tests running alongside). */
 	private static long others(ServerPlayer a, ServerPlayer b) {
 		return a.level().getServer().getPlayerList().getPlayers().stream()
-				.filter(p -> p != a && p != b && !p.isSpectator() && !Sleep.asleep(p)).count();
+				.filter(p -> p != a && p != b && !p.isSpectator() && !p.isCreative() && !Sleep.asleep(p)).count();
 	}
 }

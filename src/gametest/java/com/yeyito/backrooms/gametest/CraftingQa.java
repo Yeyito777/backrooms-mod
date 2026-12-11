@@ -58,6 +58,9 @@ final class CraftingQa {
 			p.containerMenu.broadcastChanges();
 		});
 		ctx.runOnClient(mc -> bench(mc).focus());
+		// typed characters only reach the game while SDL text input is on (the test's typeChars skips SDL)
+		if (!ctx.computeOnClient(mc -> org.lwjgl.sdl.SDLKeyboard.SDL_TextInputActive(mc.getWindow().handle())))
+			throw new AssertionError("focusing the search bar didn't turn the game's text input on: real typing never arrives");
 		ctx.getInput().typeChars("lan");
 		ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_E);
 		ctx.waitTicks(3);

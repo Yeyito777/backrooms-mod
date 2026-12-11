@@ -92,6 +92,7 @@ public final class BackroomsQa implements FabricClientGameTest {
 		});
 		title("worlds", WorldsServersQa::quick);
 		title("remote", RemoteQa::run); // a real dedicated server (BACKROOMS_QA_SERVER): not in ALL, run it by name
+		title("remotesleep", RemoteSleepQa::run); // two clients on that server: scripts/qa -j 2 remotesleep,remotesleep
 		title("create-world", CreateWorldQa::run);
 		title("loading", ctx -> {
 			TestWorldSave save;
@@ -149,6 +150,7 @@ public final class BackroomsQa implements FabricClientGameTest {
 		world("levelmap", LevelMapQa::run);
 		world("landmarks", LandmarksQa::run);
 		world("ambience", AmbienceQa::run);
+		world("crafting", CraftingQa::run); // part of inventory
 		world("crafting0", Level0CraftingQa::run);
 		world("vitals", VitalsQa::run);
 		world("healthview", HealthViewQa::run);

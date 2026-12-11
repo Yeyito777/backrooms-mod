@@ -232,11 +232,11 @@ public final class WorkbenchPanel {
 	boolean mouseClicked(double mx, double my, int button) {
 		boolean inSearch = mx >= LX && mx < LX + LW && my >= LY && my < LY + 12;
 		if (inSearch) {
-			focused = true;
+			setFocused(true);
 			if (button == InputConstants.MOUSE_BUTTON_RIGHT) setQuery("");
 			return true;
 		}
-		focused = false;
+		setFocused(false);
 		if (mx >= CRAFT_X && mx < CRAFT_X + CRAFT_W && my >= CRAFT_Y && my < CRAFT_Y + CRAFT_H) {
 			if (menu.slots.get(0).hasItem()) {
 				mc.gameMode.handleInventoryButtonClick(menu.containerId, 0);
@@ -262,7 +262,7 @@ public final class WorkbenchPanel {
 	boolean keyPressed(KeyEvent event) {
 		if (!focused) return false;
 		if (event.isEscape()) {
-			focused = false;
+			setFocused(false);
 			return true;
 		}
 		if (event.input() == 42 && !query.isEmpty()) {
@@ -291,7 +291,14 @@ public final class WorkbenchPanel {
 	}
 
 	public void focus() {
-		focused = true;
+		setFocused(true);
+	}
+
+	/** Focus with the game's text input on: in 26.3 (SDL) typed characters only arrive while it is started. */
+	void setFocused(boolean f) {
+		if (focused == f) return;
+		focused = f;
+		mc.textInputManager().onTextInputFocusChange(this, f);
 	}
 
 	/** Tests: centres of the search bar and the Craft button, panel-relative GUI pixels; focus and the pinned recipe. */

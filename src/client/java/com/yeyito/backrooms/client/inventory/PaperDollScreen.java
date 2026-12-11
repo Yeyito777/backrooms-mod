@@ -178,6 +178,7 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 
 	public void setTab(Tab tab) {
 		this.tab = tab;
+		if (tab != Tab.INVENTORY && bench != null) bench.setFocused(false);
 	}
 
 	/** Tests: the centre of a tab, in screen GUI pixels. */
@@ -284,6 +285,7 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 		if (HealthCard.patient == patient) HealthCard.patient = null;
 		if (patient != null) HealthCard.selected = null;
 		if (station != null) station.removed();
+		if (bench != null) bench.setFocused(false);
 		if (rescaled) {
 			Window win = minecraft.getWindow();
 			win.setGuiScale(win.calculateScale(minecraft.options.guiScale().get(), minecraft.isEnforceUnicode()));
@@ -478,7 +480,7 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 				int tx = TAB_X + t.ordinal() * TAB_STEP;
 				if (mx >= tx && mx < tx + TAB_W && my >= TAB_Y && my < TAB_Y + TAB_H) {
 					if (t != tab) {
-						tab = t;
+						setTab(t);
 						click();
 					}
 					return true;
