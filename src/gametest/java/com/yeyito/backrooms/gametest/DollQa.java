@@ -28,6 +28,7 @@ final class DollQa {
 	static void run(ClientGameTestContext ctx, TestSingleplayerContext world) {
 		world.getServer().runOnServer(server -> fillLikeMockup(player(server)));
 		ctx.waitTicks(5);
+		eKey(ctx);
 		ctx.setScreen(() -> new PaperDollScreen(Qa.mc().player));
 		ctx.waitTicks(3);
 		Qa.hoverInventorySlot(ctx, PlayerStorage.gridSlot(1, 6));
@@ -78,6 +79,33 @@ final class DollQa {
 			if (!tag.contains("BackroomsInventory")) throw new AssertionError("extra slots not saved: " + tag.keySet());
 			inv.clearContent();
 		});
+	}
+
+	/**
+	 * E opens the doll on the key press itself (InventoryKey), with no client tick in between, also while walking; a
+	 * hotbar key pressed in the same tick makes E wait for it, and the tick takes both in vanilla's order.
+	 */
+	private static void eKey(ClientGameTestContext ctx) {
+		ctx.setScreen(() -> null);
+		ctx.getInput().holdKey(o -> o.keyUp);
+		ctx.getInput().holdKey(o -> o.keyInventory);
+		boolean now = ctx.computeOnClient(mc -> mc.gui.screen() instanceof PaperDollScreen);
+		ctx.getInput().releaseKey(o -> o.keyInventory);
+		ctx.getInput().releaseKey(o -> o.keyUp);
+		ClickQa.check(now, "doll: E (walking) opens the inventory on the key press, before the next tick");
+		ctx.setScreen(() -> null);
+		int selected = ctx.computeOnClient(mc -> mc.player.getInventory().getSelectedSlot());
+		ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(0));
+		ctx.getInput().holdKey(o -> o.keyHotbarSlots[2]);
+		ctx.getInput().holdKey(o -> o.keyInventory);
+		boolean waited = ctx.computeOnClient(mc -> mc.gui.screen() == null);
+		ctx.getInput().releaseKey(o -> o.keyInventory);
+		ctx.getInput().releaseKey(o -> o.keyHotbarSlots[2]);
+		ctx.waitTick();
+		boolean both = ctx.computeOnClient(mc -> mc.gui.screen() instanceof PaperDollScreen && mc.player.getInventory().getSelectedSlot() == 2);
+		ClickQa.check(waited && both, "doll: 3 then E in one tick: slot 3 is picked, then the inventory opens (waited " + waited + ", both " + both + ")");
+		ctx.setScreen(() -> null);
+		ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(selected));
 	}
 
 	private static ServerPlayer player(net.minecraft.server.MinecraftServer server) {

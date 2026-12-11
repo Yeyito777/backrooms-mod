@@ -18,6 +18,7 @@ public final class BackroomsClient implements ClientModInitializer {
 		com.yeyito.backrooms.client.entity.BackroomsEntityRenderers.init();
 		com.yeyito.backrooms.client.inventory.WorkbenchPanel.registerReceiver();
 		com.yeyito.backrooms.client.inventory.CodexToast.init();
+		com.yeyito.backrooms.client.inventory.InventoryKey.init();
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			com.yeyito.backrooms.client.sound.MenuAmbience.tick(mc);
 			com.yeyito.backrooms.client.sound.UiSounds.tick(mc);

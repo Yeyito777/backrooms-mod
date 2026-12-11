@@ -36,6 +36,8 @@
     "GuiGraphicsExtractorMixin",
     "GuiHudMixin",
     "GuiMixin",
+    "KeyboardHandlerMixin",
+    "KeyMappingAccessor",
     "HealthHudMixin",
     "HealthSprintMixin",
     "HudMixin",
