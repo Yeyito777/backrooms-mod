@@ -121,7 +121,9 @@ public final class Level2ChunkGenerator extends ChunkGenerator {
 			return;
 		}
 		int[] s = l.storage(x, z);
-		String table = s != null && y == Level2Layout.FLOOR_Y + 1 ? Level2Loot.table(s[2]) : Level2Details.lootTable(l, x, y - l.floorY(x, z), z);
+		int floor = l.floorY(x, z);
+		int shelf = l.manifold(x, z) ? Level2Shapes.MANIFOLD_DECK : floor;
+		String table = s != null && y == shelf + 1 ? Level2Loot.table(s[2]) : Level2Details.lootTable(l, x, y - floor, z);
 		if (table == null) return;
 		CompoundTag tag = new CompoundTag();
 		tag.putString("id", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(Level0Storage.STORAGE).toString());

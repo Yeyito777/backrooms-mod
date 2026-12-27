@@ -1220,7 +1220,7 @@ public final class Level2Layout {
 		return null;
 	}
 
-	/** A storage prop at (x, FLOOR_Y + 1, z): {kind (0 crate, 1 cabinet), facing, loot (see Level2Loot)} or null. */
+	/** A storage prop on the floor or manifold deck: {kind (0 crate, 1 cabinet), facing, loot (see Level2Loot)} or null. */
 	public int[] storage(int x, int z) {
 		int[] m = manifoldRect(x, z);
 		if (m != null) return x == m[2] - 2 && z == m[3] - 2 ? new int[] {0, NORTH, Level2Loot.STASH} : null;

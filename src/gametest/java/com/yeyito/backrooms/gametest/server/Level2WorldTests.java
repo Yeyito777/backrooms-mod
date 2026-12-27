@@ -1,13 +1,16 @@
 package com.yeyito.backrooms.gametest.server;
 
+import com.yeyito.backrooms.block.level0.StorageBlockEntity;
 import com.yeyito.backrooms.block.level2.Level2Blocks;
 import com.yeyito.backrooms.block.level2.Level2WorldBlocks;
 import com.yeyito.backrooms.world.Level2;
+import com.yeyito.backrooms.world.Level2Landmarks;
 import com.yeyito.backrooms.world.Level2Layout;
 import com.yeyito.backrooms.world.Level2Layout.Cell;
 import com.yeyito.backrooms.world.Level2Layout.EdgeShape;
 import com.yeyito.backrooms.world.Level2Layout.Region;
 import com.yeyito.backrooms.world.Level2Layout.Shape;
+import com.yeyito.backrooms.world.Level2Loot;
 import java.util.ArrayDeque;
 import java.util.EnumMap;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -166,10 +169,33 @@ public class Level2WorldTests {
 		BlockState roof = level.getBlockState(new BlockPos(hall[0], 16, hall[1]));
 		c.check(!roof.isAir() && level.getBlockState(new BlockPos(hall[0], 12, hall[1])).isAir() || level.getBlockState(new BlockPos(hall[0], 12, hall[1])).is(Level2Blocks.STEAM_PIPE),
 				"generated: the manifold is open to y 16 (" + roof + ")");
+		int[] m = l.manifoldRect(hall[0], hall[1]);
+		BlockPos deck = new BlockPos(m[2] - 2, 7, m[3] - 2);
+		c.check(stocked(level, deck, Level2Loot.STASH), "generated: stash on the manifold's deck at " + deck);
+		int[] end = find(l, (x, z) -> floodedSupplies(l, x, z) != null);
+		BlockPos tools = end == null ? null : floodedSupplies(l, end[0], end[1]);
+		c.check(stocked(level, tools, Level2Loot.TOOLBOX), "generated: tools in a flooded dead end at " + tools);
 		BlockState vault = level.getBlockState(new BlockPos(brick[0], 6, brick[1]));
 		c.check(vault.is(Level2WorldBlocks.OLD_BRICK) && level.getBlockState(new BlockPos(brick[0], 5, brick[1])).isAir(),
 				"generated: an Old brick arch's middle is a block higher (" + vault + ")");
 		c.done();
+	}
+
+	/** A dead end's crate or cabinet, one block from its node centre and sunk with the floor in a sump. */
+	private static BlockPos floodedSupplies(Level2Layout l, int x, int z) {
+		if (Math.floorMod(x, Level2Layout.GRID) != 4 || Math.floorMod(z, Level2Layout.GRID) != 4) return null;
+		for (int[] d : STEP) {
+			int a = x + d[0], b = z + d[1];
+			int[] st = l.storage(a, b);
+			if (st != null && st[2] == Level2Loot.TOOLBOX && l.flooded(a, b) && !Level2Landmarks.of(l).covers(a, b))
+				return new BlockPos(a, l.floorY(a, b) + 1, b);
+		}
+		return null;
+	}
+
+	private static boolean stocked(ServerLevel level, BlockPos pos, int kind) {
+		return pos != null && level.getBlockEntity(pos) instanceof StorageBlockEntity box && box.getLootTable() != null
+				&& box.getLootTable().identifier().getPath().equals(Level2Loot.table(kind));
 	}
 
 	// ---- the walk ----
