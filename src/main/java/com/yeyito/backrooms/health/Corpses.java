@@ -158,9 +158,22 @@ public final class Corpses {
 		final ArrayDeque<Kept> overflow = new ArrayDeque<>();
 		boolean refill;
 		long cprUntil;
-		float pumpQ;
-		int pumps;
 	}
+
+	/** Each rescuer plays a separate cycle. Only the last thirty pushes belong to the
+	 * breaths that finish it, even if they backed out of an earlier attempt. */
+	private static final class Compressions {
+		final int target;
+		final float[] quality = new float[CYCLE];
+		int pumps;
+		int batch;
+
+		Compressions(int target) {
+			this.target = target;
+		}
+	}
+
+	private static final AttachmentType<Compressions> PUSHES = AttachmentRegistry.create(Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "cpr_pushes"));
 	// The open grid refers back to its body. Keep it on that entity: even a weak-key map
 	// would hold every searched body (and its world) through the grid.
 	private static final AttachmentType<Live> LIVE = AttachmentRegistry.create(Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "corpse_live"),
@@ -332,21 +345,30 @@ public final class Corpses {
 	static void cpr(ServerPlayer doer, Entity e, float amount, int count) {
 		Data d = data(e);
 		if (d == null || d.beyond()) return;
-		Live l = e.getAttachedOrCreate(LIVE);
+		Compressions pushes = doer.getAttached(PUSHES);
+		if (pushes == null || pushes.target != e.getId()) {
+			if (count <= 0) return;
+			pushes = new Compressions(e.getId());
+			doer.setAttached(PUSHES, pushes);
+		}
 		float q = Math.max(0, Math.min(1, amount));
-		l.cprUntil = e.level().getGameTime() + 60;
-		var rest = Sleep.rest(doer);
 		if (count > 0) {
 			int n = Math.min(count, CYCLE);
-			l.pumpQ += q * n;
-			l.pumps += n;
+			pushes.batch = n;
+			for (int i = 0; i < n; i++) pushes.quality[pushes.pumps++ % CYCLE] = q;
+			var rest = Sleep.rest(doer);
 			rest.fatigue = Math.min(1, rest.fatigue + 0.0015f * n);   // it's hard work
-			if (l.pumps % 10 < n) e.level().playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.WOOL_STEP, SoundSource.PLAYERS, 0.5f, 0.6f);
-			return;
+			if (pushes.pumps % 10 < n) e.level().playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.WOOL_STEP, SoundSource.PLAYERS, 0.5f, 0.6f);
 		}
-		float cycle = l.pumpQ / Math.max(CYCLE, l.pumps) * (0.5f + 0.5f * q);
-		l.pumpQ = 0;
-		l.pumps = 0;
+		// Older clients send ten pushes together, about 5.5 seconds apart.
+		Live l = e.getAttachedOrCreate(LIVE);
+		l.cprUntil = Math.max(l.cprUntil, e.level().getGameTime() + (pushes.batch == 10 ? 120 : 60));
+		if (count > 0) return;
+		doer.removeAttached(PUSHES);
+		if (pushes.pumps < CYCLE) return;
+		float total = 0;
+		for (float push : pushes.quality) total += push;
+		float cycle = total / CYCLE * (0.5f + 0.5f * q);
 		if (doer.getRandom().nextFloat() < chance(d, cycle)) revive(e);
 	}
 

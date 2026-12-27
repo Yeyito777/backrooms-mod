@@ -719,6 +719,65 @@ public class CareTests {
 		c.done();
 	}
 
+	@GameTest(environment = ENV, maxTicks = 300)
+	public void cprParallel(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerPlayer[] p = pair(helper, 5100, 3000);
+		ServerPlayer a = p[0], owner = p[1];
+		ServerPlayer other = Headless.player(helper, helper.getLevel(), a.getX(), a.getY(), a.getZ() + 1);
+		Health.kill(owner, Health.HEART);
+		Mannequin m = find(helper.getLevel(), owner);
+		var air = BuiltInRegistries.ITEM.getKey(Items.AIR);
+		// Two simultaneous minigames, using the original ten-push packets.
+		for (int i = 0; i < 3; i++) {
+			Treatment.receive(a, new Treatment.Treat(BodyPart.TORSO.ordinal(), Treatment.CPR, air, 1, 10, m.getId()));
+			Treatment.receive(other, new Treatment.Treat(BodyPart.TORSO.ordinal(), Treatment.CPR, air, 0, 10, m.getId()));
+		}
+		var breaths = new Treatment.Treat(BodyPart.TORSO.ordinal(), Treatment.CPR, air, 1, 0, m.getId());
+		// Pick a roll that wins a good cycle, so accidental success or failure cannot hide the mix-up.
+		for (ServerPlayer doer : List.of(other, a)) {
+			doer.getRandom().setSeed(4096);
+			c.check(doer.getRandom().nextFloat() < 0.2f, "cpr: test roll can start the heart");
+			doer.getRandom().setSeed(4096);
+			Treatment.receive(doer, breaths);
+			c.check(m.isRemoved() == (doer == a), "cpr: only the person who made good compressions starts the heart");
+		}
+		Headless.leave(other);
+		leaveOnline(p);
+		c.done();
+	}
+
+	@GameTest(environment = ENV, maxTicks = 300)
+	public void cprLegacy(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerPlayer[] p = pair(helper, 5200, 3000);
+		ServerPlayer a = p[0], b = p[1];
+		Body body = Health.body(b);
+		body.part(BodyPart.LEFT_ARM).dressing = 1;
+		body.part(BodyPart.LEFT_ARM).dressAge = 12;
+		Health.kill(b, Health.HEART);
+		Mannequin m = find(helper.getLevel(), b);
+		// Re-create the original body record, without the later saved vitals, clock timestamp or part extension.
+		var data = Corpses.data(m);
+		data.clock = 400;
+		var tag = Corpses.Data.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, data).getOrThrow().asCompound().orElseThrow();
+		for (String key : List.of("food", "saturation", "thirst", "sanity", "fatigue", "last_tick")) tag.remove(key);
+		var fields = tag.getListOrEmpty("body");
+		while (fields.size() > 13 + 6 * 20) fields.removeLast();
+		var old = Corpses.Data.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, tag).getOrThrow();
+		m.setAttached(Corpses.CORPSE, old);
+		c.check(old.food == 20 && old.thirst == 20 && old.body.part(BodyPart.LEFT_ARM).dressed(), "cpr: original saves keep dressings and default missing vitals");
+		new Steps(helper, c).idle(3).then(() -> {
+			c.check(old.clock >= 401 && old.clock <= 403 && !old.beyond(), "cpr: an old save resumes from its saved clock");
+			Treatment.receive(a, new Treatment.Treat(BodyPart.TORSO.ordinal(), Treatment.CPR, BuiltInRegistries.ITEM.getKey(Items.AIR), 1, 10, m.getId()));
+		}).idle(110).then(() -> {
+			c.check(old.clock >= 422 && old.clock <= 425, "cpr: legacy clients keep the clock slow between batches (" + old.clock + ")");
+		}).run(() -> {
+			m.discard();
+			leaveOnline(p);
+		});
+	}
+
 	private static Mannequin find(ServerLevel level, ServerPlayer owner) {
 		for (Mannequin m : level.getEntitiesOfClass(Mannequin.class, new AABB(owner.blockPosition()).inflate(6), Corpses::is)) {
 			Corpses.Data d = Corpses.data(m);
