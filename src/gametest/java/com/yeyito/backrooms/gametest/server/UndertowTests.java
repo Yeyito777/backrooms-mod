@@ -66,8 +66,21 @@ public class UndertowTests {
 		Level2Layout l = Level2.layout(level);
 		Level2Layout.Sector s = l.sectorAt(p.getBlockX(), p.getBlockZ());
 		int[][] route = Level2Layout.route(s, line);
-		int k = route.length / 2;
-		int[] a = route[k], b = route[Math.min(route.length - 1, k + 1)];
+		// A fixture at the midpoint can leave a full water cell but still block the 1.25-wide body.
+		int k = -1;
+		for (int i = 0; i + 1 < route.length; i++) {
+			int j = (route.length / 2 + i) % (route.length - 1);
+			if (clearRun(level, l, route[j], route[j + 1])) {
+				k = j;
+				break;
+			}
+		}
+		c.check(k >= 0, "undertow: a clear eight-block run for the flooded stretch");
+		if (k < 0) {
+			Headless.leave(p);
+			return null;
+		}
+		int[] a = route[k], b = route[k + 1];
 		Headless.loadChunks(level, a[0], a[1], 48);
 		List<BlockPos> water = flood(level, l, a[0], a[1], 14);
 		BlockPos centre = new BlockPos(a[0], l.floorY(a[0], a[1]) + 1, a[1]);
@@ -75,6 +88,17 @@ public class UndertowTests {
 		p.teleportTo(level, a[0] + 0.5, centre.getY(), a[1] + 0.5, Set.of(), 0, 0, false);
 		p.level().getChunkSource().move(p);
 		return new Pool(p, level, centre, far, water);
+	}
+
+	private static boolean clearRun(ServerLevel level, Level2Layout l, int[] a, int[] b) {
+		int y = l.floorY(a[0], a[1]) + 1;
+		for (int i = 0; i <= 8; i++) {
+			int x = a[0] + i * Integer.signum(b[0] - a[0]), z = a[1] + i * Integer.signum(b[1] - a[1]);
+			if (l.cell(x, z) != Level2Layout.Cell.TUNNEL || l.floorY(x, z) + 1 != y
+					|| !level.getBlockState(new BlockPos(x, y, z)).isAir()
+					|| !level.noCollision(BackroomsEntities.UNDERTOW.getSpawnAABB(x + 0.5, y, z + 0.5))) return false;
+		}
+		return true;
 	}
 
 	private static double flat(Entity a, Entity b) {
