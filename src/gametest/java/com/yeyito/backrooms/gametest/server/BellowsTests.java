@@ -100,7 +100,8 @@ public class BellowsTests {
 			c.check(b[0].draws == 0, "bellows: it lets a creative player be");
 			p[0].setGameMode(GameType.SURVIVAL);
 			if (side != null) move(p[0], l, side);
-		}).idle(40).then(() -> {
+		// Without a side tunnel we are already in its line. Start timing the draw immediately.
+		}).idle(side == null ? 0 : 40).then(() -> {
 			if (side != null) c.check(b[0].draws == 0, "bellows: round the corner of a side tunnel, it doesn't draw");
 			else System.out.println("[headless] bellows: no side tunnel on this run, corner check skipped");
 		});
