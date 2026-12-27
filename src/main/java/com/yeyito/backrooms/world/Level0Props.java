@@ -229,10 +229,10 @@ public final class Level0Props {
 	/**
 	 * A note lying on the carpet in this open column, as the direction it lies, or -1 (design/LOOP.md). One always
 	 * lies 2-3 blocks from the spawn, so a run starts with something to read; elsewhere about two per 100 x 100 blocks,
-	 * on dry carpet in rooms. Not a Prop, so it never changes what counts as clear (or where the spawn is).
+	 * on dry carpet in rooms. Not a Prop, so it never changes what counts as clear.
 	 */
 	public int looseNote(int x, int z) {
-		if (l.wall(x, z) || l.floor(x, z) != Level0Layout.Floor.CARPET || l.doorway(x, z) != null || !clear(x, z)) return -1;
+		if (l.wall(x, z) || l.step(x, z) || l.floor(x, z) != Level0Layout.Floor.CARPET || l.doorway(x, z) != null || !clear(x, z)) return -1;
 		int[] near = spawnNote();
 		boolean here = near != null && near[0] == x && near[1] == z;
 		if (!here && (l.room(x, z) == null || l.roll(23, x, z) >= 1.0 / 4000 || (long) x * x + (long) z * z < 24 * 24)) return -1;
@@ -246,19 +246,9 @@ public final class Level0Props {
 	private int @org.jspecify.annotations.Nullable [] spawnNote() {
 		if (spawnNoteDone) return spawnNote;
 		int[] s = l.findSpawn(this::clear);
-		int fy = l.floorY(s[0], s[1]);
-		int[][] offsets = {{2, 1}, {1, 2}, {-2, 1}, {1, -2}, {2, -1}, {-1, 2}, {-2, -1}, {-1, -2}, {3, 0}, {0, 3}, {-3, 0}, {0, -3}};
-		int[] found = null;
-		for (int[] o : offsets) {
-			int x = s[0] + o[0], z = s[1] + o[1];
-			if (!l.wall(x, z) && l.floor(x, z) == Level0Layout.Floor.CARPET && l.doorway(x, z) == null && clear(x, z) && l.floorY(x, z) == fy) {
-				found = new int[] {x, z};
-				break;
-			}
-		}
-		spawnNote = found;
+		spawnNote = l.noteBySpawn(s[0], s[1], this::clear);
 		spawnNoteDone = true;
-		return found;
+		return spawnNote;
 	}
 
 	/**

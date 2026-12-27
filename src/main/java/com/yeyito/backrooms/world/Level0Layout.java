@@ -639,7 +639,7 @@ public final class Level0Layout {
 					if (clear.test(x, z) && reaches(x, z, 128, 0)) openFloor = new int[] {x, z};
 				}
 				if ((floor == FLOOR_Y || raised == null) && goodSpawn(x, z, floor)
-						&& clearAround(clear, x, z) && reaches(x, z, 128, 0)) {
+						&& clearAround(clear, x, z) && noteBySpawn(x, z, clear) != null && reaches(x, z, 128, 0)) {
 					if (floor == FLOOR_Y) return new int[] {x, z};
 					raised = new int[] {x, z};
 				}
@@ -653,8 +653,31 @@ public final class Level0Layout {
 			z += dz;
 		}
 		if (raised != null) return raised;
-		// Even when the full 3x3 won't fit, use clear floor. A caller's filter may reject every column.
+		// A caller's filter may reject every column. Even then bare is set by (2,2): every strip starts
+		// at least 4 wide, fake backs are only one in from an edge and pillars start at least four in.
 		return openFloor != null ? openFloor : bare;
+	}
+
+	// Keep the old order, then try the remaining spots 2-3 blocks away if those were walls or steps.
+	private static final int[][] NOTE_OFFSETS = {
+			{2, 1}, {1, 2}, {-2, 1}, {1, -2}, {2, -1}, {-1, 2}, {-2, -1}, {-1, -2}, {3, 0}, {0, 3}, {-3, 0}, {0, -3},
+			{2, 0}, {0, 2}, {-2, 0}, {0, -2}, {2, 2}, {-2, 2}, {2, -2}, {-2, -2}
+	};
+
+	/** The opening note needs a free block over carpet, in sight from the spawn. Check before settling on a room. */
+	int @org.jspecify.annotations.Nullable [] noteBySpawn(int sx, int sz, java.util.function.BiPredicate<Integer, Integer> clear) {
+		int fy = floorY(sx, sz);
+		for (int[] o : NOTE_OFFSETS) {
+			int x = sx + o[0], z = sz + o[1];
+			if (wall(x, z) || step(x, z) || floorY(x, z) != fy || floor(x, z) != Floor.CARPET || doorway(x, z) != null || !clear.test(x, z)) continue;
+			// The first ring is already clear. A spot three blocks away can be behind a wall on the second ring.
+			if (Math.abs(o[0]) == 3 || Math.abs(o[1]) == 3) {
+				int mx = x - Integer.signum(o[0]), mz = z - Integer.signum(o[1]);
+				if (wall(mx, mz) || !clear.test(mx, mz)) continue;
+			}
+			return new int[] {x, z};
+		}
+		return null;
 	}
 
 	private static boolean clearAround(java.util.function.BiPredicate<Integer, Integer> clear, int x, int z) {

@@ -1,5 +1,6 @@
 package com.yeyito.backrooms.gametest.server;
 
+import com.yeyito.backrooms.block.level0.Level0Exits;
 import com.yeyito.backrooms.block.level0.Level0Workshop;
 import com.yeyito.backrooms.block.level0.LockedDoorBlock;
 import com.yeyito.backrooms.block.level0.StorageBlockEntity;
@@ -46,6 +47,10 @@ public class Level0Tests {
 	@GameTest
 	public void spawnSeeds(GameTestHelper helper) {
 		Checks c = new Checks(helper);
+		Level0Layout layout = new Level0Layout(2183);
+		int[] bare = layout.findSpawn((x, z) -> false);
+		c.check(bare != null && !layout.wall(bare[0], bare[1]) && !layout.step(bare[0], bare[1]),
+				"spawn: even a filter rejecting every column falls back to open floor");
 		for (long seed : new long[] {2183, 2909, 3085}) {
 			Level0Props props = new Level0Props(new Level0Layout(seed));
 			int[] s = Level0.spawnColumn(seed);
@@ -78,6 +83,36 @@ public class Level0Tests {
 			}
 		}
 		return false;
+	}
+
+	/** A step occupies the same block as a loose note. Some tiny rooms have only steps and walls all around. */
+	@GameTest
+	public void openingNote(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		for (long seed : new long[] {3, 266, 896}) {
+			Level0Layout l = new Level0Layout(seed);
+			Level0Props props = new Level0Props(l);
+			int[] s = l.findSpawn(props::clear);
+			boolean note = false;
+			for (int i = -3; i <= 3; i++) for (int j = -3; j <= 3; j++) {
+				if (i * i + j * j < 4 || i * i + j * j > 9) continue;
+				int x = s[0] + i, z = s[1] + j;
+				if (props.looseNote(x, z) < 0 || l.step(x, z)) continue;
+				if (l.wall(x - Integer.signum(i), z - Integer.signum(j))) continue;
+				note = true;
+			}
+			c.check(note, "wake: seed " + seed + " puts the first note on open carpet 2-3 blocks away");
+		}
+		long seed = Headless.seed(helper);
+		int[] s = Level0.spawnColumn(seed);
+		int y = new Level0Layout(seed).floorY(s[0], s[1]) + 1;
+		boolean generated = false;
+		for (int i = -3; i <= 3; i++) for (int j = -3; j <= 3; j++) {
+			if (i * i + j * j < 4 || i * i + j * j > 9) continue;
+			if (Headless.level0(helper).getBlockState(new BlockPos(s[0] + i, y, s[1] + j)).is(Level0Exits.LOOSE_NOTE)) generated = true;
+		}
+		c.check(generated, "wake: seed " + seed + " generated the opening note");
+		c.done();
 	}
 
 	/** LandmarksQa: every kind of landmark within 6 cells of the spawn; the lamp has a clear view in its room, the flooded office a way in. */
