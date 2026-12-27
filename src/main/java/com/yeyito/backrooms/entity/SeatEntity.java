@@ -17,8 +17,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The invisible thing you sit on in a chair. It stands at the bottom centre of the chair's block, faces the way the
@@ -37,7 +37,7 @@ public class SeatEntity extends Entity {
 
 	/** Sits the player down on the chair at pos (whose state is chair). Server side; false if it is taken. */
 	public static boolean sit(ServerLevel level, BlockPos pos, BlockState chair, Player player) {
-		if (occupied(level, pos)) return false;
+		if (occupied(level, pos, null)) return false;
 		SeatEntity seat = new SeatEntity(BackroomsEntities.SEAT, level);
 		float yaw = chair.getValue(OfficeChairBlock.FACING).toYRot();
 		seat.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yaw, 0.0F);
@@ -49,10 +49,13 @@ public class SeatEntity extends Entity {
 		return true;
 	}
 
-	private static boolean occupied(ServerLevel level, BlockPos pos) {
-		// A seat has zero height and lies exactly on the bottom face of the block.
-		return !level.getEntitiesOfClass(SeatEntity.class, new AABB(pos).inflate(0.01),
-				seat -> seat.blockPosition().equals(pos) && seat.isVehicle()).isEmpty();
+	private static boolean occupied(ServerLevel level, BlockPos pos, @Nullable SeatEntity except) {
+		// These zero-height seats sit on the boundary of a block. Check the sitters directly,
+		// including when a freshly loaded chunk's entity section isn't visible yet.
+		for (Player p : level.players()) {
+			if (p.getVehicle() instanceof SeatEntity seat && seat != except && seat.blockPosition().equals(pos)) return true;
+		}
+		return false;
 	}
 
 	@Override
@@ -73,7 +76,7 @@ public class SeatEntity extends Entity {
 	protected void addPassenger(Entity passenger) {
 		// Vanilla restores the saved vehicle on login without calling sit. Dismount after the join
 		// finishes if someone has taken the chair in the meantime.
-		if (level() instanceof ServerLevel server) displaced = occupied(server, blockPosition());
+		if (level() instanceof ServerLevel server) displaced = occupied(server, blockPosition(), this);
 		super.addPassenger(passenger);
 		// Runs on both sides (the client when the passengers packet lands), so the sitter turns to face the desk.
 		passenger.setYRot(getYRot());
