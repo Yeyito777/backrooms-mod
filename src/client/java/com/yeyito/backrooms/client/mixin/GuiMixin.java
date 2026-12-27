@@ -77,6 +77,11 @@ public abstract class GuiMixin {
 			DisconnectedScreenAccessor d = (DisconnectedScreenAccessor) screen;
 			return new BackroomsDisconnectedScreen(d.backrooms$parent(), screen.getTitle(), d.backrooms$details(), d.backrooms$buttonText());
 		}
+		// On a dead player's return, closing the loading screen asks Gui to construct
+		// the death screen itself. There is no second death packet or cause to intercept.
+		if (screen == null && mc.player != null && mc.player.isDeadOrDying() && mc.player.shouldShowDeathScreen()) {
+			return new BackroomsDeathScreen(null, mc.player);
+		}
 		if (screen != null && screen.getClass() == DeathScreen.class) {
 			DeathScreenAccessor death = (DeathScreenAccessor) screen;
 			return new BackroomsDeathScreen(death.backrooms$cause(), death.backrooms$player());

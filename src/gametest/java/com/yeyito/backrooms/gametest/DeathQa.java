@@ -23,6 +23,11 @@ final class DeathQa {
 			ctx.waitTicks(1);
 			ctx.takeScreenshot("death-" + frame);
 		}
+		// Joining with zero health closes the loading screen without another death packet.
+		ctx.runOnClient(mc -> mc.gui.setScreen(null));
+		if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof BackroomsDeathScreen))
+			throw new AssertionError("returning while dead should offer Spectate");
+		ctx.runOnClient(mc -> ((BackroomsDeathScreen) mc.gui.screen()).skipTo(40));
 		ClickQa.spectate(ctx, mc -> ((BackroomsDeathScreen) mc.gui.screen()).menu());
 		ctx.waitFor(mc -> mc.gui.screen() == null && mc.player != null && mc.player.isAlive(), 100);
 		ctx.waitTicks(10);
