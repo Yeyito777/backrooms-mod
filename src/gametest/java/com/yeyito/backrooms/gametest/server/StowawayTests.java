@@ -19,7 +19,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightBlock;
-import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -30,11 +29,17 @@ import org.jspecify.annotations.Nullable;
 public class StowawayTests {
 	/** A dark open district with heaps near the landing, not the landing or a lift: {dx, dz}, or null. */
 	public static int @Nullable [] darkOpen(Level1Layout l, int x, int z, int skip) {
+		return darkOpen(l, x, z, skip, false);
+	}
+
+	private static int @Nullable [] darkOpen(Level1Layout l, int x, int z, int skip, boolean flat) {
 		int hx = Level1Layout.district(x), hz = Level1Layout.district(z);
-		for (int r = 1; r <= 5; r++) {
+		for (int r = 1; r <= (flat ? 10 : 5); r++) {
 			for (int dx = hx - r; dx <= hx + r; dx++) {
 				for (int dz = hz - r; dz <= hz + r; dz++) {
 					if (Math.max(Math.abs(dx - hx), Math.abs(dz - hz)) != r) continue;
+					// The observer stands east of the heap. Leave the escape route to the west open.
+					if (flat && (l.shape(dx, dz) != Level1Layout.Shape.FLAT || l.sideEdge(dx, dz, 0) != Level1Layout.Edge.OPEN)) continue;
 					if (l.kind(dx, dz) == Level1Layout.Kind.OPEN && !l.litAtStart(dx, dz) && !l.lift(dx, dz) && !l.landing(dx, dz) && skip-- <= 0)
 						return new int[] {dx, dz};
 				}
@@ -140,18 +145,6 @@ public class StowawayTests {
 		c.done();
 	}
 
-	private record S(int nested, int total, int bolted) {}
-
-	private static S state(ServerLevel level, AABB box) {
-		List<Stowaway> all = level.getEntities(BackroomsEntities.STOWAWAY, box, e -> true);
-		int n = 0, b = 0;
-		for (Stowaway s : all) {
-			if (s.nested()) n++;
-			if (s.bolts > 0) b++;
-		}
-		return new S(n, all.size(), b);
-	}
-
 	/** Behaviour: still in the dark, bolting from light as a nest, settling again in the dark, off from a close player, gone when the lamps come on. */
 	@GameTest(environment = "backrooms-gametest:creature_behaviour", maxTicks = 2400)
 	public void behaviour(GameTestHelper helper) {
@@ -164,7 +157,8 @@ public class StowawayTests {
 		ServerPlayer[] p = {p0};
 		ServerLevel level = (ServerLevel) p0.level();
 		Level1Layout l = Level1.layout(level);
-		int[] d = darkOpen(l, p0.getBlockX(), p0.getBlockZ(), 1);
+		// A mezzanine or a second deck can keep a nest in shadow even with every lamp on.
+		int[] d = darkOpen(l, p0.getBlockX(), p0.getBlockZ(), 1, true);
 		BlockPos spot = d == null ? null : nestInLoaded(level, d);
 		c.check(spot != null, "stowaway: a nest spot in a dark open district");
 		if (spot == null) {
@@ -172,7 +166,7 @@ public class StowawayTests {
 			c.done();
 			return;
 		}
-		AABB district = new AABB(d[0] * 48 - 24, -16, d[1] * 48 - 24, d[0] * 48 + 72, 32, d[1] * 48 + 72);
+		p0.teleportTo(level, spot.getX() + 12.5, l.floorY(spot.getX() + 12, spot.getZ()) + 1, spot.getZ() + 0.5, Set.of(), -90, 0, false);
 		List<Stowaway> nest = new ArrayList<>();
 		BlockPos[] light = {null};
 		float[] hp = {0};
@@ -182,17 +176,20 @@ public class StowawayTests {
 			c.check(ready, "stowaway: the district is loaded and ticking");
 			level.getEntities(BackroomsEntities.STOWAWAY, e -> true).forEach(Entity::discard);
 			// the player 12 blocks off, in the dark, looking away; three nested round the spot
-			p[0].teleportTo(level, spot.getX() + 12.5, l.floorY(spot.getX() + 12, spot.getZ()) + 1, spot.getZ() + 0.5, Set.of(), -90, 0, false);
 			hp[0] = p[0].getHealth();
 			for (BlockPos n : BlockPos.betweenClosed(spot.offset(-2, 0, -2), spot.offset(2, 0, 2))) {
 				if (nest.size() >= 3) break;
 				if (!Stowaway.nestSpot(level, n)) continue;
 				Stowaway s = Stowaway.place(level, n.immutable(), level.getRandom());
-				if (s != null) nest.add(s);
+				if (s != null) {
+					s.setPersistenceRequired();
+					s.getRandom().setSeed(n.asLong());
+					nest.add(s);
+				}
 			}
 		}).idle(60).then(() -> {
-			S s = state(level, district);
-			c.check(nest.size() >= 2 && s.nested() == nest.size(), "stowaway: a nest of " + nest.size() + " keeps still in the dark with a player 12 blocks off (" + s.nested() + " nested)");
+			long still = nest.stream().filter(s -> s.isAlive() && s.nested()).count();
+			c.check(nest.size() >= 2 && still == nest.size(), "stowaway: a nest of " + nest.size() + " keeps still in the dark with a player 12 blocks off (" + still + " nested)");
 			// ---- light on one: it bolts, and the rest of the nest follows ----
 			light[0] = nest.get(0).blockPosition().above();
 			level.setBlock(light[0], Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 12), 3);
