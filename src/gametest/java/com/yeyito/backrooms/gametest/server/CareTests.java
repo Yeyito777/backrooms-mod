@@ -14,14 +14,18 @@ import com.yeyito.backrooms.inventory.PlayerStorage;
 import com.yeyito.backrooms.item.BackroomsItems;
 import com.yeyito.backrooms.player.Vitals;
 import com.yeyito.backrooms.sleep.Sleep;
+import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
@@ -562,6 +566,86 @@ public class CareTests {
 		Headless.leave(a);
 		Headless.leave(back);
 		c.done();
+	}
+
+	private static void leaveOnline(ServerPlayer[] players) {
+		for (ServerPlayer old : players) {
+			ServerPlayer now = old.level().getServer().getPlayerList().getPlayer(old.getUUID());
+			if (now != null) Headless.leave(now);
+		}
+	}
+
+	/** Rejoin from the player data written on disconnect, retaining the same profile. */
+	private static ServerPlayer rejoin(ServerPlayer old) {
+		var server = old.level().getServer();
+		var list = server.getPlayerList();
+		var cookie = CommonListenerCookie.createInitial(old.getGameProfile(), false);
+		ServerPlayer player = new ServerPlayer(server, old.level(), cookie.gameProfile(), cookie.clientInformation());
+		var saved = list.loadPlayerData(old.nameAndId()).orElseThrow();
+		var input = TagValueInput.create(ProblemReporter.DISCARDING, old.level().registryAccess(), saved);
+		player.load(input);
+		Connection connection = new Connection(PacketFlow.SERVERBOUND);
+		new EmbeddedChannel(connection);
+		list.placeNewPlayer(connection, player, cookie);
+		player.loadAndSpawnParentVehicle(input);
+		player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+		return player;
+	}
+
+	@GameTest(environment = ENV, maxTicks = 300)
+	public void carryDisconnect(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerPlayer[] p = pair(helper, 4400, 3000);
+		ServerPlayer carrier = p[0], rider = p[1];
+		Health.body(rider).unconscious = true;
+		Health.body(rider).conscious = 0;
+		rider.getInventory().setItem(8, new ItemStack(Items.DIAMOND, 5));
+		c.check(Carry.lift(carrier, rider), "disconnect: lifted the player");
+		new Steps(helper, c).idle(8).then(() -> {
+			TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, rider.level().registryAccess());
+			rider.saveWithoutId(out);
+			var saved = TagValueInput.create(ProblemReporter.DISCARDING, rider.level().registryAccess(), out.buildResult());
+			var pos = saved.read("Pos", net.minecraft.world.phys.Vec3.CODEC).orElseThrow();
+			c.check(pos.distanceTo(carrier.position()) < 0.01, "disconnect: autosave records the rider at the carrier's feet");
+			// Real disconnect calls disconnect (ejecting passengers) before PlayerList.remove.
+			carrier.disconnect();
+			Headless.leave(carrier);
+			c.check(!rider.isPassenger() && Math.abs(rider.getY() - carrier.getY()) < 0.01,
+					"disconnect: losing the carrier puts an unconscious friend on the ground (" + (rider.getY() - carrier.getY()) + ")");
+			ServerPlayer again = rejoin(carrier);
+			c.check(Carry.lift(again, rider), "disconnect: the returning carrier can lift them again");
+			rider.disconnect();
+			Headless.leave(rider);
+			c.check(!again.isRemoved() && !Carry.carrying(again), "disconnect: losing the rider leaves the carrier in the game");
+			ServerPlayer friend = rejoin(rider);
+			c.check(!friend.isPassenger() && Health.body(friend).unconscious && count(friend, Items.DIAMOND) == 5,
+					"disconnect: the rider rejoins on the ground with health and gear");
+		}).run(() -> leaveOnline(p));
+	}
+
+	@GameTest(environment = ENV, maxTicks = 300)
+	public void bodyDisconnect(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerPlayer[] p = pair(helper, 4500, 3000);
+		ServerPlayer a = p[0], b = p[1];
+		b.getInventory().setItem(6, new ItemStack(Items.EMERALD, 3));
+		Health.kill(b, Health.HEART);
+		Mannequin m = find(helper.getLevel(), b);
+		c.check(Carry.lift(a, m), "disconnect: lifted the body");
+		new Steps(helper, c).idle(8).then(() -> {
+			a.disconnect();
+			Headless.leave(a);
+			c.check(!m.isPassenger() && Math.abs(m.getY() - a.getY()) < 0.01 && m.getBbWidth() > 1,
+					"disconnect: losing the carrier lays the body on the ground (" + (m.getY() - a.getY()) + ")");
+			b.disconnect();
+			Headless.leave(b);
+			c.check(Corpses.revive(m) == null && !m.isRemoved(), "disconnect: the owner must be online to revive");
+			ServerPlayer owner = rejoin(b);
+			c.check(!Health.active(owner) && count(owner, Items.EMERALD) == 0, "disconnect: logging back in does not undo death");
+			ServerPlayer back = Corpses.revive(m);
+			c.check(back != null && back.connection.getPlayer() == back && count(back, Items.EMERALD) == 3,
+					"disconnect: the returning owner can be revived with the gear on the body");
+		}).run(() -> leaveOnline(p));
 	}
 
 	private static Mannequin find(ServerLevel level, ServerPlayer owner) {

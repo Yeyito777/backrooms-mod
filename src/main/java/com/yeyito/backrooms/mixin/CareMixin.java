@@ -131,10 +131,19 @@ public final class CareMixin {
 
 	@Mixin(ServerPlayer.class)
 	public abstract static class Saving {
-		/** A player is never saved as someone's vehicle. */
+		/** A network disconnect ejects passengers before PlayerList.remove gets a chance to lay them down. */
+		@Inject(method = "disconnect", at = @At("HEAD"))
+		private void backrooms$disconnect(CallbackInfo ci) {
+			Carry.setDown((ServerPlayer) (Object) this);
+		}
+
+		/** A player is never saved as someone's vehicle. A restart sets the rider down at their feet. */
 		@Inject(method = "saveParentVehicle", at = @At("HEAD"), cancellable = true)
-		private void backrooms$noPlayerVehicle(net.minecraft.world.level.storage.ValueOutput out, CallbackInfo ci) {
-			if (((ServerPlayer) (Object) this).getVehicle() instanceof Player) ci.cancel();
+		private void backrooms$noPlayerVehicle(ValueOutput out, CallbackInfo ci) {
+			if (((ServerPlayer) (Object) this).getVehicle() instanceof Player carrier) {
+				out.store("Pos", Vec3.CODEC, carrier.position());
+				ci.cancel();
+			}
 		}
 
 		/** Going to another level sets down whoever you carry (and lets go of you if you are carried). */
