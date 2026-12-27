@@ -313,11 +313,12 @@ public final class ColumnMenu {
 		}
 	}
 
-	private static final String RESET = net.minecraft.network.chat.Component.translatable("controls.reset").getString();
+	// Resolve the label and its click target in the current language, even after reloading resources.
+	private static final net.minecraft.network.chat.Component RESET = net.minecraft.network.chat.Component.translatable("controls.reset");
 	private static final int CLASH = 0xFFD8A040;
 
 	private static boolean overReset(Font font, MenuColumn col, int x, int y, double mx, double my) {
-		int w = font.width(net.minecraft.network.chat.Component.translatable("controls.reset"));
+		int w = font.width(RESET);
 		return mx >= x + col.width - w - 3 && mx < x + col.width + 3 && my >= y - 2 && my < y + ROW - 2;
 	}
 
@@ -402,7 +403,10 @@ public final class ColumnMenu {
 	private static String valueText(OptionInstance<?> option, AbstractWidget w) {
 		String msg = w.getMessage().getString(), caption = option.toString();
 		if (msg.startsWith(caption)) msg = msg.substring(caption.length());
-		else if (msg.contains(": ")) msg = msg.substring(msg.indexOf(": ") + 2);
+		else {
+			int split = separator(msg);
+			if (split >= 0) msg = msg.substring(split + 1);
+		}
 		int first = 0;
 		while (first < msg.length()) {
 			char ch = msg.charAt(first);
@@ -415,8 +419,16 @@ public final class ColumnMenu {
 	/** The option's caption; vanilla's chat delay has an untranslated one and puts its name in the message instead. */
 	private static String optionLabel(OptionInstance<?> option, AbstractWidget w) {
 		String msg = w.getMessage().getString(), caption = option.toString();
-		if (!msg.startsWith(caption) && msg.contains(": ")) return msg.substring(0, msg.indexOf(": "));
+		if (!msg.startsWith(caption)) {
+			int split = separator(msg);
+			if (split >= 0) return msg.substring(0, split).stripTrailing();
+		}
 		return caption;
+	}
+
+	private static int separator(String msg) {
+		int colon = msg.indexOf(": ");
+		return colon >= 0 ? colon : msg.indexOf('：');
 	}
 
 	// ---------- input ----------
@@ -773,7 +785,8 @@ public final class ColumnMenu {
 	}
 
 	public String label(int c, int i) {
-		return stack.get(c).items.get(i).label.get().getString();
+		MenuItem item = stack.get(c).items.get(i);
+		return item.option != null ? optionLabel(item.option, widget(item)) : item.label.get().getString();
 	}
 
 	/** Tests: whether column c is on screen (deep drill-downs slide the first ones off to the left). */

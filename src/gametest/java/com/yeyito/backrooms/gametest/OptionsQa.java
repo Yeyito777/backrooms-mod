@@ -434,6 +434,8 @@ final class OptionsQa {
 				ctx.setScreen(() -> BackroomsTitleScreen.openAt(2));
 				category(ctx, TITLE, "menu.backrooms.chat");
 				fits(ctx, TITLE, code + " chat");
+				String delay = tr("options.chat.delay_none").split("[:：]", 2)[0].strip();
+				check(find(ctx, TITLE, 2, delay) >= 0, code + " chat delay shows the translated label");
 				Qa.shot(ctx, "options-narrow-chat-" + code);
 				key(ctx, InputConstants.KEY_ESCAPE);
 				category(ctx, TITLE, "menu.backrooms.video");
