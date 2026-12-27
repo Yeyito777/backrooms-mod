@@ -1,7 +1,6 @@
 package com.yeyito.backrooms.client.level;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -54,7 +53,6 @@ public final class ExploredMap {
 
 	public static void init() {
 		ClientTickEvents.END_CLIENT_TICK.register(ExploredMap::tick);
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> mc.execute(ExploredMap::close));
 	}
 
 	/** Bumped whenever a column or the trail changes; the map view re-draws when it moves. */
@@ -229,9 +227,11 @@ public final class ExploredMap {
 				.resolve(clean(dim.getNamespace() + "_" + dim.getPath()) + ".dat");
 	}
 
-	private static void close() {
+	public static void close() {
 		if (worldKey != null && dirty) save();
 		worldKey = null;
+		keyOf = null;   // in singleplayer this is the entire integrated server
+		keyCache = null;
 		dim = null;
 		regions.clear();
 		trail.clear();

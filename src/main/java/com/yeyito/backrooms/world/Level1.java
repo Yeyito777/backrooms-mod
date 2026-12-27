@@ -69,6 +69,11 @@ public final class Level1 {
 		clientSeed = seed;
 	}
 
+	/** A new connection has to supply its own seed. Leave the shared layout cache alone. */
+	public static void clearClientSeed() {
+		clientSeed = null;
+	}
+
 	/** Where someone coming down above column (x, z) lands: the landing district of that sector, facing its camp. */
 	public static Levels.Landing arrival(long seed, int x, int z) {
 		Level1Layout l = props(seed).layout();

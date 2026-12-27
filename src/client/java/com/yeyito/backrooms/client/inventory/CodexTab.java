@@ -329,6 +329,12 @@ public final class CodexTab {
 	private static final Map<EntityType<?>, Entity> MODELS = new HashMap<>();
 	private static @Nullable ClientLevel modelsLevel;
 
+	/** The previews are real entities and keep their client level alive. */
+	public static void clearModels() {
+		MODELS.clear();
+		modelsLevel = null;
+	}
+
 	/** A client-only copy of the creature, posed in its looping animation (risen for the Sop, lowered for the Dangler). */
 	private static @Nullable Entity modelOf(EntityType<?> type) {
 		ClientLevel level = Minecraft.getInstance().level;

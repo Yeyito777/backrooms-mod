@@ -46,6 +46,11 @@ public final class Moodles {
 
 	private Moodles() {}
 
+	public static void clear() {
+		DURATIONS.clear();
+		lastWet = Long.MIN_VALUE / 2;
+	}
+
 	private static void map(Holder<MobEffect> e, Moodle m, int base) {
 		VANILLA.put(e.value(), new Object[] {m, base});
 	}

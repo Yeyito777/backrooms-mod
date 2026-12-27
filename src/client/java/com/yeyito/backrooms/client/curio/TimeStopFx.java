@@ -4,7 +4,6 @@ import com.yeyito.backrooms.client.mixin.SoundManagerAccessor;
 import com.yeyito.backrooms.curio.TimeStop;
 import java.util.List;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -37,10 +36,11 @@ public final class TimeStopFx {
 	public static void init() {
 		ClientPlayNetworking.registerGlobalReceiver(TimeStop.Freeze.TYPE, (msg, ctx) -> freeze(msg));
 		ClientTickEvents.END_CLIENT_TICK.register(TimeStopFx::tick);
-		ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> mc.execute(() -> {
-			until = 0;
-			strength = 0;
-		}));
+	}
+
+	public static void clear() {
+		until = 0;
+		strength = 0;
 	}
 
 	private static void freeze(TimeStop.Freeze msg) {

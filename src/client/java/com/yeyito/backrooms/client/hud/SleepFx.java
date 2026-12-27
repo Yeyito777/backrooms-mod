@@ -29,6 +29,13 @@ public final class SleepFx {
 
 	private SleepFx() {}
 
+	static void clear() {
+		closed = prevClosed = nod = 0;
+		seenWakes = -1;
+		jolt = 0;
+		nodIn = 200;
+	}
+
 	public static void init() {
 		Sleep.openBed = pos -> {
 			Minecraft mc = Minecraft.getInstance();

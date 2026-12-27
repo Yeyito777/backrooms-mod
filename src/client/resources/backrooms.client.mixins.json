@@ -15,6 +15,7 @@
     "ChatStyleMixin$Input",
     "ChatStyleMixin$Scrollbar",
     "ChatStyleMixin$Suggestions",
+    "ClientLevelMixin",
     "ConnectScreenMixin",
     "CreateBuffetWorldScreenMixin",
     "CreateFlatWorldScreenMixin",

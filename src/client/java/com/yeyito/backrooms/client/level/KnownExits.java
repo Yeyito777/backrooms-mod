@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -106,11 +105,12 @@ public final class KnownExits {
 			}
 			return InteractionResult.PASS;
 		});
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> mc.execute(() -> {
-			worldKey = null;
-			exits.clear();
-		}));
 		LevelInfo.exitSource = KnownExits::rows;
+	}
+
+	public static void clear() {
+		worldKey = null;
+		exits.clear();
 	}
 
 	/** Found when the block at {@code pos} is within {@code range} blocks and in plain sight; marks column (x, z). */

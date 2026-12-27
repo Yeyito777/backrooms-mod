@@ -41,6 +41,16 @@ public final class AfflictionFx {
 
 	private AfflictionFx() {}
 
+	static void clear() {
+		EDGES.clear();
+		BLOTS.clear();
+		flashAt = -1;
+		flash = shakeAmp = offX = offY = 0;
+		shake = concussBlur = coldIn = 0;
+		nextBeat = 0;
+		coldLevel = -1;
+	}
+
 	public static void init() {
 		ClientPlayNetworking.registerGlobalReceiver(Afflictions.Hurt.TYPE, (h, ctx) -> hurt(h));
 		ClientTickEvents.END_CLIENT_TICK.register(AfflictionFx::tick);

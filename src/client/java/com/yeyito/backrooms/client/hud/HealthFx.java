@@ -28,6 +28,16 @@ public final class HealthFx {
 
 	private HealthFx() {}
 
+	public static void clear() {
+		swayX = swayY = glimpse = prevGlimpse = 0;
+		wake = prevWake = 1;
+		glimpseIn = 80;
+		beatIn = 0;
+		rising = false;
+		AfflictionFx.clear();
+		SleepFx.clear();
+	}
+
 	public static void init() {
 		MedicalItem.openHealth = (p, s) -> PaperDollScreen.openHealth(p, s);
 		com.yeyito.backrooms.client.render.HealthLayer.init();

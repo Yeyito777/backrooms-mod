@@ -91,6 +91,7 @@ public final class BackroomsQa implements FabricClientGameTest {
 			inWorld(ctx, WorldSetupQa::inWorld);
 		});
 		title("worlds", WorldsServersQa::quick);
+		title("cleanup", ClientCleanupQa::run);
 		title("remote", RemoteQa::run); // a real dedicated server (BACKROOMS_QA_SERVER): not in ALL, run it by name
 		title("remotesleep", RemoteSleepQa::run); // two clients on that server: scripts/qa -j 2 remotesleep,remotesleep
 		title("create-world", CreateWorldQa::run);
@@ -197,7 +198,7 @@ public final class BackroomsQa implements FabricClientGameTest {
 	 * several clients share them; "creatures" alone runs them all in one world.
 	 */
 	static final List<String> ALL = java.util.stream.Stream.concat(java.util.stream.Stream.of("title", "options", "sounds", "dialogs", "world-setup", "worlds", "create-world",
-			"loading", "curios", "lights", "level0", "inventory", "screens", "level", "lineup", "death",
+			"loading", "cleanup", "curios", "lights", "level0", "inventory", "screens", "level", "lineup", "death",
 			"levelmap", "landmarks", "ambience", "crafting0", "vitals", "healthview", "afflictions", "sleep", "codex", "places",
 			"level1", "things", "burnout", "level2", "level2things", "health", "peg", "care", "provisions", "shapes", "fixtures", "loop", "regions", "level1ambience", "level1places", "level1regions", "level1shapes", "level2ambience", "level2places", "level2regions", "level2shapes"),
 			CreaturesQa.ids().stream()).toList();

@@ -26,6 +26,8 @@ public class WakingScreen extends LevelLoadingScreen {
 			{1.0f, 1}, {1.2f, 0}};
 
 	private static boolean pending;
+	private static int capture;
+	private final int frame = capture;
 	private static @Nullable DynamicTexture last;
 	private static int lastW, lastH;
 	private static long capturedAt = -1;
@@ -51,13 +53,17 @@ public class WakingScreen extends LevelLoadingScreen {
 
 	/** Called as a dimension change starts, before the old level is dropped: keep its last frame for the smear. */
 	public static void begin() {
+		int id = ++capture;
 		pending = true;
 		capturedAt = -1;
 		Minecraft mc = Minecraft.getInstance();
 		var target = mc.gameRenderer.mainRenderTarget();
 		int down = target.width % 2 == 0 && target.height % 2 == 0 ? 2 : 1;
 		Screenshot.takeScreenshot(target, down, image -> {
-			mc.execute(() -> store(mc, image));
+			mc.execute(() -> {
+				if (capture == id) store(mc, image);
+				else image.close();   // the readback finished after the screen went away
+			});
 		});
 	}
 
@@ -73,6 +79,22 @@ public class WakingScreen extends LevelLoadingScreen {
 		lastW = image.getWidth();
 		lastH = image.getHeight();
 		capturedAt = Util.getMillis();
+	}
+
+	@Override
+	public void removed() {
+		super.removed();
+		if (smear && frame == capture) releaseFrame(minecraft);
+	}
+
+	public static void releaseFrame(Minecraft mc) {
+		capture++;
+		pending = false;
+		capturedAt = -1;
+		if (last != null) {
+			mc.getTextureManager().release(LAST);
+			last = null;
+		}
 	}
 
 	/** True once, for the loading screen a dimension change opens. */
