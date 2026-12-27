@@ -183,6 +183,17 @@ public class Level1WorldTests {
 		c.done();
 	}
 
+	/** Seed 6 used to put the siding of a trailer across the entire foot of the ramp. */
+	@GameTest
+	public void dockRamp(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		Level1Props props = new Level1Props(new Level1Layout(6));
+		Walk dock = new Walk(props, -288, 96, Level1Layout.DISTRICT);
+		c.check(dock.from(-243, 101, Level1Layout.FLOOR_Y + 1).containsKey(Walk.key(-250, 101, Level1Layout.WELL_Y + 1)),
+				"dock: the ramp reaches open floor in the well");
+		c.done();
+	}
+
 	/** The cell in front of a lift's gate (outside the cage), at floor level. */
 	private static int[] gateFront(Level1Props props, int dx, int dz) {
 		int[] cn = Level1Layout.liftCentre(dx, dz);

@@ -298,12 +298,16 @@ public final class Level1Details {
 	private static boolean fits(Level1Props props, Placed p) {
 		Level1Layout l = props.layout();
 		int floor = l.floorY(p.x0(), p.z0());
+		int landing = 0;
 		for (int a = 0; a < p.length(); a++) {
 			for (int c = 0; c < p.width(); c++) {
 				int x = p.alongX() ? p.x0() + a : p.x0() + c, z = p.alongX() ? p.z0() + c : p.z0() + a;
 				if (l.floorY(x, z) != floor || l.ceilingY(x, z) - floor < headroom(p.what())) return false;
 				if (l.pillar(x, z) || l.onWallLine(x, z) || l.inLift(x, z) || l.rack(x, z) || l.cageFence(x, z) || l.inCage(x, z)) return false;
 				if (l.waterY(x, z) > floor || l.stairs(x, z) >= 0 || l.corridor(x, z)) return false;
+				// Keep at least one way past the siding at the bottom of the only ramp.
+				if ((p.what() == Furnishing.TRAILER || p.what() == Furnishing.BOOTH)
+						&& l.dockLanding(x, z) && ++landing == 4) return false;
 				if (props.landmarks().covers(x, z)) return false;
 				if (props.regions().column(new Prop[l.ceilingY(x, z) - floor], x, z)) return false;
 			}

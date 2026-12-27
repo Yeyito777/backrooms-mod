@@ -289,6 +289,13 @@ public final class Level1Layout {
 		return a >= 4 && a <= 7 && b >= 3 && b <= 5;
 	}
 
+	/** The four columns of well floor at the foot of a dock ramp. */
+	boolean dockLanding(int x, int z) {
+		District d = info(district(x), district(z));
+		int lx = local(x), lz = local(z);
+		return d.shape == Shape.SUNK_DOCK && along(d, lx, lz) == 6 && dockRamp(across(d, lx, lz), 5);
+	}
+
 	/** A parking deck's two ramps: 4 wide, four stairs down from the upper deck to the lower one. */
 	private static boolean deckRamp(int a, int b) {
 		return a >= 24 && a <= 27 && ((b >= 5 && b <= 8) || (b >= 40 && b <= 43));
