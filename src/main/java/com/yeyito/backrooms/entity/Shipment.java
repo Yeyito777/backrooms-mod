@@ -357,7 +357,11 @@ public class Shipment extends Monster {
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
 		boolean hurt = super.hurtServer(level, source, damage);
-		if (hurt && state() == PACKED && this.isAlive()) wake();
+		if (hurt && this.isAlive()) {
+			if (state() == PACKED) wake();
+			// World data may be saved before the entity is unloaded, including on server shutdown.
+			if (tracked) ShipmentData.get(level).rememberHealth(this);
+		}
 		return hurt;
 	}
 
@@ -371,9 +375,9 @@ public class Shipment extends Monster {
 	}
 
 	@Override
-	public void remove(RemovalReason reason) {
-		if (reason == RemovalReason.UNLOADED_TO_CHUNK && tracked && this.level() instanceof ServerLevel level) ShipmentData.get(level).leftBehind(this);
-		super.remove(reason);
+	public void onRemoval(RemovalReason reason) {
+		if (reason == RemovalReason.UNLOADED_TO_CHUNK && tracked && this.level() instanceof ServerLevel level) ShipmentData.get(level).rememberHealth(this);
+		super.onRemoval(reason);
 	}
 
 	@Override

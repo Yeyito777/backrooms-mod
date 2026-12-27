@@ -203,8 +203,12 @@ public class ShipmentTests {
 		.then(() -> {
 			w[0].hurtServer(level, level.damageSources().generic(), 20);
 			hp[0] = w[0].getHealth();
+			c.check(data.health() == hp[0], "shipment: a save before unloading remembers its wounds");
 			old[0] = w[0].getUUID();
-			w[0].remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+			// PersistentEntitySectionManager unloads through setRemoved, not remove.
+			hp[0] -= 2;
+			w[0].setHealth(hp[0]);
+			w[0].setRemoved(Entity.RemovalReason.UNLOADED_TO_CHUNK);
 			data.nextRedeliver(0);
 		}).waitFor(60, () -> data.entity() != null && !data.entity().equals(old[0]) && level.getEntity(data.entity()) instanceof Shipment, again -> {
 			Shipment n = again ? (Shipment) level.getEntity(data.entity()) : null;

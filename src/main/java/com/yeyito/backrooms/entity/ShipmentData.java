@@ -118,7 +118,7 @@ public final class ShipmentData extends SavedData {
 		setDirty();
 	}
 
-	/** Its health as it was when last left behind (a redelivered one carries on hurt). */
+	/** Its last known health (a redelivered one carries on hurt). */
 	public float health() {
 		return health;
 	}
@@ -341,9 +341,9 @@ public final class ShipmentData extends SavedData {
 		setDirty();
 	}
 
-	/** The Shipment left behind in an unloading chunk: keep its health for the copy that is redelivered. */
-	void leftBehind(Shipment s) {
-		if (!current(s)) return;
+	/** Keep the copy that is redelivered in step with the original through saves and chunk unloads. */
+	void rememberHealth(Shipment s) {
+		if (!current(s) || health == s.getHealth()) return;
 		health = s.getHealth();
 		setDirty();
 	}
