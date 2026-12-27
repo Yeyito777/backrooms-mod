@@ -42,7 +42,7 @@ public class LaggerTests {
 		int[][] route = Level2Layout.route(s, 0);
 		int[] mid = route[route.length / 2];
 		Headless.loadChunks(level, mid[0], mid[1], 48);
-		p.teleportTo(level, mid[0] + 0.5, Level2Layout.FLOOR_Y + 1, mid[1] + 0.5, Set.of(), 0, 0, false);
+		p.teleportTo(level, mid[0] + 0.5, layout.floorY(mid[0], mid[1]) + 1, mid[1] + 0.5, Set.of(), 0, 0, false);
 		p.level().getChunkSource().move(p);
 		return new Down(p, level, layout, s);
 	}
@@ -189,17 +189,20 @@ public class LaggerTests {
 			// ---- a player walks under one: it flinches ----
 			watched[0] = hung.get(0);
 			watched[0].flinches = 0;
-			p.teleportTo(level, watched[0].getX(), Level2Layout.FLOOR_Y + 1, watched[0].getZ(), Set.of(), 0, 0, false);
+			p.teleportTo(level, watched[0].getX(), d.layout().floorY(watched[0].getBlockX(), watched[0].getBlockZ()) + 1,
+					watched[0].getZ(), Set.of(), 0, 0, false);
 		}).waitFor(40, () -> watched[0].flinches > 0, ok -> {
 			c.check(ok, "lagger: a player under it makes it flinch");
 			// ---- the line is shut: every one on it peels off and drops ----
-			p.teleportTo(level, watched[0].getX() + 6, Level2Layout.FLOOR_Y + 1, watched[0].getZ(), Set.of(), 0, 0, false);
+			p.teleportTo(level, watched[0].getX() + 6, d.layout().floorY(watched[0].getBlockX() + 6, watched[0].getBlockZ()) + 1,
+					watched[0].getZ(), Set.of(), 0, 0, false);
 			Level2Pressure pr = Level2Pressure.get(level);
 			pr.set(s, 0, false, pr.pressure(s, 0));
 		}).waitFor(300, () -> hung.stream().allMatch(h -> h.letGos > 0), ok -> c.check(ok, "lagger: shutting the line makes every one let go ("
 				+ hung.stream().filter(h -> h.letGos > 0).count() + " of " + hung.size() + ")"))
 				.waitFor(200, () -> hung.stream().allMatch(h -> !h.isAlive() || h.fallen() && h.onGround()), ok -> {
-					long floor = hung.stream().filter(h -> h.isAlive() && h.fallen() && h.onGround() && Math.abs(h.getY() - (Level2Layout.FLOOR_Y + 1)) < 0.6).count();
+					long floor = hung.stream().filter(h -> h.isAlive() && h.fallen() && h.onGround()
+							&& Math.abs(h.getY() - (d.layout().floorY(h.getBlockX(), h.getBlockZ()) + 1)) < 0.6).count();
 					c.check(ok && floor >= 1, "lagger: they drop to the tunnel floor (" + floor + " on the floor)");
 					// leave them: out of sight and far, they crawl off and go
 					p.teleportTo(level, p.getX() + 30, p.getY(), p.getZ(), Set.of(), 0, 0, false);
