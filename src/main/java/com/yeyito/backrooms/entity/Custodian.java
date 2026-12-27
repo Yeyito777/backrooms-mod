@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -644,6 +645,9 @@ public class Custodian extends Monster {
 	}
 
 	static void registerSpawns() {
+		ServerLevelEvents.UNLOAD.register((server, level) -> {
+			if (level.dimension() == Level0.LEVEL) Trail.clear();
+		});
 		ServerTickEvents.END_LEVEL_TICK.register(Trail::tick);
 		Level0Spawner.register(new Level0Spawner.Rule() {
 			@Override

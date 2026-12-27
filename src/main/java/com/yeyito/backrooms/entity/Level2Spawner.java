@@ -11,6 +11,7 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -93,6 +94,9 @@ public final class Level2Spawner {
 		Bellows.registerSpawns();
 		ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, from, to) -> {
 			if (to.dimension().equals(Level2.LEVEL)) player.setAttached(ARRIVAL, player.blockPosition());
+		});
+		ServerLevelEvents.UNLOAD.register((server, level) -> {
+			if (level.dimension() == Level2.LEVEL) STAY.clear();
 		});
 		ServerTickEvents.END_LEVEL_TICK.register(Level2Spawner::tick);
 	}

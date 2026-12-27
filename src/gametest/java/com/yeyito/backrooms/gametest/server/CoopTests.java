@@ -5,6 +5,8 @@ import com.yeyito.backrooms.block.level0.Level0Storage;
 import com.yeyito.backrooms.block.level1.FreightLiftBlockEntity;
 import com.yeyito.backrooms.block.level1.LiftGateBlock;
 import com.yeyito.backrooms.curio.CraftingPack;
+import com.yeyito.backrooms.entity.Custodian;
+import com.yeyito.backrooms.entity.Level2Spawner;
 import com.yeyito.backrooms.entity.SeatEntity;
 import com.yeyito.backrooms.health.Carry;
 import com.yeyito.backrooms.inventory.PlayerStorage;
@@ -23,6 +25,7 @@ import com.yeyito.backrooms.world.Level2;
 import com.yeyito.backrooms.world.Levels;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.UUID;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -48,6 +51,25 @@ import net.minecraft.world.level.storage.TagValueOutput;
 
 /** Two people playing together: the same exit takes both to the same place, the lift carries everyone aboard, the Key to the Exit takes whoever is near, sleep waits for both. */
 public class CoopTests {
+	/** The same client can close one integrated server and start another without restarting the game. */
+	@GameTest(environment = "backrooms-gametest:coop")
+	public void closedWorld(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerLevel l0 = Headless.level0(helper);
+		ServerLevel l2 = Headless.server(helper).getLevel(Level2.LEVEL);
+		ServerPlayer p = Headless.player(helper, l2, 4.5, 2, 4.5);
+		p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+		new Steps(helper, c).idle(5).then(() -> {
+			Custodian.Trail.add(l0, new Custodian.Trail.Spot(p.position(), l0.getGameTime(), p.getUUID()));
+			c.check(Custodian.Trail.count() > 0 && Level2Spawner.stay(l2, p) > 0, "coop: a blood trail and a Level 2 stay");
+			ServerLevelEvents.UNLOAD.invoker().onLevelUnload(l0.getServer(), l0);
+			c.check(Custodian.Trail.count() == 0, "coop: no blood trail survives a closed world");
+			c.check(Level2Spawner.stay(l2, p) > 0, "coop: Level 2 still has its own clock");
+			ServerLevelEvents.UNLOAD.invoker().onLevelUnload(l2.getServer(), l2);
+			c.check(Level2Spawner.stay(l2, p) == 0, "coop: a fresh Level 2 gets a fresh stay");
+		}).run(() -> Headless.leave(p));
+	}
+
 	/** Both step through the same Level 0 exit: they wake side by side on Level 1; then the freight lift takes both down together. */
 	@GameTest(maxTicks = 1200)
 	public void exitsTogether(GameTestHelper helper) {
