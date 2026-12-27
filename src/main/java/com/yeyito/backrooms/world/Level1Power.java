@@ -46,7 +46,7 @@ public final class Level1Power extends SavedData {
 	private final java.util.Map<Long, Long> jumped = new java.util.HashMap<>();
 	/** Districts a running portable generator feeds (PortableGeneratorBlock). */
 	private final Set<Long> fed = new HashSet<>();
-	private static final ConcurrentLinkedQueue<ChunkPos> LOADED = new ConcurrentLinkedQueue<>();
+	private final ConcurrentLinkedQueue<ChunkPos> loaded = new ConcurrentLinkedQueue<>();
 
 	private Level1Power() {}
 
@@ -144,7 +144,8 @@ public final class Level1Power extends SavedData {
 			for (int z = z0 + 3; z < z0 + Level1Layout.DISTRICT; z += 6) {
 				if (!l.lamp(x, z)) continue;
 				BlockPos p = new BlockPos(x, l.lampY(x, z), z);
-				if (!level.isLoaded(p)) continue;
+				// A chunk ticket alone doesn't mean its tick containers are registered yet.
+				if (level.getChunkSource().getChunkNow(x >> 4, z >> 4) == null) continue;
 				double d = Math.sqrt(p.distSqr(from));
 				int delay = power ? 4 + (int) (d * 1.2) : 1 + (int) (d * 0.3);
 				level.scheduleTick(p, Level1Blocks.INDUSTRIAL_LAMP, delay);
@@ -153,7 +154,7 @@ public final class Level1Power extends SavedData {
 		BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
 		for (int cx = x0; cx < x0 + Level1Layout.DISTRICT; cx += 16) {
 			for (int cz = z0; cz < z0 + Level1Layout.DISTRICT; cz += 16) {
-				if (!level.hasChunk(cx >> 4, cz >> 4)) continue;
+				if (level.getChunkSource().getChunkNow(cx >> 4, cz >> 4) == null) continue;
 				for (int x = cx; x < cx + 16; x++) for (int z = cz; z < cz + 16; z++) for (int y = l.floorY(x, z) + 1; y < l.ceilingY(x, z); y++) {
 					BlockState s = level.getBlockState(q.set(x, y, z));
 					if (s.getBlock() instanceof Follower) level.scheduleTick(q.immutable(), s.getBlock(), 2 + (int) (Math.sqrt(q.distSqr(from)) * 1.2));
@@ -163,23 +164,23 @@ public final class Level1Power extends SavedData {
 	}
 
 	/** Lamps of one loaded chunk set to their district's power, at once. */
-	private static void reconcile(ServerLevel level, ChunkPos chunk) {
-		if (!level.hasChunk(chunk.x(), chunk.z())) return;
+	private void reconcile(ServerLevel level, ChunkPos chunk) {
+		var current = level.getChunkSource().getChunkNow(chunk.x(), chunk.z());
+		if (current == null) return;
 		Level1Layout l = Level1.layout(level);
-		boolean power = get(level).powered(level, chunk.getMinBlockX(), chunk.getMinBlockZ());
-		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+		boolean power = powered(level, chunk.getMinBlockX(), chunk.getMinBlockZ());
 		for (int x = chunk.getMinBlockX(); x <= chunk.getMaxBlockX(); x++) {
 			for (int z = chunk.getMinBlockZ(); z <= chunk.getMaxBlockZ(); z++) {
-				BlockState s = level.getBlockState(p.set(x, l.lampY(x, z), z));
-				if (l.lamp(x, z) && s.is(Level1Blocks.INDUSTRIAL_LAMP) && s.getValue(IndustrialLampBlock.LIT) != power) {
+				if (!l.lamp(x, z)) continue;
+				BlockPos p = new BlockPos(x, l.lampY(x, z), z);
+				BlockState s = current.getBlockState(p);
+				if (s.is(Level1Blocks.INDUSTRIAL_LAMP) && s.getValue(IndustrialLampBlock.LIT) != power)
 					level.setBlock(p, s.setValue(IndustrialLampBlock.LIT, power), Block.UPDATE_CLIENTS);
-				}
-				for (int y = l.floorY(x, z) + 1; y < l.ceilingY(x, z); y++) {
-					BlockState f = level.getBlockState(p.set(x, y, z));
-					if (f.getBlock() instanceof Follower follower) follower.follow(level, p.immutable(), f, power);
-				}
 			}
 		}
+		// Most saved chunks have no machines. Skip those sections via the palette.
+		current.findBlocks(s -> s.getBlock() instanceof Follower,
+				(p, s) -> ((Follower) s.getBlock()).follow(level, p.immutable(), s, power));
 	}
 
 	public static void init() {
@@ -188,11 +189,14 @@ public final class Level1Power extends SavedData {
 			ChunkPos c = chunk.getPos();
 			Level1Layout l = Level1.layout(level);
 			int dx = Level1Layout.district(c.getMinBlockX()), dz = Level1Layout.district(c.getMinBlockZ());
-			if (get(level).powered(l, dx, dz) != l.litAtStart(dx, dz)) LOADED.add(c);
+			// A saved chunk may still be lit by a generator that stopped while it was unloaded.
+			Level1Power power = get(level);
+			if (!generated || power.powered(l, dx, dz) != l.litAtStart(dx, dz)) power.loaded.add(c);
 		});
 		ServerTickEvents.END_LEVEL_TICK.register(level -> {
 			if (level.dimension() != Level1.LEVEL) return;
-			for (ChunkPos c; (c = LOADED.poll()) != null; ) reconcile(level, c);
+			Level1Power power = get(level);
+			for (ChunkPos c; (c = power.loaded.poll()) != null; ) power.reconcile(level, c);
 		});
 	}
 }

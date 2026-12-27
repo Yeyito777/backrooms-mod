@@ -4,6 +4,8 @@ import com.yeyito.backrooms.block.level0.ChainLinkFenceBlock;
 import com.yeyito.backrooms.block.level0.Level0Barriers;
 import com.yeyito.backrooms.block.level1.BreakerBoxBlock;
 import com.yeyito.backrooms.block.level1.ConveyorBlock;
+import com.yeyito.backrooms.block.level1.IndustrialLampBlock;
+import com.yeyito.backrooms.block.level1.Level1Blocks;
 import com.yeyito.backrooms.block.level1.Level1Things;
 import com.yeyito.backrooms.block.level1.PortableGeneratorBlock;
 import com.yeyito.backrooms.block.level1.ToolCageBlock;
@@ -23,6 +25,7 @@ import com.yeyito.backrooms.world.Level1Props;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -196,6 +199,34 @@ public class Level1ThingsTests {
 		freshBox(level, box, false);
 		Headless.leave(p);
 		c.done();
+	}
+
+	/** A generator ran while this chunk was saved, then stopped while the chunk was away. */
+	@GameTest
+	public void powerOnReload(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerLevel level = Headless.server(helper).getLevel(Level1.LEVEL);
+		Level1Layout l = Level1.layout(level);
+		int[] d = darkBesideLanding(l, 12);
+		c.check(d != null, "power: a dark district for the reload");
+		if (d == null) { c.done(); return; }
+		int x = d[0] * 48 + 3, z = d[1] * 48 + 3;
+		c.check(l.lamp(x, z), "power: a lamp site near the corner");
+		BlockPos lamp = new BlockPos(x, l.lampY(x, z), z);
+		BlockPos vend = lamp.atY(l.floorY(x, z) + 1);
+		Headless.loadChunks(level, x, z, 1);
+		// Simulate the saved block states, with power now back to the district's original setting.
+		level.setBlock(lamp, Level1Blocks.INDUSTRIAL_LAMP.defaultBlockState().setValue(IndustrialLampBlock.LIT, true), Block.UPDATE_CLIENTS);
+		BlockState machine = Level1Things.VENDING_MACHINE.defaultBlockState().setValue(VendingMachineBlock.LIT, true);
+		level.setBlock(vend, machine, Block.UPDATE_CLIENTS);
+		level.setBlock(vend.above(), machine.setValue(VendingMachineBlock.HALF, DoubleBlockHalf.UPPER), Block.UPDATE_CLIENTS);
+		ServerChunkEvents.CHUNK_LOAD.invoker().onChunkLoad(level, level.getChunkAt(lamp), false);
+		new Steps(helper, c).idle(3).then(() -> {
+			c.check(!level.getBlockState(lamp).getValue(IndustrialLampBlock.LIT), "power: a saved lamp goes dark again on load");
+			c.check(!level.getBlockState(vend).getValue(VendingMachineBlock.LIT)
+					&& !level.getBlockState(vend.above()).getValue(VendingMachineBlock.LIT),
+					"power: both halves of a saved vending machine also go dark");
+		}).run(() -> {});
 	}
 
 	/** A portable generator powers its district while it runs; a vending machine works only with power. */
