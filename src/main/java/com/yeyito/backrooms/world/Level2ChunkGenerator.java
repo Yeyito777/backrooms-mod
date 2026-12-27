@@ -407,7 +407,7 @@ public final class Level2ChunkGenerator extends ChunkGenerator {
 		put(c, F, l.grate(x, z) ? Level2Blocks.FLOOR_GRATE.defaultBlockState() : pal.floor);
 		for (int y = F + 1; y < top; y++) put(c, y, null);
 		put(c, top, pal.ceiling);
-		int ladder = manifoldLadder(u, v, wu, wv);
+		int ladder = manifoldLadder(l, m, x, z);
 		boolean onDeck = manifoldDeck(u, v, wu, wv);
 		if (onDeck && ladder < 0) {
 			put(c, deck, Level2Blocks.FLOOR_GRATE.defaultBlockState());
@@ -452,10 +452,14 @@ public final class Level2ChunkGenerator extends ChunkGenerator {
 	}
 
 	/** The manifold's two ladders up to the deck, on the west and east walls at the cross walk: facing, or -1. */
-	private static int manifoldLadder(int u, int v, int wu, int wv) {
-		if (u == 1 && v == wv / 2) return 2;   // EAST
-		if (u == wu - 1 && v == wv / 2) return 0;   // WEST
-		return -1;
+	private static int manifoldLadder(Level2Layout l, int[] m, int x, int z) {
+		boolean west = x == m[0] + 1;
+		if (!west && x != m[2] - 1) return -1;
+		int middle = m[1] + (m[3] - m[1]) / 2;
+		// A tunnel through this wall starts at the middle. Step one block north onto solid backing.
+		if (l.open(west ? m[0] : m[2], middle)) middle--;
+		if (z != middle) return -1;
+		return west ? Level2Layout.EAST : Level2Layout.WEST;
 	}
 
 	private static BlockState runPipe(boolean large, Direction.Axis axis) {

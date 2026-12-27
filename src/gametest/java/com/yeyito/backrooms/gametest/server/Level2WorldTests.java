@@ -143,7 +143,13 @@ public class Level2WorldTests {
 		int[] walk = find(l, (x, z) -> l.catwalk(x, z) && l.railing(x, z) < 0);
 		int[] sump = find(l, (x, z) -> l.flooded(x, z) && l.floorY(x, z) == Level2Layout.FLOOR_Y - 1 && l.storage(x, z) == null);
 		int[] shaft = find(l, l::shaft);
-		int[] hall = find(l, (x, z) -> { int[] m = l.manifoldRect(x, z); return m != null && x == m[0] + 6 && z == m[1] + 6; });
+		// A hall where the tunnel cuts one of the walls at the end of the cross walk.
+		int[] hall = find(l, (x, z) -> {
+			int[] m = l.manifoldRect(x, z);
+			if (m == null || x != m[0] + 6 || z != m[1] + 6) return false;
+			int middle = m[1] + (m[3] - m[1]) / 2;
+			return l.open(m[0], middle) || l.open(m[2], middle);
+		});
 		int[] brick = find(l, (x, z) -> l.arch(x, z) == 4 && l.weight(Region.OLD_BRICK, x, z) > 0.9 && l.pipe(x, z) == null);
 		c.check(crawl != null && walk != null && sump != null && shaft != null && hall != null && brick != null,
 				"generated: a crawlspace, pit catwalk, sump, shaft, manifold and brick arch near the origin");
@@ -170,6 +176,17 @@ public class Level2WorldTests {
 		c.check(!roof.isAir() && level.getBlockState(new BlockPos(hall[0], 12, hall[1])).isAir() || level.getBlockState(new BlockPos(hall[0], 12, hall[1])).is(Level2Blocks.STEAM_PIPE),
 				"generated: the manifold is open to y 16 (" + roof + ")");
 		int[] m = l.manifoldRect(hall[0], hall[1]);
+		for (int x : new int[] {m[0] + 1, m[2] - 1}) {
+			int supported = 0;
+			for (int z = m[1] + 1; z < m[3]; z++) {
+				for (int y = Level2Layout.FLOOR_Y + 1; y <= 7; y++) {
+					BlockPos pos = new BlockPos(x, y, z);
+					BlockState state = level.getBlockState(pos);
+					if (state.is(Level2WorldBlocks.SERVICE_LADDER) && state.canSurvive(level, pos)) supported++;
+				}
+			}
+			c.check(supported == 6, "generated: the manifold ladder at x=" + x + " has backing from floor to deck (" + supported + "/6)");
+		}
 		BlockPos deck = new BlockPos(m[2] - 2, 7, m[3] - 2);
 		c.check(stocked(level, deck, Level2Loot.STASH), "generated: stash on the manifold's deck at " + deck);
 		int[] end = find(l, (x, z) -> floodedSupplies(l, x, z) != null);
