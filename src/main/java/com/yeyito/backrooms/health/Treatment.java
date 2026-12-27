@@ -320,8 +320,10 @@ public final class Treatment {
 				sound(at, unfit ? SoundEvents.WOOD_BREAK : SoundEvents.WOOD_PLACE);
 			}
 			case SAW -> {
+				// The last stroke can report a full completion even after previous strokes were applied.
+				amount = Math.min(amount, 1 - x.saw);
 				if (amount <= 0) return;
-				x.saw = Math.min(1, x.saw + amount);
+				x.saw += amount;
 				x.acute = 100;
 				x.bleed += 0.25f * amount;
 				use = false;

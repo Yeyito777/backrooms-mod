@@ -663,6 +663,28 @@ public class CareTests {
 		c.done();
 	}
 
+	@GameTest(environment = ENV, maxTicks = 300)
+	public void sawResume(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerPlayer[] p = pair(helper, 4900, 3000);
+		ServerPlayer a = p[0], b = p[1];
+		ItemStack blade = new ItemStack(Items.IRON_SWORD);
+		a.getInventory().setItem(0, blade);
+		Treatment.receive(a, treat(BodyPart.RIGHT_ARM, Treatment.SAW, Items.IRON_SWORD, 0.92f, 0, b));
+		b.disconnect();
+		Headless.leave(b);
+		b = Headless.rejoin(b);
+		Part arm = Health.body(b).part(BodyPart.RIGHT_ARM);
+		c.check(!arm.lost() && arm.saw == 0.92f, "care: interrupted sawing keeps partial progress");
+		int damage = blade.getDamageValue();
+		// Minigame.finish sends a full completion when the last stroke is less than the reporting step.
+		Treatment.receive(a, treat(BodyPart.RIGHT_ARM, Treatment.SAW, Items.IRON_SWORD, 1, 0, b));
+		c.check(arm.lost() && blade.getDamageValue() == damage + 1, "care: finishing only spends the remaining blade wear");
+		c.check(arm.bleed == 0.35f, "care: finishing does not count earlier cuts twice");
+		leaveOnline(p);
+		c.done();
+	}
+
 	private static Mannequin find(ServerLevel level, ServerPlayer owner) {
 		for (Mannequin m : level.getEntitiesOfClass(Mannequin.class, new AABB(owner.blockPosition()).inflate(6), Corpses::is)) {
 			Corpses.Data d = Corpses.data(m);
