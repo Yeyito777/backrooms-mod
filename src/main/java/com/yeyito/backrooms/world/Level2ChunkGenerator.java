@@ -115,7 +115,9 @@ public final class Level2ChunkGenerator extends ChunkGenerator {
 	}
 
 	private static void loot(ChunkAccess chunk, Level2Layout l, int x, int y, int z) {
-		if (Level2Landmarks.of(l).covers(x, z)) {
+		Level2Landmarks.Site site = Level2Landmarks.of(l).at(x, z);
+		// An outfall runs under two intact tunnels. Any containers there still belong to the tunnels.
+		if (site != null && site.kind() != Level2Landmarks.Kind.OUTFALL) {
 			String table = Level2LandmarkBlocks.loot(l, x, y, z);
 			if (table != null) lootTag(chunk, x, y, z, "backrooms:" + table, Level2Loot.seed(l, x, y, z));
 			return;

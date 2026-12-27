@@ -1,6 +1,7 @@
 package com.yeyito.backrooms.gametest.server;
 
 import com.yeyito.backrooms.block.level0.Landmarks;
+import com.yeyito.backrooms.block.level0.StorageBlockEntity;
 import com.yeyito.backrooms.block.level2.LineColour;
 import com.yeyito.backrooms.block.level2.PressureDoorBlock;
 import com.yeyito.backrooms.block.level2.places.Level2PlaceBlocks;
@@ -15,6 +16,7 @@ import com.yeyito.backrooms.world.Level2Landmarks;
 import com.yeyito.backrooms.world.Level2Landmarks.Kind;
 import com.yeyito.backrooms.world.Level2Landmarks.Site;
 import com.yeyito.backrooms.world.Level2Layout;
+import com.yeyito.backrooms.world.Level2Loot;
 import com.yeyito.backrooms.world.Level2Places;
 import com.yeyito.backrooms.world.Level2Pressure;
 import com.yeyito.backrooms.world.Place;
@@ -200,6 +202,18 @@ public class Level2PlacesTests {
 				c.check(missing == 0, "surface hatch: the ladder runs unbroken from the floor to the top (" + missing + " gaps)");
 				int[] top = s.xz(3, 3);
 				c.check(level.getBlockState(new BlockPos(top[0], Level2LandmarkBlocks.SHAFT_TOP + 1, top[1])).is(Landmarks.OUTSIDE_LIGHT), "surface hatch: daylight over the shaft");
+			}
+		}
+		// Over the buried part of an outfall the original tunnel and its supplies stay put (two on seed 0).
+		for (Site s : all(m)) {
+			if (s.kind() != Kind.OUTFALL) continue;
+			for (int x = s.x0(); x <= s.x1(); x++) for (int z = s.z0(); z <= s.z1(); z++) {
+				int[] supply = l.storage(x, z);
+				if (supply == null || l.floorY(x, z) < 0 || Level2LandmarkBlocks.run(s, x, z)[0] < Level2Layout.GRID) continue;
+				BlockPos pos = new BlockPos(x, l.floorY(x, z) + 1, z);
+				c.check(level.getBlockEntity(pos) instanceof StorageBlockEntity box && box.getLootTable() != null
+						&& box.getLootTable().identifier().getPath().equals(Level2Loot.table(supply[2])),
+						"outfall: supplies in the tunnel above the culvert at " + pos);
 			}
 		}
 		c.done();
