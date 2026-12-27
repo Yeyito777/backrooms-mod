@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.MinecraftServer;
@@ -17,7 +18,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.storage.TagValueInput;
 
 /** Helpers for the headless tests: the server, Level 0, a stand-in player, commands. */
 public final class Headless {
@@ -108,6 +111,29 @@ public final class Headless {
 		Level0Layout l = new Level0Layout(seed);
 		int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
 		return l.floorY(bx, bz) + 1 + (l.step(bx, bz) ? 0.5 : 0);
+	}
+
+	/** Rejoin from the player data written on disconnect, retaining the same profile. */
+	public static ServerPlayer rejoin(ServerPlayer old) {
+		return rejoin(old, old.level().getServer().getPlayerList().loadPlayerData(old.nameAndId()).orElseThrow());
+	}
+
+	/** Join from an earlier save (e.g. after a crash). The old player must have left the server. */
+	public static ServerPlayer rejoin(ServerPlayer old, CompoundTag saved) {
+		var server = old.level().getServer();
+		var list = server.getPlayerList();
+		var cookie = CommonListenerCookie.createInitial(old.getGameProfile(), false);
+		ServerPlayer player = new ServerPlayer(server, old.level(), cookie.gameProfile(), cookie.clientInformation());
+		var input = TagValueInput.create(ProblemReporter.DISCARDING, old.level().registryAccess(), saved);
+		player.load(input);
+		Connection connection = new Connection(PacketFlow.SERVERBOUND);
+		new EmbeddedChannel(connection);
+		list.placeNewPlayer(connection, player, cookie);
+		player.loadAndSpawnParentVehicle(input);
+		player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+		player.level().getChunkSource().move(player);
+		PLAYERS.add(player);
+		return player;
 	}
 
 	public static void leave(ServerPlayer p) {
