@@ -83,8 +83,6 @@ public final class Sleep {
 		@Nullable BlockPos bed;
 		int synced = -1;
 		float syncedFatigue = -1;
-		float qualitySum;
-		int qualityN;
 	}
 	private static final WeakHashMap<ServerPlayer, State> STATE = new WeakHashMap<>();
 
@@ -154,8 +152,6 @@ public final class Sleep {
 		}
 		SleepQuality.Report rep = SleepQuality.of(p, s.bed);
 		r.quality = rep.quality();
-		s.qualitySum = rep.quality();
-		s.qualityN = 1;
 		r.asleep = true;
 		r.forced = forced;
 		r.slept = 0;
@@ -238,9 +234,9 @@ public final class Sleep {
 		if (s.bed != null && !(p.level().getBlockState(s.bed).getBlock() instanceof AbstractBedBlock)) s.bed = null;
 		r.slept++;
 		if (r.slept % 20 == 0) {
-			s.qualitySum += SleepQuality.of(p, s.bed).quality();
-			s.qualityN++;
-			r.quality = s.qualitySum / s.qualityN;
+			// Both the mean and its sample count (at the start and once a second) survive a reconnect.
+			int samples = 1 + r.slept / 20;
+			r.quality += (SleepQuality.of(p, s.bed).quality() - r.quality) / samples;
 		}
 		r.fatigue = Math.max(0, r.fatigue - SleepQuality.restPerHour(r.quality) / HOUR);
 		p.causeFoodExhaustion(0.001f);

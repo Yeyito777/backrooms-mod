@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import com.yeyito.backrooms.block.level1.FreightLiftBlockEntity;
 import com.yeyito.backrooms.player.Run;
 import com.yeyito.backrooms.player.Vitals;
+import com.yeyito.backrooms.sleep.Rest;
 import com.yeyito.backrooms.sleep.Sleep;
 import com.yeyito.backrooms.world.Level1;
 import com.yeyito.backrooms.world.Level1Layout;
@@ -111,6 +112,26 @@ public class CoopTests {
 		c.check(p.level() == server.overworld() && !p.getAbilities().invulnerable, "coop: outside and vulnerable after a reconnect");
 		Headless.leave(p);
 		c.done();
+	}
+
+	/** A reconnect restores the running quality as well as the number of ticks slept. */
+	@GameTest(maxTicks = 60)
+	public void rejoinAsleep(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerPlayer p = Headless.playerAtSpawn(helper);
+		Rest saved = new Rest();
+		saved.asleep = true;
+		saved.fatigue = 0.6f;
+		saved.slept = 1999;
+		saved.goal = 6000;
+		saved.quality = 1;   // the first 100 samples on a bed, now on the carpet
+		p.setAttached(Sleep.REST, Rest.fromList(saved.toList()));
+		new Steps(helper, c)
+				.waitFor(10, () -> Sleep.rest(p).slept >= 2000, ok -> {
+					float quality = Sleep.rest(p).quality;
+					c.check(ok && quality > 0.99f && quality < 1, "coop: first sample after rejoining preserves the earlier average (" + quality + ")");
+				})
+				.run(() -> Headless.leave(p));
 	}
 
 	/** One asleep, one awake: the game runs at its pace; both asleep: it runs flat out until the longer sleep is done. */
