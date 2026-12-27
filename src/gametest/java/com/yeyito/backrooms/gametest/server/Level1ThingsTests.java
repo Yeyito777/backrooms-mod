@@ -540,7 +540,7 @@ public class Level1ThingsTests {
 	 * door and a work light left on; the line's belt running in a dark district, fed at its start, emptied by the
 	 * sorter at its end, and still running when the district's power is thrown off.
 	 */
-	@GameTest(maxTicks = 600)
+	@GameTest(maxTicks = 660)
 	public void campAndLine(GameTestHelper helper) {
 		Checks c = new Checks(helper);
 		ServerLevel level = Headless.server(helper).getLevel(Level1.LEVEL);
@@ -570,6 +570,7 @@ public class Level1ThingsTests {
 				&& level.getBlockState(end).is(Level1Things.CONVEYOR), "things: the sorting line's belt, running");
 		Level1Power.get(level).set(level, line.dx(), line.dz(), true, feed);
 		Level1Power.get(level).set(level, line.dx(), line.dz(), false, feed);
+		ItemEntity[] probe = {null};
 		new Steps(helper, c)
 				.waitFor(400, () -> level.isPositionEntityTicking(f0) && level.isPositionEntityTicking(end), ok -> {})
 				.then(() -> {
@@ -577,14 +578,18 @@ public class Level1ThingsTests {
 					c.check(level.getBlockState(f0).getValue(ConveyorBlock.RUNNING), "things: thrown off, the sorting line still runs");
 					level.scheduleTick(f0, Level1Things.CONVEYOR, 1);
 				})
-				.waitFor(40, () -> !level.getEntitiesOfClass(ItemEntity.class, new AABB(f0).inflate(1.5)).isEmpty(),
+				// The power sweep can have started the feed already. A second scheduleTick doesn't
+				// override a pending drop, which can be up to 159 ticks away.
+				.waitFor(160, () -> !level.getEntitiesOfClass(ItemEntity.class, new AABB(f0).inflate(1.5)).isEmpty(),
 						ok -> c.check(ok, "things: the feed drops something on the belt"))
 				.then(() -> {
 					ItemEntity it = new ItemEntity(level, end.getX() + 0.3, end.getY() + 0.7, end.getZ() + 0.5, new ItemStack(BackroomsItems.SCRAP_METAL));
 					it.setDeltaMovement(0, 0, 0);
+					probe[0] = it;
 					level.addFreshEntity(it);
 				})
-				.waitFor(60, () -> level.getEntitiesOfClass(ItemEntity.class, new AABB(end).inflate(1.5)).isEmpty(),
+				// Other cargo may be arriving at the same time. The sorter must actually take this one.
+				.waitFor(60, () -> probe[0].isRemoved(),
 						ok -> c.check(ok, "things: what rides off the end goes into the sorter"))
 				.run(() -> {
 					for (ItemEntity it : level.getEntitiesOfClass(ItemEntity.class, new AABB(f0).inflate(48))) it.discard();
