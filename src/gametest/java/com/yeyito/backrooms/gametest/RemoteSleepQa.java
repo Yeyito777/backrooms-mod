@@ -57,10 +57,14 @@ final class RemoteSleepQa {
 		if (first) {
 			sleep(ctx, me);
 			int s0 = ctx.computeOnClient(mc -> rest(mc).slept);
-			ctx.waitTicks(150);
-			int s1 = ctx.computeOnClient(mc -> rest(mc).slept);
-			// synced every 50 slept ticks: 150 client ticks at the normal pace read 100-200
-			ClickQa.check(s1 - s0 >= 80 && s1 - s0 <= 260, "remotesleep: asleep alone, sleep passes at the normal pace (" + (s1 - s0) + " ticks in 150)");
+			// A slow client may take much longer than 7.5 seconds to render 150 frames.
+			// Measure against the server's normal 20 TPS, allowing for the 50-tick sync interval.
+			long start = System.nanoTime();
+			poll(ctx, 600, mc -> !rest(mc).asleep || System.nanoTime() - start >= 7_500_000_000L);
+			int slept = ctx.computeOnClient(mc -> rest(mc).slept) - s0;
+			double elapsed = (System.nanoTime() - start) / 1e9;
+			ClickQa.check(elapsed >= 7.5 && Math.abs(slept - elapsed * 20) <= 60 && ctx.computeOnClient(mc -> rest(mc).asleep),
+					"remotesleep: asleep alone, sleep passes at the normal pace (" + slept + " ticks in " + String.format("%.1f", elapsed) + " s)");
 			try { Files.writeString(FIRST_ASLEEP, String.valueOf(System.currentTimeMillis())); } catch (Exception e) { throw new RuntimeException(e); }
 		} else {
 			boolean turn = poll(ctx, 1200, mc -> {
