@@ -271,6 +271,13 @@ public final class Corpses {
 			if (s.isEmpty()) continue;
 			kept.add(new Kept(i, s));
 		}
+		// Closing returns the cursor and temporary crafting inputs to the player. Make room first
+		// (even a full pack cannot spill them), then collect them before a late close or logout.
+		p.doCloseContainer();
+		for (int i = 0; i < inv.getContainerSize(); i++) {
+			ItemStack s = inv.removeItemNoUpdate(i);
+			if (!s.isEmpty()) kept.add(new Kept(-1, s));
+		}
 		m.setAttached(ITEMS, kept);
 		dressFrom(m, kept);
 		level.addFreshEntity(m);

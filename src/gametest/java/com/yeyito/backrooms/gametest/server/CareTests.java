@@ -1,6 +1,7 @@
 package com.yeyito.backrooms.gametest.server;
 
 import com.yeyito.backrooms.curio.Backpack;
+import com.yeyito.backrooms.curio.CraftingPack;
 import com.yeyito.backrooms.health.Body;
 import com.yeyito.backrooms.health.BodyPart;
 import com.yeyito.backrooms.health.Care;
@@ -527,6 +528,40 @@ public class CareTests {
 			Headless.leave(a);
 			Headless.leave(Headless.server(helper).getPlayerList().getPlayer(b.getUUID()));
 		});
+	}
+
+	@GameTest(environment = ENV, maxTicks = 300)
+	public void deathMenu(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerPlayer[] p = pair(helper, 4300, 3000);
+		ServerPlayer a = p[0], b = p[1];
+		a.inventoryMenu.setCarried(new ItemStack(BackroomsItems.BANDAGE, 4));
+		Health.kill(a, Health.HEART);
+		Mannequin body = find(helper.getLevel(), a);
+		c.check(a.inventoryMenu.getCarried().isEmpty() && body.getAttached(Corpses.ITEMS).stream()
+				.anyMatch(k -> k.stack().is(BackroomsItems.BANDAGE) && k.stack().getCount() == 4),
+				"body: a stack held on the inventory cursor goes to the body");
+		b.getInventory().setItem(PlayerStorage.BACKPACK, new ItemStack(BackroomsItems.CRAFTING_BACKPACK));
+		b.getInventory().setItem(0, new ItemStack(Items.GOLD_INGOT));
+		CraftingPack.open(b);
+		var crafting = b.containerMenu;
+		crafting.getSlot(1).set(new ItemStack(Items.OAK_LOG, 2));
+		crafting.setCarried(new ItemStack(Items.IRON_INGOT, 3));
+		Health.kill(b, Health.HEART);
+		Mannequin other = find(helper.getLevel(), b);
+		c.check(b.containerMenu == b.inventoryMenu && crafting.getCarried().isEmpty() && !crafting.getSlot(1).hasItem(),
+				"body: death closes the workbench and clears the cursor and ingredients");
+		b.doCloseContainer();   // a late close from the client must return nothing to the dead player
+		c.check(b.getInventory().isEmpty(), "body: nothing left behind when the dead player closes their menu");
+		ServerPlayer back = Corpses.revive(other);
+		c.check(count(back, Items.OAK_LOG) == 2 && count(back, Items.IRON_INGOT) == 3 && count(back, Items.OAK_PLANKS) == 0,
+				"body: CPR restores ingredients and cursor once, without the crafting result");
+		c.check(back.getInventory().getItem(0).is(Items.GOLD_INGOT) && CraftingPack.worn(back),
+				"body: the crafting pack and hotbar return to their slots");
+		body.discard();
+		Headless.leave(a);
+		Headless.leave(back);
+		c.done();
 	}
 
 	private static Mannequin find(ServerLevel level, ServerPlayer owner) {
