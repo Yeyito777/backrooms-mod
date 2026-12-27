@@ -118,16 +118,19 @@ public class StokerTests {
 		// ---- watched down the tunnel it stands silent; looked away from, it goes on ----
 		double[] at = new double[3];
 		int[] tapsBefore = {0};
+		BlockPos approach = nodeAt(lay, route, Math.max(0, route.length - 4));
 		steps.then(() -> {
 			pr.set(s, line, true, Level2Pressure.FULL);
 			st[0].discard();
-			st[0] = summon(l, nodeAt(lay, route, Math.max(0, route.length - 5)));
+			// Start on the stretch just walked. It can take longer to wade out of a sump.
+			st[0] = summon(l, approach);
 			st[0].assign(s, line);
-			// the player two nodes on along the line, looking back down it at the Stoker
+			// Look back down the same tunnel. Two nodes on may be around a corner.
 			BlockPos w = nodeAt(lay, route, Math.max(0, route.length - 3));
 			move(p[0], l, w);
 			p[0].lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, st[0].position().add(0, 1.2, 0));
 			p[0].setYHeadRot(p[0].getYRot());
+			c.check(Burnout.seen(p[0], st[0].blockPosition()), "stoker: the watcher sees the Stoker");
 		}).idle(30).then(() -> {
 			at[0] = st[0].getX();
 			at[2] = st[0].getZ();
@@ -138,7 +141,8 @@ public class StokerTests {
 					"stoker: watched down the tunnel it stands silent (moved " + String.format("%.1f", moved) + ", raps " + (st[0].taps - tapsBefore[0]) + ")");
 			p[0].setYRot(p[0].getYRot() + 180);
 			p[0].setYHeadRot(p[0].getYRot());
-		}).waitFor(200, () -> Math.hypot(st[0].getX() - at[0], st[0].getZ() - at[2]) > 2 && st[0].taps > tapsBefore[0],
+		}).waitFor(lay.flooded(approach.getX(), approach.getZ()) ? 1200 : 200,
+				() -> Math.hypot(st[0].getX() - at[0], st[0].getZ() - at[2]) > 2 && st[0].taps > tapsBefore[0],
 				went -> c.check(went, "stoker: looked away from, it walks on rapping"));
 
 		// ---- a player at the wheel keeps it off: it waits, then gives the line up ----
