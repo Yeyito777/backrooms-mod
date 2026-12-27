@@ -50,7 +50,9 @@ public class LinesmanTests {
 		int[] d = null;
 		for (int r = 6; r < 40 && d == null; r++) {
 			int dx = -r, dz = r / 3;
-			if (lay.kind(dx, dz) == Level1Layout.Kind.OPEN && !lay.landing(dx, dz) && !lay.lift(dx, dz)
+			// The discharge reaches six blocks down. An open mezzanine hall can be thirteen high.
+			if (lay.kind(dx, dz) == Level1Layout.Kind.OPEN && lay.shape(dx, dz) == Level1Layout.Shape.FLAT
+					&& !lay.landing(dx, dz) && !lay.lift(dx, dz)
 					&& !lay.landing(dx + 1, dz) && !lay.lift(dx + 1, dz)) {
 				Headless.loadChunks(l, dx * Level1Layout.DISTRICT + 24, dz * Level1Layout.DISTRICT + 24, 80);
 				if (Hauler.boxOf(l, dx, dz) != null) d = new int[] {dx, dz};
