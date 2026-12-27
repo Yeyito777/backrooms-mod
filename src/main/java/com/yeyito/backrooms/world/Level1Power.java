@@ -5,9 +5,12 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.yeyito.backrooms.Backrooms;
 import com.yeyito.backrooms.block.level1.IndustrialLampBlock;
 import com.yeyito.backrooms.block.level1.Level1Blocks;
+import com.yeyito.backrooms.block.level1.PortableGeneratorBlock;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
@@ -32,12 +35,20 @@ import net.minecraft.world.level.saveddata.SavedDataType;
  * next tick after it loads.
  */
 public final class Level1Power extends SavedData {
+	private record Generator(BlockPos pos, int ticks, boolean running) {
+		static final Codec<Generator> CODEC = RecordCodecBuilder.create(i -> i.group(
+				BlockPos.CODEC.fieldOf("pos").forGetter(Generator::pos),
+				Codec.INT.fieldOf("ticks").forGetter(Generator::ticks),
+				Codec.BOOL.fieldOf("running").forGetter(Generator::running)).apply(i, Generator::new));
+	}
+
 	private static final Codec<Level1Power> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.LONG.listOf().fieldOf("on").forGetter(p -> new ArrayList<>(p.on)),
 			Codec.LONG.listOf().fieldOf("off").forGetter(p -> new ArrayList<>(p.off)),
 			Codec.unboundedMap(Codec.STRING, Codec.LONG).optionalFieldOf("jumped", java.util.Map.of())
 					.forGetter(p -> { java.util.Map<String, Long> m = new java.util.HashMap<>(); p.jumped.forEach((k, v) -> m.put(Long.toString(k), v)); return m; }),
-			Codec.LONG.listOf().optionalFieldOf("fed", List.of()).forGetter(p -> new ArrayList<>(p.fed))).apply(i, Level1Power::new));
+			Codec.LONG.listOf().optionalFieldOf("fed", List.of()).forGetter(p -> new ArrayList<>(p.fed)),
+			Generator.CODEC.listOf().optionalFieldOf("generators", List.of()).forGetter(p -> new ArrayList<>(p.generators.values()))).apply(i, Level1Power::new));
 	public static final SavedDataType<Level1Power> TYPE = new SavedDataType<>(
 			Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "level_1_power"), Level1Power::new, CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
 
@@ -46,15 +57,18 @@ public final class Level1Power extends SavedData {
 	private final java.util.Map<Long, Long> jumped = new java.util.HashMap<>();
 	/** Districts a running portable generator feeds (PortableGeneratorBlock). */
 	private final Set<Long> fed = new HashSet<>();
+	/** The time already used from each generator's current unit of fuel, including stopped engines. */
+	private final Map<BlockPos, Generator> generators = new HashMap<>();
 	private final ConcurrentLinkedQueue<ChunkPos> loaded = new ConcurrentLinkedQueue<>();
 
 	private Level1Power() {}
 
-	private Level1Power(List<Long> on, List<Long> off, java.util.Map<String, Long> jumped, List<Long> fed) {
+	private Level1Power(List<Long> on, List<Long> off, java.util.Map<String, Long> jumped, List<Long> fed, List<Generator> generators) {
 		this.on.addAll(on);
 		this.off.addAll(off);
 		jumped.forEach((k, v) -> this.jumped.put(Long.parseLong(k), v));
 		this.fed.addAll(fed);
+		for (Generator g : generators) this.generators.put(g.pos(), g);
 	}
 
 	public static Level1Power get(ServerLevel level) {
@@ -102,10 +116,30 @@ public final class Level1Power extends SavedData {
 	/** A generator starting (true) or stopping on district (dx, dz); its lamps and anything cabled to it follow. */
 	public void feed(ServerLevel level, int dx, int dz, boolean running, BlockPos from) {
 		long k = Level1Layout.key(dx, dz);
-		if (running ? !fed.add(k) : !fed.remove(k)) return;
+		Generator old = generators.get(from);
+		int ticks = old == null ? 0 : old.ticks();
+		if (running || ticks > 0 && level.getBlockState(from).getBlock() instanceof PortableGeneratorBlock)
+			generators.put(from.immutable(), new Generator(from.immutable(), ticks, running));
+		else generators.remove(from);
 		setDirty();
+		if (!running) {
+			for (Generator g : generators.values()) {
+				if (g.running() && Level1Layout.district(g.pos().getX()) == dx && Level1Layout.district(g.pos().getZ()) == dz) return;
+			}
+		}
+		if (running ? !fed.add(k) : !fed.remove(k)) return;
 		refresh(level, dx, dz, from);
 		refreshJumpedFrom(level, k, from);
+	}
+
+	/** Only running chugs count. Older saves knew the district, but not the individual engines. */
+	public boolean burn(ServerLevel level, BlockPos pos, int ticks) {
+		Generator g = generators.get(pos);
+		if (g == null) feed(level, Level1Layout.district(pos.getX()), Level1Layout.district(pos.getZ()), true, pos);
+		int elapsed = ticks + (g == null ? 0 : g.ticks());
+		generators.put(pos.immutable(), new Generator(pos.immutable(), elapsed % PortableGeneratorBlock.MINUTE, true));
+		setDirty();
+		return elapsed >= PortableGeneratorBlock.MINUTE;
 	}
 
 	private void refreshJumpedFrom(ServerLevel level, long source, BlockPos from) {

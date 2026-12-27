@@ -229,6 +229,58 @@ public class Level1ThingsTests {
 		}).run(() -> {});
 	}
 
+	/** Each generator supplies the district, and its fuel lasts a minute from startup. */
+	@GameTest(maxTicks = 3900)
+	public void generators(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerLevel level = Headless.server(helper).getLevel(Level1.LEVEL);
+		Level1Layout l = Level1.layout(level);
+		int[] d = darkBesideLanding(l, 11);
+		if (d == null) { c.check(false, "generators: a dark district"); c.done(); return; }
+		int x = d[0] * 48 + 16, z = d[1] * 48 + 16;
+		BlockPos a = new BlockPos(x, l.floorY(x, z) + 1, z), b = a.east(3);
+		Headless.loadChunks(level, x, z, 24);
+		ServerPlayer p = Headless.player(helper, level, x + 1.5, a.getY(), z + 0.5);
+		p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+		var power = Level1Power.get(level);
+		var unit = Level1Things.PORTABLE_GENERATOR.defaultBlockState().setValue(PortableGeneratorBlock.FUEL, 1);
+		level.setBlock(a, unit, Block.UPDATE_ALL);
+		level.setBlock(b, unit, Block.UPDATE_ALL);
+		int minute = PortableGeneratorBlock.MINUTE;
+		new Steps(helper, c)
+				.waitFor(1600, () -> level.isPositionEntityTicking(a) && level.getGameTime() % minute == minute - 20, ready -> {
+					c.check(ready, "generators: the next world minute is about to start");
+					PortableGeneratorBlock.start(level, a, unit);
+					PortableGeneratorBlock.start(level, b, unit);
+				})
+				.idle(205).then(() -> {
+					var codec = Level1Power.TYPE.codec();
+					var ops = net.minecraft.nbt.NbtOps.INSTANCE;
+					var tag = codec.encodeStart(ops, power).getOrThrow().asCompound().orElseThrow();
+					var saved = codec.parse(ops, tag).getOrThrow();
+					saved.feed(level, d[0], d[1], false, a);
+					c.check(saved.powered(l, d[0], d[1]), "generators: a reload keeps both sources");
+					tag.remove("generators");
+					c.check(codec.parse(ops, tag).getOrThrow().powered(l, d[0], d[1]), "generators: older saves still have district power");
+					PortableGeneratorBlock.stop(level, a, level.getBlockState(a));
+					c.check(power.powered(l, d[0], d[1]), "generators: the second one still supplies the district");
+				})
+				.idle(minute - 210).then(() -> c.check(level.getBlockState(b).getValue(PortableGeneratorBlock.RUNNING)
+						&& power.powered(l, d[0], d[1]), "generators: a unit lasts a full minute from startup"))
+				.idle(10).then(() -> c.check(!level.getBlockState(b).getValue(PortableGeneratorBlock.RUNNING)
+						&& level.getBlockState(b).getValue(PortableGeneratorBlock.FUEL) == 0
+						&& !power.powered(l, d[0], d[1]), "generators: the last one runs dry and the district loses power"))
+				.then(() -> PortableGeneratorBlock.start(level, a, level.getBlockState(a)))
+				.idle(minute - 205).then(() -> c.check(level.getBlockState(a).getValue(PortableGeneratorBlock.RUNNING),
+						"generators: a stopped engine burns no fuel"))
+				.idle(10).then(() -> c.check(!level.getBlockState(a).getValue(PortableGeneratorBlock.RUNNING)
+						&& !power.powered(l, d[0], d[1]), "generators: restarting uses only the fuel left"))
+				.run(() -> {
+					for (BlockPos pos : List.of(a, b)) level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+					Headless.leave(p);
+				});
+	}
+
 	/** A portable generator powers its district while it runs; a vending machine works only with power. */
 	@GameTest(maxTicks = 40)
 	public void poweredFixtures(GameTestHelper helper) {

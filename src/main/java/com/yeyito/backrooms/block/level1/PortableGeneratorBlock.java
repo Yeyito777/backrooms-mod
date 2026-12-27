@@ -83,8 +83,7 @@ public class PortableGeneratorBlock extends com.yeyito.backrooms.block.level0.Fa
 		level.playSound(null, pos, Level1Things.GENERATOR_RUN, SoundSource.BLOCKS, 1.0F, 0.95F + random.nextFloat() * 0.1F);
 		level.sendParticles(ParticleTypes.SMOKE, pos.getX() + 0.3, pos.getY() + 0.85, pos.getZ() + 0.3, 2, 0.05, 0.05, 0.05, 0.01);
 		// fuel burns by the minute, counted in chugs
-		long t = level.getGameTime();
-		if (t % MINUTE < CHUG) {
+		if (level.dimension() == Level1.LEVEL ? Level1Power.get(level).burn(level, pos, CHUG) : level.getGameTime() % MINUTE < CHUG) {
 			int fuel = state.getValue(FUEL) - 1;
 			if (fuel <= 0) {
 				stop(level, pos, state.setValue(FUEL, 0));
@@ -97,7 +96,7 @@ public class PortableGeneratorBlock extends com.yeyito.backrooms.block.level0.Fa
 
 	@Override
 	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean moved) {
-		if (state.getValue(RUNNING)) feed(level, pos, false);
+		feed(level, pos, false);
 	}
 
 	@Override
