@@ -83,7 +83,7 @@ public class UndertowTests {
 	}
 
 	/** Stalk, grab, hold under, kick free; out of the water it stops. */
-	@GameTest(environment = "backrooms-gametest:undertow", maxTicks = 3000)
+	@GameTest(environment = "backrooms-gametest:undertow", maxTicks = 4000)
 	public void behaviour(GameTestHelper helper) {
 		Checks c = new Checks(helper);
 		Pool pool = pool(helper, c, 2);
@@ -119,6 +119,16 @@ public class UndertowTests {
 				.waitFor(600, () -> u[0].holding(), ok -> {
 					c.check(ok, "undertow: standing still, the player is grabbed and held");
 					c.check(Undertow.heldUnder(p), "undertow: the player carries the hold (synced)");
+					// Another one targeting the same swimmer misses. It cannot break the first one's grip.
+					Undertow other = Undertow.place(level, pool.far(), level.getRandom());
+					c.check(other != null, "undertow: a second one fits behind it");
+					if (other != null) {
+						other.hurtServer(level, level.damageSources().playerAttack(p), 1);
+						c.check(other.stalking(), "undertow: both target the same swimmer");
+						other.release(level, false);
+						c.check(Undertow.heldUnder(p), "undertow: a second grab missing does not free the player");
+						other.discard();
+					}
 					air[0] = p.getAirSupply();
 				})
 				.idle(20).then(() -> {
@@ -153,6 +163,16 @@ public class UndertowTests {
 				.idle(100).then(() -> {
 					c.check(u[0].isInWater(), "undertow: it never leaves the water");
 					c.check(p.isAlive(), "undertow: the player is alive");
+					level.setBlock(pool.centre(), Blocks.WATER.defaultBlockState(), 3);
+					p.teleportTo(level, pool.centre().getX() + 0.5, pool.centre().getY(), pool.centre().getZ() + 0.5, Set.of(), 0, 0, false);
+				})
+				.waitFor(900, () -> u[0].holding(), ok -> {
+					c.check(ok && Undertow.heldUnder(p), "undertow: held again before changing levels");
+					c.check(Levels.travel(p, 0), "undertow: the player leaves the flooded tunnel");
+				})
+				.idle(10).then(() -> {
+					c.check(!p.hasAttached(Undertow.HELD) && p.getPose() != Pose.SWIMMING,
+							"undertow: changing levels ends the hold and the forced swimming pose");
 				})
 				.run(() -> {
 					if (u[0] != null) u[0].discard();

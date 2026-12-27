@@ -144,7 +144,21 @@ public class Undertow extends Monster {
 
 	/** Whether a player is held under by one (both sides: the pose mixin asks). */
 	public static boolean heldUnder(Player p) {
-		return p.hasAttached(HELD);
+		Integer id = p.getAttached(HELD);
+		if (id == null) return false;
+		// After a level change the old holder can no longer find the player to release them.
+		// Check at the player as well. The client may still be waiting for the holder to spawn.
+		if (p.level() instanceof ServerLevel level && (!(level.getEntity(id) instanceof Undertow u)
+				|| !u.holding() || u.target(level) != p)) {
+			p.removeAttached(HELD);
+			return false;
+		}
+		return true;
+	}
+
+	private boolean holds(ServerPlayer p) {
+		Integer id = p.getAttached(HELD);
+		return id != null && id == getId();
 	}
 
 	// ---- water ----
@@ -319,7 +333,7 @@ public class Undertow extends Monster {
 		ServerPlayer p = target(level);
 		if (p != null) face(p);
 		if (stateTicks < GRAB_TICKS) return;
-		if (p == null || horizontal(p) > REACH + 0.3 || !wading(p)) {
+		if (p == null || horizontal(p) > REACH + 0.3 || !wading(p) || heldUnder(p)) {
 			// missed: they were gone when the hands closed
 			release(level, false);
 			return;
@@ -346,7 +360,7 @@ public class Undertow extends Monster {
 
 	private void hold(ServerLevel level) {
 		ServerPlayer p = target(level);
-		if (p == null || !p.hasAttached(HELD) || p.distanceToSqr(this) > 36) {
+		if (p == null || !holds(p) || p.distanceToSqr(this) > 36) {
 			release(level, false);
 			return;
 		}
@@ -375,7 +389,7 @@ public class Undertow extends Monster {
 	/** Lets go of whoever it holds, then keeps off a while. */
 	public void release(ServerLevel level, boolean wasHolding) {
 		ServerPlayer p = target(level);
-		if (p != null && p.hasAttached(HELD)) {
+		if (p != null && holds(p)) {
 			p.removeAttached(HELD);
 			p.setDeltaMovement(p.getDeltaMovement().x, 0.25, p.getDeltaMovement().z);
 			p.needsSync = true;
@@ -447,12 +461,12 @@ public class Undertow extends Monster {
 	}
 
 	@Override
-	public void remove(RemovalReason reason) {
-		if (!this.level().isClientSide() && this.level() instanceof ServerLevel sl) {
+	public void onRemoval(RemovalReason reason) {
+		if (this.level() instanceof ServerLevel sl) {
 			ServerPlayer p = target(sl);
-			if (p != null && p.hasAttached(HELD) && p.getAttached(HELD) == this.getId()) p.removeAttached(HELD);
+			if (p != null && holds(p)) p.removeAttached(HELD);
 		}
-		super.remove(reason);
+		super.onRemoval(reason);
 	}
 
 	@Override
