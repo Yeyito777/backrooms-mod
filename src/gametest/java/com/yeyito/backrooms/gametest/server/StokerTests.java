@@ -35,7 +35,8 @@ import net.minecraft.world.phys.Vec3;
  * blows kill through the health model); killed by a player, it drops the valve chain.
  */
 public class StokerTests {
-	@GameTest(environment = "backrooms-gametest:creature_behaviour", maxTicks = 7000)
+	// PlumberTests shuts every line in sectors (2,1) and (3,1). Do not run the valve test alongside it.
+	@GameTest(environment = "backrooms-gametest:stoker", maxTicks = 7000)
 	public void behaviour(GameTestHelper helper) {
 		Checks c = new Checks(helper);
 		ServerLevel l = Headless.server(helper).getLevel(Level2.LEVEL);
