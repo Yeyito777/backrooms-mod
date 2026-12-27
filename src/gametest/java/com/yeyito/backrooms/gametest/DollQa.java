@@ -1,6 +1,8 @@
 package com.yeyito.backrooms.gametest;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.yeyito.backrooms.client.inventory.PaperDollScreen;
+import com.yeyito.backrooms.inventory.DollLayout;
 import com.yeyito.backrooms.inventory.PlayerStorage;
 import com.yeyito.backrooms.item.BackroomsComponents;
 import com.yeyito.backrooms.item.LootRarity;
@@ -63,6 +65,7 @@ final class DollQa {
 		ctx.setScreen(() -> null);
 		int restored = ctx.computeOnClient(mc -> mc.getWindow().getGuiScale());
 		if (restored != 4) throw new AssertionError("GUI scale not restored after closing the doll: " + restored);
+		smallWindow(ctx);
 		Qa.mockupWindow(ctx);
 
 		// With vanilla's 36 slots full, pickups go to the extra columns, and they are saved.
@@ -79,6 +82,37 @@ final class DollQa {
 			if (!tag.contains("BackroomsInventory")) throw new AssertionError("extra slots not saved: " + tag.keySet());
 			inv.clearContent();
 		});
+	}
+
+	/** Even at scale 1 the last inventory column and the tabs used to fall outside a small window. */
+	private static void smallWindow(ClientGameTestContext ctx) {
+		ctx.getInput().resizeWindow(320, 240);
+		ctx.setScreen(() -> new PaperDollScreen(Qa.mc().player));
+		ctx.waitTicks(2);
+		double[] slot = ctx.computeOnClient(mc -> {
+			PaperDollScreen s = (PaperDollScreen) mc.gui.screen();
+			int x = Qa.field(s, "leftPos") + DollLayout.GRID_X + 12 * 18 + 8;
+			int y = Qa.field(s, "topPos") + DollLayout.GRID_Y + 2 * 18 + 8;
+			return new double[]{320.0 * x / s.width, 240.0 * y / s.height, 320.0 * (x - 18) / s.width};
+		});
+		boolean visible = slot[0] < 320 && slot[1] < 240;
+		ClickQa.check(visible, "doll: last slot column visible at 320x240");
+		if (visible) {
+			ctx.getInput().setCursorPos(slot[0], slot[1]);
+			Qa.shot(ctx, "doll-6-small");
+			ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+			ctx.waitTick();
+			ClickQa.check(ctx.computeOnClient(mc -> mc.player.inventoryMenu.getCarried().is(Items.STICK)), "doll: click picks up the last column's sticks");
+			ctx.getInput().setCursorPos(slot[2], slot[1]);
+			ctx.waitTick();
+			ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+			ctx.waitTicks(3);
+			ClickQa.check(ctx.computeOnClient(mc -> mc.player.inventoryMenu.getCarried().isEmpty()
+					&& mc.player.getInventory().getItem(PlayerStorage.gridSlot(2, 11)).getCount() == 5), "doll: put the sticks in the next slot");
+		}
+		ctx.getInput().resizeWindow(1920, 1080);
+		ctx.waitTicks(2);
+		ctx.setScreen(() -> null);
 	}
 
 	/**

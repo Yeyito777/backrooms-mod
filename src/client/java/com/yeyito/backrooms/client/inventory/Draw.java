@@ -3,9 +3,14 @@ package com.yeyito.backrooms.client.inventory;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.ChatFormatting;
+import org.joml.Quaternionfc;
+import org.joml.Vector2f;
+import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 /** Small drawing helpers shared by the doll screen and its tabs (mirrors design/tools/pdoll.py). */
 final class Draw {
@@ -13,11 +18,25 @@ final class Draw {
 
 	private Draw() {}
 
+	/** Entity previews take absolute screen coordinates and ignore the GUI pose, including the small-window scale. */
+	static void entity(GuiGraphicsExtractor g, EntityRenderState state, float size, Vector3fc translation,
+			Quaternionfc rotation, @Nullable Quaternionfc camera, int x0, int y0, int x1, int y1) {
+		float fit = g.pose().m00();
+		g.entity(state, size * fit, translation, rotation, camera,
+				Math.round(x0 * fit), Math.round(y0 * fit), Math.round(x1 * fit), Math.round(y1 * fit));
+	}
+
 	static void ring(GuiGraphicsExtractor g, int x, int y, int w, int h, int col) {
 		g.fill(x, y, x + w, y + 1, col);
 		g.fill(x, y + h - 1, x + w, y + h, col);
 		g.fill(x, y + 1, x + 1, y + h - 1, col);
 		g.fill(x + w - 1, y + 1, x + w, y + h - 1, col);
+	}
+
+	/** Deferred tooltips also need the mouse in screen space. */
+	static void tooltip(GuiGraphicsExtractor g, Font f, Component text, int mx, int my) {
+		Vector2f at = g.pose().transformPosition(mx, my, new Vector2f());
+		g.setTooltipForNextFrame(f, text, Math.round(at.x), Math.round(at.y));
 	}
 
 	/** Panel: near-black fill, black / dark-gold / inner rings, gold studs on the corners. */

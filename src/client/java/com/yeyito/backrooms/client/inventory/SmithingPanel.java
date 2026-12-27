@@ -98,7 +98,7 @@ final class SmithingPanel extends StationPanel implements ContainerListener {
 	@Override
 	void drawAbsolute(GuiGraphicsExtractor g, int left, int top, int mouseX, int mouseY, float a) {
 		int x0 = left + x(122), y0 = top + y(20);
-		g.entity(stand, 25.0f, new Vector3f(0, 1, 0), ANGLE, null, x0, y0, x0 + 40, y0 + 60);
+		Draw.entity(g, stand, 25.0f, new Vector3f(0, 1, 0), ANGLE, null, x0, y0, x0 + 40, y0 + 60);
 	}
 
 	@Override

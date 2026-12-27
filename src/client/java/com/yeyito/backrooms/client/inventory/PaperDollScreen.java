@@ -47,6 +47,8 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 	private Tab tab = Tab.INVENTORY;
 	private final int[] codexCategory = {0};
 	private boolean rescaled;
+	/** Normally one. Only windows smaller than the layout at GUI scale 1 need a fractional scale. */
+	private float fit = 1;
 	private float xMouse, yMouse;
 
 	/** A hand treatment open over the screen (Health tab), or null. */
@@ -267,6 +269,9 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 
 	private void fitScale() {
 		Window win = minecraft.getWindow();
+		fit = 1;
+		width = win.getGuiScaledWidth();
+		height = win.getGuiScaledHeight();
 		if (width >= MIN_W && height >= MIN_H) return;
 		int s = win.getGuiScale();
 		while (s > 1) {
@@ -277,6 +282,15 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 		width = win.getGuiScaledWidth();
 		height = win.getGuiScaledHeight();
 		rescaled = true;
+		if (width < W || height < H) {
+			fit = Math.min(Math.max(1, width) / (float) MIN_W, Math.max(1, height) / (float) MIN_H);
+			width = (int) Math.ceil(width / fit);
+			height = (int) Math.ceil(height / fit);
+		}
+	}
+
+	private MouseButtonEvent toLayout(MouseButtonEvent e) {
+		return fit == 1 ? e : new MouseButtonEvent(e.x() / fit, e.y() / fit, e.buttonInfo());
 	}
 
 	@Override
@@ -294,11 +308,17 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+	public void extractRenderState(GuiGraphicsExtractor g, int sx, int sy, float a) {
+		int mouseX = (int) (sx / fit), mouseY = (int) (sy / fit);
+		g.pose().pushMatrix();
+		g.pose().scale(fit, fit);
 		if (station != null) station.shown(tab == Tab.INVENTORY);
 		super.extractRenderState(g, mouseX, mouseY, a);
-		if (station != null && tab == Tab.INVENTORY) station.tooltips(g, font, mouseX - leftPos, mouseY - topPos, mouseX, mouseY);
-		com.yeyito.backrooms.client.moodle.MoodleRender.inventory(g, mouseX, mouseY);
+		g.pose().popMatrix();
+		if (station != null && tab == Tab.INVENTORY) station.tooltips(g, font, mouseX - leftPos, mouseY - topPos, sx, sy);
+		com.yeyito.backrooms.client.moodle.MoodleRender.inventory(g, sx, sy);
+		g.pose().pushMatrix();
+		g.pose().scale(fit, fit);
 		if (game != null) {
 			g.nextStratum();
 			game.draw(g, font, palette(), width, height, mouseX, mouseY);
@@ -309,6 +329,7 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 			sleep.draw(g, font, palette(), width, height, mouseX, mouseY);
 			if (sleep.done) sleep = null;
 		}
+		g.pose().popMatrix();
 		xMouse = mouseX;
 		yMouse = mouseY;
 	}
@@ -316,6 +337,10 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 	@Override
 	public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
 		extractBlurredBackground(g);
+		g.pose().pushMatrix();
+		g.pose().scale(fit, fit);
+		mouseX = (int) (mouseX / fit);
+		mouseY = (int) (mouseY / fit);
 		DollPalette p = palette();
 		if (lowLight) {
 			// Title-screen darkness: the doll and the world sit in black under one soft overhead light.
@@ -351,6 +376,12 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 			doll(g);
 			if (tab == Tab.HEALTH) healthDoll(g, mouseX, mouseY);
 		}
+		g.pose().popMatrix();
+	}
+
+	@Override
+	protected void extractTooltip(GuiGraphicsExtractor g, int x, int y) {
+		super.extractTooltip(g, Math.round(x * fit), Math.round(y * fit));
 	}
 
 	private void healthDoll(GuiGraphicsExtractor g, int mouseX, int mouseY) {
@@ -407,7 +438,7 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 			living.scale = 1;
 		}
 		Vector3f translation = new Vector3f(0, state.boundingBoxHeight / 2 + 0.0625f, 0);
-		g.entity(state, DOLL_H / 1.8f, translation, rotation, camera, cx - 60, y0, cx + 60, y1);
+		Draw.entity(g, state, DOLL_H / 1.8f, translation, rotation, camera, cx - 60, y0, cx + 60, y1);
 	}
 
 	private void tabs(GuiGraphicsExtractor g, DollPalette p) {
@@ -452,6 +483,7 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		event = toLayout(event);
 		double mx = event.x() - leftPos, my = event.y() - topPos;
 		if (game != null) {
 			game.mouseClicked(event.x(), event.y(), event.button());
@@ -519,6 +551,8 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 
 	@Override
 	public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+		x /= fit;
+		y /= fit;
 		if (bench != null && tab == Tab.INVENTORY && bench.mouseScrolled(x - leftPos, y - topPos, scrollY)) return true;
 		if (station != null && tab == Tab.INVENTORY && station.mouseScrolled(x - leftPos, y - topPos, scrollY)) return true;
 		return super.mouseScrolled(x, y, scrollX, scrollY);
@@ -526,16 +560,18 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 
 	@Override
 	public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+		event = toLayout(event);
 		if (game != null) {
 			game.mouseDragged(event.x(), event.y());
 			return true;
 		}
 		if (station != null && tab == Tab.INVENTORY && station.mouseDragged(event.x() - leftPos, event.y() - topPos)) return true;
-		return super.mouseDragged(event, dx, dy);
+		return super.mouseDragged(event, dx / fit, dy / fit);
 	}
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent event) {
+		event = toLayout(event);
 		if (game != null) {
 			game.mouseReleased();
 			return true;

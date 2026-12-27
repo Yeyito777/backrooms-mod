@@ -111,7 +111,9 @@ final class LoomPanel extends StationPanel {
 	void drawAbsolute(GuiGraphicsExtractor g, int left, int top, int mouseX, int mouseY, float a) {
 		if (result != null && !maxPatterns && flag != null && loom.getResultSlot().getItem().getItem() instanceof BannerItem bi) {
 			int x0 = left + x(161), y0 = top + y(0);
-			g.bannerPattern(flag, bi.getColor(), result, x0, y0, x0 + 20, y0 + 40);
+			float fit = g.pose().m00();
+			g.bannerPattern(flag, bi.getColor(), result, Math.round(x0 * fit), Math.round(y0 * fit),
+					Math.round((x0 + 20) * fit), Math.round((y0 + 40) * fit));
 		}
 		mc.gameRenderer.lighting().setupFor(Lighting.Entry.ITEMS_3D);
 	}

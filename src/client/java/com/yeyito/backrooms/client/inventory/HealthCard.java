@@ -201,7 +201,7 @@ final class HealthCard {
 					case "pegged" -> "Peg leg. Click to take it off.";
 					default -> "Disinfected";
 				};
-				g.setTooltipForNextFrame(f, net.minecraft.network.chat.Component.literal(name), mx, my);
+				Draw.tooltip(g, f, net.minecraft.network.chat.Component.literal(name), mx, my);
 			}
 			ax += w + 3;
 		}

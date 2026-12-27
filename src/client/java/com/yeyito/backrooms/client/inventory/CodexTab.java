@@ -263,7 +263,7 @@ public final class CodexTab {
 			}
 		}
 		if (sel != null) detail(g, f, p, entry(sel), gy + rows * STEP + 10, left, top);
-		if (hovered != null) g.setTooltipForNextFrame(f, hovered.name(), mx + left, my + top);
+		if (hovered != null) Draw.tooltip(g, f, hovered.name(), mx, my);
 	}
 
 	private static void icon(GuiGraphicsExtractor g, Entry e, int sx, int sy, int left, int top) {
@@ -391,7 +391,7 @@ public final class CodexTab {
 		Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI).mul(camera);
 		// g.entity centres the box on (translation) in model space; shift so `focus` blocks up sits at the box centre.
 		Vector3f translation = new Vector3f(0, fr.focus(), 0);
-		g.entity(s, fr.scale(), translation, rotation, camera, x0, y0, x0 + w, y0 + h);
+		Draw.entity(g, s, fr.scale(), translation, rotation, camera, x0, y0, x0 + w, y0 + h);
 	}
 
 	// ---------- clicks ----------
