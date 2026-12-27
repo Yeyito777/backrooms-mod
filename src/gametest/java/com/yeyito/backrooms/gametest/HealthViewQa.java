@@ -67,8 +67,8 @@ final class HealthViewQa {
 			Health.body(p).conscious = 0.24f;
 			Health.markDirty(p);
 		});
-		ctx.waitTicks(12);
-		if (!ctx.computeOnClient(mc -> com.yeyito.backrooms.client.hud.HealthFx.risingNow())) throw new AssertionError("recovering but not coming to");
+		// The first glimpse can start 12 ticks after recovery starts and fade during the coming-to screenshot.
+		ctx.waitFor(mc -> com.yeyito.backrooms.client.hud.HealthFx.risingNow(), 12);
 		Qa.shot(ctx, "view-out-1-coming-to");
 		boolean glimpsed = false;
 		for (int i = 0; i < 60 && !glimpsed && ctx.computeOnClient(mc -> mc.player.getAttached(Health.BODY).unconscious); i++) {
