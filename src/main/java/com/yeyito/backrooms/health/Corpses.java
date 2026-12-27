@@ -25,6 +25,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -349,19 +350,23 @@ public final class Corpses {
 	 */
 	public static @Nullable ServerPlayer revive(Entity e) {
 		Data d = data(e);
-		if (d == null || !(e.level() instanceof ServerLevel level)) return null;
+		if (d == null || e.isRemoved() || chance(d, 1) <= 0 || !(e.level() instanceof ServerLevel level)) return null;
 		ServerPlayer p = level.getServer().getPlayerList().getPlayer(d.owner);
-		if (p == null) return null;
-		Entity carrier = e.getVehicle();
-		if (carrier != null) e.stopRiding();
+		if (p == null || p.hasDisconnected() || p.isAlive() && !p.isSpectator()) return null;
 		if (!p.isAlive()) {
 			REVIVING.add(d.owner);
 			try {
-				p = level.getServer().getPlayerList().respawn(p, false, Entity.RemovalReason.KILLED);
+				// PlayerList.respawn alone leaves the connection controlling the dead player and waiting
+				// for a respawn. Use the same path as leaving the death screen to rebind it and reset loading.
+				p.connection.handleClientCommand(new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
+				p = p.connection.getPlayer();
+				if (!p.isAlive()) return null;
 			} finally {
 				REVIVING.remove(d.owner);
 			}
 		}
+		Entity carrier = e.getVehicle();
+		if (carrier != null) e.stopRiding();
 		p.setGameMode(GameType.SURVIVAL);
 		p.teleportTo(level, e.getX(), e.getY(), e.getZ(), Set.of(), e.getYRot(), 0, true);
 		Body b = d.body.copy();

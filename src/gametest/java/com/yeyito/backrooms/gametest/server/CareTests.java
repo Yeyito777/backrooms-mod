@@ -15,6 +15,8 @@ import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
@@ -362,6 +364,50 @@ public class CareTests {
 			Headless.leave(p[0]);
 			Headless.leave(p[1]);
 		});
+	}
+
+	@GameTest(environment = ENV, maxTicks = 300)
+	public void cprConnection(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerPlayer[] p = pair(helper, 3800, 3000);
+		ServerPlayer a = p[0], b = p[1];
+		Health.kill(b, Health.HEART);
+		Mannequin m = find(helper.getLevel(), b);
+		var connection = b.connection;
+		// Stay on the death screen through the end of the death animation.
+		new Steps(helper, c).idle(30).then(() -> {
+			ServerPlayer back = Corpses.revive(m);
+			c.check(back != null && connection.getPlayer() == back && connection.getPlayer().isAlive(),
+					"cpr: the existing connection controls the revived player");
+			c.check(!connection.hasClientLoaded(), "cpr: the client loads the new player just as on a normal respawn");
+			connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+			c.check(connection.hasClientLoaded(), "cpr: the revived player can resume play");
+			c.check(Corpses.revive(m) == null, "cpr: the same body cannot be revived twice");
+		}).run(() -> {
+			Headless.leave(a);
+			Headless.leave(Headless.server(helper).getPlayerList().getPlayer(b.getUUID()));
+		});
+	}
+
+	@GameTest(environment = ENV, maxTicks = 300)
+	public void cprSpectator(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerPlayer[] p = pair(helper, 3900, 3000);
+		ServerPlayer a = p[0], b = p[1];
+		Health.kill(b, Health.HEART);
+		Mannequin m = find(helper.getLevel(), b);
+		var connection = b.connection;
+		connection.handleClientCommand(new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
+		ServerPlayer spectator = connection.getPlayer();
+		c.check(spectator.isSpectator(), "cpr: leaving the death screen still means spectating");
+		connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+		c.check(Carry.lift(a, m), "cpr: carrying the spectator's body");
+		ServerPlayer back = Corpses.revive(m);
+		c.check(back == spectator && Health.active(spectator) && spectator.getVehicle() == a,
+				"cpr: a spectator wakes on the shoulder in survival");
+		Headless.leave(a);
+		Headless.leave(spectator);
+		c.done();
 	}
 
 	private static Mannequin find(ServerLevel level, ServerPlayer owner) {
