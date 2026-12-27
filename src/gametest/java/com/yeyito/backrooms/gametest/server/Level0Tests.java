@@ -11,6 +11,7 @@ import com.yeyito.backrooms.world.Level0Landmarks.Kind;
 import com.yeyito.backrooms.world.Level0Landmarks.Site;
 import com.yeyito.backrooms.world.Level0Layout;
 import com.yeyito.backrooms.world.Level0Props;
+import java.util.ArrayDeque;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -39,6 +40,44 @@ public class Level0Tests {
 				"wake: clear at the feet and head with a floor underfoot at " + feet.toShortString());
 		c.check(Vacancy.fromSpawn(level, spawn[0] + 0.5, spawn[1] + 0.5) == 0, "wake: the Vacancy measures distance from the same spawn");
 		c.done();
+	}
+
+	/** Raised neighbourhoods used to fall back to a wall at (0, 0). Seed 3085 had 640 open squares but no way out. */
+	@GameTest
+	public void spawnSeeds(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		for (long seed : new long[] {2183, 2909, 3085}) {
+			Level0Props props = new Level0Props(new Level0Layout(seed));
+			int[] s = Level0.spawnColumn(seed);
+			int x = s[0], z = s[1];
+			c.check(!props.layout().wall(x, z) && !props.layout().step(x, z) && props.clear(x, z),
+					"spawn: seed " + seed + " wakes on clear floor at " + x + "," + z);
+			c.check(props.starter() != null, "spawn: seed " + seed + " has a starter workbench");
+			c.check(reachesThinWall(props, x, z), "spawn: seed " + seed + " can reach a thin wall");
+		}
+		c.done();
+	}
+
+	/** Walk only the open floor. Props can be cleared, the shell cannot. */
+	private static boolean reachesThinWall(Level0Props props, int sx, int sz) {
+		int r = 300, size = 2 * r + 1;
+		boolean[] seen = new boolean[size * size];
+		ArrayDeque<int[]> q = new ArrayDeque<>();
+		q.add(new int[] {sx, sz});
+		seen[r * size + r] = true;
+		while (!q.isEmpty()) {
+			int[] p = q.remove();
+			for (Direction d : Direction.Plane.HORIZONTAL) {
+				int x = p[0] + d.getStepX(), z = p[1] + d.getStepZ();
+				if (Math.abs(x - sx) > r || Math.abs(z - sz) > r) continue;
+				int k = (z - sz + r) * size + (x - sx + r);
+				if (seen[k]) continue;
+				seen[k] = true;
+				if (!props.layout().wall(x, z)) q.add(new int[] {x, z});
+				else if (props.thin(x, z)) return true;
+			}
+		}
+		return false;
 	}
 
 	/** LandmarksQa: every kind of landmark within 6 cells of the spawn; the lamp has a clear view in its room, the flooded office a way in. */

@@ -626,9 +626,24 @@ public final class Level0Layout {
 
 	/** Like {@link #findSpawn()}, also requiring {@code clear} on the spot and its 8 neighbours. */
 	public int[] findSpawn(java.util.function.BiPredicate<Integer, Integer> clear) {
+		// Keep the original y=0 choice wherever possible. A whole neighbourhood can be raised,
+		// in which case the same checks on its raised floor beat the unchecked origin (often a wall).
+		int[] raised = null, openFloor = null, bare = null;
 		int x = 0, z = 0, dx = 0, dz = -1;
 		for (int i = 0; i < 129 * 129; i++) {
-			if (goodSpawn(x, z) && clearAround(clear, x, z)) return new int[] {x, z};
+			if (!wall(x, z)) {
+				int[] heights = open(x, z);
+				int floor = heights[0];
+				if (openFloor == null && floor == heights[1]) {
+					if (bare == null) bare = new int[] {x, z};
+					if (clear.test(x, z) && reaches(x, z, 128, 0)) openFloor = new int[] {x, z};
+				}
+				if ((floor == FLOOR_Y || raised == null) && goodSpawn(x, z, floor)
+						&& clearAround(clear, x, z) && reaches(x, z, 128, 0)) {
+					if (floor == FLOOR_Y) return new int[] {x, z};
+					raised = new int[] {x, z};
+				}
+			}
 			if (x == z || (x < 0 && x == -z) || (x > 0 && x == 1 - z)) {
 				int t = dx;
 				dx = -dz;
@@ -637,7 +652,9 @@ public final class Level0Layout {
 			x += dx;
 			z += dz;
 		}
-		return new int[] {0, 0};
+		if (raised != null) return raised;
+		// Even when the full 3x3 won't fit, use clear floor. A caller's filter may reject every column.
+		return openFloor != null ? openFloor : bare;
 	}
 
 	private static boolean clearAround(java.util.function.BiPredicate<Integer, Integer> clear, int x, int z) {
@@ -645,37 +662,42 @@ public final class Level0Layout {
 		return true;
 	}
 
-	private boolean goodSpawn(int x, int z) {
+	private boolean goodSpawn(int x, int z, int floor) {
 		for (int ox = -1; ox <= 1; ox++) for (int oz = -1; oz <= 1; oz++) {
 			if (wall(x + ox, z + oz)) return false;
 			int[] o = open(x + ox, z + oz);
-			if (o[0] != FLOOR_Y || o[1] != FLOOR_Y || o[2] != CEILING_Y || o[3] != CEILING_Y) return false;
+			if (o[0] != floor || o[1] != floor || o[2] != CEILING_Y + floor || o[3] != CEILING_Y + floor) return false;
 		}
 		if (corridor(x, z) || dark(x, z) || floor(x, z) != Floor.CARPET || region(x, z) != Region.PLAIN) return false;
-		return reachable(x, z, 24) >= 600;
+		return reaches(x, z, 24, 600);
 	}
 
-	/** Open columns reachable from (x, z) without leaving the square of the given radius around it. */
-	int reachable(int x0, int z0, int radius) {
+	/**
+	 * Reach at least count open columns inside a square, or its edge when count is zero.
+	 * A large cluster can still be sealed. Search depth first so the longer check usually finds a way out quickly.
+	 */
+	private boolean reaches(int x0, int z0, int radius, int count) {
 		int size = radius * 2 + 1;
 		boolean[] seen = new boolean[size * size];
-		ArrayDeque<int[]> queue = new ArrayDeque<>();
-		queue.add(new int[] {x0, z0});
+		ArrayDeque<int[]> stack = new ArrayDeque<>();
+		stack.push(new int[] {x0, z0});
 		seen[radius * size + radius] = true;
-		int count = 0;
+		int visited = 0;
 		int[][] steps = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-		while (!queue.isEmpty()) {
-			int[] p = queue.poll();
-			count++;
+		while (!stack.isEmpty()) {
+			int[] p = stack.pop();
+			if (count == 0) {
+				if (Math.abs(p[0] - x0) == radius || Math.abs(p[1] - z0) == radius) return true;
+			} else if (++visited >= count) return true;
 			for (int[] s : steps) {
 				int nx = p[0] + s[0], nz = p[1] + s[1];
 				int ix = nx - x0 + radius, iz = nz - z0 + radius;
 				if (ix < 0 || iz < 0 || ix >= size || iz >= size || seen[iz * size + ix]) continue;
 				seen[iz * size + ix] = true;
-				if (!wall(nx, nz)) queue.add(new int[] {nx, nz});
+				if (!wall(nx, nz)) stack.push(new int[] {nx, nz});
 			}
 		}
-		return count;
+		return false;
 	}
 
 	// ---- lattice ----
