@@ -80,7 +80,6 @@ public final class Sleep {
 	public static boolean sprinting;
 
 	private static final class State {
-		@Nullable BlockPos bed;
 		int synced = -1;
 		float syncedFatigue = -1;
 	}
@@ -139,18 +138,15 @@ public final class Sleep {
 		if (!Health.active(p)) return;
 		Rest r = rest(p);
 		if (!forced && refusal(p) != null) return;
-		State s = STATE.computeIfAbsent(p, k -> new State());
-		s.bed = null;
-		if (bed != null && p.level().getBlockState(bed).getBlock() instanceof AbstractBedBlock && bed.distToCenterSqr(p.position()) < 3.5 * 3.5) {
+		if (bed != null && bed.distToCenterSqr(p.position()) < 3.5 * 3.5 && p.level().getBlockState(bed).getBlock() instanceof AbstractBedBlock) {
 			var state = p.level().getBlockState(bed);
 			BlockPos head = state.getBlock() instanceof BedBlock && state.getValue(BedBlock.PART) != BedPart.HEAD ? bed.relative(state.getValue(BedBlock.FACING)) : bed;
-			s.bed = head;
 			double top = p.level().getBlockState(head).getCollisionShape(p.level(), head).max(net.minecraft.core.Direction.Axis.Y);
 			p.teleportTo(head.getX() + 0.5, head.getY() + Math.max(0.1, top), head.getZ() + 0.5);
-		} else if (bed != null && p.level().getBlockState(bed).is(com.yeyito.backrooms.block.level0.Level0Workshop.BEDROLL) && bed.distToCenterSqr(p.position()) < 3.5 * 3.5) {
+		} else if (bed != null && bed.distToCenterSqr(p.position()) < 3.5 * 3.5 && p.level().getBlockState(bed).is(com.yeyito.backrooms.block.level0.Level0Workshop.BEDROLL)) {
 			p.teleportTo(bed.getX() + 0.5, bed.getY() + 0.125, bed.getZ() + 0.5);   // lie down on it; SleepQuality reads it at the feet
 		}
-		SleepQuality.Report rep = SleepQuality.of(p, s.bed);
+		SleepQuality.Report rep = SleepQuality.of(p, null);
 		r.quality = rep.quality();
 		r.asleep = true;
 		r.forced = forced;
@@ -169,7 +165,6 @@ public final class Sleep {
 		r.forced = false;
 		r.wakes++;
 		r.jolted = jolt;
-		STATE.computeIfAbsent(p, k -> new State()).bed = null;
 		if (jolt) Vitals.setSanity(p, Vitals.sanity(p) - 0.02f);
 		sync(p, r);
 	}
@@ -230,13 +225,12 @@ public final class Sleep {
 			if (Math.abs(r.fatigue - s.syncedFatigue) >= 0.004f) sync(p, r);
 			return;
 		}
-		// asleep
-		if (s.bed != null && !(p.level().getBlockState(s.bed).getBlock() instanceof AbstractBedBlock)) s.bed = null;
+		// A friend may have carried the sleeper off the bed. Sample the surface under them now.
 		r.slept++;
 		if (r.slept % 20 == 0) {
 			// Both the mean and its sample count (at the start and once a second) survive a reconnect.
 			int samples = 1 + r.slept / 20;
-			r.quality += (SleepQuality.of(p, s.bed).quality() - r.quality) / samples;
+			r.quality += (SleepQuality.of(p, null).quality() - r.quality) / samples;
 		}
 		r.fatigue = Math.max(0, r.fatigue - SleepQuality.restPerHour(r.quality) / HOUR);
 		p.causeFoodExhaustion(0.001f);

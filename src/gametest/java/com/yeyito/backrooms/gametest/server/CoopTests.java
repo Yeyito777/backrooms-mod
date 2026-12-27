@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import com.yeyito.backrooms.block.level1.FreightLiftBlockEntity;
 import com.yeyito.backrooms.block.level1.LiftGateBlock;
 import com.yeyito.backrooms.curio.CraftingPack;
+import com.yeyito.backrooms.health.Carry;
 import com.yeyito.backrooms.inventory.PlayerStorage;
 import com.yeyito.backrooms.item.BackroomsItems;
 import com.yeyito.backrooms.item.Lights;
@@ -11,6 +12,7 @@ import com.yeyito.backrooms.player.Run;
 import com.yeyito.backrooms.player.Vitals;
 import com.yeyito.backrooms.sleep.Rest;
 import com.yeyito.backrooms.sleep.Sleep;
+import com.yeyito.backrooms.sleep.SleepQuality;
 import com.yeyito.backrooms.world.Level1;
 import com.yeyito.backrooms.world.Level1Layout;
 import com.yeyito.backrooms.world.Level1Power;
@@ -21,6 +23,7 @@ import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
@@ -32,8 +35,10 @@ import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.storage.TagValueOutput;
 
 /** Two people playing together: the same exit takes both to the same place, the lift carries everyone aboard, the Key to the Exit takes whoever is near, sleep waits for both. */
@@ -190,6 +195,43 @@ public class CoopTests {
 					c.check(ok && quality > 0.99f && quality < 1, "coop: first sample after rejoining preserves the earlier average (" + quality + ")");
 				})
 				.run(() -> Headless.leave(p));
+	}
+
+	/** A friend can move you off a bed without waking you. The old bed stays where it was. */
+	@GameTest(maxTicks = 80)
+	public void carriedOffBed(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerLevel level = Headless.level0(helper);
+		BlockPos head = new BlockPos(2640, 2, 2640);
+		Headless.loadChunks(level, head.getX(), head.getZ(), 8);
+		for (BlockPos at : BlockPos.betweenClosed(head.offset(-1, 0, -1), head.offset(6, 0, 2))) {
+			level.setBlockAndUpdate(at.below(), Blocks.STONE.defaultBlockState());
+			level.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
+			level.setBlockAndUpdate(at.above(), Blocks.AIR.defaultBlockState());
+		}
+		var bed = Blocks.BED.red().defaultBlockState().setValue(BedBlock.FACING, Direction.NORTH);
+		level.setBlockAndUpdate(head.south(), bed.setValue(BedBlock.PART, BedPart.FOOT));
+		level.setBlockAndUpdate(head, bed.setValue(BedBlock.PART, BedPart.HEAD));
+		ServerPlayer p = Headless.player(helper, level, 2639.5, 2, 2640.5);
+		ServerPlayer friend = Headless.player(helper, level, 2641.5, 2, 2640.5);
+		Sleep.rest(p).fatigue = 0.8f;
+		Sleep.start(p, head, true);
+		float first = Sleep.rest(p).quality;
+		c.check(p.blockPosition().equals(head) && first > 0.5f, "coop: starts asleep on a bed");
+		c.check(Carry.lift(friend, p), "coop: a friend picks up the sleeper");
+		friend.snapTo(2645.5, 2, 2640.5, 0, 0);
+		Carry.setDown(friend);
+		new Steps(helper, c)
+				.waitFor(30, () -> Sleep.rest(p).slept >= 20, ok -> {
+					float floor = SleepQuality.of(p, null).quality();
+					float mean = Sleep.rest(p).quality;
+					c.check(ok && floor <= 0.25f && Math.abs(mean - (first + floor) / 2) < 0.001f,
+							"coop: the next sample uses the floor under the sleeper (" + first + ", " + floor + ", mean " + mean + ")");
+				})
+				.run(() -> {
+					Headless.leave(p);
+					Headless.leave(friend);
+				});
 	}
 
 	/** A crash restores the last snapshot. Neither a live workbench nor a cursor exists on the next connection. */
