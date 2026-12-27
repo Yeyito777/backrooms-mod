@@ -16,6 +16,7 @@ import com.yeyito.backrooms.world.Level1Power;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -95,6 +96,13 @@ public class LinesmanTests {
 		p[0].setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
 		c.check(Level1Spawner.rules().stream().anyMatch(r -> r == Linesman.RULE && r.cap() == 1 && r.period() == Linesman.PERIOD),
 				"linesman: has a Level 1 spawn rule, one at a time, a try a minute");
+		// The same single-player UUID can go straight from one world to another. Use a winning roll each time.
+		c.check(Linesman.RULE.trySpawn(l, p[0], RandomSource.create(0)), "linesman: a winning roll brings it in");
+		l.getEntities(BackroomsEntities.LINESMAN, e -> true).forEach(Entity::discard);
+		c.check(!Linesman.RULE.trySpawn(l, p[0], RandomSource.create(0)), "linesman: another sighting must wait in this world");
+		ServerLevelEvents.UNLOAD.invoker().onLevelUnload(l.getServer(), l);
+		c.check(Linesman.RULE.trySpawn(l, p[0], RandomSource.create(0)), "linesman: a closed world's wait doesn't follow the player");
+		l.getEntities(BackroomsEntities.LINESMAN, e -> true).forEach(Entity::discard);
 		int[] sec = lay.sector(dx, dz);
 		Headless.leave(p[0]);
 		BlockPos ls = stand(l, sec[0] * Level1Layout.DISTRICT + 30, sec[1] * Level1Layout.DISTRICT + 30);

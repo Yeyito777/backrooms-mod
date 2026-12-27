@@ -12,6 +12,7 @@ import com.yeyito.backrooms.world.Level1Power;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
@@ -570,6 +571,11 @@ public class Linesman extends Monster {
 
 	static void registerSpawns() {
 		Level1Spawner.register(RULE);
+		ServerLevelEvents.UNLOAD.register((server, level) -> {
+			// Even an empty lamp queue holds the integrated server. The sighting times use its clock too.
+			POPS.remove(level);
+			if (level.dimension() == Level1.LEVEL) LAST.clear();
+		});
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_LEVEL_TICK.register(level -> {
 			if (level.dimension() == Level1.LEVEL) tickPops(level);
 		});
