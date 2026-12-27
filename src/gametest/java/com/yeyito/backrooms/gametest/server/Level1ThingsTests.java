@@ -113,7 +113,6 @@ public class Level1ThingsTests {
 		c.check(d != null, "things: a dark district beside a landing");
 		if (d == null) { c.done(); return; }
 		BlockPos box = breaker(level, props, d[0], d[1]);
-		BlockPos landingBox = breaker(level, props, d[2], d[3]);
 		c.check(level.getBlockState(box).getBlock() instanceof BreakerBoxBlock, "things: the district's breaker box is where Level1Props says");
 		ServerPlayer p = Headless.player(helper, level, box.getX() + 0.5, box.getY() - 1, box.getZ() + 0.5);
 		p.hasChangedDimension();   // what a client's first move does: until then a player arriving in a level can't be hurt
@@ -130,18 +129,23 @@ public class Level1ThingsTests {
 		c.check(out.is(Level1Items.MASTER_FUSE) && !power.powered(l, d[0], d[1]), "things: pull() turns it off and gives the master fuse back");
 		c.check(BreakerBoxBlock.pull(level, box).isEmpty(), "things: pull() on an empty box gives nothing");
 
-		// jumper cables: powered off the lit landing next door, for as long as the landing is
+		// Another lit neighbour may be chosen before the landing. Switch the one the cables actually drew from.
 		freshBox(level, box, false);
 		c.check(power.powered(l, d[2], d[3]), "things: the landing next door is lit");
 		use(level, p, box, new ItemStack(Level1Items.JUMPER_CABLES));
-		c.check(level.getBlockState(box).getValue(BreakerBoxBlock.JUMPED) && power.powered(l, d[0], d[1]),
+		Long source = power.jumpedFrom(d[0], d[1]);
+		c.check(source != null && level.getBlockState(box).getValue(BreakerBoxBlock.JUMPED) && power.powered(l, d[0], d[1]),
 				"things: jumper cables clipped on a dark box beside a lit district power it");
 		c.check(p.getMainHandItem().isEmpty(), "things: the cables stay on the box");
-		BlockState lb = level.getBlockState(landingBox);
-		BreakerBoxBlock.turn(level, landingBox, lb, false);
-		c.check(!power.powered(l, d[0], d[1]), "things: the lit neighbour thrown off, the cabled district goes dark too");
-		BreakerBoxBlock.turn(level, landingBox, level.getBlockState(landingBox), true);
-		c.check(power.powered(l, d[0], d[1]), "things: and comes back with it");
+		if (source != null) {
+			int sx = Level1Layout.keyX(source), sz = Level1Layout.keyZ(source);
+			c.check(Math.abs(sx - d[0]) + Math.abs(sz - d[1]) == 1 && power.powered(l, sx, sz), "things: the source is a lit neighbour");
+			BlockPos sourceBox = breaker(level, props, sx, sz);
+			BreakerBoxBlock.turn(level, sourceBox, level.getBlockState(sourceBox), false);
+			c.check(!power.powered(l, d[0], d[1]), "things: the lit neighbour thrown off, the cabled district goes dark too");
+			BreakerBoxBlock.turn(level, sourceBox, level.getBlockState(sourceBox), true);
+			c.check(power.powered(l, d[0], d[1]), "things: and comes back with it");
+		}
 		p.setShiftKeyDown(true);
 		use(level, p, box, ItemStack.EMPTY);
 		p.setShiftKeyDown(false);
@@ -195,7 +199,7 @@ public class Level1ThingsTests {
 	}
 
 	/** A portable generator powers its district while it runs; a vending machine works only with power. */
-	@GameTest
+	@GameTest(maxTicks = 40)
 	public void poweredFixtures(GameTestHelper helper) {
 		Checks c = new Checks(helper);
 		ServerLevel level = Headless.server(helper).getLevel(Level1.LEVEL);
@@ -214,6 +218,10 @@ public class Level1ThingsTests {
 		level.setBlock(gen, Level1Things.PORTABLE_GENERATOR.defaultBlockState().setValue(PortableGeneratorBlock.FUEL, 2), Block.UPDATE_ALL);
 		BlockPos vend = gen.offset(3, 0, 0);
 		BlockState v = Level1Things.VENDING_MACHINE.defaultBlockState().setValue(VendingMachineBlock.STOCK, 2);
+		// A sunken dock can put the test machine's front hard against solid concrete.
+		BlockPos front = vend.relative(v.getValue(VendingMachineBlock.FACING));
+		BlockState oldFront = level.getBlockState(front);
+		level.setBlock(front, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 		level.setBlock(vend, v, Block.UPDATE_ALL);
 		level.setBlock(vend.above(), v.setValue(VendingMachineBlock.HALF, DoubleBlockHalf.UPPER), Block.UPDATE_ALL);
 		c.check(VendingMachineBlock.press(level, vend) == null, "things: a dark vending machine gives nothing");
@@ -225,8 +233,8 @@ public class Level1ThingsTests {
 		((VendingMachineBlock) Level1Things.VENDING_MACHINE).follow(level, vend, level.getBlockState(vend), true);
 		c.check(level.getBlockState(vend).getValue(VendingMachineBlock.LIT), "things: the vending machine lights with the district");
 		new Steps(helper, c)
-				.waitFor(20, () -> level.getBrightness(LightLayer.BLOCK, vend.relative(Direction.NORTH)) >= VendingMachineBlock.LIGHT - 1,
-						ok -> c.check(ok, "things: its front gives real light (" + level.getBrightness(LightLayer.BLOCK, vend.relative(Direction.NORTH)) + ")"))
+				.waitFor(20, () -> level.getBrightness(LightLayer.BLOCK, front) >= VendingMachineBlock.LIGHT - 1,
+						ok -> c.check(ok, "things: its front gives real light (" + level.getBrightness(LightLayer.BLOCK, front) + ")"))
 				.then(() -> {
 					ItemStack a = VendingMachineBlock.press(level, vend), b = VendingMachineBlock.press(level, vend), e = VendingMachineBlock.press(level, vend);
 					c.check(a != null && b != null && e == null, "things: a lit machine with 2 in stock gives 2 drinks, then nothing");
@@ -237,6 +245,7 @@ public class Level1ThingsTests {
 				})
 				.run(() -> {
 					for (BlockPos q : List.of(gen, vend, vend.above())) level.setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+					level.setBlock(front, oldFront, Block.UPDATE_ALL);
 					for (ItemEntity it : level.getEntitiesOfClass(ItemEntity.class, new AABB(vend).inflate(4))) it.discard();
 				});
 	}
