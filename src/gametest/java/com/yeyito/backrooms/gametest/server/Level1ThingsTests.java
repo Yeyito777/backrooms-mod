@@ -161,16 +161,23 @@ public class Level1ThingsTests {
 		use(level, p, box, new ItemStack(Level1Items.MULTIMETER));
 		c.check(level.getBlockState(box) == before, "things: the multimeter reads a box without changing it");
 
-		// a faulty box shocks bare hands (more often than not), never with work gloves in the other hand
+		// Straddle the 60% cutoff. Twelve random touches can give only two shocks even on a working box.
+		long resume = level.getRandom().nextLong();
+		long bite = 1728, miss = 1708; // first nextFloat: 0.5991 and 0.6009
 		int shocked = 0;
+		boolean matched = true;
 		for (int i = 0; i < 12; i++) {
 			freshBox(level, box, true);
 			p.damageCooldownTime = 0;
 			float was = burns(p);
+			boolean expect = (i & 1) == 0;
+			level.getRandom().setSeed(expect ? bite : miss);
 			use(level, p, box, new ItemStack(BackroomsItems.FUSE));
-			if (burns(p) > was) shocked++;
+			boolean burnt = burns(p) > was;
+			if (burnt) shocked++;
+			if (burnt != expect) matched = false;
 		}
-		c.check(shocked >= 3 && shocked <= 12, "things: a faulty box shocked a bare hand " + shocked + " times in 12");
+		c.check(matched, "things: a faulty box shocked a bare hand only below 60% (" + shocked + " times in 12)");
 		c.check(level.getBlockState(box).getValue(BreakerBoxBlock.FUSES) == 1, "things: the fuse still went in through the shock");
 		ItemStack gloves = new ItemStack(Level1Items.WORK_GLOVES);
 		p.setItemInHand(InteractionHand.OFF_HAND, gloves);
@@ -179,9 +186,11 @@ public class Level1ThingsTests {
 			freshBox(level, box, true);
 			p.damageCooldownTime = 0;
 			float was = burns(p);
+			level.getRandom().setSeed(bite);
 			use(level, p, box, new ItemStack(BackroomsItems.FUSE));
 			if (burns(p) > was) hurt++;
 		}
+		level.getRandom().setSeed(resume);
 		c.check(hurt == 0, "things: with work gloves in the off hand, no shocks (" + hurt + ")");
 		c.check(p.getOffhandItem().getDamageValue() > 0, "things: the gloves wear");
 		// sneaking with a flashlight in the off hand still works a box (vanilla skips the block when a hand holds anything)
