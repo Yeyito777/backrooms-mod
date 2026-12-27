@@ -400,10 +400,19 @@ public final class Corpses {
 		// their things back where they were (the slot taken by now, or put there by someone else: anywhere free)
 		List<Kept> kept = takeItems(e);
 		var inv = p.getInventory();
+		List<ItemStack> loose = new ArrayList<>();
 		for (Kept k : kept) {
-			if (k.slot() >= 0 && k.slot() < inv.getContainerSize() && inv.getItem(k.slot()).isEmpty()) inv.setItem(k.slot(), k.stack());
-			else inv.placeItemBackInInventory(k.stack(), net.minecraft.util.Prediction.SERVER_ONLY);
+			if (k.slot() < 0 || k.slot() >= inv.getContainerSize() || !inv.getItem(k.slot()).isEmpty()) {
+				loose.add(k.stack());
+				continue;
+			}
+			// A friend can top up e.g. a torch stack in Search, but the Light slot holds just one.
+			int slot = p.inventoryMenu.findSlot(inv, k.slot()).orElse(-1);
+			int max = slot < 0 ? k.stack().getMaxStackSize() : p.inventoryMenu.getSlot(slot).getMaxStackSize(k.stack());
+			inv.setItem(k.slot(), k.stack().split(max));
+			if (!k.stack().isEmpty()) loose.add(k.stack());
 		}
+		for (ItemStack stack : loose) inv.placeItemBackInInventory(stack, net.minecraft.util.Prediction.SERVER_ONLY);
 		level.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, 1f, 0.8f);
 		e.removeAttached(LIVE);
 		LOADED.remove(e);

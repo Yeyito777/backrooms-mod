@@ -644,6 +644,25 @@ public class CareTests {
 		}).run(() -> leaveOnline(p));
 	}
 
+	@GameTest(environment = ENV, maxTicks = 300)
+	public void searchGear(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerPlayer[] p = pair(helper, 4800, 3000);
+		ServerPlayer a = p[0], b = p[1];
+		b.getInventory().setItem(PlayerStorage.LIGHT, new ItemStack(Items.TORCH));
+		Health.kill(b, Health.HEART);
+		Mannequin m = find(helper.getLevel(), b);
+		a.getInventory().setItem(0, new ItemStack(Items.TORCH, 5));
+		Corpses.search(a, m);
+		a.containerMenu.quickMoveStack(a, 54 + 27);
+		c.check(count(a, Items.TORCH) == 0, "search: donated five torches to the body's one");
+		ServerPlayer back = Corpses.revive(m);
+		c.check(count(back, Items.TORCH) == 6 && back.getInventory().getItem(PlayerStorage.LIGHT).getCount() == 1,
+				"search: one torch stays equipped, extras go to the bag");
+		leaveOnline(p);
+		c.done();
+	}
+
 	private static Mannequin find(ServerLevel level, ServerPlayer owner) {
 		for (Mannequin m : level.getEntitiesOfClass(Mannequin.class, new AABB(owner.blockPosition()).inflate(6), Corpses::is)) {
 			Corpses.Data d = Corpses.data(m);
