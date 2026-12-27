@@ -780,7 +780,8 @@ public class ShelfCrawler extends Monster {
 			double r = NEAR + random.nextDouble() * (FAR - NEAR);
 			int x = Mth.floor(player.getX() + Math.cos(a) * r), z = Mth.floor(player.getZ() + Math.sin(a) * r);
 			if (!l.rack(x, z)) continue;
-			BlockPos c = new BlockPos(x, l.floorY(x, z) + Level1Layout.RACK_TOP + 1, z);
+			int shelves = l.rackTop(Level1Layout.district(x), Level1Layout.district(z));
+			BlockPos c = new BlockPos(x, l.floorY(x, z) + shelves + 1, z);
 			if (!ground(level, c) || seen(player, c)) continue;
 			ShelfCrawler s = BackroomsEntities.SHELF_CRAWLER.create(level, EntitySpawnReason.NATURAL);
 			if (s == null) return null;

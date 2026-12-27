@@ -15,6 +15,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightBlock;
@@ -63,6 +64,13 @@ public class ShelfCrawlerTests {
 						for (int k = 1; k <= 14 && clear; k++) {
 							BlockPos c = drop.relative(way, k);
 							clear = level.getBlockState(c).isAir() && level.getBlockState(c.above()).isAir() && !level.getBlockState(c.below()).isAir();
+							// It aims seven blocks ahead of the start. Give it a shelf there, not a gap
+							// in the row or a hanging chain that catches it on the way down.
+							if (k == 6 && !ShelfCrawler.top(level, top.relative(way, k))) clear = false;
+							if (k >= 3 && k <= 9) for (int y = c.getY() + 2; y <= top.getY() && clear; y++) {
+								BlockPos over = c.atY(y);
+								clear = level.getBlockState(over).getCollisionShape(level, over).isEmpty();
+							}
 						}
 						if (clear) return new Aisle(top, drop, way.getOpposite(), drop.relative(way, 13));
 					}
@@ -76,7 +84,7 @@ public class ShelfCrawlerTests {
 
 	// its own environment (the same rules as creature_behaviour), so a batch of its own: it discards every one in the
 	// level, which would take the behaviour test's out from under it if the two ran side by side
-	@GameTest(environment = "backrooms-gametest:shelf_crawler_spawning")
+	@GameTest(environment = "backrooms-gametest:shelf_crawler_spawning", maxTicks = 350)
 	public void spawning(GameTestHelper helper) {
 		Checks c = new Checks(helper);
 		ServerPlayer p = Headless.playerAtSpawn(helper);
@@ -91,21 +99,33 @@ public class ShelfCrawlerTests {
 		Level1Layout l = Level1.layout(level);
 		int[] d = darkRacks(l, p.getBlockX(), p.getBlockZ());
 		c.check(d != null, "shelf crawler: a dark racks district near the landing");
-		if (d != null) {
-			int x = d[0] * 48 + 24, z = d[1] * 48 + 24;
-			Headless.loadChunks(level, x, z, 64);
-			p.teleportTo(level, x + 0.5, l.floorY(x, z) + 1, z + 0.5, Set.of(), 0, 0, false);
+		if (d == null) {
+			Headless.leave(p);
+			c.done();
+			return;
+		}
+		// Stand beside the central pillar and give the chunk tickets time to catch up.
+		int x = d[0] * 48 + 21, z = d[1] * 48 + 21;
+		Headless.loadChunks(level, x, z, 32);
+		p.teleportTo(level, x + 0.5, l.floorY(x, z) + 1, z + 0.5, Set.of(), 0, 0, false);
+		// The behaviour test can run first. It throws the breaker back off on exit, but the
+		// lamps go out in a sweep lasting up to 21 ticks, then the light engine catches up.
+		new Steps(helper, c).waitFor(300, () -> level.isPositionEntityTicking(p.blockPosition()),
+				ready -> c.check(ready, "shelf crawler: the player is in a ticking racks district"))
+				.idle(30).then(() -> {
 			level.getEntities(BackroomsEntities.SHELF_CRAWLER, e -> true).forEach(Entity::discard);
 			int placed = 0;
 			List<String> bad = new ArrayList<>();
+			RandomSource random = RandomSource.create(level.getSeed());
 			for (int i = 0; i < 30; i++) {
-				ShelfCrawler s = ShelfCrawler.spawnNear(level, p, level.getRandom());
+				ShelfCrawler s = ShelfCrawler.spawnNear(level, p, random);
 				if (s == null) continue;
 				placed++;
 				BlockPos b = s.blockPosition();
 				double dist = Math.sqrt(s.distanceToSqr(p.getX(), s.getY(), p.getZ()));
 				int dx = Level1Layout.district(b.getX()), dz = Level1Layout.district(b.getZ());
 				if (dist < 15.5 || dist > 33 || !ShelfCrawler.top(level, b) || l.kind(dx, dz) != Level1Layout.Kind.RACKS
+						|| b.getY() != l.floorY(b.getX(), b.getZ()) + l.rackTop(dx, dz) + 1
 						|| Level1Power.get(level).powered(l, dx, dz) || ShelfCrawler.light(level, b) > 5 || s.state() != ShelfCrawler.PERCHED)
 					bad.add(b.toShortString() + String.format(" d %.0f", dist));
 				s.discard();
@@ -123,7 +143,11 @@ public class ShelfCrawlerTests {
 				BlockPos open = o == null ? null : new BlockPos(o[0] * 48 + 20, l.floorY(o[0] * 48 + 20, o[1] * 48 + 20) + Level1Layout.RACK_TOP + 1, o[1] * 48 + 20);
 				c.check(!lit && (open == null || !ShelfCrawler.ground(level, open)), "shelf crawler: none in a racks district with power or outside the racks");
 			}
-		}
+			highBay(c, p, level, l);
+		}).run(() -> Headless.leave(p));
+	}
+
+	private static void highBay(Checks c, ServerPlayer p, ServerLevel level, Level1Layout l) {
 		// a high bay's racks are 7 shelves high: their tops still have a drop spot on the aisle floor 8 below
 		int[] hb = null;
 		int hx = Level1Layout.district(p.getBlockX()), hz = Level1Layout.district(p.getBlockZ());
@@ -143,8 +167,6 @@ public class ShelfCrawlerTests {
 			c.check(a != null && a.top().getY() - a.drop().getY() >= 7,
 					"shelf crawler: a high bay's 7-shelf racks have drop spots (" + (a == null ? "none" : (a.top().getY() - a.drop().getY()) + " up") + ")");
 		} else System.out.println("[headless] shelf crawler: no high bay racks district within 12 of the landing");
-		Headless.leave(p);
-		c.done();
 	}
 
 	private static final class Run {
@@ -217,6 +239,8 @@ public class ShelfCrawlerTests {
 			if (r.rattleAt < 0 && r.s.rattles > 0) r.rattleAt = r.t;
 			if (r.dropAt < 0 && r.s.drops > 0) r.dropAt = r.t;
 		};
+		// Take the player's chunk tickets into the aisle before waiting for it to tick.
+		p.teleportTo(level, start.x, start.y, start.z, Set.of(), aisle.toward().toYRot(), 0, false);
 		steps.waitFor(300, () -> level.isPositionEntityTicking(aisle.top()) && level.isPositionEntityTicking(aisle.start()), ready -> {
 			c.check(ready, "shelf crawler: the aisle is loaded and ticking");
 			reset.run();
