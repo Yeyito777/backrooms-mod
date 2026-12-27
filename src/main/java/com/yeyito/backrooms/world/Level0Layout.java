@@ -1,6 +1,7 @@
 package com.yeyito.backrooms.world;
 
 import java.util.ArrayDeque;
+import java.util.function.BiPredicate;
 
 /**
  * Level 0's floor plan: a pure function of the world seed and a column (x, z), so every chunk generates on its own
@@ -625,7 +626,7 @@ public final class Level0Layout {
 	}
 
 	/** Like {@link #findSpawn()}, also requiring {@code clear} on the spot and its 8 neighbours. */
-	public int[] findSpawn(java.util.function.BiPredicate<Integer, Integer> clear) {
+	public int[] findSpawn(BiPredicate<Integer, Integer> clear) {
 		// Keep the original y=0 choice wherever possible. A whole neighbourhood can be raised,
 		// in which case the same checks on its raised floor beat the unchecked origin (often a wall).
 		int[] raised = null, openFloor = null, bare = null;
@@ -665,7 +666,7 @@ public final class Level0Layout {
 	};
 
 	/** The opening note needs a free block over carpet, in sight from the spawn. Check before settling on a room. */
-	int @org.jspecify.annotations.Nullable [] noteBySpawn(int sx, int sz, java.util.function.BiPredicate<Integer, Integer> clear) {
+	int @org.jspecify.annotations.Nullable [] noteBySpawn(int sx, int sz, BiPredicate<Integer, Integer> clear) {
 		int fy = floorY(sx, sz);
 		for (int[] o : NOTE_OFFSETS) {
 			int x = sx + o[0], z = sz + o[1];
@@ -680,7 +681,7 @@ public final class Level0Layout {
 		return null;
 	}
 
-	private static boolean clearAround(java.util.function.BiPredicate<Integer, Integer> clear, int x, int z) {
+	private static boolean clearAround(BiPredicate<Integer, Integer> clear, int x, int z) {
 		for (int ox = -1; ox <= 1; ox++) for (int oz = -1; oz <= 1; oz++) if (!clear.test(x + ox, z + oz)) return false;
 		return true;
 	}
@@ -700,6 +701,10 @@ public final class Level0Layout {
 	 * A large cluster can still be sealed. Search depth first so the longer check usually finds a way out quickly.
 	 */
 	private boolean reaches(int x0, int z0, int radius, int count) {
+		return reaches(x0, z0, radius, count, null);
+	}
+
+	boolean reaches(int x0, int z0, int radius, int count, @org.jspecify.annotations.Nullable BiPredicate<Integer, Integer> blocked) {
 		int size = radius * 2 + 1;
 		boolean[] seen = new boolean[size * size];
 		ArrayDeque<int[]> stack = new ArrayDeque<>();
@@ -717,7 +722,7 @@ public final class Level0Layout {
 				int ix = nx - x0 + radius, iz = nz - z0 + radius;
 				if (ix < 0 || iz < 0 || ix >= size || iz >= size || seen[iz * size + ix]) continue;
 				seen[iz * size + ix] = true;
-				if (!wall(nx, nz)) stack.push(new int[] {nx, nz});
+				if (!wall(nx, nz) && (blocked == null || !blocked.test(nx, nz))) stack.push(new int[] {nx, nz});
 			}
 		}
 		return false;

@@ -185,8 +185,7 @@ public final class Level0LandmarkBlocks {
 		int side = z == s.z0() + s.zl() ? 0 : x == s.x0() ? 1 : z == s.z0() ? 2 : x == s.x0() + s.xl() ? 3 : -1;
 		if (side < 0) return false;
 		int k = side == 0 || side == 2 ? x - s.x0() : z - s.z0();
-		int d = marks.receptionDoors()[side];
-		return d >= 0 && (k == d || k == d + 1);
+		return marks.receptionWayIn(s, side, k);
 	}
 
 	/**

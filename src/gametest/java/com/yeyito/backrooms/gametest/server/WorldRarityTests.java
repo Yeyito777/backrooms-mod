@@ -15,11 +15,15 @@ import com.yeyito.backrooms.world.Level0Landmarks.Site;
 import com.yeyito.backrooms.world.Level0Layout;
 import com.yeyito.backrooms.world.Level0Props;
 import com.yeyito.backrooms.world.Place;
+import java.util.ArrayDeque;
+import java.util.HashSet;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -171,6 +175,7 @@ public class WorldRarityTests {
 		ServerLevel level = Headless.level0(helper);
 		Headless.loadChunks(level, s.centreX(), s.centreZ(), 24);
 		c.check(level.getBlockState(new BlockPos(s.centreX(), 0, s.centreZ())).is(Landmarks.LOBBY_TILE), "reception: lobby tile underfoot");
+		c.check(fromMaze(level, props.layout(), s), "reception: a way in from the maze at " + s.centreX() + "," + s.centreZ());
 		BlockPos door = null;
 		for (int x = s.x0(); x <= s.x0() + s.xl() && door == null; x++)
 			for (int z = s.z0(); z <= s.z0() + s.zl() && door == null; z++)
@@ -188,6 +193,29 @@ public class WorldRarityTests {
 		new Steps(helper, c)
 				.waitFor(60, () -> Run.escaped(p), out -> c.check(out, "reception: stepping through the open front door gets you out"))
 				.run(() -> Headless.leave(p));
+	}
+
+	/** Walk through the built lobby out into the layout. On seed 813 both doors faced sealed rooms,
+	 * and on 3695 both were beyond the glass. Loose furnishings can be cleared. */
+	private static boolean fromMaze(ServerLevel level, Level0Layout layout, Site s) {
+		ArrayDeque<BlockPos> q = new ArrayDeque<>();
+		HashSet<BlockPos> seen = new HashSet<>();
+		q.add(new BlockPos(s.centreX(), 1, s.centreZ()));
+		while (!q.isEmpty()) {
+			BlockPos pos = q.remove();
+			for (Direction d : Direction.Plane.HORIZONTAL) {
+				BlockPos p = pos.relative(d);
+				if (!seen.add(p)) continue;
+				int x = p.getX(), z = p.getZ();
+				if (s.ring(x, z) || s.interior(x, z)) {
+					BlockState st = level.getBlockState(p);
+					if (!st.isAir() && !st.is(Level0Storage.OFFICE_CHAIR) && !st.is(Blocks.POTTED_DEAD_BUSH)) continue;
+				} else if (layout.wall(x, z)) continue;
+				if (Math.max(Math.abs(x - s.centreX()), Math.abs(z - s.centreZ())) >= 64) return true;
+				q.add(p);
+			}
+		}
+		return false;
 	}
 
 	private static Level0Props props(GameTestHelper helper) {

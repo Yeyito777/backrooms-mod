@@ -117,6 +117,7 @@ public final class Level0Landmarks {
 	private final ConcurrentHashMap<Long, Site> minors = new ConcurrentHashMap<>();
 	private volatile @Nullable Site reception;
 	private volatile int @Nullable [] receptionDoors;
+	private volatile int @Nullable [] extraDoor;
 	private volatile boolean receptionDone;
 	private static final Site NONE = new Site(null, 0, 0, 0, 0, 0, 0, 0, 0);
 	private volatile Site forced;
@@ -295,6 +296,42 @@ public final class Level0Landmarks {
 		return d == null ? new int[] {-1, -1, -1, -1} : d;
 	}
 
+	/** Keep the original doors. Only a lobby cut off from the maze needs another opening. */
+	boolean receptionWayIn(Site s, int side, int k) {
+		int[] doors = receptionDoors();
+		int d = doors[side];
+		if (d >= 0 && (k == d || k == d + 1)) return true;
+		int[] extra = extraDoor;
+		if (extra == null) extraDoor = extra = extraDoor(s, doors);
+		return extra.length != 0 && side == extra[0] && (k == extra[1] || k == extra[1] + 1);
+	}
+
+	/** The glass front stands at depth 3. A side opening further forward leads only to daylight. */
+	private static int depth(Site s, int side, int k) {
+		if ((side & 1) == (s.dir & 1)) return RECEPTION_D;
+		return s.dir == 0 || s.dir == 3 ? RECEPTION_D - k : k;
+	}
+
+	/** Can the maze outside this door be reached without going through the space the reception replaced? */
+	private boolean connects(Site s, int side, int k) {
+		int x = side == 1 ? s.x0 - 1 : side == 3 ? s.x0 + s.xl + 1 : s.x0 + k;
+		int z = side == 2 ? s.z0 - 1 : side == 0 ? s.z0 + s.zl + 1 : s.z0 + k;
+		return l.reaches(x, z, 128, 0, (a, b) -> covers(s, a, b));
+	}
+
+	private int[] extraDoor(Site s, int[] doors) {
+		for (int side = 0; side < 4; side++) {
+			int k = doors[side];
+			if (k >= 0 && (depth(s, side, k) > 3 || depth(s, side, k + 1) > 3) && connects(s, side, k)) return new int[0];
+		}
+		for (int side = 0; side < 4; side++) {
+			if (side == s.dir) continue;
+			int k = receptionDoor(s, side, true);
+			if (k >= 0) return new int[] {side, k};
+		}
+		return new int[0];
+	}
+
 	private void computeReception() {
 		for (int k = 0; k < 24; k++) {
 			double a = l.roll(720, k, 0) * Math.PI * 2, dist = RECEPTION_MIN + l.roll(721, k, 0) * (RECEPTION_MAX - RECEPTION_MIN);
@@ -306,7 +343,7 @@ public final class Level0Landmarks {
 			int[] doors = new int[4];
 			int n = 0;
 			for (int side = 0; side < 4; side++) {
-				doors[side] = side == dir ? -1 : receptionDoor(s, side);
+				doors[side] = side == dir ? -1 : receptionDoor(s, side, false);
 				if (doors[side] >= 0) n++;
 			}
 			if (n < 2) continue;
@@ -317,23 +354,31 @@ public final class Level0Landmarks {
 	}
 
 	/** A two-wide way in on one side, as near its middle as the maze outside allows (level floor, room to walk on), or -1. */
-	private int receptionDoor(Site s, int side) {
+	private int receptionDoor(Site s, int side, boolean extra) {
 		boolean alongX = side == 0 || side == 2;
 		int len = alongX ? s.xl : s.zl;
 		int[] out = DIRS[side];
 		for (int t = 0; t < len; t++) {
 			int k = len / 2 - 1 + ((t & 1) == 0 ? t / 2 : -(t + 1) / 2);
 			if (k < 2 || k + 1 > len - 2) continue;
+			// Keep both columns of a new opening in one chunk, even when its neighbours are already saved.
+			if (extra && Math.floorMod((alongX ? s.x0 : s.z0) + k, 16) == 15) continue;
 			boolean ok = true;
 			for (int c = k; c <= k + 1 && ok; c++) {
 				int x = alongX ? s.x0 + c : side == 3 ? s.x0 + s.xl : s.x0;
 				int z = alongX ? (side == 0 ? s.z0 + s.zl : s.z0) : s.z0 + c;
+				if (extra) {
+					// Allow a step down into the lobby. Leave the glass and the closed lift doors alone.
+					int v = depth(s, side, c), ox = x + out[0], oz = z + out[1];
+					ok = v > 3 && v != 16 && v != 17 && v != 21 && v != 22 && !l.wall(ox, oz) && l.floorY(ox, oz) <= 1;
+					continue;
+				}
 				for (int step = 1; step <= 2 && ok; step++) {
 					int ox = x + out[0] * step, oz = z + out[1] * step;
 					ok = !l.wall(ox, oz) && !l.step(ox, oz) && l.floorY(ox, oz) == Level0Layout.FLOOR_Y && !l.pillarField(ox, oz);
 				}
 			}
-			if (ok) return k;
+			if (ok && (!extra || connects(s, side, k))) return k;
 		}
 		return -1;
 	}
