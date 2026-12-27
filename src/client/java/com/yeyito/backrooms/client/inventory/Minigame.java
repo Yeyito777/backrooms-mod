@@ -784,8 +784,8 @@ public final class Minigame {
 	// ---------- CPR ----------
 	/** Target beat: 110 compressions a minute. */
 	private static final long BEAT = 545;
-	private int pushes, sentPushes, breaths = -1;
-	private float pushQ, sentQ, breathQ;
+	private int pushes, breaths = -1;
+	private float breathQ;
 	private long lastPush, holdAt = -1;
 	private final List<Long> beats = new ArrayList<>();
 
@@ -879,22 +879,13 @@ public final class Minigame {
 		lastPush = now;
 		beats.add(now);
 		pushes++;
-		pushQ += q;
+		// Ten pushes take longer than the server's three-second grace period between compressions.
+		HealthCard.send(part, action, tool, q, 1);
 		player.playSound(net.minecraft.sounds.SoundEvents.WOOL_STEP, 0.6f, 0.55f + q * 0.2f);
-		if (pushes - sentPushes >= 10) sendPushes();
 		if (pushes >= com.yeyito.backrooms.health.Corpses.CYCLE) {
-			sendPushes();
 			breaths = 0;
 			breathQ = 0;
 		}
-	}
-
-	private void sendPushes() {
-		int n = pushes - sentPushes;
-		if (n <= 0) return;
-		HealthCard.send(part, action, tool, (pushQ - sentQ) / n, n);
-		sentPushes = pushes;
-		sentQ = pushQ;
 	}
 
 	private void cprRelease() {
@@ -909,8 +900,7 @@ public final class Minigame {
 		if (breaths >= 2) {
 			HealthCard.send(part, action, tool, breathQ / 2, 0);   // the cycle is done: the server rolls for the heart
 			breaths = -1;
-			pushes = sentPushes = 0;
-			pushQ = sentQ = 0;
+			pushes = 0;
 			lastPush = 0;
 		}
 	}
@@ -1085,7 +1075,6 @@ public final class Minigame {
 			case Treatment.SPLINT -> {
 				if (tied() > 0) HealthCard.send(part, action, tool, splintQuality() * tied() / 3f, 0);
 			}
-			case Treatment.CPR -> sendPushes();
 			default -> {}
 		}
 		done = true;

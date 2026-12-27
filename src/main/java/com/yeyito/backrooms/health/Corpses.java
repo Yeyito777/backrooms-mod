@@ -69,6 +69,8 @@ public final class Corpses {
 		public String name;
 		public Body body;
 		public int clock;
+		/** Last game tick accounted for, or -1 for bodies from saves without this field. */
+		private long lastTick;
 		public String cause;
 		public boolean gone;
 		public int food;
@@ -77,7 +79,7 @@ public final class Corpses {
 		public float sanity;
 		public float fatigue;
 
-		public Data(UUID owner, String name, Body body, int clock, String cause, boolean gone, int food, float saturation, int thirst, float sanity, float fatigue) {
+		public Data(UUID owner, String name, Body body, int clock, String cause, boolean gone, int food, float saturation, int thirst, float sanity, float fatigue, long lastTick) {
 			this.owner = owner;
 			this.name = name;
 			this.body = body;
@@ -89,10 +91,11 @@ public final class Corpses {
 			this.thirst = thirst;
 			this.sanity = sanity;
 			this.fatigue = fatigue;
+			this.lastTick = lastTick;
 		}
 
 		public Data copy() {
-			return new Data(owner, name, body.copy(), clock, cause, gone, food, saturation, thirst, sanity, fatigue);
+			return new Data(owner, name, body.copy(), clock, cause, gone, food, saturation, thirst, sanity, fatigue, lastTick);
 		}
 
 		/** Death causes that can't be undone (the damage type's path). */
@@ -114,7 +117,8 @@ public final class Corpses {
 				Codec.FLOAT.optionalFieldOf("saturation", 5f).forGetter(d -> d.saturation),
 				Codec.INT.optionalFieldOf("thirst", 20).forGetter(d -> d.thirst),
 				Codec.FLOAT.optionalFieldOf("sanity", 1f).forGetter(d -> d.sanity),
-				Codec.FLOAT.optionalFieldOf("fatigue", 0f).forGetter(d -> d.fatigue)
+				Codec.FLOAT.optionalFieldOf("fatigue", 0f).forGetter(d -> d.fatigue),
+				Codec.LONG.optionalFieldOf("last_tick", -1L).forGetter(d -> d.lastTick)
 		).apply(i, Data::new));
 	}
 
@@ -149,7 +153,7 @@ public final class Corpses {
 	private static final class Live {
 		@Nullable SimpleContainer grid;
 		int[] origin;
-		long cprAt = Long.MIN_VALUE;
+		long cprUntil;
 		float pumpQ;
 		int pumps;
 	}
@@ -166,7 +170,10 @@ public final class Corpses {
 		PayloadTypeRegistry.serverboundPlay().register(Search.TYPE, Search.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Search.TYPE, (m, ctx) -> search(ctx.player(), ctx.player().level().getEntity(m.id())));
 		ServerEntityEvents.ENTITY_LOAD.register((e, level) -> {
-			if (e instanceof Mannequin m && m.hasAttached(CORPSE)) LOADED.add(m);
+			if (e instanceof Mannequin m && m.hasAttached(CORPSE)) {
+				LOADED.add(m);
+				tick(m);   // catch up before anyone can start CPR
+			}
 		});
 		ServerEntityEvents.ENTITY_UNLOAD.register((e, level) -> {
 			if (e instanceof Mannequin m) LOADED.remove(m);
@@ -243,7 +250,7 @@ public final class Corpses {
 		b.conscious = 0;
 		b.organs[Body.HEART] = 0;
 		Data d = new Data(p.getUUID(), p.getGameProfile().name(), b, 0, "unknown", false, p.getFoodData().getFoodLevel(),
-				p.getFoodData().getSaturationLevel(), Vitals.thirst(p), Vitals.sanity(p), Sleep.rest(p).fatigue);
+				p.getFoodData().getSaturationLevel(), Vitals.thirst(p), Vitals.sanity(p), Sleep.rest(p).fatigue, level.getGameTime());
 		m.setAttached(CORPSE, d);
 		// everything they carried, in inventory order
 		List<Kept> kept = new ArrayList<>();
@@ -282,10 +289,14 @@ public final class Corpses {
 	private static void tick(Mannequin m) {
 		Data d = data(m);
 		if (d == null || d.gone) return;
-		Live l = LIVE.computeIfAbsent(m, k -> new Live());
-		boolean cpr = m.level().getGameTime() - l.cprAt < 60;
-		// CPR keeps some blood moving through the brain: its clock runs at a fifth of the speed
-		if (!cpr || m.tickCount % 5 == 0) d.clock++;
+		long now = m.level().getGameTime();
+		long elapsed = d.lastTick < 0 ? 0 : now - d.lastTick;
+		d.lastTick = now;
+		if (elapsed <= 0) return;
+		// Game time counts even outside ticking chunks. Only active CPR slows the clock to one fifth.
+		Live l = LIVE.get(m);
+		if (l != null && now < l.cprUntil && now % 5 != 0) elapsed--;
+		d.clock += (int) Math.min(elapsed, WINDOW);
 		if (d.clock >= WINDOW) {
 			d.gone = true;
 			changed(m);
@@ -305,27 +316,23 @@ public final class Corpses {
 	 */
 	static void cpr(ServerPlayer doer, Entity e, float amount, int count) {
 		Data d = data(e);
-		if (d == null) return;
+		if (d == null || d.beyond()) return;
 		Live l = LIVE.computeIfAbsent(e, k -> new Live());
 		float q = Math.max(0, Math.min(1, amount));
-		l.cprAt = e.level().getGameTime();
+		l.cprUntil = e.level().getGameTime() + 60;
 		var rest = Sleep.rest(doer);
 		if (count > 0) {
 			int n = Math.min(count, CYCLE);
 			l.pumpQ += q * n;
 			l.pumps += n;
 			rest.fatigue = Math.min(1, rest.fatigue + 0.0015f * n);   // it's hard work
-			e.level().playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.WOOL_STEP, SoundSource.PLAYERS, 0.5f, 0.6f);
+			if (l.pumps % 10 < n) e.level().playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.WOOL_STEP, SoundSource.PLAYERS, 0.5f, 0.6f);
 			return;
 		}
 		float cycle = l.pumpQ / Math.max(CYCLE, l.pumps) * (0.5f + 0.5f * q);
 		l.pumpQ = 0;
 		l.pumps = 0;
-		if (d.beyond()) return;
-		Body b = d.body;
-		float blood = b.blood <= Body.BLOOD_LETHAL + 0.001f || b.blood < BLOOD_TO_START ? 0 : Math.min(1, 0.5f + (b.blood - BLOOD_TO_START) / 0.4f);
-		float chance = 0.45f * cycle * (1 - 0.6f * d.clock / (float) WINDOW) * blood * (b.adrenaline > 0 ? 1.6f : 1);
-		if (doer.getRandom().nextFloat() < chance) revive(e);
+		if (doer.getRandom().nextFloat() < chance(d, cycle)) revive(e);
 	}
 
 	/** Chance of the next cycle starting the heart at this quality, for tests and the guide. */

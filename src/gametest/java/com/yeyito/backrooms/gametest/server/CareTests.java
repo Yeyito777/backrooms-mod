@@ -17,12 +17,17 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 
 /**
@@ -300,6 +305,63 @@ public class CareTests {
 			if (back != null) Headless.leave(back);
 		});
 		steps.run(() -> Headless.leave(a));
+	}
+
+	@GameTest(environment = ENV, maxTicks = 300)
+	public void cprClock(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerPlayer[] p = pair(helper, 3600, 3000);
+		ServerPlayer a = p[0], b = p[1];
+		Health.kill(b, Health.HEART);
+		Mannequin m = find(helper.getLevel(), b);
+		int[] clock = {0};
+		Steps steps = new Steps(helper, c);
+		steps.idle(2).then(() -> clock[0] = Corpses.data(m).clock).idle(20).then(() -> {
+			Corpses.Data d = Corpses.data(m);
+			c.check(d.clock - clock[0] == 20, "cpr: without help the clock runs in real ticks (" + (d.clock - clock[0]) + ")");
+			clock[0] = d.clock;
+		});
+		// One compression every eleven ticks (110/min). The clock slows fivefold until help stops.
+		for (int i = 0; i < 10; i++) {
+			steps.then(() -> Treatment.receive(a, new Treatment.Treat(BodyPart.TORSO.ordinal(), Treatment.CPR,
+					BuiltInRegistries.ITEM.getKey(Items.AIR), 1, 1, m.getId()))).idle(11);
+		}
+		steps.then(() -> {
+			int elapsed = Corpses.data(m).clock - clock[0];
+			c.check(elapsed == 22, "cpr: regular compressions slow the clock to one fifth (" + elapsed + ")");
+		}).idle(60).then(() -> {
+			Corpses.data(m).clock = Corpses.WINDOW - 10;
+		}).idle(10).then(() -> {
+			c.check(Corpses.data(m).beyond(), "cpr: after help stops, the last ten ticks take ten ticks");
+		}).run(() -> {
+			m.discard();
+			Headless.leave(a);
+			Headless.leave(b);
+		});
+	}
+
+	@GameTest(environment = ENV, maxTicks = 300)
+	public void cprReload(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerPlayer[] p = pair(helper, 3700, 3000);
+		ServerLevel level = helper.getLevel();
+		Health.kill(p[1], Health.HEART);
+		Mannequin m = find(level, p[1]);
+		TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+		new Steps(helper, c).idle(5).then(() -> {
+			Corpses.data(m).clock = Corpses.WINDOW - 10;
+			c.check(m.save(out), "cpr: a body can be saved");
+			m.discard();
+		}).idle(20).then(() -> {
+			Mannequin loaded = EntityTypes.MANNEQUIN.create(level, EntitySpawnReason.LOAD);
+			loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), out.buildResult()));
+			level.addFreshEntity(loaded);
+			c.check(Corpses.data(loaded).beyond(), "cpr: time in an unloaded chunk counts toward the six-minute window");
+			loaded.discard();
+		}).run(() -> {
+			Headless.leave(p[0]);
+			Headless.leave(p[1]);
+		});
 	}
 
 	private static Mannequin find(ServerLevel level, ServerPlayer owner) {
