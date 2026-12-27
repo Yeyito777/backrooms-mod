@@ -6,6 +6,7 @@ import com.yeyito.backrooms.block.level1.LiftGateBlock;
 import com.yeyito.backrooms.curio.CraftingPack;
 import com.yeyito.backrooms.inventory.PlayerStorage;
 import com.yeyito.backrooms.item.BackroomsItems;
+import com.yeyito.backrooms.item.Lights;
 import com.yeyito.backrooms.player.Run;
 import com.yeyito.backrooms.player.Vitals;
 import com.yeyito.backrooms.sleep.Rest;
@@ -31,6 +32,8 @@ import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.TagValueOutput;
 
 /** Two people playing together: the same exit takes both to the same place, the lift carries everyone aboard, the Key to the Exit takes whoever is near, sleep waits for both. */
@@ -218,6 +221,35 @@ public class CoopTests {
 				&& again.getInventory().countItem(Items.OAK_LOG) == 2, "coop: reconnect keeps recovered items without copying the normal logout drop");
 		Headless.leave(again);
 		c.done();
+	}
+
+	/** A carried light is replaceable. A stationary holder should not lose the light when a cell is reused. */
+	@GameTest(maxTicks = 80)
+	public void replacedLight(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerLevel level = Headless.level0(helper);
+		BlockPos feet = new BlockPos(2600, 2, 2600);
+		BlockPos head = feet.above();
+		Headless.loadChunks(level, feet.getX(), feet.getZ(), 4);
+		level.setBlock(feet.below(), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
+		level.setBlock(feet, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		level.setBlock(head, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		ServerPlayer p = Headless.player(helper, level, feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5);
+		p.getInventory().setItem(PlayerStorage.LIGHT, new ItemStack(Items.LANTERN));
+		new Steps(helper, c)
+				.waitFor(10, () -> Lights.claimed(level, head), ok -> c.check(ok, "lights: worn lantern shines"))
+				.then(() -> level.setBlock(head, Blocks.COBWEB.defaultBlockState(), Block.UPDATE_ALL))
+				.waitFor(10, () -> Lights.claimed(level, feet), ok -> c.check(ok && !Lights.claimed(level, head)
+						&& level.getBlockState(head).is(Blocks.COBWEB), "lights: move off a replaced cell without touching the new block"))
+				.then(() -> level.setBlock(feet, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL))
+				.waitFor(10, () -> level.getBlockState(feet).is(Lights.CARRIED_LIGHT),
+						ok -> c.check(ok, "lights: the lantern comes back after its cell is cleared"))
+				.then(() -> Headless.leave(p))
+				.waitFor(10, () -> !Lights.claimed(level, feet) && !Lights.claimed(level, head),
+						ok -> c.check(ok && level.getBlockState(feet).isAir(), "lights: no claim left after logout"))
+				.run(() -> {
+					if (!p.isRemoved()) Headless.leave(p);
+				});
 	}
 
 	/** One asleep, one awake: the game runs at its pace; both asleep: it runs flat out until the longer sleep is done. */

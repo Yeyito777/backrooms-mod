@@ -367,7 +367,9 @@ public final class Lights {
 	 */
 	private static @Nullable BlockPos near(Carrier c, int slot, ServerLevel level, @Nullable BlockPos want, int distSqr) {
 		BlockPos have = c.pos[slot];
-		return want != null && have != null && c.level == level && have.distSqr(want) <= distSqr ? have : want;
+		// A door, web or other block can replace the old light. Don't stick to an obstructed cell.
+		if (want == null || have == null || c.level != level || have.equals(want)) return want;
+		return have.distSqr(want) <= distSqr && free(level, have) ? have : want;
 	}
 
 	/** The air cell where the look ray lands (just in front of what it hits), within {@link #BEAM_RANGE}. */
@@ -433,7 +435,11 @@ public final class Lights {
 			pos = null;
 			lvl = 0;
 		}
-		if (c.level == level && java.util.Objects.equals(c.pos[slot], pos) && c.lvl[slot] == lvl) return;
+		if (c.level == level && java.util.Objects.equals(c.pos[slot], pos) && c.lvl[slot] == lvl) {
+			// The holder may be stationary even though the replaceable block was cleared.
+			if (pos != null && level.isLoaded(pos) && level.getBlockState(pos).isAir()) refresh(level, pos);
+			return;
+		}
 		if (c.pos[slot] != null && c.level != null) release(c.level, c.pos[slot], c.key[slot]);
 		c.pos[slot] = null;
 		c.lvl[slot] = 0;
