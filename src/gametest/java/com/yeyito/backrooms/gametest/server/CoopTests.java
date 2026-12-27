@@ -2,6 +2,7 @@ package com.yeyito.backrooms.gametest.server;
 
 import com.mojang.authlib.GameProfile;
 import com.yeyito.backrooms.block.level1.FreightLiftBlockEntity;
+import com.yeyito.backrooms.block.level1.LiftGateBlock;
 import com.yeyito.backrooms.curio.CraftingPack;
 import com.yeyito.backrooms.inventory.PlayerStorage;
 import com.yeyito.backrooms.item.BackroomsItems;
@@ -79,6 +80,53 @@ public class CoopTests {
 					Headless.leave(a);
 					Headless.leave(b);
 				});
+	}
+
+	/** A lost connection after boarding can leave the player in a locked car with the call button outside. */
+	@GameTest(maxTicks = 300)
+	public void rejoinLift(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerLevel level = Headless.server(helper).getLevel(Level1.LEVEL);
+		Level1Layout layout = Level1.layout(level);
+		int[] sector = layout.sector(40, 40);
+		int dx = sector[2], dz = sector[3];
+		int[] centre = Level1Layout.liftCentre(dx, dz);
+		int[] button = Level1.props(Headless.seed(helper)).liftCall(dx, dz);
+		BlockPos call = new BlockPos(button[0], button[1], button[2]);
+		int[] front = Level1Props.liftXZ(button[3], 0, 2);
+		BlockPos gate = new BlockPos(centre[0] + front[0], 1, centre[1] + front[1]);
+		Headless.loadChunks(level, centre[0], centre[1], 16);
+		FreightLiftBlockEntity lift = (FreightLiftBlockEntity) level.getBlockEntity(call);
+		Level1Power.get(level).set(level, dx, dz, true, call);
+		var rider = Headless.player(helper, level, centre[0] + 0.5, 1, centre[1] + 0.5);
+		lift.call(level);
+		// Run the controller through boarding, then lose the connection with the gate shut.
+		for (int i = 0; i < 100 && lift.phase() == FreightLiftBlockEntity.Phase.OPEN; i++) lift.tick(level);
+		c.check(lift.phase() == FreightLiftBlockEntity.Phase.CLOSING, "coop: the gate shuts on the rider");
+		rider.disconnect();
+		Headless.leave(rider);
+		for (int i = 0; i < 200 && lift.phase() != FreightLiftBlockEntity.Phase.IDLE; i++) lift.tick(level);
+		c.check(lift.phase() == FreightLiftBlockEntity.Phase.IDLE, "coop: the empty car finishes descending");
+		Level1Power.get(level).set(level, dx, dz, false, call);
+		ServerPlayer back = Headless.rejoin(rider);
+		c.check(lift.riders(level).contains(back), "coop: the player rejoins inside the car");
+		new Steps(helper, c)
+				.waitFor(120, () -> level.getBlockState(gate).getValue(LiftGateBlock.OPEN),
+						ok -> c.check(ok, "coop: the gate lets a returning rider out even with the breaker off"))
+				.idle(50)
+				.then(() -> c.check(lift.phase() == FreightLiftBlockEntity.Phase.IDLE && back.level() == level,
+						"coop: no free ride with the power off"))
+				.then(() -> back.teleportTo(level, button[0] + 0.5, 1, button[2] + 0.5, java.util.Set.of(), 0, 0, false))
+				.waitFor(40, () -> !level.getBlockState(gate).getValue(LiftGateBlock.OPEN),
+						ok -> c.check(ok, "coop: the unpowered gate shuts once the car empties"))
+				.then(() -> {
+					Level1Power.get(level).set(level, dx, dz, true, call);
+					back.teleportTo(level, centre[0] + 0.5, 1, centre[1] + 0.5, java.util.Set.of(), 0, 0, false);
+				})
+				.waitFor(40, () -> lift.phase() == FreightLiftBlockEntity.Phase.OPEN,
+						ok -> c.check(ok && level.getBlockState(gate).getValue(LiftGateBlock.OPEN),
+								"coop: finding a rider in the powered car restarts boarding"))
+				.run(() -> Headless.leave(back));
 	}
 
 	/** The Key to the Exit takes everyone within 8 blocks of the door, and nobody further. */

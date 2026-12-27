@@ -73,6 +73,15 @@ public class FreightLiftBlockEntity extends BlockEntity {
 			boolean p = powered(level);
 			BlockState s = getBlockState();
 			if (s.getValue(LiftCallBlock.POWERED) != p) level.setBlock(worldPosition, s.setValue(LiftCallBlock.POWERED, p), Block.UPDATE_CLIENTS);
+			// A rider can disconnect mid-descent, then rejoin in the locked car after the lift
+			// has gone idle. Include the half-block up to the lattice. Let them out even without
+			// power, but only start a fresh boarding cycle if the call button would work.
+			if (phase == Phase.IDLE && level.dimension() == Level1.LEVEL) {
+				AABB inside = car(level).inflate(0.5, 0, 0.5);
+				boolean occupied = level.players().stream().anyMatch(r -> r.isAlive() && !r.isSpectator() && inside.contains(r.position()));
+				gate(level, occupied);
+				if (occupied && p) next(Phase.OPEN);
+			}
 		}
 		if (phase == Phase.IDLE) return;
 		timer++;
@@ -140,6 +149,7 @@ public class FreightLiftBlockEntity extends BlockEntity {
 		int[] d = district();
 		int[] c = Level1Layout.liftCentre(d[0], d[1]);
 		int f = Level1.layout(level).liftFacing(d[0], d[1]);
+		boolean changed = false;
 		for (int u = -1; u <= 1; u++) {
 			int[] r = Level1Props.liftXZ(f, u, 2);
 			for (int y = 1; y <= 3; y++) {
@@ -147,10 +157,11 @@ public class FreightLiftBlockEntity extends BlockEntity {
 				BlockState s = level.getBlockState(p);
 				if (s.getBlock() instanceof LiftGateBlock && s.getValue(LiftGateBlock.OPEN) != open) {
 					level.setBlock(p, s.setValue(LiftGateBlock.OPEN, open), Block.UPDATE_ALL);
+					changed = true;
 				}
 			}
 		}
-		if (open) sound(level, Level1Blocks.LIFT_RATTLE, 1.0F);
+		if (open && changed) sound(level, Level1Blocks.LIFT_RATTLE, 1.0F);
 	}
 
 	private void sound(ServerLevel level, SoundEvent sound, float volume) {
