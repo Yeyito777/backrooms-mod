@@ -410,6 +410,42 @@ public class CareTests {
 		c.done();
 	}
 
+	@GameTest(environment = ENV, maxTicks = 300)
+	public void carrySave(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerPlayer[] p = pair(helper, 4000, 3000);
+		ServerPlayer carrier = p[0], owner = p[1];
+		ServerLevel level = helper.getLevel();
+		owner.getInventory().setItem(7, new ItemStack(Items.ECHO_SHARD));
+		Health.kill(owner, Health.HEART);
+		Mannequin m = find(level, owner);
+		c.check(Carry.lift(carrier, m), "carry save: lifted body");
+		new Steps(helper, c).idle(8).then(() -> {
+			// Autosave followed by a crash: no orderly disconnect to put the body down.
+			TagValueOutput player = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+			carrier.saveWithoutId(player);
+			c.check(!player.buildResult().contains("Passengers"), "carry save: the body isn't buried in unread player passengers");
+			TagValueOutput chunk = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+			boolean saved = m.shouldBeSaved() && m.save(chunk);
+			c.check(saved, "carry save: chunk storage saves the body even on a shoulder");
+			c.check(m.getVehicle() == carrier, "carry save: autosave leaves the carry in progress");
+			if (!saved) return;
+			m.discard();
+			Mannequin loaded = EntityTypes.MANNEQUIN.create(level, EntitySpawnReason.LOAD);
+			loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), chunk.buildResult()));
+			level.addFreshEntity(loaded);
+			c.check(loaded.position().distanceTo(carrier.position()) < 0.01 && loaded.getBbWidth() > 1,
+					"carry save: a restart lays the body flat at the carrier's feet");
+			c.check(Corpses.data(loaded).owner.equals(owner.getUUID()) && loaded.getAttached(Corpses.ITEMS).getFirst().stack().is(Items.ECHO_SHARD),
+					"carry save: owner and belongings survived the restart");
+			loaded.discard();
+		}).run(() -> {
+			m.discard();
+			Headless.leave(carrier);
+			Headless.leave(owner);
+		});
+	}
+
 	private static Mannequin find(ServerLevel level, ServerPlayer owner) {
 		for (Mannequin m : level.getEntitiesOfClass(Mannequin.class, new AABB(owner.blockPosition()).inflate(6), Corpses::is)) {
 			Corpses.Data d = Corpses.data(m);

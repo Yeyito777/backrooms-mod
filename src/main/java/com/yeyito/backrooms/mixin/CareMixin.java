@@ -17,6 +17,8 @@ import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -39,6 +41,26 @@ public final class CareMixin {
 			return getPose() != Pose.SLEEPING && super.isPushable();
 		}
 
+		// A player does not load its Passengers list on login. During autosave the chunk must
+		// keep a carried body as a root entity, just as if the carrier had logged off.
+		@Override
+		public boolean shouldBeSaved() {
+			return getVehicle() instanceof Player && Corpses.is(this) && !isRemoved() || super.shouldBeSaved();
+		}
+
+		@Override
+		public boolean save(ValueOutput out) {
+			if (!(getVehicle() instanceof Player carrier) || !Corpses.is(this)) return super.save(out);
+			if (!super.saveAsPassenger(out)) return false;
+			out.store("Pos", Vec3.CODEC, carrier.position());
+			return true;
+		}
+
+		@Override
+		public boolean saveAsPassenger(ValueOutput out) {
+			if (getVehicle() instanceof Player && Corpses.is(this)) return false;
+			return super.saveAsPassenger(out);
+		}
 	}
 
 	@Mixin(LivingEntity.class)
