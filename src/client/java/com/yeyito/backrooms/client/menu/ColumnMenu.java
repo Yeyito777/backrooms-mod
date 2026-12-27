@@ -48,6 +48,7 @@ public final class ColumnMenu {
 	}
 
 	public void layout(int x0, int y0, int bottom) {
+		layouts.clear();
 		this.x0 = x0;
 		this.y0 = y0;
 		this.bottom = bottom;
@@ -60,15 +61,16 @@ public final class ColumnMenu {
 	/** A column's x from the menu's left; a column of value or text rows (Create World) pushes the next past its width. */
 	private int columnX(int c) {
 		if (c == 0) return 0;
-		int x = columnX(c - 1) + step(c) - step(c - 1);
+		int previous = columnX(c - 1);
+		int x = previous + step(c) - step(c - 1);
 		MenuColumn prev = stack.get(c - 1);
 		for (MenuItem item : prev.items) {
-			if (item.value != null || item.field != null || item.option != null || item.key != null) return Math.max(x, columnX(c - 1) + width(prev) + 16);
+			if (item.value != null || item.field != null || item.option != null || item.key != null) return Math.max(x, previous + width(prev) + 16);
 		}
 		// a narrow column with long labels (Quality & Performance) pushes the next one past them
 		int widest = 0;
 		for (MenuItem item : prev.items) widest = Math.max(widest, mc.font.width(item.label.get()) + 8);
-		return Math.max(x, columnX(c - 1) + widest + 16);
+		return Math.max(x, previous + widest + 16);
 	}
 
 	public boolean dimsBackground() {
@@ -142,37 +144,32 @@ public final class ColumnMenu {
 	}
 
 	// ---------- drawing ----------
-	/** Where an option column's sliders start: past its longest label (and the hover dash). */
-	private final Map<MenuColumn, Integer> labelEnds = new HashMap<>();
+	/** The label and value widths include the gaps either side of the slider. */
+	private record OptionLayout(int width, int labelEnd, int valueArea) {}
+	private final Map<MenuColumn, OptionLayout> layouts = new HashMap<>();
 
-	private int labelEnd(MenuColumn col) {
-		Integer cached = labelEnds.get(col);
-		if (cached != null) return cached;
-		int end = measureLabelEnd(col);
-		labelEnds.put(col, end);
-		return end;
-	}
-
-	private int measureLabelEnd(MenuColumn col) {
-		int widest = 0;
-		for (MenuItem item : col.items) if (item.option != null) widest = Math.max(widest, mc.font.width(optionLabel(item.option, widget(item))));
-		return Math.max(96, widest + 16);
-	}
-
-	private final Map<MenuColumn, Integer> valueAreas = new HashMap<>();
-
-	/** Room kept right of an option column's sliders for the values: the widest current one. */
-	private int valueArea(MenuColumn col) {
-		return valueAreas.computeIfAbsent(col, k -> {
-			int widest = 0;
-			for (MenuItem item : k.items) if (item.option != null) widest = Math.max(widest, mc.font.width(valueText(item.option, widget(item))));
-			return Math.max(54, widest + 8);
+	private OptionLayout options(MenuColumn col) {
+		return layouts.computeIfAbsent(col, k -> {
+			int labels = 96, values = 54;
+			for (MenuItem item : k.items) if (item.option != null) {
+				AbstractWidget w = widget(item);
+				labels = Math.max(labels, mc.font.width(optionLabel(item.option, w)) + 16);
+				values = Math.max(values, mc.font.width(valueText(item.option, w)) + 8);
+			}
+			int width = Math.max(k.width, labels + 64 + values);
+			// Sliding the parents away isn't enough when a translation makes even the last column too wide.
+			// Shorten the track first, then share the remaining room between the two texts.
+			width = Math.min(width, Math.max(72, mc.getWindow().getGuiScaledWidth() - x0 - 2));
+			if (labels + values > width - 32) {
+				labels = Math.clamp(Math.round((width - 32) * (float) labels / (labels + values)), 20, width - 48);
+				values = width - 32 - labels;
+			}
+			return new OptionLayout(width, labels, values);
 		});
 	}
 
-	/** A column's width: option columns grow so a long label still leaves a usable slider. */
 	private int width(MenuColumn col) {
-		for (MenuItem item : col.items) if (item.option != null) return Math.max(col.width, labelEnd(col) + 64 + valueArea(col));
+		for (MenuItem item : col.items) if (item.option != null) return options(col).width;
 		return col.width;
 	}
 
@@ -188,8 +185,7 @@ public final class ColumnMenu {
 	}
 
 	public void extract(GuiGraphicsExtractor g, Font font) {
-		valueAreas.clear();
-		labelEnds.clear(); // labels follow the language and the chat delay's value; measured once a frame
+		layouts.clear(); // labels follow the language and the chat delay's value; measured once a frame
 		for (int c = 0; c < stack.size(); c++) {
 			// lists that change under the menu (a search filter) keep their scroll and hover in range
 			MenuColumn sc = stack.get(c);
@@ -249,11 +245,14 @@ public final class ColumnMenu {
 			g.fill(x, y + 3, x + 4, y + 5, f(LIT));
 			xx += 8;
 		}
-		int cw = width(col);
-		g.text(font, optionLabel(item.option, w), xx, y, f(!on ? DIM : hov ? LIT : GRAY), recolor == null);
+		OptionLayout layout = options(col);
+		int cw = layout.width;
 		String value = valueText(item.option, w);
+		int labelRoom = layout.labelEnd - 16;
+		if (!(w instanceof AbstractSliderButton)) labelRoom += cw - layout.labelEnd - layout.valueArea;
+		optionText(g, font, optionLabel(item.option, w), xx, y, labelRoom, !on ? DIM : hov ? LIT : GRAY);
 		if (w instanceof AbstractSliderButton slider) {
-			int a0 = x + labelEnd(col), a1 = x + cw - valueArea(col);
+			int a0 = x + layout.labelEnd, a1 = x + cw - layout.valueArea;
 			// the widget's own value: sliders that apply late (render distance) move before the option changes
 			double v = Math.max(0, Math.min(1, ((com.yeyito.backrooms.client.mixin.AbstractSliderButtonAccessor) slider).backrooms$value()));
 			int kx = a0 + (int) ((a1 - a0) * v);
@@ -268,7 +267,21 @@ public final class ColumnMenu {
 		}
 		w.setY(y - 2);
 		w.setHeight(12);
-		g.text(font, value, x + cw - font.width(value), y, f(on ? GRAY : DIM), recolor == null);
+		int room = layout.valueArea - 8;
+		optionText(g, font, value, x + cw - Math.min(room, font.width(value)), y, room, on ? GRAY : DIM);
+	}
+
+	private void optionText(GuiGraphicsExtractor g, Font font, String text, int x, int y, int room, int color) {
+		int length = font.width(text);
+		if (length <= room) {
+			g.text(font, text, x, y, f(color), recolor == null);
+			return;
+		}
+		g.pose().pushMatrix();
+		g.pose().translate(x, y);
+		g.pose().scale((float) room / length, 1);
+		g.text(font, text, 0, 0, f(color), recolor == null);
+		g.pose().popMatrix();
 	}
 
 	/** Key bind row: name on the left, the bound key on the right (amber when it clashes), Reset after a changed one. */
@@ -390,7 +403,13 @@ public final class ColumnMenu {
 		String msg = w.getMessage().getString(), caption = option.toString();
 		if (msg.startsWith(caption)) msg = msg.substring(caption.length());
 		else if (msg.contains(": ")) msg = msg.substring(msg.indexOf(": ") + 2);
-		return msg.replaceFirst("^[\\s:]+", "");
+		int first = 0;
+		while (first < msg.length()) {
+			char ch = msg.charAt(first);
+			if (ch != ':' && ch != '：' && !Character.isSpaceChar(ch)) break;
+			first++;
+		}
+		return msg.substring(first);
 	}
 
 	/** The option's caption; vanilla's chat delay has an untranslated one and puts its name in the message instead. */
@@ -740,7 +759,7 @@ public final class ColumnMenu {
 	public int[] sliderTrack(int c, int i) {
 		MenuColumn col = stack.get(c);
 		int x = colX(c);
-		for (Row row : rows(c)) if (row.index == i) return new int[]{x + labelEnd(col), x + width(col) - valueArea(col), row.y + 4};
+		for (Row row : rows(c)) if (row.index == i) return new int[]{x + options(col).labelEnd, x + width(col) - options(col).valueArea, row.y + 4};
 		throw new IndexOutOfBoundsException("no item " + i + " in column " + c);
 	}
 

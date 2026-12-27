@@ -162,6 +162,7 @@ final class OptionsQa {
 		section("online", () -> online(ctx, m));
 		section("gui scale 4", () -> scale4(ctx, m));
 		section("hosts", () -> hosts(ctx));
+		section("narrow translations", () -> narrow(ctx));
 		ctx.setScreen(BackroomsTitleScreen::new);
 		ctx.waitTicks(2);
 	}
@@ -342,12 +343,7 @@ final class OptionsQa {
 		ctx.waitFor(mc -> mc.gui.overlay() == null, 1200);
 		ctx.waitTicks(5);
 		check(ctx.computeOnClient(mc -> mc.getLanguageManager().getSelected()).equals("en_gb"), "clicking English (UK) switches the language");
-		ctx.runOnClient(mc -> {
-			mc.getLanguageManager().setSelected("en_us");
-			mc.options.languageCode = "en_us";
-			mc.reloadResourcePacks();
-		});
-		ctx.waitFor(mc -> mc.gui.overlay() == null, 1200);
+		setLanguage(ctx, "en_us");
 		ctx.waitTicks(5);
 		clickItem(ctx, m, 2, tr("menu.backrooms.font"));
 		check(on(ctx, m, ColumnMenu::depth) == 4 && find(ctx, m, 3, tr("options.forceUnicodeFont")) >= 0, "Language > Font opens the font options");
@@ -426,6 +422,43 @@ final class OptionsQa {
 		key(ctx, InputConstants.KEY_ESCAPE);
 		Qa.mockupWindow(ctx);
 		ctx.waitTicks(2);
+	}
+
+	/** At the minimum GUI size long translations must leave both the value and a usable slider on screen. */
+	private static void narrow(ClientGameTestContext ctx) {
+		String language = ctx.computeOnClient(mc -> mc.getLanguageManager().getSelected());
+		try {
+			ctx.getInput().resizeWindow(960, 720);
+			for (String code : List.of("de_de", "ja_jp")) {
+				setLanguage(ctx, code);
+				ctx.setScreen(() -> BackroomsTitleScreen.openAt(2));
+				category(ctx, TITLE, "menu.backrooms.chat");
+				fits(ctx, TITLE, code + " chat");
+				Qa.shot(ctx, "options-narrow-chat-" + code);
+				key(ctx, InputConstants.KEY_ESCAPE);
+				category(ctx, TITLE, "menu.backrooms.video");
+				clickItem(ctx, TITLE, 2, tr("options.backrooms.more"));
+				clickItem(ctx, TITLE, 3, tr("options.video.quality.header"));
+				fits(ctx, TITLE, code + " quality");
+				int row = find(ctx, TITLE, 4, tr("options.renderDistance"));
+				int[] bar = on(ctx, TITLE, m -> m.sliderTrack(4, row));
+				check(bar[0] >= 0 && bar[1] <= 320 && bar[1] - bar[0] >= 32, code + " render distance track fits");
+				Qa.shot(ctx, "options-narrow-quality-" + code);
+			}
+		} finally {
+			ctx.setScreen(BackroomsTitleScreen::new);
+			setLanguage(ctx, language);
+			Qa.mockupWindow(ctx);
+		}
+	}
+
+	private static void setLanguage(ClientGameTestContext ctx, String code) {
+		ctx.runOnClient(mc -> {
+			mc.getLanguageManager().setSelected(code);
+			mc.options.languageCode = code;
+			mc.reloadResourcePacks();
+		});
+		ctx.waitFor(mc -> mc.gui.overlay() == null, 1200);
 	}
 
 	/** Vanilla's options screens opened directly become the host screen with the same column, and Back returns. */
