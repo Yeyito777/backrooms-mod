@@ -43,6 +43,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BeaconBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Lane 6 "workstations": every workstation opens on the paper-doll screen with its controls in the Inventory tab's
@@ -74,9 +75,13 @@ final class WorkstationsQa {
 	}
 
 	static void run(ClientGameTestContext ctx, TestSingleplayerContext world) {
-		WORLD = world;
+		BlockState[] floor = new BlockState[9];
 		List<ItemStack> saved = world.getServer().computeOnServer(server -> {
-			Inventory inv = player(server).getInventory();
+			ServerPlayer p = player(server);
+			BlockPos pos = front(p);
+			for (int dx = -1; dx <= 1; dx++)
+				for (int dz = -1; dz <= 1; dz++) floor[(dx + 1) * 3 + dz + 1] = p.level().getBlockState(pos.offset(dx, -1, dz));
+			Inventory inv = p.getInventory();
 			List<ItemStack> out = new ArrayList<>();
 			for (int i = 0; i < inv.getContainerSize(); i++) out.add(inv.getItem(i).copy());
 			inv.clearContent();
@@ -109,7 +114,7 @@ final class WorkstationsQa {
 			BlockPos pos = front(player(server));
 			player(server).level().setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
 			for (int dx = -1; dx <= 1; dx++)
-				for (int dz = -1; dz <= 1; dz++) player(server).level().setBlockAndUpdate(pos.offset(dx, -1, dz), FLOOR[(dx + 1) * 3 + dz + 1]);
+				for (int dz = -1; dz <= 1; dz++) player(server).level().setBlockAndUpdate(pos.offset(dx, -1, dz), floor[(dx + 1) * 3 + dz + 1]);
 		});
 		ctx.waitTicks(3);
 	}
@@ -134,12 +139,10 @@ final class WorkstationsQa {
 		return p.blockPosition().relative(p.getDirection(), 2);
 	}
 
-	private static final net.minecraft.world.level.block.state.BlockState[] FLOOR = new net.minecraft.world.level.block.state.BlockState[9];
-
-	/** Places the station block two blocks ahead (floor saved for the beacon), sets up the inventory, opens it. */
+	/** Places the station block two blocks ahead, sets up the inventory, opens it. */
 	private static void open(ClientGameTestContext ctx, TestSingleplayerContext world, Block block, Item[] items, int[] counts,
 			Class<? extends StationPanel> panel) {
-		closeClient(ctx);
+		closeClient(ctx, world);
 		world.getServer().runOnServer(server -> {
 			ServerPlayer p = player(server);
 			if (p.containerMenu != p.inventoryMenu) p.closeContainer();
@@ -147,8 +150,6 @@ final class WorkstationsQa {
 			inv.clearContent();
 			for (int i = 0; i < items.length; i++) inv.setItem(9 + i, new ItemStack(items[i], counts[i]));
 			BlockPos pos = front(p);
-			if (FLOOR[0] == null) for (int dx = -1; dx <= 1; dx++)
-				for (int dz = -1; dz <= 1; dz++) FLOOR[(dx + 1) * 3 + dz + 1] = p.level().getBlockState(pos.offset(dx, -1, dz));
 			p.level().setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
 			p.level().setBlockAndUpdate(pos, block.defaultBlockState());
 			BlockEntity be = p.level().getBlockEntity(pos);
@@ -158,19 +159,17 @@ final class WorkstationsQa {
 		waitPanel(ctx, panel);
 	}
 
-	private static void closeClient(ClientGameTestContext ctx) {
+	private static void closeClient(ClientGameTestContext ctx, TestSingleplayerContext world) {
 		ctx.runOnClient(mc -> {
 			if (mc.player.containerMenu != mc.player.inventoryMenu) mc.player.closeContainer();
 		});
 		ctx.waitFor(mc -> mc.gui.screen() == null, 40);
 		for (int i = 0; i < 200; i++) {
-			if (WORLD.getServer().computeOnServer(server -> player(server).containerMenu == player(server).inventoryMenu)) break;
+			if (world.getServer().computeOnServer(server -> player(server).containerMenu == player(server).inventoryMenu)) break;
 			ctx.waitTick();
 		}
 		ctx.waitTicks(2);
 	}
-
-	private static TestSingleplayerContext WORLD;
 
 	private static void waitPanel(ClientGameTestContext ctx, Class<? extends StationPanel> panel) {
 		ctx.waitFor(mc -> mc.gui.screen() instanceof PaperDollScreen s && panel.isInstance(s.station()), 100);
@@ -525,12 +524,10 @@ final class WorkstationsQa {
 		world.getServer().runOnServer(server -> {
 			ServerPlayer p = player(server);
 			BlockPos pos = front(p);
-			if (FLOOR[0] == null) for (int dx = -1; dx <= 1; dx++)
-				for (int dz = -1; dz <= 1; dz++) FLOOR[(dx + 1) * 3 + dz + 1] = p.level().getBlockState(pos.offset(dx, -1, dz));
 			for (int dx = -1; dx <= 1; dx++)
 				for (int dz = -1; dz <= 1; dz++) p.level().setBlockAndUpdate(pos.offset(dx, -1, dz), Blocks.IRON_BLOCK.defaultBlockState());
 		});
-		closeClient(ctx);
+		closeClient(ctx, world);
 		world.getServer().runOnServer(server -> {
 			ServerPlayer p = player(server);
 			BlockPos pos = front(p);
@@ -557,7 +554,7 @@ final class WorkstationsQa {
 	}
 
 	private static void merchant(ClientGameTestContext ctx, TestSingleplayerContext world) {
-		closeClient(ctx);
+		closeClient(ctx, world);
 		Item[] wares = {Items.BREAD, Items.IRON_PICKAXE, Items.LANTERN, Items.SHEARS, Items.BUCKET, Items.COMPASS, Items.MAP, Items.BOOK, Items.CANDLE};
 		world.getServer().runOnServer(server -> {
 			ServerPlayer p = player(server);
@@ -617,7 +614,7 @@ final class WorkstationsQa {
 
 	private static void mounts(ClientGameTestContext ctx, TestSingleplayerContext world) {
 		for (String kind : new String[]{"horse", "llama"}) {
-			closeClient(ctx);
+			closeClient(ctx, world);
 			world.getServer().runOnServer(server -> {
 				ServerPlayer p = player(server);
 				if (p.containerMenu != p.inventoryMenu) p.closeContainer();
