@@ -370,6 +370,9 @@ public final class Level1Layout {
 		int lx = local(x), lz = local(z);
 		int a = across(d, lx, lz), b = along(d, lx, lz);
 		if (b >= 22 && b <= 23 && a >= 14 && a <= 18) return 7;
+		// On mirrored west and north decks the two top steps face a 2x2 pillar. Extend the
+		// landing and open the rail on either side, in one chunk, without moving the stair.
+		if (d.flip && d.side < 2 && (a == 13 || a == 14) && (b == 21 || b == 24)) return 1;
 		if (a < 2 || a > 13 || b < 2 || b > 45) return 0;
 		if (a <= 8) {
 			int r = (b - 2) % 8;

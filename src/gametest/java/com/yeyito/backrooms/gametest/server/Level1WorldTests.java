@@ -34,7 +34,8 @@ public class Level1WorldTests {
 	@GameTest
 	public void layout(GameTestHelper helper) {
 		Checks c = new Checks(helper);
-		Level1Layout l = Level1.props(Headless.seed(helper)).layout();
+		Level1Props props = Level1.props(Headless.seed(helper));
+		Level1Layout l = props.layout();
 		int span = SECTORS * Level1Layout.SECTOR * Level1Layout.DISTRICT;
 		int badHeight = 0, badRoom = 0, leaks = 0, unplain = 0;
 		String firstLeak = null;
@@ -72,7 +73,7 @@ public class Level1WorldTests {
 		c.check(regions.size() == Region.values().length, "layout: all six regions within 1150 blocks " + regions);
 		c.check(shapes.size() == Shape.values().length, "layout: every space shape within 1150 blocks " + shapes);
 		// every site office room has a door: flood each room's floor and look for a door beside it
-		int rooms = 0, shut = 0;
+		int rooms = 0, shut = 0, stairs = 0, blocked = 0;
 		for (int dx = -24; dx < 24; dx++) {
 			for (int dz = -24; dz < 24; dz++) {
 				if (l.shape(dx, dz) != Shape.MEZZANINE) continue;
@@ -80,6 +81,19 @@ public class Level1WorldTests {
 				for (int i = 0; i < Level1Layout.DISTRICT; i++) {
 					for (int j = 0; j < Level1Layout.DISTRICT; j++) {
 						int x = dx * Level1Layout.DISTRICT + i, z = dz * Level1Layout.DISTRICT + j;
+						int[] step = l.mezzanineStair(x, z);
+						if (step != null && step[0] == Level1Layout.MEZZANINE_Y) {
+							stairs++;
+							boolean clear = false;
+							for (int k = 0; k < 4; k++) {
+								int ax = x + Level1Props.DX[k], az = z + Level1Props.DZ[k];
+								var landing = props.column(ax, az);
+								int deck = Level1Layout.MEZZANINE_Y - l.floorY(ax, az);
+								if (landing[deck] != null && landing[deck].kind() == Kind.GRATING
+										&& landing[deck + 1] == null && landing[deck + 2] == null) clear = true;
+							}
+							if (!clear) blocked++;
+						}
 						if (l.mezzanine(x, z) != 3 || done.contains(Walk.key(x, z, 0))) continue;
 						rooms++;
 						boolean door = false;
@@ -100,6 +114,7 @@ public class Level1WorldTests {
 			}
 		}
 		c.check(rooms > 0 && shut == 0, "layout: every site office has a door (" + shut + " of " + rooms + " shut)");
+		c.check(stairs > 0 && blocked == 0, "layout: mezzanine stairs reach open grating (" + blocked + " of " + stairs + " blocked)");
 		int[] ship = l.shipmentSlot();
 		c.check(ship != null && Math.hypot(ship[0], ship[1]) >= 400, "layout: the Shipment's slot is in a yard 400+ out ("
 				+ (ship == null ? "none" : (int) Math.hypot(ship[0], ship[1])) + ")");
