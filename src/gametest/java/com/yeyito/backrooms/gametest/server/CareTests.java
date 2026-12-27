@@ -442,11 +442,11 @@ public class CareTests {
 					"carry save: a restart lays the body flat at the carrier's feet");
 			c.check(Corpses.data(loaded).owner.equals(owner.getUUID()) && loaded.getAttached(Corpses.ITEMS).getFirst().stack().is(Items.ECHO_SHARD),
 					"carry save: owner and belongings survived the restart");
-			loaded.discard();
+			ServerPlayer back = Corpses.revive(loaded);
+			c.check(back != null && count(back, Items.ECHO_SHARD) == 1, "carry save: the restored body still belongs to this death");
 		}).run(() -> {
 			m.discard();
-			Headless.leave(carrier);
-			Headless.leave(owner);
+			leaveOnline(p);
 		});
 	}
 
@@ -776,6 +776,35 @@ public class CareTests {
 			m.discard();
 			leaveOnline(p);
 		});
+	}
+
+	@GameTest(environment = ENV, maxTicks = 300)
+	public void cprOldBody(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerPlayer[] p = pair(helper, 5300, 3000);
+		ServerLevel level = helper.getLevel();
+		Health.kill(p[1], Health.HEART);
+		Mannequin m = find(level, p[1]);
+		TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+		m.save(out);
+		ServerPlayer back = Corpses.revive(m);
+		back.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+		// Restore the older chunk save while keeping the newer player save.
+		Mannequin old = EntityTypes.MANNEQUIN.create(level, EntitySpawnReason.LOAD);
+		old.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), out.buildResult()));
+		level.addFreshEntity(old);
+		c.check(Corpses.revive(old) == null, "cpr: a stale body cannot take over a living player");
+		Health.kill(back, Health.HEAD);
+		back.connection.handleClientCommand(new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
+		ServerPlayer spectator = back.connection.getPlayer();
+		c.check(spectator.isSpectator(), "cpr: the new head injury killed the player");
+		spectator.disconnect();
+		Headless.leave(spectator);
+		ServerPlayer rejoined = Headless.rejoin(spectator);
+		c.check(Corpses.revive(old) == null && rejoined.isSpectator(), "cpr: an old body cannot undo a later final death");
+		old.discard();
+		leaveOnline(p);
+		c.done();
 	}
 
 	private static Mannequin find(ServerLevel level, ServerPlayer owner) {

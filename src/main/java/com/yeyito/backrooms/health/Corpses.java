@@ -127,6 +127,10 @@ public final class Corpses {
 	public static final AttachmentType<Data> CORPSE = AttachmentRegistry.create(Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "corpse"),
 			b -> b.persistent(Data.CODEC).syncWith(ByteBufCodecs.fromCodec(Data.CODEC), AttachmentSyncPredicate.all()));
 
+	/** The body belonging to this death. Chunk and player saves can be from different autosaves after a crash. */
+	private static final AttachmentType<UUID> LAST_BODY = AttachmentRegistry.create(Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "last_body"),
+			b -> b.persistent(UUIDUtil.CODEC).copyOnDeath());
+
 	/** An item on the body and the inventory slot it came from (so a body brought back gets its things where they were). */
 	public record Kept(int slot, ItemStack stack) {
 		public static final Codec<Kept> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -276,6 +280,7 @@ public final class Corpses {
 		Data d = new Data(p.getUUID(), p.getGameProfile().name(), b, 0, "unknown", false, p.getFoodData().getFoodLevel(),
 				p.getFoodData().getSaturationLevel(), Vitals.thirst(p), Vitals.sanity(p), Sleep.rest(p).fatigue, level.getGameTime());
 		m.setAttached(CORPSE, d);
+		p.setAttached(LAST_BODY, m.getUUID());
 		// everything they carried, in inventory order
 		List<Kept> kept = new ArrayList<>();
 		var inv = p.getInventory();
@@ -389,6 +394,9 @@ public final class Corpses {
 		if (d == null || e.isRemoved() || chance(d, 1) <= 0 || !(e.level() instanceof ServerLevel level)) return null;
 		ServerPlayer p = level.getServer().getPlayerList().getPlayer(d.owner);
 		if (p == null || p.hasDisconnected() || p.isAlive() && !p.isSpectator()) return null;
+		// Pre-marker player saves can still be revived using the owner UUID.
+		UUID last = p.getAttached(LAST_BODY);
+		if (last != null && !e.getUUID().equals(last)) return null;
 		if (!p.isAlive()) {
 			REVIVING.add(d.owner);
 			try {
