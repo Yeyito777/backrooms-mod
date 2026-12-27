@@ -1,8 +1,10 @@
 package com.yeyito.backrooms.block.level0;
 
 import com.yeyito.backrooms.item.BackroomsItems;
+import com.yeyito.backrooms.world.Level0Layout;
 import com.yeyito.backrooms.world.Levels;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -84,6 +86,15 @@ public class LockedDoorBlock extends DoorBlock {
 	public static boolean signedExit(net.minecraft.world.level.BlockGetter level, BlockPos lower) {
 		for (BlockPos p : BlockPos.betweenClosed(lower.offset(-3, 0, -3), lower.offset(3, 4, 3))) {
 			if (level.getBlockState(p).is(Level0Fixtures.EXIT_SIGN)) return true;
+		}
+		// In a tall hall the door's own wall sign can be much higher, just below the ceiling.
+		BlockState door = level.getBlockState(lower);
+		if (!(door.getBlock() instanceof LockedDoorBlock)) return false;
+		Direction out = door.getValue(FACING).getOpposite();
+		BlockPos wall = lower.relative(out);
+		for (int dy = 5; dy < Level0Layout.MAX_CEILING_Y; dy++) {
+			BlockState sign = level.getBlockState(wall.above(dy));
+			if (sign.is(Level0Fixtures.EXIT_SIGN) && !sign.getValue(ExitSignBlock.HANGING) && sign.getValue(ExitSignBlock.FACING) == out) return true;
 		}
 		return false;
 	}

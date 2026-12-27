@@ -7,6 +7,7 @@ import com.yeyito.backrooms.block.level0.StorageBlockEntity;
 import com.yeyito.backrooms.entity.Vacancy;
 import com.yeyito.backrooms.item.BackroomsItems;
 import com.yeyito.backrooms.world.Level0;
+import com.yeyito.backrooms.world.Level0ExitFinder;
 import com.yeyito.backrooms.world.Level0Landmarks;
 import com.yeyito.backrooms.world.Level0Landmarks.Kind;
 import com.yeyito.backrooms.world.Level0Landmarks.Site;
@@ -213,12 +214,14 @@ public class Level0Tests {
 		int[] spawn = Level0.spawnColumn(seed);
 		Level0Props props = new Level0Props(new Level0Layout(seed));
 		ServerLevel level = Headless.level0(helper);
-		BlockPos door = signedDoor(level, props, spawn);
+		BlockPos door = signedDoor(props, spawn);
 		c.check(door != null, "loop: an exit-signed locked door near the spawn");
 		if (door == null) {
 			c.done();
 			return;
 		}
+		Headless.loadChunks(level, door.getX(), door.getZ(), 16);
+		c.check(LockedDoorBlock.signedExit(level, door), "loop: the keycard recognises the exit indicated at " + door);
 		Direction through = level.getBlockState(door).getValue(DoorBlock.FACING);
 		int sx = door.getX() + through.getStepX() * 2, sz = door.getZ() + through.getStepZ() * 2;
 		if (props.layout().wall(sx, sz) || !props.clear(sx, sz)) {
@@ -247,19 +250,14 @@ public class Level0Tests {
 				.run(() -> Headless.leave(p));
 	}
 
-	/** LoopQa.signedDoor: the nearest locked door with an exit sign, spiralling out from the spawn. */
-	private static BlockPos signedDoor(ServerLevel level, Level0Props props, int[] from) {
+	/** Use the exit finder so an unusable door cannot be skipped. On seed 8 its sign is 9 blocks above the door. */
+	private static BlockPos signedDoor(Level0Props props, int[] from) {
 		for (int r = 1; r < 200; r++) {
 			for (int i = -r; i <= r; i++) {
 				int[][] cs = {{from[0] + i, from[1] - r}, {from[0] + i, from[1] + r}, {from[0] - r, from[1] + i}, {from[0] + r, from[1] + i}};
 				for (int[] c : cs) {
-					if (props.layout().wall(c[0], c[1])) continue;
-					int y = props.layout().floorY(c[0], c[1]) + 1;
-					Level0Props.Prop p = props.column(c[0], c[1])[y];
-					if (p == null || p.kind() != Level0Props.Kind.LOCKED_DOOR_LOWER) continue;
-					BlockPos pos = new BlockPos(c[0], y, c[1]);
-					Headless.loadChunks(level, c[0], c[1], 16);
-					if (LockedDoorBlock.signedExit(level, pos)) return pos;
+					if (props.layout().doorway(c[0], c[1]) != null && Level0ExitFinder.exitDoor(props, c[0], c[1]))
+						return new BlockPos(c[0], props.layout().floorY(c[0], c[1]) + 1, c[1]);
 				}
 			}
 		}
