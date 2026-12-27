@@ -63,7 +63,8 @@ public class CareTests {
 	@GameTest(environment = ENV, maxTicks = 300)
 	public void burnsWeep(GameTestHelper helper) {
 		Checks c = new Checks(helper);
-		ServerPlayer a = pair(helper, 3400, 3000)[0];
+		ServerPlayer[] p = pair(helper, 3400, 3000);
+		ServerPlayer a = p[0];
 		Body b = Health.body(a);
 		BodyPart[] burnt = {BodyPart.TORSO, BodyPart.RIGHT_ARM, BodyPart.LEFT_ARM};
 		for (BodyPart bp : burnt) b.part(bp).burn = 100;
@@ -83,7 +84,7 @@ public class CareTests {
 					c.check(a.getLastDamageSource() != null && a.getLastDamageSource().is(Health.BURNED),
 							"burns: and the death is burns, not bleeding out (" + (a.getLastDamageSource() == null ? "none" : a.getLastDamageSource().typeHolder().getRegisteredName()) + ")");
 				})
-				.run(() -> Headless.leave(a));
+				.run(() -> leaveOnline(p));
 	}
 
 	@GameTest(environment = ENV, maxTicks = 200)
