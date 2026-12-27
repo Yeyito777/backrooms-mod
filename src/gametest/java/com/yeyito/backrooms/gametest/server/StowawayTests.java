@@ -15,6 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightBlock;
@@ -99,8 +100,10 @@ public class StowawayTests {
 			level.getEntities(BackroomsEntities.STOWAWAY, e -> true).forEach(Entity::discard);
 			int nests = 0, placed = 0;
 			List<String> bad = new ArrayList<>();
+			RandomSource random = RandomSource.create(31);
+			double spread = Math.hypot(2, 2);   // the others lie within two cells each way of the nest
 			for (int i = 0; i < 40; i++) {
-				List<Stowaway> got = Stowaway.spawnNear(level, p, level.getRandom());
+				List<Stowaway> got = Stowaway.spawnNear(level, p, random);
 				if (got.isEmpty()) continue;
 				nests++;
 				placed += got.size();
@@ -109,7 +112,8 @@ public class StowawayTests {
 					BlockPos b = s.blockPosition();
 					double dist = Math.sqrt(s.distanceToSqr(p.getX(), s.getY(), p.getZ()));
 					int dx = Level1Layout.district(b.getX()), dz = Level1Layout.district(b.getZ());
-					if (dist < 16 || dist > 48 || Stowaway.light(level, b) > Stowaway.NEST_LIGHT || Stowaway.heapSide(level, b) == null
+					if (dist < Stowaway.NEAR - spread || dist > Stowaway.FAR + spread
+							|| Stowaway.light(level, b) > Stowaway.NEST_LIGHT || Stowaway.heapSide(level, b) == null
 							|| visits.visited(dx, dz) || Level1Power.get(level).powered(l, dx, dz) || Stowaway.seen(p, b) || !s.nested())
 						bad.add(String.format("%s d %.0f light %d", b.toShortString(), dist, Stowaway.light(level, b)));
 				}

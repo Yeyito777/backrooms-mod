@@ -497,6 +497,9 @@ public class Stowaway extends PathfinderMob {
 			// a heap is seldom right there: look round the point for one
 			BlockPos found = null;
 			for (BlockPos n : BlockPos.betweenClosed(c.offset(-4, 0, -4), c.offset(4, 0, 4))) {
+				// The heap can be several blocks from the sampled point. Keep the nest itself in range.
+				double d = player.distanceToSqr(n.getX() + 0.5, player.getY(), n.getZ() + 0.5);
+				if (d < NEAR * NEAR || d > FAR * FAR) continue;
 				if (level.hasChunkAt(n) && n.getY() == Level1Spawner.floorY(level, n.getX(), n.getZ()) && nestGround(level, n) && !seen(player, n)) {
 					found = n.immutable();
 					break;
