@@ -808,6 +808,46 @@ public class CareTests {
 		c.done();
 	}
 
+	@GameTest(environment = ENV, maxTicks = 100)
+	public void cprMultipleCauses(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerLevel level = helper.getLevel();
+		Headless.loadChunks(level, 5400, 3000, 24);
+		String[] injuries = {"starvation", "sepsis", "burns", "scalded lungs", "drowning"};
+		ServerPlayer[] p = new ServerPlayer[injuries.length];
+		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, 5400, 3000);
+		for (int i = 0; i < p.length; i++) {
+			p[i] = Headless.player(helper, level, 5400.5 + i * 2, y, 3000.5);
+			Body b = Health.body(p[i]);
+			b.blood = Body.BLOOD_LETHAL + 0.0001f;
+			b.part(BodyPart.TORSO).bleed = 0.75f;
+			switch (i) {
+				case 0 -> Health.damageOrgan(b, Body.STOMACH, 100, Health.STARVED);
+				case 1 -> {
+					b.sepsis = 99.999f;
+					b.part(BodyPart.LEFT_LEG).infection = 100;
+				}
+				case 2 -> { for (Part part : b.parts) part.burn = 100; }
+				case 3 -> Health.damageOrgan(b, Body.LUNGS, 100, Health.BURNED);
+				case 4 -> Health.damageOrgan(b, Body.LUNGS, 100, Health.BREATH);
+			}
+		}
+		new Steps(helper, c).idle(3).then(() -> {
+			for (int i = 0; i < p.length; i++) {
+				Mannequin m = find(level, p[i]);
+				var data = Corpses.data(m);
+				c.check(data.cause.equals("bleed"), "cpr: bled out in the same tick as " + injuries[i]);
+				data.body.blood += 0.375f;   // a blood bag
+				boolean reversible = injuries[i].equals("drowning");
+				boolean chance = Corpses.chance(data, 1) > 0;
+				boolean revived = Corpses.revive(m) != null;
+				c.check(chance == reversible && revived == reversible, "cpr: after transfusion, " + injuries[i]
+						+ " should be " + (reversible ? "reversible" : "final") + " (revived " + revived + ")");
+				if (!m.isRemoved()) m.discard();
+			}
+		}).run(() -> leaveOnline(p));
+	}
+
 	private static Mannequin find(ServerLevel level, ServerPlayer owner) {
 		for (Mannequin m : level.getEntitiesOfClass(Mannequin.class, new AABB(owner.blockPosition()).inflate(6), Corpses::is)) {
 			Corpses.Data d = Corpses.data(m);

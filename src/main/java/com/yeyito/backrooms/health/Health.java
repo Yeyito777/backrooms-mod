@@ -225,11 +225,7 @@ public final class Health {
 				if (b.organs[i] <= 0) cause = organCause(b, i);
 			}
 		}
-		if (cause == null) {
-			float burn = 0;
-			for (Part t : b.parts) burn += t.lost() ? 0 : t.burn;
-			if (burn / 6 > 85) cause = BURNED;
-		}
+		if (cause == null && fatalBurns(b)) cause = BURNED;
 		if (cause != null) {
 			kill(p, cause);
 			return;
@@ -261,7 +257,13 @@ public final class Health {
 		return t.crooked ? 75 : 100;
 	}
 
-	private static ResourceKey<DamageType> organCause(Body b, int organ) {
+	static boolean fatalBurns(Body b) {
+		float burn = 0;
+		for (Part t : b.parts) burn += t.lost() ? 0 : t.burn;
+		return burn / 6 > 85;
+	}
+
+	static ResourceKey<DamageType> organCause(Body b, int organ) {
 		int code = b.stoppedBy == null ? 0 : b.stoppedBy[organ];
 		if (code > 0 && code <= ORGAN_CAUSES.size()) return ORGAN_CAUSES.get(code - 1);
 		return switch (organ) {

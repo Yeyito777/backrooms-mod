@@ -87,7 +87,7 @@ public final class Corpses {
 			this.body = body;
 			this.clock = clock;
 			this.cause = cause;
-			this.gone = gone;
+			this.gone = gone || finalInjury(body);
 			this.food = food;
 			this.saturation = saturation;
 			this.thirst = thirst;
@@ -102,6 +102,15 @@ public final class Corpses {
 
 		/** Death causes that can't be undone (the damage type's path). */
 		private static final Set<String> FINAL = Set.of("head", "sepsis", "starved", "burned", "thirst", "generic_kill", "out_of_world", "outside_border");
+
+		/** A single death message (e.g. blood loss) can hide another fatal injury in the same tick. */
+		private static boolean finalInjury(Body b) {
+			if (b.sepsis >= 100 || Health.fatalBurns(b)) return true;
+			for (int i = 0; i < b.organs.length; i++) {
+				if (b.organs[i] <= 0 && FINAL.contains(Health.organCause(b, i).identifier().getPath())) return true;
+			}
+			return false;
+		}
 
 		/** Past bringing back: the window ran out, the death was final, or the brain is gone. */
 		public boolean beyond() {
