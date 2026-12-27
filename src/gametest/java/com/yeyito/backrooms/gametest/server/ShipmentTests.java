@@ -54,16 +54,19 @@ public class ShipmentTests {
 		System.out.println("[headless] shipment slot " + s[0] + "," + s[1] + " .. " + s[2] + "," + s[3] + " facing " + s[4] + ", " + Math.round(d) + " from the origin");
 		Headless.loadChunks(level, (int) cx, (int) cz, 48);
 		ShipmentData data = ShipmentData.get(level);
+		// Another test may already have passed the yard. Its seal sticks out one block
+		// into the aisle, and resetting the delivery record alone leaves it there.
+		BlockPos previousSeal = ShipmentData.sealPos(level, s);
+		if (data.stage() == ShipmentData.SEALED && level.getBlockState(previousSeal).is(BoltSealBlock.BLOCK))
+			level.removeBlock(previousSeal, false);
 		data.reset();
-		ServerPlayer p = Headless.player(helper, level, cx + 0.5, Level1Spawner.floorY(level, (int) cx, (int) cz), cz + 0.5);
+		int fx = (int) cx + 300, fz = (int) cz;
+		Headless.loadChunks(level, fx, fz, 16);
+		ServerPlayer p = Headless.player(helper, level, fx + 0.5, Level1Spawner.floorY(level, fx, fz), fz + 0.5);
 		Direction f = ShipmentData.facing(s);
 		Steps steps = new Steps(helper, c);
 		// far off: nothing is stamped yet
-		steps.then(() -> {
-			int fx = (int) cx + 300, fz = (int) cz;
-			Headless.loadChunks(level, fx, fz, 16);
-			p.teleportTo(level, fx + 0.5, Level1Spawner.floorY(level, fx, fz), fz + 0.5, Set.of(), 0, 0, false);
-		}).idle(90).then(() -> {
+		steps.idle(90).then(() -> {
 			c.check(data.stage() == ShipmentData.NONE, "shipment: its container isn't put in its slot while no one is near");
 			BlockPos door = ShipmentData.doorPos(level, s);
 			boolean clear = true;
