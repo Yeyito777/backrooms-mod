@@ -41,10 +41,12 @@ public final class Level2Layout {
 	static final int[][] STEP = {{-1, 0}, {0, -1}, {1, 0}, {0, 1}};
 
 	private final long seed;
+	final Level2Landmarks landmarks;
 	private final ConcurrentHashMap<Long, Sector> sectors = new ConcurrentHashMap<>();
 
 	public Level2Layout(long seed) {
 		this.seed = seed;
+		this.landmarks = new Level2Landmarks(this);
 	}
 
 	public long seed() { return seed; }

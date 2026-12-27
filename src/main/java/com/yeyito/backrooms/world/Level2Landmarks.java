@@ -112,11 +112,9 @@ public final class Level2Landmarks {
 
 	public Level2Layout layout() { return l; }
 
-	private static final java.util.Map<Level2Layout, Level2Landmarks> OF = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
-
 	/** The landmarks of a layout (kept as long as the layout is). */
 	public static Level2Landmarks of(Level2Layout layout) {
-		return OF.computeIfAbsent(layout, Level2Landmarks::new);
+		return layout.landmarks;
 	}
 
 	// ---- lookups ----

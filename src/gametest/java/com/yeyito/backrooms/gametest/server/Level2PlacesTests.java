@@ -18,6 +18,7 @@ import com.yeyito.backrooms.world.Level2Layout;
 import com.yeyito.backrooms.world.Level2Places;
 import com.yeyito.backrooms.world.Level2Pressure;
 import com.yeyito.backrooms.world.Place;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -50,6 +51,26 @@ public class Level2PlacesTests {
 		List<Site> out = new ArrayList<>();
 		for (int sx = -R; sx <= R; sx++) for (int sz = -R; sz <= R; sz++) out.addAll(m.sector(sx, sz));
 		return out;
+	}
+
+	private static WeakReference<Level2Layout> closedLayout() {
+		Level2Layout layout = new Level2Layout(42);
+		Level2Landmarks.of(layout).sector(0, 0);
+		return new WeakReference<>(layout);
+	}
+
+	/** Changing worlds must not keep the last layout and all of its generated sectors alive. */
+	@GameTest
+	public void releaseLayout(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		var closed = closedLayout();
+		var control = new WeakReference<>(new Object());
+		System.gc();
+		// Some JVMs ignore explicit GC. Only compare reachability if we observed a collection.
+		if (control.refersTo(null)) c.check(closed.refersTo(null), "places: a closed world's landmark cache releases its layout");
+		Level2Layout live = l2(helper);
+		c.check(Level2Landmarks.of(live) == Level2Landmarks.of(live), "places: the active layout reuses its landmarks");
+		c.done();
 	}
 
 	@GameTest

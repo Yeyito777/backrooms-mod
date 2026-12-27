@@ -139,8 +139,8 @@ A Fabric mod for Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, 
   air 34 C (Warmth). Blocks in block/level2 (made with cube; `python3 tools/level2blocks/gen.py`), sounds
   `tools/level2sounds/gen.py`, loot `tools/level2loot/gen.py`. Its details, fixtures (relief valves, gate valves,
   sump pumps, hatches, tool cribs, showers) and its own items (rag, plumber's tape, pressure gauge, heat suit, steam
-  mask and more): design/levels/level2/THINGS.md, `world/Level2Details`, `tools/level2things/`. Map of a seed's sectors: `javac -d /tmp/l2
-  src/main/java/com/yeyito/backrooms/world/Level2{Layout,Boiler,Loot}.java tools/level2map/Level2Map.java && java -cp
+  mask and more): design/levels/level2/THINGS.md, `world/Level2Details`, `tools/level2things/`. Map of a seed's sectors: `javac -cp JSPECIFY.jar -d /tmp/l2
+  src/main/java/com/yeyito/backrooms/world/Level2{Layout,Shapes,Boiler,Loot,Landmarks}.java tools/level2map/Level2Map.java && java -cp
   /tmp/l2 Level2Map SEED SX SZ SECTORS SCALE out.png`. `BACKROOMS_QA=level2` arrives, burns, patches, turns every
   valve, opens the boiler and leaves with the key.
   Six regions on jittered 256-block cells (`Level2Layout.region`; the arrival always in Mains): Mains, Steam
@@ -150,8 +150,7 @@ A Fabric mod for Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, 
   waterTop`): wide galleries, crawlspaces 1.5 high, pipe-hops, dead-end alcoves, pump pits with grating catwalks,
   ladder shafts down to a lower run 5 under the floor, and the manifold (a 3 x 3-node hall 16 high, a deck at y 6,
   pipes at every height). The world goes y -16..31. Blocks `block/level2/Level2WorldBlocks` from
-  `python3 tools/level2world/gen.py`; haze/ash/drips `client/level/Level2Haze`. Map: add `Level2Shapes.java` to the
-  javac line; `java -cp /tmp/l2 Level2Map stats SECTORS SEED...` prints region/shape counts. Tests
+  `python3 tools/level2world/gen.py`; haze/ash/drips `client/level/Level2Haze`. Map: `java -cp /tmp/l2 Level2Map stats SECTORS SEED...` prints region/shape counts. Tests
   `scripts/test level2world`; QA `BACKROOMS_QA=level2regions`, `level2shapes`. Creatures spawn through
   `entity/Level2Spawner` (rules with a cap, period, radius and grace after arrival).
   Distant sounds over the rumble (client/sound/Level2Ambience, files from `tools/level2ambience/gen.py` with the

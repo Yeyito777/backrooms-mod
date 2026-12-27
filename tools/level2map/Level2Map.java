@@ -19,7 +19,7 @@ import javax.imageio.ImageIO;
  * <p>Usage: {@code Level2Map SEED SX0 SZ0 SECTORS SCALE out.png}, or {@code Level2Map stats SECTORS SEED...}: each
  * region's share of the tunnels, shape counts and manifold spacing (one per N blocks) over SECTORS x SECTORS sectors.
  *
- * <p>Build: {@code javac -cp JSPECIFY.jar -d /tmp/l2 src/main/java/com/yeyito/backrooms/world/Level2{Layout,Shapes,Boiler,Loot}.java
+ * <p>Build: {@code javac -cp JSPECIFY.jar -d /tmp/l2 src/main/java/com/yeyito/backrooms/world/Level2{Layout,Shapes,Boiler,Loot,Landmarks}.java
  * tools/level2map/Level2Map.java && java -cp /tmp/l2 Level2Map 0 -1 -1 3 2 /tmp/l2.png}
  */
 public final class Level2Map {
