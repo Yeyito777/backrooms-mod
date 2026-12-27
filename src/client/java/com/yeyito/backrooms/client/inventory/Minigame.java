@@ -765,11 +765,17 @@ public final class Minigame {
 						net.minecraft.sounds.SoundSource.PLAYERS, 0.25f, 0.9f + random.nextFloat() * 0.2f, false);
 			}
 		}
-		float t = (now - flinchAt) / 420f;
-		float k = t < 0.12f ? t / 0.12f : t < 1 ? (1 - (t - 0.12f) / 0.88f) * (1 - (t - 0.12f) / 0.88f) : 0;
+		float k = flinchWeight(now - flinchAt, now - lastMs);
 		double s = now / 1000.0, tremor = 2.4 * panic;
 		ox = (float) (fdx * k + tremor * Math.sin(s * 23.0) * Math.cos(s * 5.1));
 		oy = (float) (fdy * k + tremor * Math.sin(s * 19.0 + 1.3));
+	}
+
+	/** At slower than one frame per flinch, the onset and next sample would both be at rest. */
+	public static float flinchWeight(long ageMs, long frameMs) {
+		if (ageMs == 0 && frameMs >= 420) return 1;
+		float t = ageMs / 420f;
+		return t < 0.12f ? t / 0.12f : t < 1 ? (1 - (t - 0.12f) / 0.88f) * (1 - (t - 0.12f) / 0.88f) : 0;
 	}
 
 	private long flinchDelay(float panic) {

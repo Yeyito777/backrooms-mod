@@ -75,21 +75,36 @@ final class CareQa {
 		world.getServer().runCommand("difficulty peaceful");
 		world.getServer().runCommand("time set noon");
 		// a second player, joined over an in-memory connection, standing in front of us
-		int fid = world.getServer().computeOnServer(s -> {
+		record Guest(int id, Connection connection, EmbeddedChannel channel) {}
+		Guest guest = world.getServer().computeOnServer(s -> {
 			ServerPlayer me = me(s);
 			ServerLevel level = me.level();
 			CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.fromString("00000000-0000-0000-0000-0000000000c2"), NAME), false);
 			ServerPlayer f = new ServerPlayer(s, level, cookie.gameProfile(), cookie.clientInformation());
 			Connection connection = new Connection(PacketFlow.SERVERBOUND);
-			new EmbeddedChannel(connection);
+			EmbeddedChannel channel = new EmbeddedChannel(connection);
 			s.getPlayerList().placeNewPlayer(connection, f, cookie);
 			f.setGameMode(GameType.SURVIVAL);
 			var look = net.minecraft.world.phys.Vec3.directionFromRotation(0, me.getYRot());
 			f.teleportTo(level, me.getX() + look.x * 1.6, me.getY(), me.getZ() + look.z * 1.6, java.util.Set.of(), me.getYRot() + 180, 0, false);
 			f.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
 			me.setXRot(20);
-			return f.getId();
+			return new Guest(f.getId(), connection, channel);
 		});
+		try {
+			exercise(ctx, world, guest.id());
+		} finally {
+			// Removing just the player leaves Fabric tracking this connection and its entire integrated server.
+			world.getServer().runOnServer(s -> {
+				guest.channel().finishAndReleaseAll();
+				guest.connection().handleDisconnection();
+				check(s.getPlayerList().getPlayerByName(NAME) == null, "the test friend's connection closed");
+			});
+		}
+		ctx.waitTicks(3);
+	}
+
+	private static void exercise(ClientGameTestContext ctx, TestSingleplayerContext world, int fid) {
 		ctx.waitTicks(20);
 		world.getServer().runOnServer(s -> {
 			// hurt, scared: a deep cut on the arm, a broken leg, sanity slipping
@@ -126,22 +141,30 @@ final class CareQa {
 		ctx.waitTicks(3);
 		Qa.shot(ctx, "care-1-patient");
 
+		// At ordinary frame rates the limb starts at rest, peaks around 50 ms and eases back over 420 ms.
+		check(Minigame.flinchWeight(0, 16) == 0 && Minigame.flinchWeight(50, 16) > 0.99f
+				&& Math.abs(Minigame.flinchWeight(210, 16) - 0.323f) < 0.001f && Minigame.flinchWeight(420, 16) == 0,
+				"the normal flinch follows the limb's rise and fall");
+		check(Minigame.flinchWeight(0, 419) == 0 && Minigame.flinchWeight(0, 420) == 1
+				&& Minigame.flinchWeight(0, 537) == 1 && Minigame.flinchWeight(537, 537) == 0,
+				"even a renderer slower than the whole flinch shows the jerk for one frame");
+
 		// their arm in the wrap: they flinch
 		ctx.runOnClient(mc -> ((PaperDollScreen) mc.gui.screen()).treat(BodyPart.LEFT_ARM, new ItemStack(BackroomsItems.BANDAGE), Treatment.WRAP));
-		ctx.waitTicks(3);
+		ctx.waitTick();
 		check(minigame(ctx) != null, "the wrap opens on their arm");
-		float most = 0;
+		// These are offsets from actual rendered frames. Tremor alone cannot exceed 2.4 px per axis.
+		float least = Float.POSITIVE_INFINITY, most = 0;
 		for (int i = 0; i < 80 && minigame(ctx) != null; i++) {
 			float[] o = ctx.computeOnClient(mc -> ((PaperDollScreen) mc.gui.screen()).minigame().flinchOffset());
 			float d = (float) Math.hypot(o[0], o[1]);
-			if (d > 7 && d > most) {
-				most = d;
-				Qa.shot(ctx, "care-2-flinch");
-			}
-			if (most > 10) break;
-			ctx.waitTicks(1);
+			if (d > 0) least = Math.min(least, d);
+			if (d > 7 && most <= 7) ctx.takeScreenshot("care-2-flinch");
+			most = Math.max(most, d);
+			if (most > 10 && least < 3.4f) break;
+			ctx.waitTick();
 		}
-		check(most > 7, "a panicked patient jerks their arm away (" + most + " px)");
+		check(least < 3.4f && most > 7, "a panicked patient trembles then jerks their arm away (" + least + " to " + most + " px)");
 		ctx.runOnClient(mc -> ((PaperDollScreen) mc.gui.screen()).minigame().stopForTests());
 		ctx.setScreen(() -> null);
 		ctx.waitTicks(5);
@@ -274,8 +297,6 @@ final class CareQa {
 			mc.options.setCameraType(CameraType.FIRST_PERSON);
 			if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
 		});
-		world.getServer().runOnServer(s -> s.getPlayerList().remove(friend(s)));
-		ctx.waitTicks(3);
 	}
 
 	private static void openPatient(ClientGameTestContext ctx, int id) {
