@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import com.yeyito.backrooms.item.BackroomsItems;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -71,6 +72,11 @@ public final class Run {
 		PayloadTypeRegistry.clientboundPlay().register(Escaped.TYPE, Escaped.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(GoOutside.TYPE, GoOutside.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(GoOutside.TYPE, (p, ctx) -> goOutside(ctx.player()));
+		// The ending survives a trip to the title screen or a lost connection. Its menu and protection don't.
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+			ServerPlayer p = handler.getPlayer();
+			if (p.getAttachedOrElse(ESCAPED, 0) == 1) showEnding(p);
+		});
 		// The Key to the Exit opens the Exit from any door.
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (!player.getItemInHand(hand).is(BackroomsItems.EXIT_KEY) || player.isSpectator()) return InteractionResult.PASS;
@@ -99,11 +105,15 @@ public final class Run {
 				&& p.distanceToSqr(Vec3.atCenterOf(door)) <= TOGETHER * TOGETHER);
 		for (ServerPlayer p : out) {
 			p.setAttached(ESCAPED, 1);
-			p.getAbilities().invulnerable = true;
-			p.onUpdateAbilities();
-			ServerPlayNetworking.send(p, new Escaped());
+			showEnding(p);
 			RunLog.escaped(p);
 		}
+	}
+
+	private static void showEnding(ServerPlayer p) {
+		p.getAbilities().invulnerable = true;
+		p.onUpdateAbilities();
+		ServerPlayNetworking.send(p, new Escaped());
 	}
 
 	/** From the ending screen: wake up outside, in the overworld, on the surface near its middle. */

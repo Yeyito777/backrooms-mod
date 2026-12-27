@@ -1,5 +1,6 @@
 package com.yeyito.backrooms.gametest.server;
 
+import com.mojang.authlib.GameProfile;
 import com.yeyito.backrooms.block.level1.FreightLiftBlockEntity;
 import com.yeyito.backrooms.player.Run;
 import com.yeyito.backrooms.player.Vitals;
@@ -10,11 +11,18 @@ import com.yeyito.backrooms.world.Level1Power;
 import com.yeyito.backrooms.world.Level1Props;
 import com.yeyito.backrooms.world.Level2;
 import com.yeyito.backrooms.world.Levels;
+import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
 
 /** Two people playing together: the same exit takes both to the same place, the lift carries everyone aboard, the Key to the Exit takes whoever is near, sleep waits for both. */
 public class CoopTests {
@@ -79,6 +87,29 @@ public class CoopTests {
 		Headless.leave(a);
 		Headless.leave(b);
 		Headless.leave(far);
+		c.done();
+	}
+
+	/** Leaving from the ending saves ESCAPED=1. The next connection still needs the choice to go outside. */
+	@GameTest
+	public void rejoinAtEnding(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		var server = Headless.server(helper);
+		var cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "returning"), false);
+		ServerPlayer p = new ServerPlayer(server, Headless.level0(helper), cookie.gameProfile(), cookie.clientInformation());
+		p.setAttached(Run.ESCAPED, 1);
+		p.getAbilities().invulnerable = false;   // a new survival connection
+		Connection connection = new Connection(PacketFlow.SERVERBOUND);
+		EmbeddedChannel channel = new EmbeddedChannel(connection);
+		server.getPlayerList().placeNewPlayer(connection, p, cookie);
+		p.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+		c.check(channel.outboundMessages().stream().anyMatch(packet ->
+				packet instanceof ClientboundCustomPayloadPacket message && message.payload() instanceof Run.Escaped),
+				"coop: joining at the ending offers Go outside again");
+		c.check(p.getAbilities().invulnerable, "coop: still protected while choosing after a reconnect");
+		Run.goOutside(p);
+		c.check(p.level() == server.overworld() && !p.getAbilities().invulnerable, "coop: outside and vulnerable after a reconnect");
+		Headless.leave(p);
 		c.done();
 	}
 
