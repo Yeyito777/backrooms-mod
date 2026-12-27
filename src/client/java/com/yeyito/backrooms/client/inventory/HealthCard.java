@@ -233,9 +233,10 @@ final class HealthCard {
 			icon(g, s, x + (TILE - sz[0] * k) / 2, TILES_Y + (TILE - sz[1] * k) / 2, k);
 		}
 		if (tiles.isEmpty()) {
+			PegFit.cancel();
 			text(g, f, "Nothing wrong.", ix, LINE_Y - 22, p.tanDark());
-		} else if (PegFit.busy()) {
-			PegFit.draw(g, f, p, bp);
+		} else if (PegFit.busy(bp)) {
+			PegFit.draw(g, f, p);
 		} else {
 			Tile sel = tiles.get(tile);
 			g.text(f, bold(sel.name()), ix, LINE_Y, p.value(), true);

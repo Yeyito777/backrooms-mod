@@ -179,6 +179,7 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 	}
 
 	public void setTab(Tab tab) {
+		if (this.tab == Tab.HEALTH && tab != Tab.HEALTH) PegFit.cancel();
 		this.tab = tab;
 		if (tab != Tab.INVENTORY && bench != null) bench.setFocused(false);
 	}
@@ -296,6 +297,7 @@ public class PaperDollScreen extends AbstractContainerScreen<AbstractContainerMe
 	@Override
 	public void removed() {
 		super.removed();
+		PegFit.cancel();
 		if (HealthCard.patient == patient) HealthCard.patient = null;
 		if (patient != null) HealthCard.selected = null;
 		if (station != null) station.removed();

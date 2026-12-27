@@ -15,6 +15,7 @@ import net.minecraft.client.CameraType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.ItemStack;
 
@@ -119,13 +120,29 @@ final class PegQa {
 		body(world, b -> b.part(BodyPart.LEFT_LEG).bleed = 0);
 		ctx.waitTicks(10);
 
-		// fit it from the card: a two second strap-up, then it is on, the item is used and you stand
+		// A quick close and reopen on the same limb must not carry a fitting into the next screen.
 		open(ctx, BodyPart.LEFT_LEG);
 		treat(ctx, BodyPart.LEFT_LEG, peg, Treatment.FIT);
-		ctx.waitTicks(16);
-		Qa.shot(ctx, "peg-0-fitting");
+		ctx.setScreen(() -> null);
+		open(ctx, BodyPart.LEFT_LEG);
+		long reopened = Util.getMillis();
+		ctx.waitFor(mc -> Util.getMillis() - reopened > 2200, 400);
+		if (read(world, b -> b.part(BodyPart.LEFT_LEG).peg) || pegsCarried(world) != 1)
+			throw new AssertionError("the old card fitted a peg after it was closed");
+
+		// fit it from the card: a two second strap-up, then it is on, the item is used and you stand
+		open(ctx, BodyPart.LEFT_LEG);
+		// The strap uses elapsed time. Sixteen test ticks can already take over two seconds on a slow renderer.
+		long started = Util.getMillis();
+		treat(ctx, BodyPart.LEFT_LEG, peg, Treatment.FIT);
 		if (read(world, b -> b.part(BodyPart.LEFT_LEG).peg)) throw new AssertionError("the peg went on at once, not after the strap-up");
-		ctx.waitTicks(40);
+		ctx.waitFor(mc -> Util.getMillis() - started >= 500, 400);
+		Qa.shot(ctx, "peg-0-fitting");
+		ctx.waitFor(mc -> {
+			Body b = mc.player.getAttached(Health.BODY);
+			return b != null && b.part(BodyPart.LEFT_LEG).peg;
+		}, 400);
+		if (Util.getMillis() - started < 2000) throw new AssertionError("the peg went on before the strap-up ended");
 		if (!read(world, b -> b.part(BodyPart.LEFT_LEG).peg)) throw new AssertionError("the peg was not fitted");
 		if (pegsCarried(world) != 0) throw new AssertionError("fitting did not use the peg leg");
 		if (read(world, Health::crawling)) throw new AssertionError("still crawling on a peg");
