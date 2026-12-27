@@ -49,7 +49,7 @@ final class PegFit {
 		int bx = INNER_X + f.width("Fitting the peg") + 6;
 		bar(g, p, bx, HealthCard.LINE_Y + 2, INNER_X + INNER_W - bx, t, p.gold(), 4);
 		if (t >= 1) {
-			HealthCard.send(part, Treatment.FIT, stack, 1, 0);
+			HealthCard.send(part, Treatment.FIT, stack, 1, 1);
 			cancel();
 		}
 	}

@@ -378,12 +378,12 @@ final class HealthCard {
 				int[] sz = HealthSprites.SIZE.getOrDefault(s, new int[]{16, 16});
 				if (mx >= ax && mx < ax + sz[0] && my >= TITLE_Y - 1 && my < TITLE_Y - 1 + sz[1]) {
 					if (s.startsWith("tourniquet")) {
-						send(bp, Treatment.TOURNIQUET, new ItemStack(com.yeyito.backrooms.item.BackroomsItems.TOURNIQUET), 1, 0);
+						send(bp, Treatment.TOURNIQUET, new ItemStack(com.yeyito.backrooms.item.BackroomsItems.TOURNIQUET), 1, -1);
 						click();
 						return true;
 					}
 					if (s.equals("pegged")) {   // the peg comes off whole, back into the bag
-						send(bp, Treatment.FIT, new ItemStack(com.yeyito.backrooms.item.BackroomsItems.PEG_LEG), 1, 0);
+						send(bp, Treatment.FIT, new ItemStack(com.yeyito.backrooms.item.BackroomsItems.PEG_LEG), 1, -1);
 						click();
 						return true;
 					}
@@ -465,6 +465,7 @@ final class HealthCard {
 			case Treatment.WRAP, Treatment.STITCH, Treatment.SET, Treatment.PULL, Treatment.SAW, Treatment.SPLINT, Treatment.CPR ->
 					screen.startMinigame(new Minigame(action, bp, stack, player, patient));
 			case Treatment.FIT -> PegFit.begin(bp, stack);
+			case Treatment.TOURNIQUET -> send(bp, action, stack, 1, b.part(bp).tourniquet > 0 ? -1 : 1);
 			default -> send(bp, action, stack, 1, 0);
 		}
 	}

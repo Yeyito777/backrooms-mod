@@ -685,6 +685,40 @@ public class CareTests {
 		c.done();
 	}
 
+	@GameTest(environment = ENV, maxTicks = 300)
+	public void overlappingTreatments(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerPlayer[] p = pair(helper, 5000, 3000);
+		ServerPlayer a = p[0], b = p[1];
+		for (ServerPlayer doer : p) {
+			doer.getInventory().setItem(0, new ItemStack(BackroomsItems.PEG_LEG));
+			doer.getInventory().setItem(1, new ItemStack(BackroomsItems.TOURNIQUET));
+		}
+		Part leg = Health.body(b).part(BodyPart.LEFT_LEG);
+		leg.bone = Part.LOST;
+		Part arm = Health.body(b).part(BodyPart.RIGHT_ARM);
+		arm.bleed = 0.3f;
+		// A friend and the patient have the same old card open, finish fitting, then both try to take it off.
+		for (int direction : new int[]{1, -1}) {
+			for (ServerPlayer doer : p) {
+				Treatment.receive(doer, treat(BodyPart.LEFT_LEG, Treatment.FIT, BackroomsItems.PEG_LEG, 1, direction, b));
+				Treatment.receive(doer, treat(BodyPart.RIGHT_ARM, Treatment.TOURNIQUET, BackroomsItems.TOURNIQUET, 1, direction, b));
+			}
+			c.check(leg.peg == (direction > 0) && count(b, BackroomsItems.PEG_LEG) == 1, "care: overlapping peg actions cannot undo one another (" + direction + ")");
+			c.check((arm.tourniquet > 0) == (direction > 0) && count(b, BackroomsItems.TOURNIQUET) == 1,
+					"care: overlapping tourniquet actions cannot undo one another (" + direction + ")");
+		}
+		c.check(count(a, BackroomsItems.PEG_LEG) == 1 && count(a, BackroomsItems.TOURNIQUET) == 1,
+				"care: taking them off returns both items once");
+		for (int i = 0; i < 2; i++) {
+			Treatment.receive(a, treat(BodyPart.LEFT_LEG, Treatment.FIT, BackroomsItems.PEG_LEG, 1, 0, b));
+			Treatment.receive(a, treat(BodyPart.RIGHT_ARM, Treatment.TOURNIQUET, BackroomsItems.TOURNIQUET, 1, 0, b));
+			c.check(leg.peg == (i == 0) && (arm.tourniquet > 0) == (i == 0), "care: old clients still toggle both treatments (" + i + ")");
+		}
+		leaveOnline(p);
+		c.done();
+	}
+
 	private static Mannequin find(ServerLevel level, ServerPlayer owner) {
 		for (Mannequin m : level.getEntitiesOfClass(Mannequin.class, new AABB(owner.blockPosition()).inflate(6), Corpses::is)) {
 			Corpses.Data d = Corpses.data(m);

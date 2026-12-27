@@ -37,6 +37,7 @@ public final class Treatment {
 
 	/**
 	 * part, action, item (minecraft:air for bare hands), amount (progress or quality, 0-1), count (hits, shards out),
+	 * For FIT and TOURNIQUET, count is 1 to apply, -1 to remove, 0 for the old client toggle.
 	 * target: the entity id of the one being treated (another player or a body), or -1 for yourself.
 	 */
 	public record Treat(int part, int action, Identifier item, float amount, int count, int target) implements CustomPacketPayload {
@@ -177,14 +178,17 @@ public final class Treatment {
 			at = e;
 		}
 		BodyPart part = BodyPart.of(t.part());
+		int action = t.action();
+		Part x = b.part(part);
+		boolean untie = action == TOURNIQUET && x.tourniquet > 0;
+		boolean unfit = action == FIT && x.peg;
+		// Another pair of hands can finish first. A stale application must not take theirs off (or vice versa).
+		if ((action == TOURNIQUET || action == FIT) && t.count() != 0 && (t.count() < 0) != (untie || unfit)) return;
 		Item item = BuiltInRegistries.ITEM.getValue(t.item());
 		ItemStack stack = held != null ? held : item == Items.AIR ? ItemStack.EMPTY : find(p, item);
-		boolean untie = t.action() == TOURNIQUET && b.part(BodyPart.of(t.part())).tourniquet > 0;
 		if (untie && stack.isEmpty()) stack = new ItemStack(BackroomsItems.TOURNIQUET);   // taking one off needs none in the bag
-		boolean unfit = t.action() == FIT && b.part(BodyPart.of(t.part())).peg;
 		if (unfit && stack.isEmpty()) stack = new ItemStack(BackroomsItems.PEG_LEG);
 		if (item != Items.AIR && stack.isEmpty()) return;
-		int action = t.action();
 		boolean bare = stack.isEmpty();
 		if (bare ? !bare(action) : action(stack) != action) return;
 		if (refusal(b, part, action, stack, who, own.pain()) != null && action != TOURNIQUET && !unfit) return;
@@ -194,7 +198,6 @@ public final class Treatment {
 		}
 		float acuteBefore = b.part(part).acute;
 		float amount = Math.max(0, Math.min(1, t.amount()));
-		Part x = b.part(part);
 		boolean use = true;
 		switch (action) {
 			case WRAP -> {
