@@ -4,8 +4,9 @@ import com.mojang.authlib.GameProfile;
 import com.yeyito.backrooms.world.Level0;
 import com.yeyito.backrooms.world.Level0Layout;
 import io.netty.channel.embedded.EmbeddedChannel;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -18,6 +19,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -25,7 +27,8 @@ import net.minecraft.world.level.storage.TagValueInput;
 /** Helpers for the headless tests: the server, Level 0, a stand-in player, commands. */
 public final class Headless {
 	/** The stand-in players: their connection isn't on the server's list, so the server wouldn't tick them by itself. */
-	private static final Set<ServerPlayer> PLAYERS = new LinkedHashSet<>();
+	// Respawning replaces the player but keeps its connection.
+	private static final Map<ServerGamePacketListenerImpl, EmbeddedChannel> PLAYERS = new LinkedHashMap<>();
 
 	static {
 		ServerTickEvents.END_SERVER_TICK.register(s -> {
@@ -33,8 +36,9 @@ public final class Headless {
 			// time over, which it never does: chunks would load but never finish becoming entity-ticking (their
 			// entities frozen, or never seen). A real server runs them between ticks; so does this.
 			for (ServerLevel level : s.getAllLevels()) settle(level);
-			for (ServerPlayer p : List.copyOf(PLAYERS)) {
-				if (p.isRemoved() && !p.level().getServer().getPlayerList().getPlayers().contains(p)) PLAYERS.remove(p);
+			for (var listener : List.copyOf(PLAYERS.keySet())) {
+				ServerPlayer p = listener.getPlayer();
+				if (p.isRemoved() && !s.getPlayerList().getPlayers().contains(p)) leave(p);
 				else {
 					// a client's first movement packet in a new dimension ends the change (until then the player is
 					// invulnerable and its portal cooldown never runs down, so it could never take another exit)
@@ -81,7 +85,7 @@ public final class Headless {
 		CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "headless"), false);
 		ServerPlayer p = new ServerPlayer(s, level, cookie.gameProfile(), cookie.clientInformation());
 		Connection connection = new Connection(PacketFlow.SERVERBOUND);
-		new EmbeddedChannel(connection);
+		EmbeddedChannel channel = new EmbeddedChannel(connection);
 		s.getPlayerList().placeNewPlayer(connection, p, cookie);
 		p.setGameMode(GameType.SURVIVAL);
 		p.teleportTo(level, x, y, z, Set.of(), 0, 0, false);
@@ -89,7 +93,7 @@ public final class Headless {
 		// chunk tickets to where it stands (the server moves them on the client's movement packets)
 		p.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
 		p.level().getChunkSource().move(p);
-		PLAYERS.add(p);
+		PLAYERS.put(p.connection, channel);
 		return p;
 	}
 
@@ -127,18 +131,23 @@ public final class Headless {
 		var input = TagValueInput.create(ProblemReporter.DISCARDING, old.level().registryAccess(), saved);
 		player.load(input);
 		Connection connection = new Connection(PacketFlow.SERVERBOUND);
-		new EmbeddedChannel(connection);
+		EmbeddedChannel channel = new EmbeddedChannel(connection);
 		list.placeNewPlayer(connection, player, cookie);
 		player.loadAndSpawnParentVehicle(input);
 		player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
 		player.level().getChunkSource().move(player);
-		PLAYERS.add(player);
+		PLAYERS.put(player.connection, channel);
 		return player;
 	}
 
 	public static void leave(ServerPlayer p) {
-		PLAYERS.remove(p);
-		p.level().getServer().getPlayerList().remove(p);
+		// PlayerList.remove alone leaves Fabric tracking the open channel and skips disconnect callbacks.
+		EmbeddedChannel channel = PLAYERS.remove(p.connection);
+		if (channel == null) return;
+		Connection connection = channel.pipeline().get(Connection.class);
+		channel.flushOutbound();
+		channel.finishAndReleaseAll();
+		connection.handleDisconnection();
 	}
 
 	/** Generates (fully) every chunk within r blocks of (x, z) now. */

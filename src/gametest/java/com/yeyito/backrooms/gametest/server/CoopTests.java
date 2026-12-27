@@ -267,6 +267,8 @@ public class CoopTests {
 		c.check(again.getInventory().countItem(Items.DIAMOND) == 0 && again.getInventory().countItem(Items.EMERALD) == 13
 				&& again.getInventory().countItem(Items.OAK_LOG) == 2, "coop: reconnect keeps recovered items without copying the normal logout drop");
 		Headless.leave(again);
+		c.check(again.hasDisconnected() && !again.connection.isAcceptingMessages(),
+				"coop: leaving closes the rejoined player's connection");
 		c.done();
 	}
 
