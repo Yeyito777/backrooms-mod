@@ -7,9 +7,12 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
@@ -43,7 +46,8 @@ public class SumpPumpBlock extends HorizontalDirectionalBlock {
 	private static final int MAX_NODES = 6000;
 	private static final Map<Direction, VoxelShape> SHAPES = Shapes.rotateHorizontal(Block.box(2, 0, 3, 14, 12, 13));
 	/** Pump -> game time it runs out. Not saved: a pump left running when the world closes stops. */
-	private static final Map<Long, Long> RUNS = new HashMap<>();
+	private static final AttachmentType<Map<Long, Long>> RUNS = AttachmentRegistry.create(
+			Identifier.fromNamespaceAndPath("backrooms", "pump_runs"), b -> b.initializer(HashMap::new));
 
 	public SumpPumpBlock(Properties properties) {
 		super(properties);
@@ -75,7 +79,10 @@ public class SumpPumpBlock extends HorizontalDirectionalBlock {
 	public static void pull(ServerLevel level, BlockPos pos, BlockState state, boolean catches) {
 		level.playSound(null, pos, Level2Things.PUMP_PULL, SoundSource.BLOCKS, 1.0F, 0.9F + level.getRandom().nextFloat() * 0.2F);
 		if (!catches) return;
-		RUNS.put(pos.asLong(), level.getGameTime() + RUN_TICKS);
+		Map<Long, Long> runs = level.getAttachedOrCreate(RUNS);
+		long now = level.getGameTime();
+		runs.values().removeIf(until -> until <= now);   // pumps that ran out while unloaded
+		runs.put(pos.asLong(), now + RUN_TICKS);
 		if (!state.getValue(RUNNING)) {
 			level.setBlock(pos, state.setValue(RUNNING, true), Block.UPDATE_ALL);
 			level.scheduleTick(pos, state.getBlock(), STEP);
@@ -84,11 +91,17 @@ public class SumpPumpBlock extends HorizontalDirectionalBlock {
 	}
 
 	@Override
+	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean moved) {
+		if (state.getValue(RUNNING)) level.getAttachedOrCreate(RUNS).remove(pos.asLong());
+	}
+
+	@Override
 	protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
 		if (!state.getValue(RUNNING)) return;
-		Long until = RUNS.get(pos.asLong());
+		Map<Long, Long> runs = level.getAttachedOrCreate(RUNS);
+		Long until = runs.get(pos.asLong());
 		if (until == null || until <= level.getGameTime()) {
-			RUNS.remove(pos.asLong());
+			runs.remove(pos.asLong());
 			level.setBlock(pos, state.setValue(RUNNING, false), Block.UPDATE_ALL);
 			level.playSound(null, pos, Level2Things.PUMP_STOP, SoundSource.BLOCKS, 1.0F, 1.0F);
 			return;

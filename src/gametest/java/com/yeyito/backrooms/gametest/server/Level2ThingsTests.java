@@ -306,6 +306,20 @@ public class Level2ThingsTests {
 		c.check(SumpPumpBlock.reach(level, pump).isEmpty(), "things: it drains it dry (" + rounds + " steps)");
 		SumpPumpBlock.pull(level, pump, level.getBlockState(pump), true);
 		c.check(level.getBlockState(pump).getValue(SumpPumpBlock.RUNNING), "things: a pull that catches starts it");
+		// Restoring a running block without its timer should stop it. Only the original pump has fuel.
+		BlockState running = level.getBlockState(pump);
+		ServerLevel other = Headless.server(helper).overworld();
+		BlockState previous = other.getBlockState(pump);
+		other.setBlock(pump, running, Block.UPDATE_ALL);
+		running.tick(other, pump, other.getRandom());
+		c.check(!other.getBlockState(pump).getValue(SumpPumpBlock.RUNNING), "things: another world cannot inherit the pump timer");
+		other.setBlock(pump, previous, Block.UPDATE_ALL);
+		running.tick(level, pump, level.getRandom());
+		c.check(level.getBlockState(pump).getValue(SumpPumpBlock.RUNNING), "things: the original pump is still running");
+		level.setBlock(pump, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		level.setBlock(pump, running, Block.UPDATE_ALL);
+		running.tick(level, pump, level.getRandom());
+		c.check(!level.getBlockState(pump).getValue(SumpPumpBlock.RUNNING), "things: removing the pump clears its timer");
 
 		BlockPos hatch = at.below().east(2);
 		level.setBlock(hatch, Level2Things.FLOOR_HATCH.defaultBlockState(), Block.UPDATE_ALL);
