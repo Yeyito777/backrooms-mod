@@ -3,12 +3,10 @@ package com.yeyito.backrooms.client.menu;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
@@ -97,14 +95,17 @@ public final class DialogStyle {
 		return s instanceof WarningScreen && !c.getName().contains("Report");
 	}
 
-	private static final Map<Screen, View> VIEWS = Collections.synchronizedMap(new WeakHashMap<>());
+	/** Keep each view on its screen. Even a weak-key map leaks here: the widgets and view point back to the key. */
+	public interface Host {
+		@Nullable View backrooms$view();
+		void backrooms$setView(View view);
+	}
 
 	/** Hooks input for styled screens after each init (Fabric clears a screen's listeners on init). */
 	public static void register() {
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
 			if (!styled(screen)) return;
-			View v = new View(screen);
-			VIEWS.put(screen, v);
+			((Host) screen).backrooms$setView(new View(screen));
 			// vanilla's widgets stay where vanilla put them, undrawn: no input may reach them
 			ScreenMouseEvents.allowMouseClick(screen).register((s, e) -> !view(s).supported || ours(view(s).mouseClicked(e)));
 			ScreenMouseEvents.allowMouseRelease(screen).register((s, e) -> !view(s).supported || ours(view(s).menu.mouseReleased(e)));
@@ -122,10 +123,11 @@ public final class DialogStyle {
 
 	/** The screen's current view, rebuilt when its widgets changed (rebuildWidgets, a timer adding a button ...). */
 	public static View view(Screen s) {
-		View v = VIEWS.get(s);
+		Host host = (Host) s;
+		View v = host.backrooms$view();
 		if (v == null || !v.signature.equals(View.signature(s))) {
 			v = new View(s);
-			VIEWS.put(s, v);
+			host.backrooms$setView(v);
 		}
 		return v;
 	}

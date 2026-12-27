@@ -2,6 +2,7 @@ package com.yeyito.backrooms.gametest;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.yeyito.backrooms.client.menu.DialogStyle;
+import java.lang.ref.WeakReference;
 import java.net.URI;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -111,6 +112,8 @@ final class DialogsQa {
 
 	// ---------- out of a world: the dimmed room behind ----------
 	static void title(ClientGameTestContext ctx) {
+		ctx.setScreen(() -> new ConfirmScreen(answer -> {}, Component.literal("QA"), Component.literal("Close")));
+		var oldView = ctx.computeOnClient(mc -> new WeakReference<>(view(mc)));
 		section("confirm", () -> {
 			AtomicReference<Boolean> result = new AtomicReference<>();
 			Supplier<Screen> confirm = () -> new ConfirmScreen(result::set, Component.literal("Delete this world?"),
@@ -161,6 +164,14 @@ final class DialogsQa {
 			click(ctx, item(ctx, 0));
 			check(Boolean.TRUE.equals(result.get()), "confirm: the delayed Yes works once enabled");
 		});
+
+		// The view holds the dialog, its widgets and their callbacks. A static map can keep all of them alive.
+		var control = new WeakReference<>(new Object());
+		for (int i = 0; i < 3 && !oldView.refersTo(null); i++) {
+			System.gc();
+			ctx.waitTick();
+		}
+		if (oldView.refersTo(null) || control.refersTo(null)) check(oldView.refersTo(null), "closed dialog is collectible");
 
 		section("link", () -> {
 			AtomicReference<Boolean> result = new AtomicReference<>();
