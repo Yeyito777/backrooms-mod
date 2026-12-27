@@ -158,7 +158,10 @@ public final class Corpses {
 		float pumpQ;
 		int pumps;
 	}
-	private static final WeakHashMap<Entity, Live> LIVE = new WeakHashMap<>();
+	// The open grid refers back to its body. Keep it on that entity: even a weak-key map
+	// would hold every searched body (and its world) through the grid.
+	private static final AttachmentType<Live> LIVE = AttachmentRegistry.create(Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "corpse_live"),
+			b -> b.initializer(Live::new));
 	private static final Set<Mannequin> LOADED = java.util.Collections.newSetFromMap(new WeakHashMap<>());
 	/** Players being brought back right now (NoRespawn leaves them in survival). */
 	private static final Set<UUID> REVIVING = new HashSet<>();
@@ -177,7 +180,10 @@ public final class Corpses {
 			}
 		});
 		ServerEntityEvents.ENTITY_UNLOAD.register((e, level) -> {
-			if (e instanceof Mannequin m) LOADED.remove(m);
+			if (e instanceof Mannequin m) {
+				LOADED.remove(m);
+				m.removeAttached(LIVE);
+			}
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((e, source) -> {
 			if (!(e instanceof ServerPlayer p)) return;
@@ -295,7 +301,7 @@ public final class Corpses {
 		d.lastTick = now;
 		if (elapsed <= 0) return;
 		// Game time counts even outside ticking chunks. Only active CPR slows the clock to one fifth.
-		Live l = LIVE.get(m);
+		Live l = m.getAttached(LIVE);
 		if (l != null && now < l.cprUntil && now % 5 != 0) elapsed--;
 		d.clock += (int) Math.min(elapsed, WINDOW);
 		if (d.clock >= WINDOW) {
@@ -318,7 +324,7 @@ public final class Corpses {
 	static void cpr(ServerPlayer doer, Entity e, float amount, int count) {
 		Data d = data(e);
 		if (d == null || d.beyond()) return;
-		Live l = LIVE.computeIfAbsent(e, k -> new Live());
+		Live l = e.getAttachedOrCreate(LIVE);
 		float q = Math.max(0, Math.min(1, amount));
 		l.cprUntil = e.level().getGameTime() + 60;
 		var rest = Sleep.rest(doer);
@@ -391,7 +397,7 @@ public final class Corpses {
 			else inv.placeItemBackInInventory(k.stack(), net.minecraft.util.Prediction.SERVER_ONLY);
 		}
 		level.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, 1f, 0.8f);
-		LIVE.remove(e);
+		e.removeAttached(LIVE);
 		LOADED.remove(e);
 		e.discard();
 		if (carrier instanceof ServerPlayer c) Carry.mount(c, p);
@@ -402,14 +408,18 @@ public final class Corpses {
 	// ---------- searching ----------
 	/** Opens the body's things as a 9 x 6 grid; everyone searching it sees the same grid. */
 	public static void search(ServerPlayer p, @Nullable Entity e) {
-		if (e == null || !is(e) || !Care.inReach(p, e) || !Health.active(p) || Health.body(p).unconscious) return;
+		if (e == null || !is(e) || !canSearch(p, e)) return;
 		Container grid = grid(e);
 		Data d = data(e);
 		p.openMenu(new SimpleMenuProvider((id, inv, pl) -> ChestMenu.sixRows(id, inv, grid), Component.literal(d != null ? d.name : "")));
 	}
 
+	private static boolean canSearch(Player p, Entity e) {
+		return Health.active(p) && !Care.down(p) && Care.inReach(p, e);
+	}
+
 	private static SimpleContainer grid(Entity e) {
-		Live l = LIVE.computeIfAbsent(e, k -> new Live());
+		Live l = e.getAttachedOrCreate(LIVE);
 		if (l.grid != null) return l.grid;
 		List<Kept> kept = e.getAttachedOrElse(ITEMS, List.of());
 		int[] origin = new int[SLOTS];
@@ -417,13 +427,13 @@ public final class Corpses {
 		SimpleContainer grid = new SimpleContainer(SLOTS) {
 			@Override
 			public boolean stillValid(Player player) {
-				return !e.isRemoved() && Care.inReach(player, e);
+				return e.getAttached(LIVE) == l && canSearch(player, e);
 			}
 
 			@Override
 			public void setChanged() {
 				super.setChanged();
-				store(e, LIVE.computeIfAbsent(e, k -> new Live()));
+				if (e.getAttached(LIVE) == l && !e.isRemoved()) store(e, l);
 			}
 		};
 		for (int i = 0; i < kept.size() && i < SLOTS; i++) {
@@ -458,7 +468,7 @@ public final class Corpses {
 	}
 
 	private static List<Kept> takeItems(Entity e) {
-		Live l = LIVE.get(e);
+		Live l = e.getAttached(LIVE);
 		if (l != null && l.grid != null) store(e, l);
 		List<Kept> kept = e.getAttachedOrElse(ITEMS, List.of());
 		if (l != null && l.grid != null) l.grid.clearContent();

@@ -23,6 +23,7 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -444,6 +445,32 @@ public class CareTests {
 			Headless.leave(carrier);
 			Headless.leave(owner);
 		});
+	}
+
+	@GameTest(environment = ENV, maxTicks = 300)
+	public void searchUnload(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerPlayer[] p = pair(helper, 4100, 3000);
+		ServerPlayer a = p[0], b = p[1];
+		b.getInventory().setItem(1, new ItemStack(Items.LEATHER_BOOTS));
+		Health.kill(b, Health.HEART);
+		Mannequin m = find(helper.getLevel(), b);
+		Corpses.search(a, m);
+		var grid = ((ChestMenu) a.containerMenu).getContainer();
+		c.check(grid.stillValid(a) && grid.getItem(0).is(Items.LEATHER_BOOTS), "search: the body holds the boots");
+		Health.body(a).unconscious = true;
+		c.check(!grid.stillValid(a), "search: passing out ends a search");
+		a.closeContainer();
+		Corpses.search(a, m);
+		c.check(a.containerMenu == a.inventoryMenu, "search: someone out cold cannot reopen the grid");
+		Health.body(a).unconscious = false;
+		m.discard();
+		c.check(!grid.stillValid(a), "search: removing a body invalidates the menu");
+		grid.clearContent();
+		c.check(!m.getAttached(Corpses.ITEMS).isEmpty(), "search: an obsolete grid can no longer write to an unloaded body");
+		Headless.leave(a);
+		Headless.leave(b);
+		c.done();
 	}
 
 	private static Mannequin find(ServerLevel level, ServerPlayer owner) {
