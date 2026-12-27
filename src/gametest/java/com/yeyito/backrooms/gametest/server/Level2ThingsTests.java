@@ -7,6 +7,7 @@ import com.yeyito.backrooms.block.level2.FloorHatchBlock;
 import com.yeyito.backrooms.block.level2.GateValveBlock;
 import com.yeyito.backrooms.block.level2.Level2Blocks;
 import com.yeyito.backrooms.block.level2.Level2Things;
+import com.yeyito.backrooms.block.level2.Level2WorldBlocks;
 import com.yeyito.backrooms.block.level2.LineColour;
 import com.yeyito.backrooms.block.level2.PressureDoorBlock;
 import com.yeyito.backrooms.block.level2.ReliefValveBlock;
@@ -358,6 +359,15 @@ public class Level2ThingsTests {
 					BlockPos pos = new BlockPos(x, l.floorY(x, z) + pl.dy(), z);
 					BlockState want = com.yeyito.backrooms.world.Level2DetailStates.state(pl);
 					BlockState got = level.getBlockState(pos);
+					// Level2DetailStates.fill only cuts floor details and hatch cubbies into plain concrete.
+					// Keep looking for an eligible example instead of counting a preserved floor as a mismatch.
+					if (pl.dy() <= 0) {
+						BlockState floor = pl.dy() == 0 ? got : level.getBlockState(pos.above());
+						if (floor.is(Level2WorldBlocks.BRICK_SETTS) || floor.is(Level2WorldBlocks.FROSTED_FLOOR) || floor.is(Level2Blocks.FLOOR_GRATE)) {
+							if (pl.thing() == Level2Details.Thing.CUBBY) c.check(!got.is(Level0Storage.WOODEN_CRATE), "things: no buried crate without a hatch at " + pos);
+							continue;
+						}
+					}
 					checked++;
 					if (got.getBlock() != want.getBlock()) {
 						wrong++;
