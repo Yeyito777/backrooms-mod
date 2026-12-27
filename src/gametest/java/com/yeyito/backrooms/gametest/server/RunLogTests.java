@@ -16,7 +16,9 @@ import net.minecraft.world.level.storage.LevelResource;
 
 /** The playtest record (player/RunLog): a join, a creature's hit, a snapshot with the items picked up, a death. */
 public class RunLogTests {
-	@GameTest(maxTicks = 900)
+	// Run alone: every stand-in is named "headless", and a wandering Tenant can kill
+	// the subject before the first inventory snapshot.
+	@GameTest(environment = "backrooms-gametest:run_log", maxTicks = 900)
 	public void record(GameTestHelper helper) {
 		Checks c = new Checks(helper);
 		Path log = Headless.server(helper).getWorldPath(LevelResource.ROOT).resolve("backrooms/runlog.jsonl");
@@ -29,7 +31,7 @@ public class RunLogTests {
 		p.hurtServer(level, level.damageSources().mobAttack(tenant), 3f);
 		p.getInventory().add(new ItemStack(BackroomsItems.ALMOND_WATER, 3));
 		Steps steps = new Steps(helper, c);
-		steps.waitFor(700, () -> since(log, start).stream().anyMatch(l -> l.contains(me) && l.contains("\"event\":\"snap\"") && l.contains("almond_water")),
+		steps.waitFor(700, () -> since(log, start).stream().anyMatch(l -> l.contains(me) && l.contains("\"event\":\"snap\"") && l.contains("\"almond_water\":3")),
 				ok -> c.check(ok, "runlog: a snapshot lists the items gained since the join"));
 		steps.then(() -> {
 			List<String> mine = since(log, start).stream().filter(l -> l.contains(me)).toList();
