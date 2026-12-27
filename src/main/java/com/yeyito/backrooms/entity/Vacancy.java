@@ -864,7 +864,7 @@ public class Vacancy extends Mob {
 	// ---- natural spawning ----
 
 	private static long spawnSeed = Long.MIN_VALUE;
-	private static int[] spawnColumn = {0, 0};
+	private static int[] spawnColumn;
 
 	static Level0Layout layout(ServerLevel level) {
 		return Dangler.props(level.getSeed()).layout();
@@ -872,7 +872,7 @@ public class Vacancy extends Mob {
 
 	/** Level 0's spawn column for this world (cached: finding it scans the layout). */
 	static int[] spawnColumn(ServerLevel level) {
-		if (spawnSeed != level.getSeed()) {
+		if (spawnColumn == null || spawnSeed != level.getSeed()) {
 			spawnColumn = Level0.spawnColumn(level.getSeed());
 			spawnSeed = level.getSeed();
 		}

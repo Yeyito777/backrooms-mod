@@ -194,7 +194,7 @@ public class FluorescentLightBlock extends Block {
 		if (u >= (worn(l, x, z) ? DEAD_DECAYED : DEAD)) return lit;
 		int[] s;
 		synchronized (FluorescentLightBlock.class) {
-			if (spawnSeed != l.seed()) {
+			if (spawn == null || spawnSeed != l.seed()) {
 				spawn = Level0.spawnColumn(l.seed());
 				spawnSeed = l.seed();
 			}

@@ -3,6 +3,7 @@ package com.yeyito.backrooms.gametest.server;
 import com.yeyito.backrooms.block.level0.Level0Workshop;
 import com.yeyito.backrooms.block.level0.LockedDoorBlock;
 import com.yeyito.backrooms.block.level0.StorageBlockEntity;
+import com.yeyito.backrooms.entity.Vacancy;
 import com.yeyito.backrooms.item.BackroomsItems;
 import com.yeyito.backrooms.world.Level0;
 import com.yeyito.backrooms.world.Level0Landmarks;
@@ -26,6 +27,20 @@ import net.minecraft.world.phys.Vec3;
 
 /** Level 0's generated places read off the server (moved from LandmarksQa, Level0CraftingQa and LoopQa, which keep the pictures). */
 public class Level0Tests {
+	/** Also run with --seed -9223372036854775808: even Long.MIN_VALUE is a world seed, not an empty spawn cache. */
+	@GameTest
+	public void wake(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		long seed = Headless.seed(helper);
+		ServerLevel level = Headless.level0(helper);
+		int[] spawn = Level0.spawnColumn(seed);
+		BlockPos feet = new BlockPos(spawn[0], new Level0Layout(seed).floorY(spawn[0], spawn[1]) + 1, spawn[1]);
+		c.check(level.getBlockState(feet).isAir() && level.getBlockState(feet.above()).isAir() && level.getBlockState(feet.below()).isSolid(),
+				"wake: clear at the feet and head with a floor underfoot at " + feet.toShortString());
+		c.check(Vacancy.fromSpawn(level, spawn[0] + 0.5, spawn[1] + 0.5) == 0, "wake: the Vacancy measures distance from the same spawn");
+		c.done();
+	}
+
 	/** LandmarksQa: every kind of landmark within 6 cells of the spawn; the lamp has a clear view in its room, the flooded office a way in. */
 	@GameTest
 	public void landmarks(GameTestHelper helper) {
