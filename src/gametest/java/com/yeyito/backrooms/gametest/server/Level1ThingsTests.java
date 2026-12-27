@@ -378,14 +378,20 @@ public class Level1ThingsTests {
 		ServerLevel level = Headless.server(helper).getLevel(Level1.LEVEL);
 		Level1Props props = Level1.props(level.getSeed());
 		Level1Layout l = props.layout();
+		// design/levels/level1/THINGS.md measures seed 0. Other regions deliberately favour different things.
+		Level1Props census = new Level1Props(new Level1Layout(0));
 		Map<Level1Details.Furnishing, Integer> count = new EnumMap<>(Level1Details.Furnishing.class);
 		int n = 48;
 		int[] firstForklift = null;
 		for (int dx = -n / 2; dx < n / 2; dx++) {
 			for (int dz = -n / 2; dz < n / 2; dz++) {
-				for (var pl : Level1Details.plan(props, dx, dz)) {
-					count.merge(pl.what(), 1, Integer::sum);
-					if (pl.what() == Level1Details.Furnishing.FORKLIFT && firstForklift == null) firstForklift = new int[] {pl.x0(), pl.z0()};
+				for (var pl : Level1Details.plan(census, dx, dz)) count.merge(pl.what(), 1, Integer::sum);
+				// Check a generated forklift against the running world's own plan.
+				if (firstForklift == null) for (var pl : Level1Details.plan(props, dx, dz)) {
+					if (pl.what() == Level1Details.Furnishing.FORKLIFT) {
+						firstForklift = new int[] {pl.x0(), pl.z0()};
+						break;
+					}
 				}
 			}
 		}
@@ -409,7 +415,7 @@ public class Level1ThingsTests {
 		for (int x = 0; x < m * Level1Layout.DISTRICT; x++) {
 			for (int z = 0; z < m * Level1Layout.DISTRICT; z++) {
 				java.util.EnumSet<Level1Details.Thing> here = java.util.EnumSet.noneOf(Level1Details.Thing.class);
-				for (Level1Props.Prop pr : props.column(x, z)) {
+				for (Level1Props.Prop pr : census.column(x, z)) {
 					if (pr != null && pr.kind() == Level1Props.Kind.DETAIL) here.add(Level1Details.Thing.values()[pr.variant() & 0xFF]);
 				}
 				for (var t : here) per.merge(t, 1, Integer::sum);
@@ -534,17 +540,18 @@ public class Level1ThingsTests {
 		for (int sx = -1; sx <= 1; sx++) {
 			for (int sz = -1; sz <= 1; sz++) {
 				int[] s = l.sector(sx * Level1Layout.SECTOR, sz * Level1Layout.SECTOR);
-				int camps = 0;
 				for (int dx = s[0] - 1; dx <= s[0] + 1; dx++) {
 					for (int dz = s[1] - 1; dz <= s[1] + 1; dz++) {
+						// Adjacent sectors can have neighbouring landings. Each has its own guaranteed fuse.
+						int camps = 0;
 						for (var key : containers(props, dx, dz)) {
 							near++;
-							if (key.equals(Level1Loot.Table.CAMP.key) && dx == s[0] && dz == s[1]) camps++;
+							if (key.equals(Level1Loot.Table.CAMP.key) && l.landing(dx, dz)) camps++;
 							else if (Level1Loot.fuse(key)) nearFuses++;
 						}
+						if (l.landing(dx, dz)) c.check(camps == 1, "loot: landing " + dx + "," + dz + " has one camp fuse (" + camps + ")");
 					}
 				}
-				c.check(camps == 1, "loot: landing " + s[0] + "," + s[1] + " has one camp fuse (" + camps + ")");
 				if (sx == 0 && sz == 0) {
 					for (int dx = s[0] - 3; dx <= s[0] + 3; dx++) {
 						for (int dz = s[1] - 3; dz <= s[1] + 3; dz++) {
