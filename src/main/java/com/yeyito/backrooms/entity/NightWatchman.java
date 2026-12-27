@@ -508,9 +508,10 @@ public class NightWatchman extends Monster {
 	}
 
 	@Override
-	public void remove(RemovalReason reason) {
-		Lights.putOut(light);
-		super.remove(reason);
+	public void onRemoval(RemovalReason reason) {
+		// Chunk unload goes straight through setRemoved, bypassing remove.
+		if (level() instanceof ServerLevel) Lights.putOut(light);
+		super.onRemoval(reason);
 	}
 
 	@Override

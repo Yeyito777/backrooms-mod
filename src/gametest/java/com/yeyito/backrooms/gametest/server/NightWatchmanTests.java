@@ -160,7 +160,12 @@ public class NightWatchmanTests {
 		}).waitFor(120, () -> w[0].clocked > 0, done -> c.check(done, "night watchman: turns its key and goes on to the next station"))
 		// ---- 2. the beam finds a player: lantern up, the whistle, a Burnout far off turns toward them ----
 		.then(() -> {
-			w[0].discard();
+			// Chunk unload calls setRemoved directly. A beam can reach into a chunk that stays loaded.
+			BlockPos at = BlockPos.containing(w[0].lanternPos());
+			var cells = Lights.cells(level).stream().filter(pos -> pos.distSqr(at) <= 4).toList();
+			w[0].setRemoved(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+			c.check(!cells.isEmpty() && cells.stream().noneMatch(pos -> Lights.claimed(level, pos)),
+					"night watchman: the lantern releases its claims on unload");
 			p[0].setGameMode(GameType.SURVIVAL);
 			p[0].teleportTo(level, x0 + 22.5, y, z0 + 18.5, Set.of(), 90, 0, false);
 			body[0] = body(p[0]);
