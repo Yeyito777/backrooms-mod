@@ -34,9 +34,6 @@ public class TenantTests {
 		int[] spawn = Level0.spawnColumn(Headless.seed(helper));
 		int x0 = spawn[0] + 200, z0 = spawn[1] + 200, y = Level0Layout.FLOOR_Y + 1;
 		Headless.loadChunks(l, x0 + 11, z0 + 4, 48);
-		// Load the generated crates before /fill replaces them, or the chunk tries to attach their loot to wallpaper.
-		for (BlockPos pos : BlockPos.betweenClosed(x0, 1, z0, x0 + 22, 4, z0 + 8))
-			if (l.getBlockState(pos).hasBlockEntity()) l.getBlockEntity(pos);
 		// the client QA's corridor: 21 x 7 inside walls, lit (interior x0+1..x0+21, z0+1..z0+7)
 		cmd(helper, "fill " + x0 + " 1 " + z0 + " " + (x0 + 22) + " 1 " + (z0 + 8) + " backrooms:wallpaper_baseboard");
 		cmd(helper, "fill " + x0 + " 2 " + z0 + " " + (x0 + 22) + " 3 " + (z0 + 8) + " backrooms:wallpaper");

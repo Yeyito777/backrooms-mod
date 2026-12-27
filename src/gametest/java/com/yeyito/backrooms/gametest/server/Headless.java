@@ -153,7 +153,12 @@ public final class Headless {
 	/** Generates (fully) every chunk within r blocks of (x, z) now. */
 	public static void loadChunks(ServerLevel level, int x, int z, int r) {
 		for (int cx = (x - r) >> 4; cx <= (x + r) >> 4; cx++)
-			for (int cz = (z - r) >> 4; cz <= (z + r) >> 4; cz++) level.getChunk(cx, cz);
+			for (int cz = (z - r) >> 4; cz <= (z + r) >> 4; cz++) {
+				var chunk = level.getChunk(cx, cz);
+				// Some tests clear an arena before the first ticking pass. Load the crates first so their
+				// pending loot doesn't get attached to the air or walls the tests put in their place.
+				for (var pos : chunk.getBlockEntitiesPos()) chunk.getBlockEntity(pos);
+			}
 		settle(level);
 	}
 
