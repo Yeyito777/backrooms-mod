@@ -1,5 +1,6 @@
 package com.yeyito.backrooms.gametest.server;
 
+import com.yeyito.backrooms.curio.Backpack;
 import com.yeyito.backrooms.health.Body;
 import com.yeyito.backrooms.health.BodyPart;
 import com.yeyito.backrooms.health.Care;
@@ -8,6 +9,7 @@ import com.yeyito.backrooms.health.Corpses;
 import com.yeyito.backrooms.health.Health;
 import com.yeyito.backrooms.health.Part;
 import com.yeyito.backrooms.health.Treatment;
+import com.yeyito.backrooms.inventory.PlayerStorage;
 import com.yeyito.backrooms.item.BackroomsItems;
 import com.yeyito.backrooms.player.Vitals;
 import com.yeyito.backrooms.sleep.Sleep;
@@ -471,6 +473,60 @@ public class CareTests {
 		Headless.leave(a);
 		Headless.leave(b);
 		c.done();
+	}
+
+	@GameTest(environment = ENV, maxTicks = 300)
+	public void searchFull(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerPlayer[] p = pair(helper, 4200, 3000);
+		ServerPlayer a = p[0], b = p[1];
+		var inv = b.getInventory();
+		// Fill only the actual doll slots with items each accepts, including armour, offhand and gear.
+		for (var s : b.inventoryMenu.slots) {
+			if (s.container != inv) continue;
+			ItemStack item = new ItemStack(switch (s.getContainerSlot()) {
+				case 36 -> Items.LEATHER_BOOTS;
+				case 37 -> Items.LEATHER_LEGGINGS;
+				case 38 -> Items.LEATHER_CHESTPLATE;
+				case 39 -> Items.LEATHER_HELMET;
+				case 40 -> Items.SHIELD;
+				case PlayerStorage.LIGHT -> Items.TORCH;
+				case PlayerStorage.BACKPACK -> BackroomsItems.BACKPACK;
+				case PlayerStorage.CHARM -> Items.ECHO_SHARD;
+				default -> Items.PAPER;
+			});
+			if (s.mayPlace(item)) s.set(item);
+		}
+		new Backpack.Worn(inv).setItem(90, new ItemStack(Items.DIAMOND, 4));
+		int stacks = 0;
+		for (int i = 0; i < inv.getContainerSize(); i++) if (!inv.getItem(i).isEmpty()) stacks++;
+		c.check(stacks == 56, "search: the doll holds 56 separate stacks (" + stacks + ")");
+		Health.kill(b, Health.HEART);
+		Mannequin m = find(helper.getLevel(), b);
+		c.check(m.getAttached(Corpses.ITEMS).size() == 56, "search: a full inventory fits on the body");
+		c.check(helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(b.blockPosition()).inflate(4)).isEmpty(),
+				"search: the pack and charm do not spill onto the floor");
+		Corpses.search(a, m);
+		var grid = ((ChestMenu) a.containerMenu).getContainer();
+		a.containerMenu.quickMoveStack(a, 0);
+		a.containerMenu.quickMoveStack(a, 1);
+		c.check(count(a, Items.PAPER) == 2 && grid.getItem(0).isEmpty() && grid.getItem(1).isEmpty(),
+				"search: shift-clicks finish before the newly freed slots refill");
+		c.check(m.getAttached(Corpses.ITEMS).size() == 54, "search: a save before refilling loses nothing");
+		new Steps(helper, c).waitFor(5, () -> grid.getItem(0).is(BackroomsItems.BACKPACK) && grid.getItem(1).is(Items.ECHO_SHARD),
+				ok -> c.check(ok, "search: the rest of the gear becomes searchable")).then(() -> {
+			a.containerMenu.quickMoveStack(a, 1);
+			ServerPlayer back = Corpses.revive(m);
+			c.check(count(a, Items.ECHO_SHARD) == 1 && count(back, Items.ECHO_SHARD) == 0 && count(back, Items.PAPER) == 46,
+					"search: the looted charm and paper stay taken");
+			c.check(back.getInventory().getItem(PlayerStorage.BACKPACK).is(BackroomsItems.BACKPACK)
+					&& new Backpack.Worn(back.getInventory()).getItem(90).getCount() == 4,
+					"search: the worn pack returns intact to its original slot");
+			c.check(!grid.stillValid(a) && grid.isEmpty(), "search: revival invalidates and empties the shared grid");
+		}).run(() -> {
+			Headless.leave(a);
+			Headless.leave(Headless.server(helper).getPlayerList().getPlayer(b.getUUID()));
+		});
 	}
 
 	private static Mannequin find(ServerLevel level, ServerPlayer owner) {

@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.yeyito.backrooms.Backrooms;
 import com.yeyito.backrooms.player.Vitals;
 import com.yeyito.backrooms.sleep.Sleep;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -133,7 +134,7 @@ public final class Corpses {
 				ItemStack.CODEC.fieldOf("stack").forGetter(Kept::stack)).apply(i, Kept::new));
 	}
 
-	/** Search grid: 9 x 6, one entry per chest slot (slot -1 = put there by someone else). Not synced. */
+	/** Searchable stacks in order, including any beyond the six rows (slot -1 = put there by someone else). Not synced. */
 	public static final AttachmentType<List<Kept>> ITEMS = AttachmentRegistry.create(Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "corpse_items"),
 			b -> b.persistent(Kept.CODEC.listOf()));
 
@@ -154,6 +155,8 @@ public final class Corpses {
 	private static final class Live {
 		@Nullable SimpleContainer grid;
 		int[] origin;
+		final ArrayDeque<Kept> overflow = new ArrayDeque<>();
+		boolean refill;
 		long cprUntil;
 		float pumpQ;
 		int pumps;
@@ -200,6 +203,7 @@ public final class Corpses {
 					LOADED.remove(m);
 					continue;
 				}
+				refill(m);
 				tick(m);
 			}
 		});
@@ -262,18 +266,15 @@ public final class Corpses {
 		// everything they carried, in inventory order
 		List<Kept> kept = new ArrayList<>();
 		var inv = p.getInventory();
-		List<ItemStack> overflow = new ArrayList<>();
 		for (int i = 0; i < inv.getContainerSize(); i++) {
 			ItemStack s = inv.removeItemNoUpdate(i);
 			if (s.isEmpty()) continue;
-			if (kept.size() < SLOTS) kept.add(new Kept(i, s));
-			else overflow.add(s);
+			kept.add(new Kept(i, s));
 		}
 		m.setAttached(ITEMS, kept);
 		dressFrom(m, kept);
 		level.addFreshEntity(m);
 		LOADED.add(m);
-		for (ItemStack s : overflow) p.spawnAtLocation(level, s);
 		JUST_DIED.put(p, m);
 		if (p.getVehicle() instanceof ServerPlayer carrier) {
 			p.stopRiding();
@@ -440,9 +441,24 @@ public final class Corpses {
 			grid.setItem(i, kept.get(i).stack().copy());
 			origin[i] = kept.get(i).slot();
 		}
+		if (kept.size() > SLOTS) l.overflow.addAll(kept.subList(SLOTS, kept.size()));
 		l.origin = origin;
 		l.grid = grid;
 		return grid;
+	}
+
+	/** The doll can hold 56 stacks. Expose the rest in free search slots only after clicks finish:
+	 * setting a slot during a transfer could overwrite the new stack or transfer it as well. */
+	private static void refill(Entity e) {
+		Live l = e.getAttached(LIVE);
+		if (l == null || !l.refill || l.grid == null) return;
+		l.refill = false;
+		for (int i = 0; i < SLOTS && !l.overflow.isEmpty(); i++) {
+			if (!l.grid.getItem(i).isEmpty()) continue;
+			Kept next = l.overflow.removeFirst();
+			l.origin[i] = next.slot();
+			l.grid.setItem(i, next.stack().copy());
+		}
 	}
 
 	/** The grid changed: write it back (an item moved or replaced loses its old slot). */
@@ -463,6 +479,8 @@ public final class Corpses {
 			if (!same) l.origin[i] = slot = -1;
 			kept.add(new Kept(slot, s.copy()));
 		}
+		l.refill = kept.size() < SLOTS && !l.overflow.isEmpty();
+		kept.addAll(l.overflow);
 		e.setAttached(ITEMS, kept);
 		if (e instanceof Mannequin m) dressFrom(m, kept);
 	}
