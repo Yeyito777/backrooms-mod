@@ -46,6 +46,7 @@ public final class Backrooms implements ModInitializer {
 		com.yeyito.backrooms.effect.BackroomsEffects.init();
 		com.yeyito.backrooms.player.NoRespawn.init();
 		com.yeyito.backrooms.player.Run.init();
+		com.yeyito.backrooms.inventory.PlayerStorage.init();
 		com.yeyito.backrooms.player.RunLog.init();
 		com.yeyito.backrooms.health.Health.init();
 		com.yeyito.backrooms.health.PegLeg.init();

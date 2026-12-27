@@ -2,6 +2,9 @@ package com.yeyito.backrooms.gametest.server;
 
 import com.mojang.authlib.GameProfile;
 import com.yeyito.backrooms.block.level1.FreightLiftBlockEntity;
+import com.yeyito.backrooms.curio.CraftingPack;
+import com.yeyito.backrooms.inventory.PlayerStorage;
+import com.yeyito.backrooms.item.BackroomsItems;
 import com.yeyito.backrooms.player.Run;
 import com.yeyito.backrooms.player.Vitals;
 import com.yeyito.backrooms.sleep.Rest;
@@ -24,6 +27,10 @@ import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.storage.TagValueOutput;
 
 /** Two people playing together: the same exit takes both to the same place, the lift carries everyone aboard, the Key to the Exit takes whoever is near, sleep waits for both. */
 public class CoopTests {
@@ -132,6 +139,37 @@ public class CoopTests {
 					c.check(ok && quality > 0.99f && quality < 1, "coop: first sample after rejoining preserves the earlier average (" + quality + ")");
 				})
 				.run(() -> Headless.leave(p));
+	}
+
+	/** A crash restores the last snapshot. Neither a live workbench nor a cursor exists on the next connection. */
+	@GameTest
+	public void menuAutosave(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerPlayer p = Headless.playerAtSpawn(helper);
+		p.getInventory().setItem(PlayerStorage.BACKPACK, new ItemStack(BackroomsItems.CRAFTING_BACKPACK));
+		CraftingPack.open(p);
+		var menu = p.containerMenu;
+		menu.getSlot(1).set(new ItemStack(Items.OAK_LOG, 2));
+		menu.setCarried(new ItemStack(Items.EMERALD, 13));
+		var out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, p.registryAccess());
+		p.saveWithoutId(out);
+		c.check(menu.getCarried().getCount() == 13 && menu.getSlot(1).getItem().getCount() == 2,
+				"coop: autosave leaves the open grid and cursor alone");
+		p.doCloseContainer();
+		p.disconnect();
+		Headless.leave(p);
+		ServerPlayer back = Headless.rejoin(p, out.buildResult());
+		c.check(CraftingPack.worn(back) && back.getInventory().countItem(Items.OAK_LOG) == 2
+				&& back.getInventory().countItem(Items.EMERALD) == 13 && back.getInventory().countItem(Items.OAK_PLANKS) == 0,
+				"coop: autosave restores the inputs and cursor once without granting the result");
+		back.inventoryMenu.setCarried(new ItemStack(Items.DIAMOND, 17));
+		back.disconnect();
+		Headless.leave(back);
+		ServerPlayer again = Headless.rejoin(back);
+		c.check(again.getInventory().countItem(Items.DIAMOND) == 0 && again.getInventory().countItem(Items.EMERALD) == 13
+				&& again.getInventory().countItem(Items.OAK_LOG) == 2, "coop: reconnect keeps recovered items without copying the normal logout drop");
+		Headless.leave(again);
+		c.done();
 	}
 
 	/** One asleep, one awake: the game runs at its pace; both asleep: it runs flat out until the longer sleep is done. */

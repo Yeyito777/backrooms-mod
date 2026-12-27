@@ -1,6 +1,13 @@
 package com.yeyito.backrooms.inventory;
 
+import com.yeyito.backrooms.Backrooms;
+import java.util.List;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.NonNullList;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -23,7 +30,20 @@ public final class PlayerStorage {
 	public static final int COLUMNS = 13;
 	public static final int ROWS = 3;
 
+	/** Stacks read from an interrupted menu, held only until the player has joined and can receive them. */
+	public static final AttachmentType<List<ItemStack>> RETURN_ON_JOIN = AttachmentRegistry.create(
+			Identifier.fromNamespaceAndPath(Backrooms.MOD_ID, "return_on_join"), b -> {});
+
 	private PlayerStorage() {}
+
+	public static void init() {
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+			var p = handler.getPlayer();
+			var items = p.removeAttached(RETURN_ON_JOIN);
+			if (items == null) return;
+			for (ItemStack stack : items) p.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
+		});
+	}
 
 	public static boolean isExtra(int slot) {
 		return slot >= EXTRA_START && slot < EXTRA_START + EXTRA_SIZE;

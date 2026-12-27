@@ -1,10 +1,13 @@
 package com.yeyito.backrooms.mixin;
 
 import com.yeyito.backrooms.inventory.PlayerStorage;
+import java.util.ArrayList;
 import net.minecraft.core.NonNullList;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractCraftingMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -26,6 +29,18 @@ public abstract class PlayerMixin {
 		for (int i = 0; i < extra.size(); i++) {
 			if (!extra.get(i).isEmpty()) list.add(new ItemStackWithSlot(i, extra.get(i)));
 		}
+
+		// A crash after an autosave loses the cursor and crafting grid: menus aren't re-opened on join.
+		// Skip normal logout; vanilla drops these stacks when it removes the disconnected player.
+		if ((Object) this instanceof ServerPlayer p && !p.hasDisconnected() && p.isAlive()) {
+			var menu = p.containerMenu;
+			var pending = new ArrayList<ItemStack>();
+			if (!menu.getCarried().isEmpty()) pending.add(menu.getCarried());
+			if (menu instanceof AbstractCraftingMenu crafting) {
+				for (var slot : crafting.getInputGridSlots()) if (slot.hasItem()) pending.add(slot.getItem());
+			}
+			if (!pending.isEmpty()) output.store("BackroomsMenu", ItemStack.CODEC.listOf(), pending);
+		}
 	}
 
 	@Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
@@ -34,6 +49,9 @@ public abstract class PlayerMixin {
 		extra.clear();
 		for (ItemStackWithSlot item : input.listOrEmpty("BackroomsInventory", ItemStackWithSlot.CODEC)) {
 			if (item.isValidInContainer(extra.size())) extra.set(item.slot(), item.stack());
+		}
+		if ((Object) this instanceof ServerPlayer p) {
+			input.read("BackroomsMenu", ItemStack.CODEC.listOf()).ifPresent(items -> p.setAttached(PlayerStorage.RETURN_ON_JOIN, items));
 		}
 	}
 }
