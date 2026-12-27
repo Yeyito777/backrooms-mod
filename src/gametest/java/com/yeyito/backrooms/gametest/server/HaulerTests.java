@@ -41,11 +41,11 @@ public class HaulerTests {
 		Checks c = new Checks(helper);
 		ServerLevel l = Headless.server(helper).getLevel(Level1.LEVEL);
 		Level1Layout lay = Level1.layout(l);
-		// an open district that is not a landing or lift, with an open neighbour to the east for the player
+		// The chase measures speed over dry floor. A wet district can put it in a channel.
 		int[] d = null;
-		for (int r = 6; r < 30 && d == null; r++) {
-			int dx = r, dz = r / 2;
-			if (lay.kind(dx, dz) == Level1Layout.Kind.OPEN && !lay.landing(dx, dz) && !lay.lift(dx, dz)
+		for (int dx = 6; dx < 30 && d == null; dx++) for (int dz = 3; dz < 16 && d == null; dz++) {
+			if (lay.kind(dx, dz) == Level1Layout.Kind.OPEN && lay.shape(dx, dz) == Level1Layout.Shape.FLAT
+					&& !lay.landing(dx, dz) && !lay.lift(dx, dz)
 					&& !lay.landing(dx + 1, dz) && !lay.lift(dx + 1, dz)) d = new int[] {dx, dz};
 		}
 		c.check(d != null, "hauler: an open district to test in");
@@ -120,6 +120,15 @@ public class HaulerTests {
 			// ---- seen up close it runs ----
 			Headless.leave(p[0]);
 			p[0] = Headless.player(helper, l, h[0].getX() + 7, h[0].getY(), h[0].getZ() + 0.5);
+			// The breaker pillar can be between the Hauler and a player on the east side.
+			for (int i = 0; i < 8 && (!h[0].hasLineOfSight(p[0]) || !l.noCollision(p[0])); i++) {
+				double a = i * Math.PI / 4;
+				BlockPos at = stand(l, h[0].getBlockX() - (int) Math.round(7 * Math.cos(a)),
+						h[0].getBlockZ() - (int) Math.round(7 * Math.sin(a)));
+				p[0].teleportTo(l, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, Set.of(), 0, 0, false);
+			}
+			c.check(h[0].hasLineOfSight(p[0]) && h[0].distanceTo(p[0]) > 3 && h[0].distanceTo(p[0]) < 12,
+					"hauler: the chase starts in view, outside the close-range trigger");
 			look(p[0], h[0]);
 		}).waitFor(30, () -> h[0].mode() == Hauler.FLEEING, ran -> c.check(ran, "hauler: a player in sight within 12 blocks makes it run"));
 		List<double[]> track = new ArrayList<>();
