@@ -298,7 +298,9 @@ public class Level1WorldTests {
 		Level1Layout l = Level1.props(seed).layout();
 		ServerLevel level = Headless.server(helper).getLevel(Level1.LEVEL);
 		int[] ramp = find(l, (x, z) -> l.stairs(x, z) >= 0 && l.shape(Level1Layout.district(x), Level1Layout.district(z)) == Shape.SUNK_DOCK);
-		int[] channel = find(l, (x, z) -> l.floorY(x, z) == Level1Layout.CHANNEL_Y && !l.channelBridge(x, z));
+		// A lower parking deck is just as deep, but has no channel.
+		int[] channel = find(l, (x, z) -> l.shape(Level1Layout.district(x), Level1Layout.district(z)) == Shape.WET
+				&& l.floorY(x, z) == Level1Layout.CHANNEL_Y && !l.channelBridge(x, z));
 		int[] walk = find(l, (x, z) -> l.catwalk(x, z) == 1);
 		int[] box = find(l, (x, z) -> l.container(x, z) != null);
 		int[] cold = find(l, (x, z) -> l.weight(Region.COLD_STORAGE, x, z) > 0.95 && !l.solid(x, z) && l.floorY(x, z) == 0);
