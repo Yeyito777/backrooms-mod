@@ -230,6 +230,7 @@ public class Level0Tests {
 			sz = door.getZ() + through.getStepZ() * 2;
 		}
 		ServerPlayer p = Headless.player0(helper, sx + 0.5, sz + 0.5, 32);
+		Vec3 approach = p.position();
 		p.setYRot(through.getOpposite().toYRot());
 		p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BackroomsItems.KEYCARD));
 		p.gameMode.useItemOn(p, level, p.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(door), Direction.UP, door, false));
@@ -242,7 +243,8 @@ public class Level0Tests {
 				.waitFor(60, () -> p.level() != level, down -> {
 					c.check(down, "loop: stepping into the open door takes you down a level");
 					p.setPortalCooldown(0);
-					p.teleportTo(level, spawn[0] + 0.5, Headless.standY(seed, spawn[0] + 0.5, spawn[1] + 0.5), spawn[1] + 0.5, Set.of(), 0, 0, false);
+					// Observe the timer beside the door. On seed 276 the spawn is outside its simulation distance.
+					p.teleportTo(level, approach.x, approach.y, approach.z, Set.of(), 0, 0, false);
 					p.setPortalCooldown(0);
 				})
 				.waitFor(LockedDoorBlock.OPEN_TICKS + 100, () -> !level.getBlockState(door).getValue(DoorBlock.OPEN),
