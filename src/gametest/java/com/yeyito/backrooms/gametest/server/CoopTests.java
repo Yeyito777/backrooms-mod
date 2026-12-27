@@ -1,9 +1,11 @@
 package com.yeyito.backrooms.gametest.server;
 
 import com.mojang.authlib.GameProfile;
+import com.yeyito.backrooms.block.level0.Level0Storage;
 import com.yeyito.backrooms.block.level1.FreightLiftBlockEntity;
 import com.yeyito.backrooms.block.level1.LiftGateBlock;
 import com.yeyito.backrooms.curio.CraftingPack;
+import com.yeyito.backrooms.entity.SeatEntity;
 import com.yeyito.backrooms.health.Carry;
 import com.yeyito.backrooms.inventory.PlayerStorage;
 import com.yeyito.backrooms.item.BackroomsItems;
@@ -301,6 +303,54 @@ public class CoopTests {
 		p.disconnect();
 		Headless.leave(p);
 		return Headless.rejoin(p, out.buildResult());
+	}
+
+	/** An offline player saves the chair as their vehicle. The chair can be taken in the meantime. */
+	@GameTest(maxTicks = 350)
+	public void chairRejoin(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerLevel level = Headless.level0(helper);
+		BlockPos pos = new BlockPos(2670, 2, 2670);
+		Headless.loadChunks(level, pos.getX(), pos.getZ(), 8);
+		for (BlockPos at : BlockPos.betweenClosed(pos.offset(-2, 0, -2), pos.offset(2, 0, 2))) {
+			level.setBlockAndUpdate(at.below(), Blocks.STONE.defaultBlockState());
+			level.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
+			level.setBlockAndUpdate(at.above(), Blocks.AIR.defaultBlockState());
+		}
+		var chair = Level0Storage.OFFICE_CHAIR.defaultBlockState();
+		level.setBlockAndUpdate(pos, chair);
+		ServerPlayer first = Headless.player(helper, level, 2670.5, 2, 2671.5);
+		ServerPlayer next = Headless.player(helper, level, 2671.5, 2, 2670.5);
+		c.check(SeatEntity.sit(level, pos, chair, first), "chair: first player sits");
+		c.check(!SeatEntity.sit(level, pos, chair, next), "chair: one chair has only one sitter");
+		if (next.isPassenger()) next.stopRiding();
+		first.disconnect();
+		Headless.leave(first);
+		ServerPlayer[] back = {null};
+		new Steps(helper, c)
+				.waitFor(300, () -> level.isPositionEntityTicking(pos), ready -> c.check(ready, "chair: the chair is ticking"))
+				.then(() -> back[0] = Headless.rejoin(first))
+				.idle(5).then(() -> {
+					c.check(back[0].getVehicle() instanceof SeatEntity, "chair: returning to an empty chair sits back down");
+					back[0].disconnect();
+					Headless.leave(back[0]);
+					back[0] = null;
+				})
+				.idle(5).then(() -> {
+					c.check(SeatEntity.sit(level, pos, chair, next), "chair: a friend takes the empty chair");
+					back[0] = Headless.rejoin(first);
+				})
+				.idle(5).then(() -> {
+					c.check(!back[0].isPassenger() && next.getVehicle() instanceof SeatEntity,
+							"chair: returning leaves the new sitter in place");
+					next.stopRiding();
+				})
+				.idle(5).then(() -> c.check(level.getEntitiesOfClass(SeatEntity.class, new net.minecraft.world.phys.AABB(pos).inflate(1)).isEmpty(),
+						"chair: no empty seat left behind"))
+				.run(() -> {
+					if (back[0] != null) Headless.leave(back[0]);
+					Headless.leave(next);
+				});
 	}
 
 	/** A carried light is replaceable. A stationary holder should not lose the light when a cell is reused. */

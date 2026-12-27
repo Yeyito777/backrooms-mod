@@ -28,6 +28,7 @@ import net.minecraft.world.phys.Vec3;
 public class SeatEntity extends Entity {
 	/** How far the head may turn from where the chair faces, as in a boat. */
 	private static final float MAX_TURN = 105.0F;
+	private boolean displaced;
 
 	public SeatEntity(EntityType<? extends SeatEntity> type, Level level) {
 		super(type, level);
@@ -36,7 +37,7 @@ public class SeatEntity extends Entity {
 
 	/** Sits the player down on the chair at pos (whose state is chair). Server side; false if it is taken. */
 	public static boolean sit(ServerLevel level, BlockPos pos, BlockState chair, Player player) {
-		if (!level.getEntitiesOfClass(SeatEntity.class, new AABB(pos)).isEmpty()) return false;
+		if (occupied(level, pos)) return false;
 		SeatEntity seat = new SeatEntity(BackroomsEntities.SEAT, level);
 		float yaw = chair.getValue(OfficeChairBlock.FACING).toYRot();
 		seat.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yaw, 0.0F);
@@ -48,10 +49,16 @@ public class SeatEntity extends Entity {
 		return true;
 	}
 
+	private static boolean occupied(ServerLevel level, BlockPos pos) {
+		// A seat has zero height and lies exactly on the bottom face of the block.
+		return !level.getEntitiesOfClass(SeatEntity.class, new AABB(pos).inflate(0.01),
+				seat -> seat.blockPosition().equals(pos) && seat.isVehicle()).isEmpty();
+	}
+
 	@Override
 	public void tick() {
 		super.tick();
-		if (level() instanceof ServerLevel && (!isVehicle() || !(level().getBlockState(blockPosition()).getBlock() instanceof OfficeChairBlock))) {
+		if (level() instanceof ServerLevel && (displaced || !isVehicle() || !(level().getBlockState(blockPosition()).getBlock() instanceof OfficeChairBlock))) {
 			ejectPassengers();
 			discard();
 		}
@@ -64,6 +71,9 @@ public class SeatEntity extends Entity {
 
 	@Override
 	protected void addPassenger(Entity passenger) {
+		// Vanilla restores the saved vehicle on login without calling sit. Dismount after the join
+		// finishes if someone has taken the chair in the meantime.
+		if (level() instanceof ServerLevel server) displaced = occupied(server, blockPosition());
 		super.addPassenger(passenger);
 		// Runs on both sides (the client when the passengers packet lands), so the sitter turns to face the desk.
 		passenger.setYRot(getYRot());
