@@ -6,6 +6,7 @@ import com.yeyito.backrooms.entity.BackroomsEntities;
 import com.yeyito.backrooms.entity.Burnout;
 import com.yeyito.backrooms.entity.Stoker;
 import com.yeyito.backrooms.health.BodyPart;
+import com.yeyito.backrooms.health.Corpses;
 import com.yeyito.backrooms.health.Health;
 import com.yeyito.backrooms.item.BackroomsItems;
 import com.yeyito.backrooms.world.Level2;
@@ -20,6 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -232,6 +234,11 @@ public class StokerTests {
 
 		// ---- killed by a player: the valve chain ----
 		steps.then(() -> {
+			// The body drifts down a flooded line and can later block the Plumber's walk.
+			l.getEntities(EntityTypes.MANNEQUIN, m -> {
+				var corpse = Corpses.data(m);
+				return corpse != null && corpse.owner.equals(p[0].getUUID());
+			}).forEach(Entity::discard);
 			Headless.leave(p[0]);
 			p[0] = Headless.player(helper, l, stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5);
 			l.getEntities(EntityTypeAll.ITEMS, new AABB(stand).inflate(16), e -> true).forEach(Entity::discard);
