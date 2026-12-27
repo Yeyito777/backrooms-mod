@@ -1,5 +1,6 @@
 package com.yeyito.backrooms.gametest;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.yeyito.backrooms.client.curio.TimeStopFx;
 import com.yeyito.backrooms.client.hud.AfflictionFx;
 import com.yeyito.backrooms.client.inventory.ClientCodex;
@@ -17,19 +18,26 @@ import java.util.Map;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.client.Minecraft;
 
 /** Closing screens, changing dimensions and leaving the game must release the old screen, level and server. */
 final class ClientCleanupQa {
 	private ClientCleanupQa() {}
 
-	private static Object field(Class<?> owner, String name) {
+	private static Object field(Object owner, String name) {
 		try {
-			var f = owner.getDeclaredField(name);
+			Class<?> c = owner instanceof Class<?> type ? type : owner.getClass();
+			var f = c.getDeclaredField(name);
 			f.setAccessible(true);
-			return f.get(null);
+			return f.get(owner);
 		} catch (ReflectiveOperationException e) {
 			throw new AssertionError(e);
 		}
+	}
+
+	private static boolean remembersDoll(Minecraft mc) {
+		Object click = field(mc.mouseHandler, "lastClick");
+		return click != null && field(click, "screen") instanceof PaperDollScreen;
 	}
 
 	private static boolean noModels() {
@@ -49,10 +57,19 @@ final class ClientCleanupQa {
 			ctx.runOnClient(mc -> ClientCodex.add("entities/tenant"));
 			ctx.setScreen(() -> {
 				var doll = new PaperDollScreen(Qa.mc().player);
-				doll.setTab(PaperDollScreen.Tab.CODEX);
 				doll.setCodexCategory(1);
 				return doll;
 			});
+			// A real, handled GUI click keeps the screen available for vanilla double clicks.
+			int[] tab = ctx.computeOnClient(mc -> {
+				int[] p = ((PaperDollScreen) mc.gui.screen()).tabCenter(PaperDollScreen.Tab.CODEX);
+				int scale = mc.getWindow().getGuiScale();
+				return new int[] {p[0] * scale, p[1] * scale};
+			});
+			ctx.getInput().setCursorPos(tab[0], tab[1]);
+			ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+			ctx.waitFor(mc -> mc.gui.screen() instanceof PaperDollScreen s && s.tab() == PaperDollScreen.Tab.CODEX, 40);
+			ClickQa.check(ctx.computeOnClient(ClientCleanupQa::remembersDoll), "cleanup: the active inventory can still receive double clicks");
 			Qa.shot(ctx, "cleanup-creatures");
 			ClickQa.check(ctx.computeOnClient(mc -> field(CodexTab.class, "modelsLevel") == mc.level
 					&& !((Map<?, ?>) field(CodexTab.class, "MODELS")).isEmpty()), "cleanup: rendered a creature in the current level");
@@ -60,6 +77,7 @@ final class ClientCleanupQa {
 			stopTime(ctx, world);
 			world.getServer().runCommand("execute in backrooms:level_1 run tp @p 0 2 0");
 			ctx.waitFor(mc -> mc.level != null && mc.level.dimension() == Level1.LEVEL && mc.gui.screen() == null, 600);
+			ClickQa.check(!ctx.computeOnClient(ClientCleanupQa::remembersDoll), "cleanup: a GUI click no longer retains a closed inventory and its player");
 			ClickQa.check(ctx.computeOnClient(mc -> noModels()), "cleanup: changing dimension releases the creature previews and their level");
 			ClickQa.check(ctx.computeOnClient(mc -> !TimeStopFx.inside()), "cleanup: stopped time ends when leaving the dimension");
 			// Move even if a previous test visited this same column (test saves can share a folder name).
