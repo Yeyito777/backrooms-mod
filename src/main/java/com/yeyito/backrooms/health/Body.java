@@ -20,6 +20,8 @@ public final class Body {
 	public final Part[] parts = new Part[BodyPart.ALL.length];
 	/** Organs 0-100: ok >= 70, strained >= 35, failing > 0, stopped at 0. */
 	public final float[] organs = {100, 100, 100, 100};
+	/** Causes of stopped organs, for the next health tick (even after a sync or save). */
+	int[] stoppedBy;
 	public float blood = BLOOD_FULL;
 	/** Blood still to come in from a blood bag, litres. */
 	public float transfusing;
@@ -157,6 +159,7 @@ public final class Body {
 		for (int i = 0; i < parts.length; i++) parts[i].writeExt(a, ext + i * Part.EXT);
 		List<Float> out = new ArrayList<>(a.length);
 		for (float f : a) out.add(f);
+		if (stoppedBy != null) for (int code : stoppedBy) out.add((float) code);
 		return out;
 	}
 
@@ -172,6 +175,11 @@ public final class Body {
 		int ext = HEAD + b.parts.length * Part.FIELDS;
 		if (a.length >= ext + b.parts.length * Part.EXT) {
 			for (int i = 0; i < b.parts.length; i++) b.parts[i].readExt(a, ext + i * Part.EXT);
+		}
+		int causes = ext + b.parts.length * Part.EXT;
+		if (a.length >= causes + b.organs.length) {
+			b.stoppedBy = new int[b.organs.length];
+			for (int i = 0; i < b.organs.length; i++) b.stoppedBy[i] = (int) a[causes + i];
 		}
 		return b;
 	}

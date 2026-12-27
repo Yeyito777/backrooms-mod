@@ -1,6 +1,7 @@
 package com.yeyito.backrooms.health;
 
 import com.yeyito.backrooms.player.Vitals;
+import java.util.List;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -36,8 +37,8 @@ public final class Health {
 	/** Death causes: backrooms:&lt;id&gt; damage types (data/backrooms/damage_type). */
 	public static final ResourceKey<DamageType> BLED_OUT = key("bleed"), HEART = key("heart"), BREATH = key("breath"),
 			HEAD = key("head"), SEPSIS = key("sepsis"), FROZE = key("froze"), STARVED = key("starved"), BURNED = key("burned");
-	/** Cause per organ when it stops (index = organ). */
-	static final ResourceKey<?>[] ORGAN_CAUSE = new ResourceKey[4];
+	/** One-based codes saved on a body when an organ stops. Append only. */
+	private static final List<ResourceKey<DamageType>> ORGAN_CAUSES = List.of(BLED_OUT, HEART, BREATH, HEAD, SEPSIS, FROZE, STARVED, BURNED);
 
 	private Health() {}
 
@@ -221,7 +222,7 @@ public final class Health {
 		else if (b.sepsis >= 100) cause = SEPSIS;
 		else {
 			for (int i = 0; i < 4 && cause == null; i++) {
-				if (b.organs[i] <= 0) cause = organCause(i);
+				if (b.organs[i] <= 0) cause = organCause(b, i);
 			}
 		}
 		if (cause == null) {
@@ -260,10 +261,9 @@ public final class Health {
 		return t.crooked ? 75 : 100;
 	}
 
-	@SuppressWarnings("unchecked")
-	private static ResourceKey<DamageType> organCause(int organ) {
-		ResourceKey<?> k = ORGAN_CAUSE[organ];
-		if (k != null) return (ResourceKey<DamageType>) k;
+	private static ResourceKey<DamageType> organCause(Body b, int organ) {
+		int code = b.stoppedBy == null ? 0 : b.stoppedBy[organ];
+		if (code > 0 && code <= ORGAN_CAUSES.size()) return ORGAN_CAUSES.get(code - 1);
 		return switch (organ) {
 			case Body.BRAIN -> HEAD;
 			case Body.LUNGS -> BREATH;
@@ -273,9 +273,12 @@ public final class Health {
 	}
 
 	public static void damageOrgan(Body b, int organ, float amount, ResourceKey<DamageType> cause) {
-		if (amount <= 0) return;
+		if (amount <= 0 || b.organs[organ] <= 0) return;
 		b.organs[organ] = Math.max(0, b.organs[organ] - amount);
-		ORGAN_CAUSE[organ] = cause;
+		if (b.organs[organ] == 0) {
+			if (b.stoppedBy == null) b.stoppedBy = new int[b.organs.length];
+			b.stoppedBy[organ] = ORGAN_CAUSES.indexOf(cause) + 1;
+		}
 	}
 
 	public static void kill(ServerPlayer p, ResourceKey<DamageType> cause) {

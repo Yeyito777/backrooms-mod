@@ -627,6 +627,23 @@ public class CareTests {
 		}
 	}
 
+	@GameTest(environment = ENV, maxTicks = 300)
+	public void organDeaths(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerPlayer[] p = pair(helper, 4600, 3000);
+		ServerPlayer a = p[0], b = p[1];
+		// The Boilerman scalds someone's lungs. Another player takes a drowning hit before the tick ends.
+		Health.damageOrgan(Health.body(a), Body.LUNGS, 100, Health.BURNED);
+		Health.sync(a);   // round-trip the body through its save layout
+		Health.damageOrgan(Health.body(b), Body.LUNGS, 1, Health.BREATH);
+		new Steps(helper, c).waitFor(10, () -> find(helper.getLevel(), a) != null, ok -> {
+			Mannequin m = find(helper.getLevel(), a);
+			c.check(ok && Corpses.data(m).cause.equals("burned") && Corpses.data(m).beyond(),
+					"care: someone else's drowning hit cannot turn a fatal burn into a reversible death");
+			if (m != null) m.discard();
+		}).run(() -> leaveOnline(p));
+	}
+
 	private static Mannequin find(ServerLevel level, ServerPlayer owner) {
 		for (Mannequin m : level.getEntitiesOfClass(Mannequin.class, new AABB(owner.blockPosition()).inflate(6), Corpses::is)) {
 			Corpses.Data d = Corpses.data(m);
