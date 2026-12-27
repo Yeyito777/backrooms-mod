@@ -33,6 +33,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.inventory.AnvilMenu;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.FurnaceMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.BedBlock;
@@ -263,6 +266,41 @@ public class CoopTests {
 				&& again.getInventory().countItem(Items.OAK_LOG) == 2, "coop: reconnect keeps recovered items without copying the normal logout drop");
 		Headless.leave(again);
 		c.done();
+	}
+
+	/** An anvil has no storage of its own. A furnace does, so its inputs must not go to the player as well. */
+	@GameTest
+	public void stationAutosave(GameTestHelper helper) {
+		Checks c = new Checks(helper);
+		ServerPlayer p = Headless.playerAtSpawn(helper);
+		AnvilMenu anvil = new AnvilMenu(1, p.getInventory(), ContainerLevelAccess.create(p.level(), p.blockPosition()));
+		p.containerMenu = anvil;
+		ItemStack tool = new ItemStack(Items.DIAMOND_PICKAXE);
+		tool.setDamageValue(100);
+		anvil.getSlot(AnvilMenu.INPUT_SLOT).set(tool);
+		anvil.getSlot(AnvilMenu.ADDITIONAL_SLOT).set(new ItemStack(Items.DIAMOND, 3));
+		c.check(anvil.getSlot(AnvilMenu.RESULT_SLOT).hasItem(), "coop: anvil shows a possible repair");
+		ServerPlayer back = recoverMenu(p);
+		c.check(back.getInventory().countItem(Items.DIAMOND_PICKAXE) == 1 && back.getInventory().countItem(Items.DIAMOND) == 3
+				&& back.getInventory().contains(s -> s.is(Items.DIAMOND_PICKAXE) && s.getDamageValue() == 100),
+				"coop: a crash restores both anvil inputs, without granting the repaired tool");
+		back.containerMenu = new FurnaceMenu(2, back.getInventory());
+		back.containerMenu.getSlot(0).set(new ItemStack(Items.RAW_GOLD, 8));
+		back.containerMenu.setCarried(new ItemStack(Items.IRON_INGOT, 7));
+		ServerPlayer again = recoverMenu(back);
+		c.check(again.getInventory().countItem(Items.RAW_GOLD) == 0 && again.getInventory().countItem(Items.IRON_INGOT) == 7,
+				"coop: the furnace keeps its own contents and the cursor goes back to the player");
+		Headless.leave(again);
+		c.done();
+	}
+
+	private static ServerPlayer recoverMenu(ServerPlayer p) {
+		var out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, p.registryAccess());
+		p.saveWithoutId(out);
+		p.doCloseContainer();
+		p.disconnect();
+		Headless.leave(p);
+		return Headless.rejoin(p, out.buildResult());
 	}
 
 	/** A carried light is replaceable. A stationary holder should not lose the light when a cell is reused. */

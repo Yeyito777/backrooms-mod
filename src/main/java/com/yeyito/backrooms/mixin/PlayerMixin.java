@@ -1,6 +1,7 @@
 package com.yeyito.backrooms.mixin;
 
 import com.yeyito.backrooms.inventory.PlayerStorage;
+import com.yeyito.backrooms.inventory.StationLayout;
 import java.util.ArrayList;
 import net.minecraft.core.NonNullList;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,7 +31,7 @@ public abstract class PlayerMixin {
 			if (!extra.get(i).isEmpty()) list.add(new ItemStackWithSlot(i, extra.get(i)));
 		}
 
-		// A crash after an autosave loses the cursor and crafting grid: menus aren't re-opened on join.
+		// A crash after an autosave loses the cursor and temporary inputs: menus aren't re-opened on join.
 		// Skip normal logout; vanilla drops these stacks when it removes the disconnected player.
 		if ((Object) this instanceof ServerPlayer p && !p.hasDisconnected() && p.isAlive()) {
 			var menu = p.containerMenu;
@@ -38,6 +39,9 @@ public abstract class PlayerMixin {
 			if (!menu.getCarried().isEmpty()) pending.add(menu.getCarried());
 			if (menu instanceof AbstractCraftingMenu crafting) {
 				for (var slot : crafting.getInputGridSlots()) if (slot.hasItem()) pending.add(slot.getItem());
+			} else {
+				int inputs = StationLayout.temporaryInputs(menu);
+				for (int i = 0; i < inputs; i++) if (menu.getSlot(i).hasItem()) pending.add(menu.getSlot(i).getItem());
 			}
 			if (!pending.isEmpty()) output.store("BackroomsMenu", ItemStack.CODEC.listOf(), pending);
 		}

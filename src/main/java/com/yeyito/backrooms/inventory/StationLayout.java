@@ -93,6 +93,17 @@ public final class StationLayout {
 		return kind(menu) != null;
 	}
 
+	/** Only these leading slots live in the open menu. The rest are previews, player slots or stored in the world. */
+	public static int temporaryInputs(AbstractContainerMenu menu) {
+		return switch (kind(menu)) {
+			case BEACON, STONECUTTER -> 1;
+			case ENCHANTING, ANVIL, GRINDSTONE, CARTOGRAPHY, MERCHANT -> 2;
+			case LOOM, SMITHING -> 3;
+			case FURNACE, BREWING, CRAFTER, MOUNT -> 0;
+			case null -> 0;
+		};
+	}
+
 	/** Slots this layout appended after vanilla's (your extra grid columns, armor, offhand, gear). */
 	public static boolean isAppended(Slot s, Inventory inv) {
 		return s.container == inv && s.getContainerSlot() >= 36;
