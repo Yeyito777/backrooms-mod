@@ -62,20 +62,28 @@ final class AmbienceQa {
 
 	static void run(ClientGameTestContext ctx, TestSingleplayerContext world) {
 		world.getServer().runCommand("gamemode survival @a");
+		FAILS.clear();
+		boolean subtitles = ctx.computeOnClient(mc -> mc.options.showSubtitles().get());
 		ctx.runOnClient(mc -> {
 			mc.options.showSubtitles().set(true);
-			mc.getSoundManager().removeListener(LISTENER);
 			mc.getSoundManager().addListener(LISTENER);
 		});
-		ctx.waitTicks(10);
-		events(ctx);
-		simulated();
-		forced(ctx, world);
-		spots(ctx, world);
-		oneAtATime(ctx);
-		subtitles(ctx);
-		elsewhere(ctx, world);
-		ctx.runOnClient(mc -> mc.options.showSubtitles().set(false));
+		try {
+			ctx.waitTicks(10);
+			events(ctx);
+			simulated();
+			forced(ctx, world);
+			spots(ctx, world);
+			oneAtATime(ctx);
+			subtitles(ctx);
+			elsewhere(ctx, world);
+		} finally {
+			ctx.runOnClient(mc -> {
+				mc.getSoundManager().removeListener(LISTENER);
+				mc.options.showSubtitles().set(subtitles);
+			});
+			clear();
+		}
 		System.out.println("[ambience-qa] " + (FAILS.isEmpty() ? "PASS all" : "FAIL " + FAILS.size() + ": " + FAILS));
 		if (!FAILS.isEmpty()) throw new AssertionError("ambience: " + FAILS);
 	}
@@ -208,15 +216,18 @@ final class AmbienceQa {
 	/** While one plays nothing else starts, even when due; when it ends the scheduler plays the next by itself. */
 	private static void oneAtATime(ClientGameTestContext ctx) {
 		clear();
-		ctx.runOnClient(mc -> Level0Ambience.play(mc, Kind.RUMBLE));
-		ctx.waitTicks(3);
+		var rumble = ctx.computeOnClient(mc -> Level0Ambience.play(mc, Kind.RUMBLE));
+		ctx.waitFor(mc -> rumble != null && mc.getSoundManager().isActive(rumble) && !ours().isEmpty(), 60);
 		ctx.runOnClient(mc -> Level0Ambience.dueNow());
-		ctx.waitTicks(60);
-		boolean stillBusy = ctx.computeOnClient(Level0Ambience::busy);
-		int during = ours().size();
-		check(stillBusy && during == 1, "nothing else starts while the rumble plays (heard " + during + ")");
-		ctx.waitFor(mc -> !Level0Ambience.busy(mc), 400);
-		ctx.waitTicks(5);
+		// Audio uses real time. On a slow renderer even 60 ticks can outlast the entire rumble.
+		int[] during = {0};
+		ctx.waitFor(mc -> {
+			if (!mc.getSoundManager().isActive(rumble)) return true;
+			during[0] = ours().size();
+			return during[0] > 1;
+		}, 400);
+		check(during[0] == 1, "nothing else starts while the rumble plays (heard " + during[0] + ")");
+		ctx.waitFor(mc -> ours().size() >= 2, 400);
 		List<Heard> after = ours();
 		check(after.size() == 2, "the due sound plays once the rumble ends: "
 				+ (after.size() > 1 ? after.get(1).id().getPath() + " -> " + after.get(1).file() : "nothing"));
